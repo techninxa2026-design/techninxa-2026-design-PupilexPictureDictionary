@@ -58,3 +58,7 @@ This is the first native artwork batch, not a finished illustration library. Ver
 ## Full completion gate
 
 On the authorized local checkout run `python scripts/audit_native_coverage.py --require-complete` from pupliex. This returns nonzero for missing, unknown or duplicate registry IDs. It measures authored mapping coverage only, not visual accuracy, source extraction completeness, or device validation. Full release additionally requires missing book entries recovered from the original material, reference-only topics handled, human semantic/visual review of each illustration and interaction, and successful exact-head Flutter analysis, tests and Android build. Until those conditions hold, do not merge this work as a completed release. The local JSON stays outside the public repository.
+
+## Local-testing integration policy
+
+Every feature branch and pull request runs resource privacy checks, Flutter analysis and all available automated tests. APK packaging is optional and runs only on manual workflow dispatch. Merge completed batches after those CI checks pass, using the exact tested head. A partial local-testing merge is not a full-release or device-validation claim. Full publication still requires Android build and device testing.

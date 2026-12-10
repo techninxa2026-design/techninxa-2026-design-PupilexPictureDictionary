@@ -43,10 +43,10 @@ jobs:
         run: flutter test --reporter expanded --timeout 60s
         timeout-minutes: 6
       - name: Run flutter build apk --debug
-        if: success() || failure()
+        if: github.event_name == 'workflow_dispatch' && success()
         run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && success() && github.ref == 'refs/heads/main'
         with:
           name: pupilex-debug-apk-no-dictionary-assets
           path: pupliex/build/app/outputs/flutter-apk/app-debug.apk
