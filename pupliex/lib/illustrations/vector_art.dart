@@ -4,6 +4,7 @@ import '../core/models.dart';
 
 part 'concept_art.dart';
 part 'housing_art.dart';
+part 'bed_bath_art.dart';
 
 /// Original vector artwork. Stable vocabulary IDs are the only link to the book.
 const schoolArt=<String,String>{
@@ -33,11 +34,11 @@ const fruitArt=<String,String>{
   't037_022':'coconut','t037_023':'nuts','t037_024':'watermelon','t037_025':'dates',
   't037_026':'prunes','t037_028':'unripe','t037_029':'ripe','t037_030':'rotten',
 };
-bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id)||hasConceptArt(w)||hasHousingArt(w);
+bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id)||hasConceptArt(w)||hasHousingArt(w)||hasBedBathArt(w);
 Iterable<Word> vectorWords(Topic t)=>t.words.where(hasVectorArt);
 /// Unambiguous, label-free initial art subset. Similar fruit and color variants,
 /// printed letters/numbers, and subtle book categories are study-only.
-bool vectorQuizEligible(Word w)=>conceptQuizEligible(w)||housingQuizEligible(w)||
+bool vectorQuizEligible(Word w)=>bedBathQuizEligible(w)||conceptQuizEligible(w)||housingQuizEligible(w)||
   (colorArt.containsKey(w.id)&&!const {'t009_02','t009_03','t009_04'}.contains(w.id))||
   const {'board','screen','student','projector','teacher','desk','chair','bookcase','globe','clock',
     'cassette','computer','pencil','ruler','notebook','sharpener','bulletin','map','eraser'}
@@ -210,6 +211,7 @@ void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0}){
   else if(school!=null){d.school(school,motion);}
   else if(fruit!=null){d.fruit(fruit);}
   else if(hasHousingArt(word)){paintHousing(d,word,motion);}
+  else if(hasBedBathArt(word)){paintBedBath(d,word,motion);}
   else{paintConcept(d,word,motion);}
   canvas.restore();
 }
@@ -242,7 +244,7 @@ const classroomNodes=<VectorNode>[
   VectorNode('t001_03',Rect.fromLTWH(337,180,137,157)),VectorNode('t001_06',Rect.fromLTWH(83,340,183,150)),
   VectorNode('t001_07',Rect.fromLTWH(570,335,142,145)),
 ];
-List<VectorNode> sceneNodes(String topicId)=>switch(topicId){'t001'=>classroomNodes,'t028'=>kitchenNodes,'t030'=>livingNodes,_=>const []};
+List<VectorNode> sceneNodes(String topicId)=>switch(topicId){'t001'=>classroomNodes,'t028'=>kitchenNodes,'t030'=>livingNodes,'t031'=>bathroomNodes,'t032'=>bedroomNodes,_=>const []};
 bool vectorSceneContains(Word w)=>sceneNodes(w.topicId).any((n)=>n.id==w.id);
 String? classroomHit(double x,double y)=>vectorSceneHit('t001',x,y);
 String? vectorSceneHit(String topicId,double x,double y){
@@ -260,7 +262,7 @@ class VectorRoom extends StatelessWidget{
       child:LayoutBuilder(builder:(context,c){
         final sx=c.maxWidth/800,sy=c.maxHeight/500;
         return Stack(fit:StackFit.expand,children:[
-          CustomPaint(painter:topic.id=='t001'?const _ClassroomBackground():_HousingBackground(topic.id=='t028')),
+          CustomPaint(painter:switch(topic.id){'t001'=>const _ClassroomBackground(),'t031'=>const _BedBathBackground(true),'t032'=>const _BedBathBackground(false),_=>_HousingBackground(topic.id=='t028')}),
           for(final n in nodes)
             if(words[n.id]!=null)
               Positioned(left:n.rect.left*sx,top:n.rect.top*sy,width:n.rect.width*sx,height:n.rect.height*sy,

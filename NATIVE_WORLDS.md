@@ -22,6 +22,10 @@ Added 51 native drawings (A Kitchen 26/26 and A Living Room 25/25 extracted entr
 
 Previous 145-entry revision 013fe539 passed analysis, automated tests and debug APK build (run 48594816099). This batch requires its own CI and local full-pack validation. No source image files were added.
 
+## Fourth delivery — Bathroom and Bedroom
+
+Added 49 original drawings: Bathroom 23 of 25 extracted entries, Bedroom 26 of 26. Total 245 of 2,786 across ten topics. Reviewed original book pages 43–44. The bathroom extraction has two confirmed OCR errors: t031_017 "tone" (toilet) and t031_018 "rica" (mirror). These were not silently changed or illustrated against incorrect wording. Eighteen new authored scene nodes provide object selection, zoom, pronunciation and scene practice; individual cards include water, tub filling, window coverings, cabinets, lamps, bedding and other direct-manipulation study controls. Visually ambiguous bedding and towel variants remain study-only. No scanned assets or new dependencies are bundled. Previous merged revision 7601dc1 passed all main CI checks (48597388230). This batch has new tests and requires exact-head CI and real-device visual validation.
+
 ## Architecture
 
 - lib/illustrations/vector_art.dart: authored paths, shapes, colors, layered objects, scene nodes, hit targets and animation.
