@@ -6,7 +6,7 @@ import 'common.dart';
 
 /// Returns the normalized source rectangle, preserving the original page ratio.
 Rect cropBounds(TopicPage page,Word word,{double zoom=.36,double aspect=1}){
-  if(!word.hasPic||!aspect.isFinite||aspect<=0||!zoom.isFinite)throw ArgumentError('Invalid picture geometry');
+  if(!word.hasPic||!aspect.isFinite||aspect<=0||!zoom.isFinite||page.w<=0||page.h<=0||!word.hx!.isFinite||!word.hy!.isFinite||word.hx!<0||word.hx!>1||word.hy!<0||word.hy!>1)throw ArgumentError('Invalid picture geometry');
   var vw=zoom.clamp(.08,1.0).toDouble();
   var vh=vw*page.aspect/aspect;
   if(vh>1){vh=1;vw=aspect/page.aspect;}
@@ -35,7 +35,7 @@ class _ReadyArtworkState extends State<ReadyArtwork>{
     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&ticket==generation&&reported==ok)widget.onReady?.call(ok);});
   }
   @override Widget build(BuildContext context)=>Image.asset(widget.page.asset,fit:widget.fit,
-    cacheWidth:widget.cacheWidth,filterQuality:FilterQuality.medium,gaplessPlayback:true,
+    cacheWidth:widget.cacheWidth,filterQuality:FilterQuality.medium,gaplessPlayback:false,
     excludeFromSemantics:true,
     frameBuilder:(context,child,frame,sync){
       if(sync||frame!=null){report(true);return child;}

@@ -91,15 +91,15 @@ class SessionBuilder {
   List<Question> fromWords(List<Word> words,List<QType> types,{int count=10,bool allowFallback=false}){
     if(count<=0||types.isEmpty)return [];
     final pool=words.toList()..shuffle(rnd);
-    final seen=<String>{},out=<Question>[];
+    final seen=<String>{},texts=<String>{},out=<Question>[];
     for(final w in pool){
       if(out.length>=count)break;
-      if(seen.contains(w.id))continue;
+      if(seen.contains(w.id)||texts.contains(normalizedText(w.text)))continue;
       final order=types.toList()..shuffle(rnd);
       Question? q;
       if(allowFallback){q=makeAny(w,order);}
       else{for(final type in order){q=make(type,w);if(q!=null)break;}}
-      if(q!=null){seen.add(w.id);out.add(q);}
+      if(q!=null){seen.add(w.id);texts.add(normalizedText(w.text));out.add(q);}
     }
     return out;
   }
@@ -114,10 +114,11 @@ class SessionBuilder {
   }
   Question? adaptive(Word w)=>makeAny(w,_typesForBox(store.boxOf(w.id)));
   List<Question> review({int count=10}){
-    final out=<Question>[];
+    final out=<Question>[],texts=<String>{};
     if(count<=0)return out;
     for(final w in store.dueWords(repo,limit:repo.wordCount)){
-      final q=adaptive(w);if(q!=null)out.add(q);if(out.length>=count)break;
+      if(texts.contains(normalizedText(w.text)))continue;
+      final q=adaptive(w);if(q!=null){out.add(q);texts.add(normalizedText(w.text));}if(out.length>=count)break;
     }
     return out;
   }
@@ -129,7 +130,7 @@ class SessionBuilder {
       if((store.progressOf(w.id)?.seen??0)==0)w];
   }
   List<Question> dailyChallenge({int count=10}){
-    final out=<Question>[],ids=<String>{};
+    final out=<Question>[],ids=<String>{},texts=<String>{};
     final cap=count.clamp(0,10).toInt();
     if(cap==0)return out;
     final due=store.dueWords(repo,limit:repo.wordCount);
@@ -139,9 +140,9 @@ class SessionBuilder {
       var added=0;
       for(final w in words){
         if(out.length>=cap||added>=quota)break;
-        if(ids.contains(w.id))continue;
+        if(ids.contains(w.id)||texts.contains(normalizedText(w.text)))continue;
         final q=adaptive(w);if(q==null)continue;
-        ids.add(w.id);out.add(q);added++;
+        ids.add(w.id);texts.add(normalizedText(w.text));out.add(q);added++;
       }
     }
     add(due,5);add(weak,2);add(fresh,3);
@@ -186,7 +187,7 @@ class SessionRun {
   SessionRun(this.store,this.repo,List<Question> questions)
     :_queue=_unique(questions),initialCount=_unique(questions).length;
   static List<Question> _unique(List<Question> questions){
-    final ids=<String>{};return questions.where((q)=>ids.add(q.word.id)).toList();
+    final ids=<String>{},texts=<String>{};return questions.where((q)=>ids.add(q.word.id)&&texts.add(normalizedText(q.word.text))).toList();
   }
   bool get done=>index>=_queue.length;
   bool get answered=>_answered;

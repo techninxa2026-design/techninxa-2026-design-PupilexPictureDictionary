@@ -12,6 +12,7 @@ class Speaker {
   bool available=true;
   int _generation=0;
   Future<void> _tail=Future.value();
+  static const _platformTimeout=Duration(seconds:4);
   Speaker(this.store);
   Future<void> _enqueue(Future<void> Function() action){
     final next=_tail.then((_)=>action());
@@ -20,10 +21,10 @@ class Speaker {
   }
   Future<void> _initialize() async {
     try {
-      if(await _tts.setLanguage('en-US')!=1)throw StateError('English voice unavailable');
-      await _tts.setSpeechRate(store.ttsRate);
-      await _tts.setPitch(store.ttsPitch);
-      await _tts.setVolume(1.0);
+      if(await _tts.setLanguage('en-US').timeout(_platformTimeout)!=1)throw StateError('English voice unavailable');
+      await _tts.setSpeechRate(store.ttsRate).timeout(_platformTimeout);
+      await _tts.setPitch(store.ttsPitch).timeout(_platformTimeout);
+      await _tts.setVolume(1.0).timeout(_platformTimeout);
       available=true;_ready=true;
     }catch(_){available=false;_ready=false;}
   }
@@ -36,17 +37,17 @@ class Speaker {
       try{
         if(!_ready)await _initialize();
         if(!available||ticket!=_generation)return;
-        await _tts.stop();
-        await _tts.setSpeechRate(slow?(store.ttsRate*.6).clamp(.1,1.0).toDouble():store.ttsRate);
-        await _tts.setPitch(store.ttsPitch);
+        await _tts.stop().timeout(_platformTimeout);
+        await _tts.setSpeechRate(slow?(store.ttsRate*.6).clamp(.1,1.0).toDouble():store.ttsRate).timeout(_platformTimeout);
+        await _tts.setPitch(store.ttsPitch).timeout(_platformTimeout);
         if(ticket!=_generation)return;
-        if(await _tts.speak(text)!=1)throw StateError('Speech unavailable');
+        if(await _tts.speak(text).timeout(_platformTimeout)!=1)throw StateError('Speech unavailable');
       }catch(_){available=false;_ready=false;}
     });
   }
   Future<void> stop(){
     ++_generation;
-    return _enqueue(()async{try{await _tts.stop();}catch(_){}});
+    return _enqueue(()async{try{await _tts.stop().timeout(_platformTimeout);}catch(_){}});
   }
   void tap(){if(store.haptics)unawaited(HapticFeedback.selectionClick());}
   void good(){if(store.haptics)unawaited(HapticFeedback.lightImpact());}

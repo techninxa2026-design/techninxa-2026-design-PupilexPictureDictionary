@@ -122,6 +122,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     if(!mounted)return;
     // Allow PopScope to rebuild before requesting the route pop.
     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)Navigator.of(context).pop();});
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
   @override Widget build(BuildContext context){
     final s=summary;
@@ -152,9 +153,11 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
               keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,
               child:buildQuestionView(run.current!,_answer,builder:widget.builder,onUnavailable:_skip,
                 attemptKey:(round,run.index),enabled:accepting))),
-          if(feedback!=null&&!finishing&&run.current!=null)_FeedbackPanel(
+          if(feedback!=null&&!finishing&&run.current!=null)ConstrainedBox(
+            constraints:BoxConstraints(maxHeight:MediaQuery.sizeOf(context).height*.48),
+            child:SingleChildScrollView(child:_FeedbackPanel(
             correct:feedback!,word:run.current!.word.display,speech:run.current!.word.speech,
-            gain:lastGain,retry:run.isRetry,onContinue:_continue)
+            gain:lastGain,retry:run.isRetry,onContinue:_continue)))
         ])));
     return PopScope(canPop:leaving,onPopInvokedWithResult:(didPop,result){if(!didPop)unawaited(_leave());},child:content);
   }

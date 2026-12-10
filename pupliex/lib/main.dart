@@ -59,10 +59,11 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
     ChangeNotifierProvider<ProgressStore>.value(value:widget.progress),
     Provider<Speaker>.value(value:widget.speaker),
     Provider<PictureApprovals>.value(value:widget.approvals),
-  ],child:Consumer<ProgressStore>(builder:(context,p,_)=>MaterialApp(
+  ],child:Selector<ProgressStore,({ThemeMode theme,bool onboarded})>(
+    selector:(_,p)=>(theme:p.themeMode,onboarded:p.onboarded),builder:(context,p,_)=>MaterialApp(
     title:'Pupilex – Picture Dictionary',debugShowCheckedModeBanner:false,
     theme:buildTheme(Brightness.light),darkTheme:buildTheme(Brightness.dark),
-    themeMode:p.themeMode,home:p.onboarded?const AppShell():const OnboardingScreen(),
+    themeMode:p.theme,home:p.onboarded?const AppShell():const OnboardingScreen(),
   )));
 }
 

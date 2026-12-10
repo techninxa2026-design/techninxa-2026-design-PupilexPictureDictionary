@@ -11,6 +11,7 @@ import 'package:pupliex/screens/flashcards_screen.dart';
 import 'package:pupliex/screens/memory_match_screen.dart';
 import 'package:pupliex/screens/speak_screen.dart';
 import 'package:pupliex/screens/progress_screen.dart';
+import 'package:pupliex/screens/settings_screen.dart';
 import 'phase3_engine_test.dart' show makeRepo;
 
 void main(){
@@ -50,9 +51,9 @@ void main(){
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('App settings'));await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField),'Explorer');
-    await tester.ensureVisible(find.text('Save settings'));await tester.tap(find.text('Save settings'));await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Save settings'),200,scrollable:find.descendant(of:find.byType(SettingsScreen),matching:find.byType(Scrollable)).first);await tester.tap(find.text('Save settings'));await tester.pumpAndSettle();
     expect(store.name,'Explorer');
-    await tester.ensureVisible(find.text('Reset learning progress'));await tester.tap(find.text('Reset learning progress'));await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Reset learning progress'),150,scrollable:find.descendant(of:find.byType(SettingsScreen),matching:find.byType(Scrollable)).first);await tester.tap(find.text('Reset learning progress'));await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));await tester.pumpAndSettle();expect(store.xp,60);
     await tester.tap(find.text('Reset learning progress'));await tester.pumpAndSettle();
     await tester.tap(find.text('Reset progress'));await tester.pumpAndSettle();

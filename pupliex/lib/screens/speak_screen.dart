@@ -76,10 +76,10 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
     final t=++ticket;
     try{
       await speaker.stop();
-      final ok=await _SpeechBridge.initialize();
+      final ok=await _SpeechBridge.initialize().timeout(const Duration(seconds:15));
       if(!mounted||ticket!=t)return;
       if(!ok){_error('unavailable');return;}
-      final locales=await _SpeechBridge.speech.locales();
+      final locales=await _SpeechBridge.speech.locales().timeout(const Duration(seconds:5));
       if(!mounted||ticket!=t)return;
       final english=locales.where((l)=>l.localeId.toLowerCase().startsWith('en')).toList();
       if(english.isEmpty){_error('English unavailable');return;}
@@ -134,7 +134,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
     setState((){index++;feedback=null;similarity=null;transcript='';notice='';});
   }
   @override void didChangeAppLifecycleState(AppLifecycleState state){
-    if(state!=AppLifecycleState.resumed&&(listening||busy))unawaited(_cancel());
+    if((state==AppLifecycleState.paused||state==AppLifecycleState.detached||state==AppLifecycleState.hidden)&&(listening||busy))unawaited(_cancel());
   }
   @override void dispose(){
     WidgetsBinding.instance.removeObserver(this);timeout?.cancel();ticket++;watch.stop();_SpeechBridge.error=null;

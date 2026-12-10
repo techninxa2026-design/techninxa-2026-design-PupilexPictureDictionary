@@ -12,10 +12,11 @@ List<DateTime> recentDays(DateTime now,{int count=14})=>[
   for(var i=count-1;i>=0;i--)DateTime(now.year,now.month,now.day-i)
 ];
 class ProgressScreen extends StatelessWidget{
-  const ProgressScreen({super.key});
+  final DateTime? asOf;
+  const ProgressScreen({super.key,this.asOf});
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),repo=context.read<Repository>();
-    final weak=p.weakWords(repo,limit:10),days=recentDays(DateTime.now());
+    final weak=p.weakWords(repo,limit:10),days=recentDays(asOf??DateTime.now());
     return ListView(padding:const EdgeInsets.fromLTRB(20,12,20,24),children:[
       Row(children:[Expanded(child:Text('Your learning journey',style:Theme.of(context).textTheme.headlineMedium)),
         IconButton(tooltip:'Settings',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())),icon:const Icon(Icons.settings_outlined))]),
