@@ -27,7 +27,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver{
   static const _icons=[Icons.home_outlined,Icons.auto_stories_outlined,Icons.sports_esports_outlined,Icons.insights_outlined];
   static const _selected=[Icons.home_rounded,Icons.auto_stories_rounded,Icons.sports_esports_rounded,Icons.insights_rounded];
   @override Widget build(BuildContext context){
-    final wide=MediaQuery.sizeOf(context).width>=840;
     final content=IndexedStack(index:tab,children:[
       TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>_select(1))),
       TickerMode(enabled:tab==1,child:const LibraryScreen()),
@@ -40,13 +39,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver{
       Flexible(child:Text(tab==0?'pupilex':switch(tab){1=>'Dictionary',2=>'Activities',_=>'Your progress'},maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700,letterSpacing:-.5)))
     ]),actions:[IconButton(tooltip:'Search',icon:const Icon(Icons.search),onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen()))),
       IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined),onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())))]),
-    body:SafeArea(child:wide?Row(children:[
-      NavigationRail(selectedIndex:tab,onDestinationSelected:_select,labelType:NavigationRailLabelType.all,
-        destinations:[for(var i=0;i<_labels.length;i++)NavigationRailDestination(icon:Icon(_icons[i]),selectedIcon:Icon(_selected[i]),label:Text(_labels[i]))]),
-      const VerticalDivider(width:1),Expanded(child:content)
-    ]):content),
-    bottomNavigationBar:wide?null:DecoratedBox(decoration:BoxDecoration(border:Border(top:BorderSide(color:Theme.of(context).colorScheme.outlineVariant))),
-      child:NavigationBar(selectedIndex:tab,onDestinationSelected:_select,labelBehavior:NavigationDestinationLabelBehavior.alwaysShow,
-        destinations:[for(var i=0;i<_labels.length;i++)NavigationDestination(icon:Icon(_icons[i]),selectedIcon:Icon(_selected[i]),label:_labels[i])])));
+    body:SafeArea(bottom:false,child:content),
+    bottomNavigationBar:SafeArea(top:false,minimum:const EdgeInsets.fromLTRB(14,6,14,10),
+      child:Center(heightFactor:1,child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:560),
+        child:DecoratedBox(decoration:BoxDecoration(
+          color:Theme.of(context).colorScheme.surface,borderRadius:BorderRadius.circular(26),
+          boxShadow:[BoxShadow(color:Theme.of(context).colorScheme.shadow.withValues(alpha:.09),blurRadius:18,offset:const Offset(0,4))]),
+          child:Material(color:Theme.of(context).colorScheme.surface,clipBehavior:Clip.antiAlias,
+            shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(26),side:BorderSide(color:Theme.of(context).colorScheme.outlineVariant)),
+            child:NavigationBar(key:const ValueKey('ocean-bottom-navigation'),selectedIndex:tab,onDestinationSelected:_select,
+              animationDuration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:220),
+              labelBehavior:NavigationDestinationLabelBehavior.alwaysShow,
+              destinations:[for(var i=0;i<_labels.length;i++)NavigationDestination(icon:Icon(_icons[i]),selectedIcon:Icon(_selected[i]),label:_labels[i])])))))));
   }
 }

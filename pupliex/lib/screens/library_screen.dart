@@ -5,7 +5,7 @@ import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
-import '../widgets/picture_crop.dart';
+import '../widgets/cover_art.dart';
 import '../illustrations/vector_art.dart';
 import 'topic_screen.dart';
 
@@ -69,11 +69,9 @@ class UnitTile extends StatelessWidget{
   @override Widget build(BuildContext context){
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>();
     final topics=repo.topicsOf(unit),count=topics.fold<int>(0,(n,t)=>n+t.words.length);
-    final artTopics=topics.where((t)=>t.words.any(hasVectorArt));
-    final preview=artTopics.isEmpty?null:artTopics.first;
     return PxCard(onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>UnitScreen(unit:unit))),
       child:Row(children:[
-        SizedBox(width:86,height:86,child:preview==null?DecoratedBox(decoration:BoxDecoration(color:Theme.of(context).colorScheme.primaryContainer,borderRadius:BorderRadius.circular(14)),child:Icon(Icons.auto_stories_outlined,color:Theme.of(context).colorScheme.onPrimaryContainer,size:32)):ScenePreview(topic:preview,tint:const Color(0xfff4f1e9))),
+        SizedBox(width:108,height:82,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:CategoryCover(category:unit.id))),
         const SizedBox(width:14),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(unit.title,style:Theme.of(context).textTheme.titleLarge),
@@ -97,12 +95,37 @@ class TopicTile extends StatelessWidget{
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),stats=p.topicStats(topic);
     return PxCard(padding:const EdgeInsets.all(10),onTap:()=>openTopic(context,topic),child:Row(children:[
-      SizedBox(width:100,height:108,child:ScenePreview(topic:topic)),const SizedBox(width:12),
+      SizedBox(width:108,height:88,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:TopicCover(topic:topic))),const SizedBox(width:12),
       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(topic.title,style:Theme.of(context).textTheme.titleLarge),const SizedBox(height:5),
         Text(topic.words.isEmpty?'Reference topic':'${stats.total} words • ${vectorWords(topic).length} illustrated',style:TextStyle(color:context.subtle)),
+        if(!topic.words.any(hasVectorArt))Text('Category preview',style:Theme.of(context).textTheme.labelSmall?.copyWith(color:context.subtle)),
         if(topic.words.isNotEmpty)...[const SizedBox(height:8),LinearProgressIndicator(value:p.topicFraction(topic),minHeight:5,borderRadius:BorderRadius.circular(8))]
       ])),const Icon(Icons.chevron_right_rounded)
     ]));
+  }
+}
+
+/// Illustrated category tile shared by the home dictionary browser.
+class IllustratedUnitCard extends StatelessWidget{
+  final Unit unit;
+  const IllustratedUnitCard({super.key,required this.unit});
+  @override Widget build(BuildContext context){
+    final repo=context.read<Repository>(),p=context.watch<ProgressStore>();
+    final scheme=Theme.of(context).colorScheme;
+    return PxCard(padding:const EdgeInsets.all(9),
+      onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>UnitScreen(unit:unit))),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        AspectRatio(aspectRatio:1.65,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:CategoryCover(category:unit.id))),
+        const SizedBox(height:10),
+        Text(unit.title,style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.w700)),
+        const SizedBox(height:3),
+        Row(children:[
+          Expanded(child:Text('${unit.topicIds.length} topics',style:Theme.of(context).textTheme.bodySmall?.copyWith(color:context.subtle))),
+          Icon(Icons.arrow_outward_rounded,size:16,color:scheme.primary),
+        ]),
+        const SizedBox(height:9),LinearProgressIndicator(value:p.unitFraction(repo,unit),minHeight:4,borderRadius:BorderRadius.circular(6)),
+        const SizedBox(height:3),
+      ]));
   }
 }
