@@ -51,7 +51,7 @@ class ProgressStore extends ChangeNotifier {
   final SharedPreferences _prefs;
   final Map<String,WordProgress> _wp={};
   Future<void> _pending=Future.value();
-  bool onboarded=false,haptics=true,autoSpeak=true;
+  bool onboarded=false,haptics=true,autoSpeak=true,soundEffects=true;
   String name='',avatar='🦊';
   int dailyGoal=50;
   double ttsRate=.45,ttsPitch=1;
@@ -80,7 +80,7 @@ class ProgressStore extends ChangeNotifier {
     ttsRate=((p['rate']??.45) as num).toDouble().clamp(.1,1.0).toDouble();
     ttsPitch=((p['pitch']??1.0) as num).toDouble().clamp(.5,2.0).toDouble();
     themeMode=ThemeMode.values[((p['theme']??0) as int).clamp(0,2).toInt()];
-    haptics=(p['haptics']??true) as bool;autoSpeak=(p['auto']??true) as bool;
+    haptics=(p['haptics']??true) as bool;autoSpeak=(p['auto']??true) as bool;soundEffects=(p['sounds']??true) as bool;
     xp=max(0,(s['xp']??0) as int);bestStreak=(s['best']??0) as int;
     lastActive=s['last'] as String?;sessions=(s['sessions']??0) as int;perfectSessions=(s['perfect']??0) as int;
     speakPass=(s['speak']??0) as int;lastTopicId=s['lastTopic'] as String?;
@@ -95,7 +95,7 @@ class ProgressStore extends ChangeNotifier {
   }
   Map<String,dynamic> _toJson()=>{'schemaVersion':1,'profile':{
     'onboarded':onboarded,'name':name,'avatar':avatar,'goal':dailyGoal,'rate':ttsRate,'pitch':ttsPitch,
-    'theme':themeMode.index,'haptics':haptics,'auto':autoSpeak},
+    'theme':themeMode.index,'haptics':haptics,'auto':autoSpeak,'sounds':soundEffects},
     'stats':{'xp':xp,'streak':streak,'best':bestStreak,'last':lastActive,'sessions':sessions,'perfect':perfectSessions,
     'speak':speakPass,'goalDays':goalDays.toList(),'modeCorrect':modeCorrect,'memoryWins':memoryWins,'lightningWins':lightningWins,'lastTopic':lastTopicId,'byDay':xpByDay,'badges':badges.toList(),'opened':topicsOpened.toList()},
     'words':_wp.map((k,v)=>MapEntry(k,v.toJson()))};
@@ -111,10 +111,10 @@ class ProgressStore extends ChangeNotifier {
   void completeOnboarding({required String name,required String avatar,required int goal}){
     this.name=name.trim();this.avatar=avatar;dailyGoal=goal.clamp(1,1000).toInt();onboarded=true;_changed();
   }
-  void updateSettings({String? name,String? avatar,int? goal,double? rate,double? pitch,ThemeMode? theme,bool? haptics,bool? autoSpeak}){
+  void updateSettings({String? name,String? avatar,int? goal,double? rate,double? pitch,ThemeMode? theme,bool? haptics,bool? autoSpeak,bool? soundEffects}){
     if(name!=null)this.name=name.trim();if(avatar!=null)this.avatar=avatar;if(goal!=null){dailyGoal=goal.clamp(1,1000).toInt();if(todayXp>=dailyGoal){final today=dayKey(_clock());goalDays.add(today);lastActive=today;}_refreshStreak();}
     if(rate!=null)ttsRate=rate.clamp(.1,1.0).toDouble();if(pitch!=null)ttsPitch=pitch.clamp(.5,2.0).toDouble();
-    if(theme!=null)themeMode=theme;if(haptics!=null)this.haptics=haptics;if(autoSpeak!=null)this.autoSpeak=autoSpeak;_changed();
+    if(theme!=null)themeMode=theme;if(haptics!=null)this.haptics=haptics;if(autoSpeak!=null)this.autoSpeak=autoSpeak;if(soundEffects!=null)this.soundEffects=soundEffects;_changed();
   }
   Future<void> resetAll()async{_wp.clear();xp=0;bestStreak=0;lastActive=null;xpByDay.clear();badges.clear();
     topicsOpened.clear();goalDays.clear();modeCorrect.clear();memoryWins=0;lightningWins=0;sessions=0;perfectSessions=0;speakPass=0;lastTopicId=null;_changed();await flush();}

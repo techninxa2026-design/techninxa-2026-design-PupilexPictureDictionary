@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../core/ui_feedback.dart';
 
 bool reduceMotion(BuildContext context)=>MediaQuery.disableAnimationsOf(context);
 
@@ -21,7 +22,7 @@ class _BouncyTapState extends State<BouncyTap>{
   @override Widget build(BuildContext context){
     return Semantics(button:true,enabled:widget.onTap!=null,label:widget.semanticLabel,
       child:Material(type:MaterialType.transparency,child:InkWell(
-        borderRadius:BorderRadius.circular(16),onTap:widget.onTap,enableFeedback:true,onHighlightChanged:_press,
+        borderRadius:BorderRadius.circular(16),onTap:UiFeedback.action(context,widget.onTap),enableFeedback:false,onHighlightChanged:_press,
         child:ConstrainedBox(constraints:const BoxConstraints(minWidth:48,minHeight:48),
           child:AnimatedScale(scale:pressed&&!reduceMotion(context)?widget.scale:1,
             duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:120),
@@ -44,8 +45,8 @@ class PxButton extends StatelessWidget{
     ]);
     final min=Size(48,math.max(48.0,height));
     return SizedBox(width:double.infinity,child:outlined
-      ?OutlinedButton(onPressed:onTap,style:OutlinedButton.styleFrom(minimumSize:min),child:child)
-      :FilledButton(onPressed:onTap,style:FilledButton.styleFrom(backgroundColor:color==PX.primary?Theme.of(context).colorScheme.primary:color,
+      ?OutlinedButton(onPressed:UiFeedback.action(context,onTap),style:OutlinedButton.styleFrom(minimumSize:min,enableFeedback:false),child:child)
+      :FilledButton(onPressed:UiFeedback.action(context,onTap),style:FilledButton.styleFrom(enableFeedback:false,backgroundColor:color==PX.primary?Theme.of(context).colorScheme.primary:color,
         foregroundColor:color==PX.primary?Theme.of(context).colorScheme.onPrimary:(color.computeLuminance()>.35?PX.ink:Colors.white),
         minimumSize:min),child:child));
   }

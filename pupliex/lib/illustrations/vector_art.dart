@@ -1,7 +1,7 @@
-import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/models.dart';
+import '../core/ui_feedback.dart';
 
 part 'concept_art.dart';
 part 'housing_art.dart';
@@ -257,6 +257,7 @@ void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0,bool inS
 // Tight scene-space framing for tall and wall-mounted objects, not stretched raster crops.
 Rect _sceneFrame(String id)=>switch(id){
   't028_09'=>const Rect.fromLTWH(30,6,80,111),
+  't028_01'=>const Rect.fromLTWH(18,10,104,103),
   't001_01'=>const Rect.fromLTWH(8,18,124,82),
   't001_02'=>const Rect.fromLTWH(13,11,114,109),
   't001_110'=>const Rect.fromLTWH(22,11,96,96),
@@ -320,7 +321,7 @@ class VectorRoom extends StatelessWidget{
             if(words[n.id]!=null)
               Positioned(left:n.rect.left*sx,top:n.rect.top*sy,width:n.rect.width*sx,height:n.rect.height*sy,
                 child:Semantics(button:onSelect!=null,selected:selectedId==n.id,label:revealLabels?words[n.id]!.display:'Scene object '+(nodes.indexOf(n)+1).toString(),
-                  child:GestureDetector(key:ValueKey('scene:'+n.id),behavior:HitTestBehavior.opaque,onTap:onSelect==null?null:(){unawaited(Feedback.forTap(context).catchError((Object _){}));onSelect!(words[n.id]!);},
+                  child:GestureDetector(key:ValueKey('scene:'+n.id),behavior:HitTestBehavior.opaque,onTap:onSelect==null?null:(){UiFeedback.tap(context);onSelect!(words[n.id]!);},
                     child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:180),
                       decoration:BoxDecoration(color:Colors.transparent,
                         borderRadius:BorderRadius.circular(14),boxShadow:selectedId==n.id?[const BoxShadow(color:Color(0x55f1c56d),blurRadius:12,spreadRadius:1)]:null),

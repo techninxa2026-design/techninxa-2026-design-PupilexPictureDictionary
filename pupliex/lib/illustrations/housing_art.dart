@@ -244,7 +244,7 @@ void paintHousing(_D d,Word w,double motion){
 /// overlay on a raster image. Small objects are also accessible from the list.
 const kitchenNodes=<VectorNode>[
   VectorNode('t028_01',Rect.fromLTWH(26,22,270,151)),
-  VectorNode('t028_013',Rect.fromLTWH(317,95,180,88)),
+  VectorNode('t028_013',Rect.fromLTWH(317,95,180,80)),
   VectorNode('t028_09',Rect.fromLTWH(601,25,174,401)),
   VectorNode('t028_06',Rect.fromLTWH(27,187,190,111)),
   VectorNode('t028_018',Rect.fromLTWH(258,306,181,153)),
@@ -279,8 +279,9 @@ class _HousingBackground extends CustomPainter{
       d.box(18,445,580,12,const Color(0xff58665c),2);
       d.poly([14,289,576,289,597,304,35,304],const Color(0xffcfc6b4),const Color(0xff8a8376));
       d.box(35,302,562,9,const Color(0xffa79d89),2);
-      d.box(311,182,277,10,const Color(0xffa48662),2);
-      d.line(310,193,310,211,const Color(0xff76644e),3);d.line(575,193,575,211,const Color(0xff76644e),3);
+      d.box(311,175,277,10,const Color(0xffa48662),2);
+      d.box(456,92,135,8,const Color(0xffa48662),2);
+      d.line(310,185,310,211,const Color(0xff76644e),3);d.line(575,185,575,211,const Color(0xff76644e),3);
       for(var i=0;i<7;i++){d.line(0,308+i*31,800,308+i*31,const Color(0xffafa99f),1);}
     }else{
       d.box(0,294,800,12,wood,0);
