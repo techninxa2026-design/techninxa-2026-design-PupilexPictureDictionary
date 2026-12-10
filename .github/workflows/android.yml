@@ -24,6 +24,7 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.2'
           channel: stable
           cache: true
       - name: Verify resource privacy and XML syntax
@@ -38,8 +39,12 @@ jobs:
       - run: flutter --version
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
-      - run: flutter test
-      - run: flutter build apk --debug
+      - name: Run flutter test
+        run: flutter test --reporter expanded --timeout 60s
+        timeout-minutes: 6
+      - name: Run flutter build apk --debug
+        if: success() || failure()
+        run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:

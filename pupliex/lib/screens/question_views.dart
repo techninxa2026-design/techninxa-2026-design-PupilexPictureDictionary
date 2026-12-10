@@ -93,7 +93,7 @@ class _QuestionViewState extends State<QuestionView>{
     final sp=context.read<Speaker>();await sp.say(q.word.speech);
     if(!mounted||terminal)return;
     setState((){audioFailed=!sp.available;if(sp.available)audioPlayed=true;});
-    if(!sp.available)showSnack(context,'English voice unavailable. Retry or skip this question.');
+    // Inline voice error leaves the skip control unobstructed.
   }
   void _image(String id,bool ok){
     if(!mounted||images[id]==ok)return;setState(()=>images[id]=ok);

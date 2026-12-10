@@ -50,9 +50,10 @@ void main(){
     await tester.pumpWidget(Pupilex(repo:makeRepo(),progress:store,speaker:Speaker(store)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('App settings'));await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField),'Explorer');
+    await tester.enterText(find.byType(TextField),'Explorer');await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Save settings'),200,scrollable:find.descendant(of:find.byType(SettingsScreen),matching:find.byType(Scrollable)).first);await tester.tap(find.text('Save settings'));await tester.pumpAndSettle();
     expect(store.name,'Explorer');
+    await tester.pump(const Duration(seconds:5));await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Reset learning progress'),150,scrollable:find.descendant(of:find.byType(SettingsScreen),matching:find.byType(Scrollable)).first);await tester.tap(find.text('Reset learning progress'));await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));await tester.pumpAndSettle();expect(store.xp,60);
     await tester.tap(find.text('Reset learning progress'));await tester.pumpAndSettle();

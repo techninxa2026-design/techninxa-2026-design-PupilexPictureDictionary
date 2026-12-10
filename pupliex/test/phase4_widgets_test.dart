@@ -30,7 +30,7 @@ void main(){
   setUp(()async{
     SharedPreferences.setMockInitialValues({});
     store=await ProgressStore.load();
-    store.updateSettings(autoSpeak:false);
+    store.updateSettings(autoSpeak:false);await store.flush();
     repo=makeRepo();builder=SessionBuilder(repo,store,rnd:Random(4));speaker=FakeSpeaker(store);
   });
   tearDown(()async{await store.flush();store.dispose();});
@@ -79,7 +79,7 @@ void main(){
     await tester.pumpWidget(host(q,answers.add,(){}));await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Play pronunciation'));await tester.pumpAndSettle();
     await tapText(tester,'Check answer');expect(answers,isEmpty);
-    await tester.enterText(find.byType(TextField),' APPLE ');
+    await tester.enterText(find.byType(TextField),' APPLE ');await tester.pumpAndSettle();
     await tapText(tester,'Check answer');expect(answers,[true]);
   });
   testWidgets('Letter tiles use individual indexes for duplicate letters',(tester)async{

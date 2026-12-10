@@ -9,7 +9,7 @@ import 'package:pupliex/core/repository.dart';
 Map<String,dynamic> fixture()=>{'units':[{'id':'u','title':'Demo','emoji':'📚','color':'6755D8','topics':['t']}],
   'topics':[{'id':'t','unit':'u','title':'Demo topic','emoji':'📚',
     'pages':[{'image':'p001.webp','w':100,'h':100,'book':1}],
-    'words':[
+    'words':<Map<String,dynamic>>[
       {'id':'a','label':'1','text':'apple','kind':'word','page':0,'hx':.2,'hy':.3},
       {'id':'b','label':'2','text':' Apple ','kind':'word','page':0},
       {'id':'c','label':'3','text':'banana','kind':'word','page':0},

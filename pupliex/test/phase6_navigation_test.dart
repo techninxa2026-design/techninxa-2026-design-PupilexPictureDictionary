@@ -24,7 +24,7 @@ void main(){
     store.completeOnboarding(name:'Student',avatar:'🦊',goal:50);
     await store.flush();repo=makeRepo();
   });
-  tearDown(()async{await store.flush();store.dispose();});
+  tearDown(()async{await store.flush().timeout(const Duration(seconds:10));store.dispose();});
   test('Word of the day is stable on the local calendar date',(){
     final a=wordOfDay(repo,DateTime(2026,12,10,0));
     final b=wordOfDay(repo,DateTime(2026,12,10,23,59));
@@ -51,31 +51,34 @@ void main(){
   });
   Future<void> mount(WidgetTester t)async{
     await t.pumpWidget(Pupilex(repo:repo,progress:store,speaker:TestVoice(store)));
-    await t.pumpAndSettle();
+    await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
   }
   Future<void> unmount(WidgetTester t)async{await t.pumpWidget(const SizedBox());await t.pump();}
   testWidgets('Four tabs and visual approval notice', (t)async{
     await mount(t);
     expect(find.byType(NavigationDestination),findsNWidgets(4));
-    await t.tap(find.text('Practice'));await t.pumpAndSettle();
+    await t.tap(find.text('Practice'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Practice studio'),findsOneWidget);
     expect(find.textContaining('Visual games require reviewed artwork'),findsOneWidget);
-    await t.tap(find.text('Progress'));await t.pumpAndSettle();
+    await t.tap(find.text('Progress'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Your learning journey'),findsOneWidget);
     await unmount(t);
   });
   testWidgets('Search finds vocabulary and opens the word card; save and self-rate', (t)async{
     await mount(t);
-    await t.tap(find.text('Library'));await t.pumpAndSettle();
-    await t.enterText(find.byType(TextField),'kitten');await t.pumpAndSettle();
+    await t.tap(find.text('Library'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    await t.enterText(find.byType(TextField),'kitten');await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     final row=find.text('Kitten');expect(row,findsOneWidget);
-    await t.tap(row);await t.pumpAndSettle();
+    await t.tap(row);await t.pump();
+    // Asset-free CI must allow asynchronous missing-image resolution without waiting for a spinner to settle.
+    await t.runAsync(() async {await Future<void>.delayed(const Duration(milliseconds:300));});
+    await t.pump(const Duration(milliseconds:500));
     expect(find.byType(TopicScreen),findsOneWidget);
     expect(store.lastTopicId,'t');
     expect(find.text('Kitten'),findsOneWidget);
-    await t.ensureVisible(find.text('Save'));await t.tap(find.text('Save'));await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('Save'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.tap(find.text('Save'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(store.isStarred('w10'),isTrue);
-    await t.ensureVisible(find.text('I know it'));await t.tap(find.text('I know it'));await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('I know it'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.tap(find.text('I know it'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(store.boxOf('w10'),1);expect(store.xp,0);
     await unmount(t);
   });
@@ -84,7 +87,7 @@ void main(){
     addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
     store.updateSettings(theme:ThemeMode.dark);
     await mount(t);expect(t.takeException(),isNull);
-    await t.tap(find.text('Library'));await t.pumpAndSettle();expect(t.takeException(),isNull);
+    await t.tap(find.text('Library'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));expect(t.takeException(),isNull);
     await unmount(t);
   });
 }
