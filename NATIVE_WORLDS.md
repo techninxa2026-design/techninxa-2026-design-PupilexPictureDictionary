@@ -16,6 +16,12 @@ Added 67 new mapped entries: Weather 20/21, Prepositions 9/10, Numbers and Measu
 
 Weather includes independently drawn precipitation, temperature, fog, wind and storm scenes. Spatial diagrams use colored three-dimensional boxes and highlight the referenced object. Number study cards let the learner tap each counter once, complete the count and reset. Weather and spatial study cards include a motion scrubber. Measurements show ruler ticks, dimensional arrows and percentage grids. Count arrays and a conservative weather subset are eligible for picture questions; ambiguous spatial and measurement diagrams remain study-only. These are original authored drawings, not reused scans. Human visual review and exact-head CI are still required.
 
+## Third delivery — Kitchen and Living Room
+
+Added 51 native drawings (A Kitchen 26/26 and A Living Room 25/25 extracted entries). The cumulative registry covers 196/2,786 entries across eight topics. Both reference pages were inspected; the new layouts are independently authored. Kitchen: ten selectable room objects, including cabinet, microwave, refrigerator, sink, stove, blender, dishwasher, drawer, cutting board and kettle. Living room: nine selectable objects, including bookcase, fireplace, TV, window, floor lamp, sofa, coffee table, armchair and plant. All 51 objects have native study cards; selected appliances and household objects have independent state and motion controls (water, doors, toast, steam, lights, fireplace, screens and moving beaters). No reward is issued for manipulating study controls. Scene hunt now selects the correct room using vocabulary topic ID and original geometry; ambiguous art remains outside the initial visual quiz registry. Original scene drawings and controls still need visual review on real hardware.
+
+Previous 145-entry revision 013fe539 passed analysis, automated tests and debug APK build (run 48594816099). This batch requires its own CI and local full-pack validation. No source image files were added.
+
 ## Architecture
 
 - lib/illustrations/vector_art.dart: authored paths, shapes, colors, layered objects, scene nodes, hit targets and animation.

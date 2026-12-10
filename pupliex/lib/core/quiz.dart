@@ -80,7 +80,7 @@ class SessionBuilder {
       case QType.trueFalse:
         if(!visual(w))return null;
         if(rnd.nextBool())return Question(type,w,shown:w);
-        final d=_choices(w,pictures:true);
+        final d=_choices(w,pictures:nativeArt);
         return d.isEmpty?Question(type,w,shown:w):Question(type,w,shown:d.first);
     }
   }
