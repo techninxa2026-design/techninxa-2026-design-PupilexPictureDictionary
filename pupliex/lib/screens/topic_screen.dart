@@ -22,7 +22,7 @@ class PictureApprovals{
   final Set<String> ids;
   final bool invalid;
   const PictureApprovals.empty():ids=const {},invalid=false;
-  PictureApprovals._(Set<String> ids,{this.invalid=false}):ids=Set.unmodifiable(ids);
+  PictureApprovals._(Set<String> ids):ids=Set.unmodifiable(ids),invalid=false;
   factory PictureApprovals.fromJson(Object? value,Repository repo){
     if(value is! Map<String,dynamic>||value['version']!=1||value['approvedWordIds'] is! List){
       throw const FormatException('Invalid picture approval manifest');
