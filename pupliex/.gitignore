@@ -57,3 +57,9 @@ app.*.map.json
 
 # Local editorial approval manifest
 /assets/data/approved_pictures.json
+
+# Local signing credentials and generated icon source exports
+/android/key.properties
+/branding/generated/
+*.p12
+*.pfx
