@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:pupliex/core/audio.dart';
+import 'package:pupliex/core/progress_store.dart';
+import 'package:pupliex/core/repository.dart';
+import 'package:pupliex/main.dart';
+import 'package:pupliex/screens/home_screen.dart';
+import 'package:pupliex/screens/topic_screen.dart';
+import 'phase3_engine_test.dart' show makeRepo;
+
+class TestVoice extends Speaker{
+  TestVoice(super.store);
+  @override Future<void> say(String text,{bool slow=false})async{available=true;}
+  @override Future<void> stop()async{}
+}
+void main(){
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late ProgressStore store;
+  late Repository repo;
+  Future<void> setup()async{
+    SharedPreferences.setMockInitialValues({});
+    store=await ProgressStore.load();
+    store.completeOnboarding(name:'Student',avatar:'🦊',goal:50);
+    await store.flush();repo=makeRepo();
+  }
+  Future<void> cleanup()async{await store.flush();store.dispose();}
+  test('Word of the day is stable on the local calendar date',()async{
+    await setup();addTearDown(cleanup);
+    final a=wordOfDay(repo,DateTime(2026,12,10,0));
+    final b=wordOfDay(repo,DateTime(2026,12,10,23,59));
+    final c=wordOfDay(repo,DateTime(2026,12,11));
+    expect(a!.id,b!.id);expect(c!.id,isNot(a.id));
+  });
+  test('Picture approval is explicit and rejects unknown or unlocated IDs',()async{
+    await setup();addTearDown(cleanup);
+    expect(const PictureApprovals.empty().ids,isEmpty);
+    final a=PictureApprovals.fromJson({'version':1,'approvedWordIds':['w0','w0']},repo);
+    expect(a.ids,{'w0'});
+    expect(()=>PictureApprovals.fromJson({'version':1,'approvedWordIds':['unknown']},repo),throwsFormatException);
+    expect(()=>PictureApprovals.fromJson({'version':1,'approvedWordIds':['w4']},repo),throwsFormatException);
+  });
+  test('Scene focus transform scales and clamps both edges',(){
+    const size=Size(300,400),rect=Rect.fromLTWH(20,10,260,380);
+    final center=sceneFocusTransform(size,rect,.5,.5);
+    expect(center.entry(0,0),2.5);expect(center.entry(1,1),2.5);
+    expect(center.entry(0,3),-225);expect(center.entry(1,3),-300);
+    for(final x in [0.0,1.0]){for(final y in [0.0,1.0]){
+      final m=sceneFocusTransform(size,rect,x,y);
+      expect(m.entry(0,3),inInclusiveRange(-450,0));
+      expect(m.entry(1,3),inInclusiveRange(-600,0));
+    }}
+  });
+  Future<void> mount(WidgetTester t)async{
+    await t.pumpWidget(Pupilex(repo:repo,progress:store,speaker:TestVoice(store)));
+    await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+  }
+  Future<void> unmount(WidgetTester t)async{await t.pumpWidget(const SizedBox());await t.pump();await cleanup();}
+  testWidgets('Four tabs and visual approval notice', (t)async{
+    await setup();
+    await mount(t);
+    expect(find.byType(NavigationDestination),findsNWidgets(4));
+    await t.tap(find.text('Practice'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    expect(find.text('Practice studio'),findsOneWidget);
+    expect(find.textContaining('Visual games require reviewed artwork'),findsOneWidget);
+    await t.tap(find.text('Progress'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    expect(find.text('Your learning journey'),findsOneWidget);
+    await unmount(t);
+  });
+  testWidgets('Search finds vocabulary and opens the word card; save and self-rate', (t)async{
+    await setup();
+    await mount(t);
+    await t.tap(find.text('Library'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    await t.enterText(find.byType(TextField),'kitten');await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    final row=find.text('Kitten');expect(row,findsOneWidget);
+    await t.tap(row);await t.pump();
+    // Asset-free CI must allow asynchronous missing-image resolution without waiting for a spinner to settle.
+    await t.runAsync(() async {await Future<void>.delayed(const Duration(milliseconds:300));});
+    await t.pump(const Duration(milliseconds:500));
+    expect(find.byType(TopicScreen),findsOneWidget);
+    expect(store.lastTopicId,'t');
+    await t.scrollUntilVisible(find.text('Kitten'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);
+    expect(find.text('Kitten'),findsOneWidget);
+    await t.scrollUntilVisible(find.text('Save'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.ensureVisible(find.text('Save'));await t.pump();await t.tap(find.text('Save'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    expect(store.isStarred('w10'),isTrue);
+    await t.scrollUntilVisible(find.text('I know it'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.ensureVisible(find.text('I know it'));await t.pump();await t.tap(find.text('I know it'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    expect(store.boxOf('w10'),1);expect(store.xp,0);
+    await unmount(t);
+  });
+  testWidgets('Small-screen dark home and library navigation', (t)async{
+    await setup();
+    t.view.physicalSize=const Size(360,640);t.view.devicePixelRatio=1;
+    addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
+    store.updateSettings(theme:ThemeMode.dark);
+    await mount(t);expect(t.takeException(),isNull);
+    await t.tap(find.text('Library'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));expect(t.takeException(),isNull);
+    await unmount(t);
+  });
+}

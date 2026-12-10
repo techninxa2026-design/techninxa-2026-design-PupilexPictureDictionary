@@ -1,0 +1,192 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../core/audio.dart';
+import '../core/quiz.dart';
+import '../core/theme.dart';
+import '../widgets/common.dart';
+import 'question_views.dart';
+import 'result_screen.dart';
+
+/// Creates a new immutable question list for every replay. Use the same
+/// approved-picture and audio policy as the engine that generated the questions.
+typedef QuestionFactory=List<Question> Function();
+
+class SessionScreen extends StatefulWidget{
+  final SessionBuilder builder;
+  final QuestionFactory questions;
+  final String title;
+  final bool timed;
+  final Duration timeLimit;
+  final DateTime Function()? clock;
+  const SessionScreen({super.key,required this.builder,required this.questions,
+    this.title='Practice',this.timed=false,this.timeLimit=const Duration(seconds:60),this.clock});
+  @override State<SessionScreen> createState()=>_SessionScreenState();
+}
+class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserver{
+  late SessionRun run;
+  late DateTime started;
+  late Speaker speaker;
+  final scroll=ScrollController();
+  Timer? timer;
+  SessionSummary? summary;
+  bool? feedback;
+  int lastGain=0,round=0,seconds=0;
+  bool finishing=false,leaving=false,exitDialog=false;
+  DateTime get now=>widget.clock?.call()??DateTime.now();
+  bool get expired=>widget.timed&&!now.isBefore(started.add(widget.timeLimit));
+  bool get accepting=>!finishing&&!leaving&&summary==null&&!run.done&&!run.answered;
+  @override void initState(){
+    super.initState();WidgetsBinding.instance.addObserver(this);
+    speaker=context.read<Speaker>();
+    _reset();
+  }
+  void _reset(){
+    timer?.cancel();run=SessionRun(widget.builder.store,widget.builder.repo,widget.questions());
+    started=now;seconds=widget.timeLimit.inSeconds.clamp(0,86400).toInt();
+    summary=null;feedback=null;lastGain=0;finishing=false;round++;
+    if(widget.timed&&!run.done)timer=Timer.periodic(const Duration(milliseconds:200),(_)=>_tick());
+  }
+  void _tick(){
+    if(!widget.timed||!mounted||finishing||summary!=null||leaving)return;
+    if(expired){unawaited(_finish(timedOut:true));return;}
+    final remaining=(started.add(widget.timeLimit).difference(now).inMilliseconds/1000).ceil().clamp(0,86400).toInt();
+    if(remaining!=seconds)setState(()=>seconds=remaining);
+  }
+  @override void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state==AppLifecycleState.resumed){_tick();}
+    else if(state==AppLifecycleState.inactive||state==AppLifecycleState.paused||state==AppLifecycleState.detached){
+      unawaited(speaker.stop());unawaited(widget.builder.store.flush());
+    }
+  }
+  @override void dispose(){
+    WidgetsBinding.instance.removeObserver(this);timer?.cancel();scroll.dispose();
+    unawaited(speaker.stop());unawaited(widget.builder.store.flush());super.dispose();
+  }
+  void _answer(bool correct){
+    if(!accepting)return;
+    if(expired){unawaited(_finish(timedOut:true));return;}
+    final before=run.earnedXp;
+    if(!run.answer(correct))return;
+    setState((){feedback=correct;lastGain=run.earnedXp-before;});
+    if(widget.builder.store.autoSpeak)unawaited(speaker.say(run.current!.word.speech));
+  }
+  void _skip(){
+    if(!accepting)return;
+    if(expired){unawaited(_finish(timedOut:true));return;}
+    if(!run.skip())return;
+    unawaited(speaker.stop());_nextView();
+  }
+  void _continue(){
+    if(finishing||summary!=null||leaving)return;
+    if(expired){unawaited(_finish(timedOut:true));return;}
+    if(!run.advance())return;
+    unawaited(speaker.stop());_nextView();
+  }
+  void _nextView(){
+    setState((){feedback=null;lastGain=0;});
+    if(scroll.hasClients)scroll.jumpTo(0);
+    if(run.done)unawaited(_finish());
+  }
+  Future<void> _finish({bool timedOut=false})async{
+    if(finishing||leaving||summary!=null)return;
+    setState(()=>finishing=true);timer?.cancel();
+    final badges=run.finish(timed:widget.timed,timedSuccess:widget.timed&&!timedOut);
+    final elapsed=now.difference(started).inSeconds.clamp(0,widget.timed?widget.timeLimit.inSeconds.clamp(0,2147483647).toInt():2147483647).toInt();
+    await speaker.stop();await widget.builder.store.flush();
+    if(!mounted||leaving)return;
+    final value=SessionSummary(planned:run.initialCount,attempted:run.attempted,correct:run.correctFirst,
+      skipped:run.skippedInitial,recovered:run.retryCorrect,xp:run.earnedXp,elapsedSeconds:elapsed,
+      timedOut:timedOut,saveFailed:widget.builder.store.saveError!=null,badges:badges);
+    setState(()=>summary=value);
+    if(value.perfect&&!reduceMotion(context))speaker.celebrate();
+  }
+  void _again(){
+    if(summary==null||leaving)return;
+    setState(_reset);
+  }
+  Future<void> _leave()async{
+    if(leaving||exitDialog)return;
+    if(summary==null&&!run.done&&!finishing){
+      exitDialog=true;
+      final yes=await showDialog<bool>(context:context,builder:(dialogContext)=>AlertDialog(
+        title:const Text('Leave this practice?'),
+        content:const Text('Your recorded answers and earned XP are kept. This session will end.'),
+        actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext,false),child:const Text('Keep learning')),
+          FilledButton(onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('Leave'))]));
+      if(!mounted)return;exitDialog=false;
+      if(yes!=true)return;
+    }
+    setState(()=>leaving=true);timer?.cancel();
+    await speaker.stop();await widget.builder.store.flush();
+    if(!mounted)return;
+    // Allow PopScope to rebuild before requesting the route pop.
+    await WidgetsBinding.instance.endOfFrame;
+    if(mounted)Navigator.of(context).pop();
+  }
+  @override Widget build(BuildContext context){
+    final s=summary;
+    final content=s!=null?ResultScreen(key:ValueKey(round),summary:s,onAgain:_again,onDone:()=>unawaited(_leave())):
+      Scaffold(appBar:AppBar(automaticallyImplyLeading:false,
+        leading:IconButton(tooltip:'Close practice',onPressed:()=>unawaited(_leave()),icon:const Icon(Icons.close)),
+        title:Text(widget.title),
+        actions:[if(widget.timed)Padding(padding:const EdgeInsets.only(right:12),child:Center(child:StatPill(
+          emoji:'⏱️',text:'${seconds}s',color:seconds<=10?PX.bad:PX.sun)))]),
+        body:SafeArea(child:Column(children:[
+          Padding(padding:const EdgeInsets.fromLTRB(20,8,20,10),child:Column(children:[
+            Wrap(alignment:WrapAlignment.spaceBetween,spacing:12,runSpacing:6,children:[
+              Text(run.isRetry?'Mistake review':'${run.initialResolved} / ${run.initialCount} questions',
+                style:const TextStyle(fontWeight:FontWeight.w700)),
+              StatPill(emoji:'⚡',text:'${run.earnedXp} XP',color:PX.sun),
+              if(run.combo>=2)StatPill(emoji:'🔥',text:'${run.combo} combo',color:PX.coral)
+            ]),
+            const SizedBox(height:10),
+            TweenAnimationBuilder<double>(tween:Tween(begin:0,end:run.initialCount==0?0:run.initialResolved/run.initialCount),
+              duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:240),
+              builder:(context,v,_)=>LinearProgressIndicator(value:v,minHeight:10,borderRadius:BorderRadius.circular(10)))
+          ])),
+          Expanded(child:finishing?const Center(child:CircularProgressIndicator()):
+            run.current==null?Center(child:SingleChildScrollView(padding:const EdgeInsets.all(20),child:Column(children:[
+              const EmptyState(emoji:'📘',title:'No questions available',message:'Choose a different topic or enable the required learning resources.'),
+              PxButton(label:'Done',onTap:()=>unawaited(_leave()))
+            ]))):SingleChildScrollView(controller:scroll,padding:const EdgeInsets.fromLTRB(20,12,20,20),
+              keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,
+              child:buildQuestionView(run.current!,_answer,builder:widget.builder,onUnavailable:_skip,
+                attemptKey:(round,run.index),enabled:accepting))),
+          if(feedback!=null&&!finishing&&run.current!=null)ConstrainedBox(
+            constraints:BoxConstraints(maxHeight:MediaQuery.sizeOf(context).height*.48),
+            child:SingleChildScrollView(child:_FeedbackPanel(
+            correct:feedback!,word:run.current!.word.display,speech:run.current!.word.speech,
+            gain:lastGain,retry:run.isRetry,onContinue:_continue)))
+        ])));
+    return PopScope(canPop:leaving,onPopInvokedWithResult:(didPop,result){if(!didPop)unawaited(_leave());},child:content);
+  }
+}
+class _FeedbackPanel extends StatelessWidget{
+  final bool correct,retry;final String word,speech;final int gain;final VoidCallback onContinue;
+  const _FeedbackPanel({required this.correct,required this.word,required this.speech,
+    required this.gain,required this.retry,required this.onContinue});
+  @override Widget build(BuildContext context){
+    final color=correct?PX.good:PX.bad;
+    final scheme=Theme.of(context).colorScheme;
+    return TweenAnimationBuilder<double>(tween:Tween(begin:reduceMotion(context)?1:0,end:1),
+      duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:260),curve:Curves.easeOutCubic,
+      builder:(context,v,child)=>Transform.translate(offset:Offset(0,(1-v)*24),child:Opacity(opacity:v,child:child)),
+      child:Material(color:Color.alphaBlend(color.withValues(alpha: .16),scheme.surface),
+        shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(24))),
+        child:Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:Column(mainAxisSize:MainAxisSize.min,children:[
+          Row(children:[
+            Icon(correct?Icons.check_circle_rounded:Icons.info_rounded,color:color,size:28),
+            const SizedBox(width:10),Expanded(child:Semantics(liveRegion:true,child:Text(correct?
+              (retry?'Recovered!':'Excellent!'):'Not quite!',style:Theme.of(context).textTheme.titleLarge))),
+            if(gain>0)Text('+$gain XP',style:const TextStyle(fontWeight:FontWeight.w800))
+          ]),
+          Row(children:[
+            Expanded(child:Text(correct?word:'Correct answer: $word',style:const TextStyle(fontWeight:FontWeight.w700))),
+            SpeakerButton(text:speech,color:PX.primary)
+          ]),
+          if(!correct&&!retry)const Align(alignment:Alignment.centerLeft,child:Text('You will practice this word again at the end.')),
+          const SizedBox(height:8),PxButton(label:'Continue',color:correct?PX.good:PX.primary,onTap:onContinue)
+        ]))));
+  }
+}

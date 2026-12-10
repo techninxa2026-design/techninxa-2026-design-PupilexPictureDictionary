@@ -1,12 +1,18 @@
 name: Pupilex Android checks
 on:
   push:
-    branches: [main]
+    branches: [main, feat/pupilex-app]
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pupilex-android-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: pupliex
@@ -18,13 +24,29 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.2'
           channel: stable
           cache: true
+      - name: Verify resource privacy and XML syntax
+        run: |
+          test ! -e assets/data/pupilex.json
+          test ! -e assets/data/approved_pictures.json
+          test ! -e android/key.properties
+          test -z "$(find assets/art -name '*.webp' -print -quit)"
+          python3 -m py_compile scripts/install_resources.py scripts/generate_icons.py
+          bash -n scripts/bootstrap.sh
+          python3 -c 'from pathlib import Path; import xml.etree.ElementTree as ET; [ET.parse(p) for p in Path("android/app/src/main").rglob("*.xml")]'
+      - run: flutter --version
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
-      - run: flutter test
-      - run: flutter build apk --debug
+      - name: Run flutter test
+        run: flutter test --reporter expanded --timeout 60s
+        timeout-minutes: 6
+      - name: Run flutter build apk --debug
+        if: success() || failure()
+        run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
         with:
-          name: pupilex-debug-apk
+          name: pupilex-debug-apk-no-dictionary-assets
           path: pupliex/build/app/outputs/flutter-apk/app-debug.apk

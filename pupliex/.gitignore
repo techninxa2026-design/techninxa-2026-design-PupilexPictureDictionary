@@ -50,3 +50,16 @@ app.*.map.json
 *.pdf
 *.jks
 *.keystore
+
+# Local authorized source pack; do not distribute through the public repository.
+/assets/data/pupilex.json
+/assets/art/*.webp
+
+# Local editorial approval manifest
+/assets/data/approved_pictures.json
+
+# Local signing credentials and generated icon source exports
+/android/key.properties
+/branding/generated/
+*.p12
+*.pfx

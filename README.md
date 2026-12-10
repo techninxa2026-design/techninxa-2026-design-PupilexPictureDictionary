@@ -1,27 +1,69 @@
-# Pupilex – Picture Dictionary
+# Pupilex — Picture Dictionary
 
-Android-first Flutter vocabulary learning app by Cytech Engineering. Offline local study, adaptive review, bookmarks, search, native pronunciation, original source PDF import and zoom, and multiple generated exercises.
+An Android-first, offline-oriented English vocabulary learning app by Cytech Engineering. The Flutter project lives in `pupliex/` (existing folder and package spelling retained). Application ID: `com.cytech.pupliex`.
 
-## Run on Android
-Install Flutter stable (Dart 3.13.5 or compatible) and Android Studio/SDK. From the repository root:
-```sh
+## Features
+
+- Four tabs: Home, Library, Practice, Progress; onboarding, search, bookmarks and personalization.
+- Explore 12 units, 128 topics, 2,786 extracted vocabulary entries and 168 illustrated pages when the authorized local resource pack is installed.
+- Zoomable scenes, 2,023 extracted hotspots, normal/slow pronunciation, vocabulary list and page navigation.
+- Flashcards, picture quiz, find the picture, listening, letter tiles, typing, scene hunt, timed true/false, memory match, spoken-word text matching, smart review, daily challenge, plus mixed practice.
+- Leitner-style spaced review, first-attempt XP, mistake retries, daily goals, streaks and 13 badges.
+- Light/dark/system themes, reduced-motion support and local preferences. No mandatory account, cloud database or paid API.
+
+Visual grading is disabled until individual pictures are reviewed and approved; memory match requires six distinct reviewed pictures. Speech recognition requests on-device English recognition and compares recognized text, not phonetic pronunciation. Missing voices or images can be skipped without penalty. The extracted dataset is not a complete or editorially verified transcription.
+
+## Setup — four commands
+
+Prerequisites: Flutter 3.50.2 (CI toolchain), Android SDK, JDK 17, Python 3, an Android device/emulator, and your authorized `pupilex_project.zip` resource pack. Run from the repository root after checking out the desired branch.
+
+Windows PowerShell:
+```powershell
 cd pupliex
+python scripts/install_resources.py "C:/path/to/pupilex_project.zip"
 flutter pub get
-flutter analyze --no-fatal-infos
-flutter test
 flutter run
 ```
-The existing Android platform scaffold and application ID com.cytech.pupliex are preserved.
 
-For the PDF, copy your own authorized 181-page Oxford Picture Dictionary file to the phone, then import it from the app. The source is not distributed in this public repository. Page links use physical PDF pages (1-based), not the printed page numbers.
+Linux/macOS:
+```sh
+cd pupliex
+python3 scripts/install_resources.py /path/to/pupilex_project.zip
+flutter pub get
+flutter run
+```
 
-## Content status
-The catalog links the 168 illustrated lesson pages (PDF 11–178) and includes 2318 curated vocabulary entries across all 168 illustrated pages. Learners can add words to any lesson. The app now includes 59 preset illustration regions, a zoomable tap-to-discover scene, category matching, a 50 XP daily goal and a persistent study streak. Seed spelling and coverage are not a complete editorial transcription; picture-level crops are provided only for selected examples requiring device-level crop verification. Use a word's overflow menu → Link an object picture to select a region of the source page and add it to picture practice. No paid API, account, advertisements, or cloud database is required. Device TTS needs an installed English voice; availability and offline behavior depend on the device.
+The existing scaffold is ready; do not run flutter create over it. For setup plus analysis and tests use scripts/bootstrap.ps1 or scripts/bootstrap.sh. On Windows, use py -3 instead of python if needed. A clean public checkout intentionally shows the resource-setup screen until the pack is installed and the app rebuilt. The app does not import a PDF at runtime in this version.
 
-## Learning research
-- Mobile vocabulary learning meta-analysis: https://www.cambridge.org/core/journals/recall/article/metaanalysis-on-mobileassisted-vocabulary-learning-do-mobile-applications-help/79C8F00E48D521ED3BCFE0625B5549F3
-- Word-picture pretesting and corrective feedback: https://doi.org/10.1186/s41235-026-00708-y
-- Retrieval and spaced practice: https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/abs/review-of-laboratory-studies-of-adult-second-language-vocabulary-training/18F0A5D1FFC829CE05931B2EEE83124A
+## Screenshots
 
-## Release gate
-Run analysis, unit and widget tests, then test PDF import with the actual scan, TTS, quizzes, persistence, accessibility, and small-screen layout on physical Android hardware. No production-readiness claim until verified. Use a licensed or original art/content pack before public distribution of the source illustrations.
+Device screenshots are not yet available. Capture the Home dashboard, Library, interactive topic scene, practice and results, progress/settings in light and dark modes after testing a build with authorized resources. Do not publish screenshots containing copyrighted artwork without permission. Earlier UI concepts are not APK screenshots.
+
+## Data pipeline
+
+Original authorized source PDF → local extraction/OCR and hotspot mapping (supplied resource pack) → validated JSON and compressed WebP → Flutter asset repository → practice engine and local progress store.
+
+The supplied ZIP contains `repo/assets/data/pupilex.json` and 168 WebP illustrations. The installer validates counts, duplicate IDs and WebP signatures before copying only expected files. The application validates relationships and asset availability. The local pack test additionally decodes each illustration and verifies dimensions.
+
+To enable graded visual games, create a local `pupliex/assets/data/approved_pictures.json`:
+```json
+{"version":1,"approvedWordIds":[]}
+```
+Add exact IDs only after verifying the hotspot, crop and full scene for correctness, ambiguity and visible answer leakage. Keep this manifest local. See [Phase 6](PHASE6_EXPLORER.md). No bulk approval has been performed.
+
+## Engineering and testing
+
+```sh
+flutter analyze --no-fatal-infos
+flutter test
+flutter build apk --debug
+```
+Run inside pupliex. GitHub Actions checks analysis, tests and the debug Android build without original assets or private signing keys. The full local resource test is intentionally skipped when the pack is absent. Informational material.dart deprecation remains documented in the audit; no change to SDK or application identity was made. The older PDF-import implementation is not the active app entry point.
+
+- [Android setup, signing and APK/AAB export](PHASE8_ANDROID.md)
+- [Engineering audit](PHASE9_AUDIT.md)
+- [Final integration and release gate](PHASE10_RELEASE.md)
+
+## Credits and copyright
+
+Application code and original owl/book branding: Cytech Engineering. Source reference: *The Oxford Picture Dictionary*, Norma Shapiro and Jayme Adelson-Goldstein, Oxford University Press (1998), supplied by the user. The original illustrations and dictionary text remain subject to the publisher's rights. No license to redistribute the book is granted by this repository. Use only authorized local resources and obtain appropriate rights before public distribution, including APKs containing those assets. This app is not an official Oxford University Press product. No open-source license is asserted for the application code unless its owner supplies one. Third-party packages have their own licenses.

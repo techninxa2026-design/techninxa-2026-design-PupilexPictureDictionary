@@ -1,0 +1,251 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../core/audio.dart';
+import '../core/models.dart';
+import '../core/quiz.dart';
+import '../core/repository.dart';
+import '../core/theme.dart';
+import '../widgets/common.dart';
+import '../widgets/picture_crop.dart';
+
+typedef AnswerCallback=void Function(bool correct);
+
+/// The session owner must supply a fresh attemptKey for each retry and treat
+/// onUnavailable as an ungraded skip or replacement, not a wrong answer.
+Widget buildQuestionView(Question q,AnswerCallback onDone,{
+  required SessionBuilder builder,required VoidCallback onUnavailable,required Object attemptKey,
+  bool enabled=true,
+})=>QuestionView(key:ValueKey(attemptKey),q:q,builder:builder,onDone:onDone,onUnavailable:onUnavailable,enabled:enabled);
+
+enum OptState {idle,correct,wrong,dim}
+class OptionTile extends StatelessWidget{
+  final Widget child;final OptState state;final VoidCallback? onTap;final EdgeInsets padding;
+  final String? semanticLabel;
+  const OptionTile({super.key,required this.child,this.state=OptState.idle,this.onTap,
+    this.padding=const EdgeInsets.all(14),this.semanticLabel});
+  @override Widget build(BuildContext context){
+    final color=switch(state){OptState.correct=>PX.good,OptState.wrong=>PX.bad,_=>Theme.of(context).colorScheme.outlineVariant};
+    final fill=state==OptState.correct||state==OptState.wrong?color.withValues(alpha: .16):context.cardColor;
+    return WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
+      child:AnimatedContainer(duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:200),
+        padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(18),
+          border:Border.all(color:color,width:state==OptState.idle?1.3:2)),
+        child:Stack(alignment:Alignment.center,children:[
+          Padding(padding:EdgeInsets.only(right:state==OptState.correct||state==OptState.wrong?24:0),child:child),
+          if(state==OptState.correct||state==OptState.wrong)Positioned(right:0,child:Icon(
+            state==OptState.correct?Icons.check_circle:Icons.cancel,color:color,size:20))
+        ]))));
+  }
+}
+class SpeakerButton extends StatelessWidget{
+  final String text;final bool big;final Color color;final VoidCallback? onUnavailable;
+  const SpeakerButton({super.key,required this.text,this.big=false,this.color=PX.primary,this.onUnavailable});
+  @override Widget build(BuildContext context){
+    final sp=context.read<Speaker>();
+    return IconButton.filled(tooltip:'Play pronunciation',style:IconButton.styleFrom(
+      backgroundColor:color,foregroundColor:Colors.white,minimumSize:Size.square(big?72:48)),
+      icon:Icon(Icons.volume_up_rounded,size:big?36:24),onPressed:()async{
+        await sp.say(text);if(!context.mounted)return;
+        if(!sp.available){showSnack(context,'English voice unavailable. Check your Android voice settings.');onUnavailable?.call();}
+      });
+  }
+}
+
+/// One state machine for all seven views. Submission and unavailable events
+/// are mutually exclusive; presentation never directly changes learning state.
+class QuestionView extends StatefulWidget{
+  final Question q;final SessionBuilder builder;
+  final AnswerCallback onDone;final VoidCallback onUnavailable;final bool enabled;
+  const QuestionView({super.key,required this.q,required this.builder,required this.onDone,required this.onUnavailable,this.enabled=true});
+  @override State<QuestionView> createState()=>_QuestionViewState();
+}
+class _QuestionViewState extends State<QuestionView>{
+  final input=TextEditingController();
+  final transform=TransformationController();
+  final Map<String,bool> images={};
+  late final List<String> tiles;
+  final List<int> selectedTiles=[];
+  String? picked;bool? result;Offset? sceneTap;
+  bool terminal=false,audioFailed=false,audioPlayed=false;
+  Question get q=>widget.q;
+  SessionBuilder get builder=>widget.builder;
+  bool get active=>widget.enabled&&!terminal;
+  bool get pictured=>builder.visual(q.word);
+  bool get visualRequired=>[QType.pictureQuiz,QType.wordToPicture,QType.sceneHunt,QType.trueFalse].contains(q.type)||
+    ([QType.spell,QType.typeIt].contains(q.type)&&pictured&&!builder.audioAvailable);
+  Set<String> get requiredImages{
+    if(q.type==QType.wordToPicture)return q.options.map((w)=>w.id).toSet();
+    if(visualRequired)return {q.word.id};
+    return {};
+  }
+  bool get ready=>requiredImages.every((id)=>images[id]==true);
+  bool get broken=>requiredImages.any((id)=>images[id]==false);
+  @override void initState(){
+    super.initState();
+    tiles=q.type==QType.spell?builder.scramble(q.word.letters):[];
+    if(q.type==QType.listenPick||([QType.spell,QType.typeIt].contains(q.type)&&builder.audioAvailable&&!pictured)){
+      WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&active&&context.read<Speaker>().store.autoSpeak)unawaited(_speak());});
+    }
+  }
+  @override void dispose(){input.dispose();transform.dispose();super.dispose();}
+  Future<void> _speak()async{
+    final sp=context.read<Speaker>();await sp.say(q.word.speech);
+    if(!mounted||terminal)return;
+    setState((){audioFailed=!sp.available;if(sp.available)audioPlayed=true;});
+    // Inline voice error leaves the skip control unobstructed.
+  }
+  void _image(String id,bool ok){
+    if(!mounted||images[id]==ok)return;setState(()=>images[id]=ok);
+  }
+  void _submit(bool ok,{String? choice,Offset? point}){
+    if(!canAnswer)return;
+    setState((){terminal=true;result=ok;picked=choice;sceneTap=point;});
+    FocusManager.instance.primaryFocus?.unfocus();
+    final sp=context.read<Speaker>();if(ok){sp.good();}else{sp.bad();}
+    widget.onDone(ok);
+  }
+  void _skip(){if(!active)return;setState(()=>terminal=true);widget.onUnavailable();}
+  OptState _option(String id,bool correct){
+    if(result==null)return OptState.idle;
+    if(correct)return OptState.correct;
+    if(picked==id)return OptState.wrong;
+    return OptState.dim;
+  }
+  Widget _picture(Word w,{double aspect=1.5,double zoom=.36,bool ring=false}){
+    if(!builder.visual(w))return const Text('Illustration not approved');
+    return PictureCrop(key:ValueKey('crop:${w.id}'),topic:builder.repo.topicOfWord(w),word:w,
+      aspect:aspect,zoom:zoom,ring:ring,onReady:(ok)=>_image(w.id,ok));
+  }
+  Widget _audio({bool big=true})=>Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
+    IconButton.filled(tooltip:'Play pronunciation',style:IconButton.styleFrom(minimumSize:Size.square(big?76:48)),
+      onPressed:active?()=>unawaited(_speak()):null,icon:Icon(Icons.volume_up_rounded,size:big?38:24)),
+    if(audioFailed)const Padding(padding:EdgeInsets.only(top:8),child:Text('Voice unavailable. Tap to retry.',textAlign:TextAlign.center))
+  ]));
+  bool get _valid{
+    final choices=[QType.pictureQuiz,QType.wordToPicture,QType.listenPick].contains(q.type);
+    if(choices&&(q.options.length!=4||q.options.map((o)=>normalizedText(o.text)).toSet().length!=4||q.options.where((o)=>o.id==q.word.id).length!=1))return false;
+    if(visualRequired&&!pictured)return false;
+    if(q.type==QType.wordToPicture&&!q.options.every(builder.visual))return false;
+    if(q.type==QType.sceneHunt&&!builder.sceneEligible(q.word))return false;
+    if(q.type==QType.trueFalse&&q.shown==null)return false;
+    if([QType.spell,QType.typeIt].contains(q.type)&&!q.word.spellable)return false;
+    if(q.type==QType.listenPick&&!builder.audioAvailable)return false;
+    if([QType.spell,QType.typeIt].contains(q.type)&&!pictured&&!builder.audioAvailable)return false;
+    return true;
+  }
+  bool get spelling=>q.type==QType.spell||q.type==QType.typeIt;
+  bool get cueReady=>q.type==QType.listenPick?audioPlayed:spelling?(audioPlayed||(pictured&&images[q.word.id]==true)):true;
+  bool get canAnswer=>active&&ready&&!broken&&cueReady;
+  @override Widget build(BuildContext context){
+    if(!_valid)return Column(mainAxisSize:MainAxisSize.min,children:[
+      const EmptyState(emoji:'📘',title:'Question unavailable',message:'This item does not have the required learning resource.'),
+      PxButton(label:'Skip without penalty',outlined:true,onTap:active?_skip:null)
+    ]);
+    final body=switch(q.type){
+      QType.pictureQuiz=>_pictureQuiz(),
+      QType.wordToPicture=>_wordToPicture(),
+      QType.listenPick=>_listenPick(),
+      QType.spell=>_spell(),
+      QType.typeIt=>_typeIt(),
+      QType.sceneHunt=>_scene(),
+      QType.trueFalse=>_trueFalse(),
+    };
+    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      Text(q.type.title.toUpperCase(),style:TextStyle(color:context.subtle,fontSize:12,letterSpacing:1.2,fontWeight:FontWeight.w800)),
+      const SizedBox(height:6),Text(switch(q.type){QType.pictureQuiz=>'What can you see?',QType.wordToPicture=>'Find the matching picture',QType.listenPick=>'What did you hear?',QType.spell=>'Build the word',QType.typeIt=>'Write the word',QType.sceneHunt=>'Explore the scene',QType.trueFalse=>'Is this correct?'},style:Theme.of(context).textTheme.headlineMedium),
+      const SizedBox(height:14),body,
+      if(broken||(active&&(!ready||!cueReady)&&q.type!=QType.sceneHunt))...[
+        const SizedBox(height:12),PxButton(label:'Skip without penalty',outlined:true,onTap:active?_skip:null)
+      ],
+      if(result!=null)Padding(padding:const EdgeInsets.only(top:12),child:Semantics(liveRegion:true,
+        child:Text(result!?'Correct!':'Not quite. The answer is ${q.word.display}.',
+          style:TextStyle(fontWeight:FontWeight.w800,color:context.textColor)))),
+    ]);
+  }
+  Widget _textChoices()=>Column(children:[for(final o in q.options)
+    Padding(padding:const EdgeInsets.only(bottom:10),child:OptionTile(
+      key:ValueKey('option:${o.id}'),state:_option(o.id,o.id==q.word.id),
+      onTap:canAnswer?()=>_submit(o.id==q.word.id,choice:o.id):null,
+      child:Center(child:Text(o.display,textAlign:TextAlign.center,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w800)))))
+  ]);
+  Widget _pictureQuiz()=>Column(children:[_picture(q.word,ring:true),const SizedBox(height:16),_textChoices()]);
+  Widget _listenPick()=>Column(children:[_audio(),const SizedBox(height:16),const Text('Listen, then choose the written word.',textAlign:TextAlign.center),
+    const SizedBox(height:16),_textChoices()]);
+  Widget _wordToPicture()=>Column(children:[
+    Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
+    const SizedBox(height:12),
+    LayoutBuilder(builder:(context,c){
+      final cols=c.maxWidth>=260?2:1;
+      return GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:q.options.length,
+        gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:cols,mainAxisSpacing:12,crossAxisSpacing:12,childAspectRatio:1),
+        itemBuilder:(context,i){final o=q.options[i];return OptionTile(key:ValueKey('option:${o.id}'),
+          semanticLabel:'Picture option ${i+1}',state:_option(o.id,o.id==q.word.id),padding:const EdgeInsets.all(6),
+          onTap:canAnswer?()=>_submit(o.id==q.word.id,choice:o.id):null,child:_picture(o,aspect:1));});
+    })
+  ]);
+  Widget _spellingPrompt()=>Column(children:[
+    if(pictured)_picture(q.word,ring:true),
+    if(builder.audioAvailable)...[const SizedBox(height:12),_audio(big:!pictured)],
+    const SizedBox(height:12)
+  ]);
+  String get _assembled=>selectedTiles.map((i)=>tiles[i]).join();
+  Widget _spell()=>Column(children:[
+    _spellingPrompt(),
+    WrongShake(active:result==false,child:Wrap(alignment:WrapAlignment.center,spacing:6,runSpacing:6,children:[
+      for(var i=0;i<tiles.length;i++)SizedBox(width:48,height:54,child:OutlinedButton(
+        style:OutlinedButton.styleFrom(padding:EdgeInsets.zero),onPressed:active&&i<selectedTiles.length?()=>setState(()=>selectedTiles.removeAt(i)):null,
+        child:Text(i<selectedTiles.length?tiles[selectedTiles[i]].toUpperCase():'_',style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800))))
+    ])),
+    const SizedBox(height:16),
+    Wrap(alignment:WrapAlignment.center,spacing:8,runSpacing:8,children:[
+      for(var i=0;i<tiles.length;i++)SizedBox(width:48,height:54,child:OptionTile(
+        key:ValueKey('letter:$i'),padding:EdgeInsets.zero,
+        onTap:active&&!selectedTiles.contains(i)?()=>setState(()=>selectedTiles.add(i)):null,
+        child:Center(child:Text(selectedTiles.contains(i)?'':tiles[i].toUpperCase(),style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900)))))
+    ]),
+    const SizedBox(height:16),PxButton(label:'Check spelling',onTap:canAnswer&&selectedTiles.length==tiles.length?()=>_submit(_assembled==q.word.letters):null),
+    TextButton(onPressed:active&&selectedTiles.isNotEmpty?()=>setState(selectedTiles.clear):null,child:const Text('Clear letters'))
+  ]);
+  Widget _typeIt()=>Column(children:[
+    _spellingPrompt(),
+    WrongShake(active:result==false,child:TextField(controller:input,enabled:active,
+      autocorrect:false,enableSuggestions:false,textCapitalization:TextCapitalization.none,
+      textInputAction:TextInputAction.done,onChanged:(_)=>setState((){}),
+      onSubmitted:(_)=>_checkTyped(),decoration:const InputDecoration(labelText:'Type your answer'),
+      style:const TextStyle(fontSize:22,fontWeight:FontWeight.w700))),
+    const SizedBox(height:16),PxButton(label:'Check answer',onTap:canAnswer&&input.text.trim().isNotEmpty?_checkTyped:null)
+  ]);
+  void _checkTyped(){if(canAnswer&&input.text.trim().isNotEmpty)_submit(normalizedText(input.text)==normalizedText(q.word.text));}
+  Widget _scene(){
+    final page=builder.repo.topicOfWord(q.word).pages[q.word.page];
+    return Column(children:[
+      Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
+      const SizedBox(height:8),const Text('Pinch to zoom. Tap the matching object.',textAlign:TextAlign.center),const SizedBox(height:12),
+      ClipRRect(borderRadius:BorderRadius.circular(20),child:AspectRatio(aspectRatio:page.aspect,child:LayoutBuilder(builder:(context,c){
+        final w=c.maxWidth,h=c.maxHeight;
+        return InteractiveViewer(transformationController:transform,maxScale:4,child:GestureDetector(
+          behavior:HitTestBehavior.opaque,onTapUp:canAnswer?(d){
+            final n=Offset(d.localPosition.dx/w,d.localPosition.dy/h);
+            if(n.dx>=0&&n.dx<=1&&n.dy>=0&&n.dy<=1)_submit(builder.sceneHit(q.word,n.dx,n.dy),point:n);
+          }:null,child:Stack(fit:StackFit.expand,children:[
+            ReadyArtwork(page:page,cacheWidth:page.w,onReady:(ok)=>_image(q.word.id,ok)),
+            if(result!=null)Positioned(left:q.word.hx!*w-19,top:q.word.hy!*h-19,
+              child:const IgnorePointer(child:PulseDot(size:20,color:PX.good))),
+            if(result==false&&sceneTap!=null)Positioned(left:sceneTap!.dx*w-12,top:sceneTap!.dy*h-12,
+              child:const IgnorePointer(child:Icon(Icons.cancel,color:PX.bad,size:24)))
+          ])));
+      }))),
+      TextButton.icon(onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset zoom')),
+      if(!broken)TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty'))
+    ]);
+  }
+  Widget _trueFalse()=>Column(children:[
+    _picture(q.word,ring:true),const SizedBox(height:16),
+    Text('This is “${q.shown!.text}”',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
+    const SizedBox(height:16),
+    Row(children:[for(final v in [false,true])Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),
+      child:OptionTile(state:_option(v.toString(),v==q.statementTrue),onTap:canAnswer?()=>_submit(v==q.statementTrue,choice:v.toString()):null,
+        child:Center(child:Text(v?'True':'False',style:const TextStyle(fontWeight:FontWeight.w800))))))])
+  ]);
+}
