@@ -391,7 +391,7 @@ class VectorRoom extends StatelessWidget{
                       onTap:onSelect==null?null:(){UiFeedback.tap(context);onSelect!(words[n.id]!);},
                       child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:160),
                         decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),
-                          border:selectedId==n.id?Border.all(color:const Color(0xffe6be65),width:2):null)))))),
+                          border:selectedId==n.id?Border.all(color:const Color(0xffe6be65),width:2):null))))),
         ]);
       })));
   }
