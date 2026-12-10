@@ -21,9 +21,9 @@ def install(source, root=ROOT):
             raise ValueError("Expected exactly one assets/data/pupilex.json")
         path = candidates[0]
         prefix = path[:-len("assets/data/pupilex.json")]
-        data = archive.read(path)
-        if len(data) > 4_000_000:
+        if archive.getinfo(path).file_size > 4_000_000:
             raise ValueError("Unexpected dataset size")
+        data = archive.read(path)
         parsed = json.loads(data)
         topics = parsed["topics"]
         pages = {p["image"] for t in topics for p in t["pages"]}
