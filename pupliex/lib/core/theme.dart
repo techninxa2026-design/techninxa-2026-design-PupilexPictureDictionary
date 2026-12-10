@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 
 class PX {
   static const primary=Color(0xFF086B9B);
@@ -32,7 +33,8 @@ ThemeData buildTheme(Brightness b){
   final scheme=ColorScheme.fromSeed(seedColor:PX.primary,brightness:b).copyWith(surface:dark?PX.cardDark:Colors.white,primary:dark?const Color(0xFF8AD5FF):PX.primary,onPrimary:dark?PX.primaryDeep:Colors.white,primaryContainer:dark?const Color(0xFF214966):const Color(0xFFDCEFFC),onPrimaryContainer:dark?const Color(0xFFD6EFFF):const Color(0xFF08466B),outlineVariant:dark?const Color(0xFF3C5870):const Color(0xFFD5E3ED),onSurface:dark?const Color(0xFFEAF5FF):PX.ink,onSurfaceVariant:dark?const Color(0xFFB8CDDF):const Color(0xFF486277));
   final base=ThemeData(useMaterial3:true,colorScheme:scheme,brightness:b);
   final text=base.textTheme.apply(bodyColor:dark?const Color(0xFFEAF5FF):PX.ink,displayColor:dark?const Color(0xFFEAF5FF):PX.ink);
-  return base.copyWith(scaffoldBackgroundColor:dark?PX.bgDark:PX.bgLight,
+  return base.copyWith(pageTransitionsTheme:const PageTransitionsTheme(builders:{TargetPlatform.android:PupilexPageTransitions(),TargetPlatform.iOS:PupilexPageTransitions(),TargetPlatform.windows:PupilexPageTransitions(),TargetPlatform.linux:PupilexPageTransitions(),TargetPlatform.macOS:PupilexPageTransitions(),TargetPlatform.fuchsia:PupilexPageTransitions()}),
+    scaffoldBackgroundColor:dark?PX.bgDark:PX.bgLight,
     appBarTheme:AppBarThemeData(backgroundColor:dark?PX.bgDark:PX.bgLight,surfaceTintColor:Colors.transparent,elevation:0,centerTitle:false,titleTextStyle:TextStyle(color:dark?Colors.white:PX.ink,fontSize:21,fontWeight:FontWeight.w700)),
     dividerTheme:DividerThemeData(color:scheme.outlineVariant.withValues(alpha:.5)),
     chipTheme:base.chipTheme.copyWith(shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14)),side:BorderSide(color:scheme.outlineVariant)),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/models.dart';
 import '../illustrations/vector_art.dart';
 import 'title_cover.dart';
+import 'motion.dart';
 export 'title_cover.dart';
 
 /// Original category illustrations, NOT vocabulary cues or replacements for
@@ -23,9 +24,9 @@ class TopicCover extends StatelessWidget{
   final Topic topic;
   const TopicCover({super.key,required this.topic});
   @override Widget build(BuildContext context){
-    if(topic.words.any(hasVectorArt))return ColoredBox(color:const Color(0xffedf4f8),child:VectorTopicPreview(topic:topic));
+    if(topic.words.any(hasVectorArt))return ArtReveal(key:ValueKey(topic.id),child:ColoredBox(color:const Color(0xffedf4f8),child:VectorTopicPreview(topic:topic)));
     final motifs=topicMotifs(topic.title);
-    if(motifs!=null)return TitleCover(key:ValueKey('topic-cover:${topic.id}'),motifs:motifs,title:topic.title);
+    if(motifs!=null)return ArtReveal(key:ValueKey(topic.id),child:TitleCover(key:ValueKey('topic-cover:${topic.id}'),motifs:motifs,title:topic.title));
     return CategoryCover(category:topic.unitId);
   }
 }

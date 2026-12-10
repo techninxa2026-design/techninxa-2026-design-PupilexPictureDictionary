@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
@@ -68,7 +69,7 @@ class ProgressScreen extends StatelessWidget{
       const SectionTitle('Unit progress'),
       for(final u in repo.units)Padding(padding:const EdgeInsets.only(bottom:12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Row(children:[Expanded(child:Text(u.title)),Text('${(p.unitFraction(repo,u)*100).round()}%')]),
-        const SizedBox(height:5),LinearProgressIndicator(value:p.unitFraction(repo,u),borderRadius:BorderRadius.circular(6))
+        const SizedBox(height:5),MotionProgress(value:p.unitFraction(repo,u),borderRadius:BorderRadius.circular(6))
       ])),
       const SectionTitle('Weak vocabulary'),
       if(weak.isEmpty)const Text('Words you find difficult will appear here.')

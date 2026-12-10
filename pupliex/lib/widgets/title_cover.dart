@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'motion.dart';
 
 /// Curated title-specific pictorial navigation covers. These symbolic
 /// compositions are not word-level illustrations or graded picture cues.
@@ -174,6 +175,6 @@ class TitleCover extends StatelessWidget {
 class ActivityCover extends StatelessWidget {
   final String activity;
   const ActivityCover({super.key,required this.activity});
-  @override Widget build(BuildContext context)=>TitleCover(key:ValueKey('activity-cover:$activity'),
-    title:activity,motifs:activityCoverMotifs[activity]??(Icons.school,Icons.edit));
+  @override Widget build(BuildContext context)=>ArtReveal(key:ValueKey(activity),child:TitleCover(key:ValueKey('activity-cover:$activity'),
+    title:activity,motifs:activityCoverMotifs[activity]??(Icons.school,Icons.edit)));
 }
