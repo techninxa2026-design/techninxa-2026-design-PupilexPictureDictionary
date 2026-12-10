@@ -34,6 +34,10 @@ Added 51 code-drawn entries (27 dining, 24 children's bedroom) for 296 of 2,786 
 
 Added 85 original drawings mapped to the authorized extracted IDs (22 house, 27 yard, 12 housework actions, 24 cleaning supplies). Cumulative 381 of 2,786 entries across 16 topics. Source pages 38, 39, 46 and 47 were inspected; the native composition is independently authored. House and yard have 18 separate selectable targets; controls demonstrate garage and mailbox opening, doorbell, lights, water flow, gardening tools and cleaning actions. New drawings are study-only until visual review, not falsely approved as graded cues. Existing approved visual modes remain unchanged. The original PDF has additional words absent from the extraction (e.g. lawn mower and housework actions M–Q), so 100% of the existing JSON would not prove 100% of the original book. No dataset or page images are committed.
 
+## Seventh delivery — Vegetables and Food Preparation
+
+Added 39 original native drawings (29 vegetables, 10 complete food preparation entries); cumulative registry 420/2,786 across 18 topics. Original book pages 51 and 58 were inspected. Two incomplete source entries t044_045 and t044_0D are excluded rather than silently changed. Produce study cards demonstrate leaf separation, slicing, pod contents and husk movement; cooking study cards illustrate breaking eggs, beating, greasing, stirring, cooking, chopping, sautéing, steaming, grating and mixing. Motion is bounded with reduced-motion handling; no study interaction changes XP. All new art remains study-only pending human visual review. Existing graded modes are unaffected. No PDF scans, dataset files or new dependencies added.
+
 ## Architecture
 
 - lib/illustrations/vector_art.dart: authored paths, shapes, colors, layered objects, scene nodes, hit targets and animation.
