@@ -11,18 +11,20 @@ import 'phase3_engine_test.dart' show makeRepo;
 
 class TestVoice extends Speaker{
   TestVoice(super.store);
-  @override Future<void> say(String text,{bool slow=false})async{available=true;}
+  final spoken=<String>[];
+  @override Future<void> say(String text,{bool slow=false})async{spoken.add(text);available=true;}
   @override Future<void> stop()async{}
 }
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
   late ProgressStore store;
   late Repository repo;
+  late TestVoice voice;
   Future<void> setup()async{
     SharedPreferences.setMockInitialValues({});
     store=await ProgressStore.load();
     store.completeOnboarding(name:'Student',avatar:'🦊',goal:50);
-    await store.flush();repo=makeRepo();
+    await store.flush();repo=makeRepo();voice=TestVoice(store);
   }
   Future<void> cleanup()async{await store.flush();store.dispose();}
   test('Word of the day is stable on the local calendar date',()async{
@@ -52,7 +54,7 @@ void main(){
     }}
   });
   Future<void> mount(WidgetTester t)async{
-    await t.pumpWidget(Pupilex(repo:repo,progress:store,speaker:TestVoice(store)));
+    await t.pumpWidget(Pupilex(repo:repo,progress:store,speaker:voice));
     await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
   }
   Future<void> unmount(WidgetTester t)async{await t.pumpWidget(const SizedBox());await t.pump();await cleanup();}
@@ -79,6 +81,7 @@ void main(){
     await t.pump(const Duration(milliseconds:500));
     expect(find.byType(TopicScreen),findsOneWidget);
     expect(store.lastTopicId,'t');
+    expect(voice.spoken,['kitten']);
     await t.scrollUntilVisible(find.text('Kitten'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);
     expect(find.text('Kitten'),findsOneWidget);
     await t.scrollUntilVisible(find.text('Save'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.ensureVisible(find.text('Save'));await t.pump();await t.tap(find.text('Save'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));

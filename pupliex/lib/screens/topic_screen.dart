@@ -129,29 +129,40 @@ class _TopicScreenState extends State<TopicScreen>{
   late final Speaker speaker;
   int tab=0;
   Word? selected;
-  int motion=0;
+  int motion=0,_speechTicket=0;
   Topic get topic=>widget.topic;
   @override void initState(){
     super.initState();speaker=context.read<Speaker>();
     final initial=widget.initialWord;
     selected=initial!=null&&initial.topicId==topic.id?initial:null;
-    if(selected!=null)tab=2;
+    if(selected!=null){
+      tab=2;
+      final word=selected!;
+      WidgetsBinding.instance.addPostFrameCallback((_){
+        if(mounted&&selected?.id==word.id&&_speechTicket==0&&context.read<ProgressStore>().autoSpeak)unawaited(_speak(word));
+      });
+    }
   }
   @override void dispose(){transform.dispose();unawaited(speaker.stop());super.dispose();}
   void _choose(Word word,{bool cards=false}){
     final store=context.read<ProgressStore>();
     store.markSeen(word);
-    setState((){selected=word;motion++;if(cards)tab=2;});
+    // Start pronunciation before replaying art; Speaker cancels stale taps.
     if(store.autoSpeak)unawaited(_speak(word));
+    setState((){selected=word;motion++;if(cards)tab=2;});
   }
   Future<void> _speak(Word w,{bool slow=false})async{
+    final ticket=++_speechTicket;
     context.read<ProgressStore>().markSeen(w);await speaker.say(w.speech,slow:slow);
-    if(!mounted)return;if(!speaker.available)showSnack(context,'English voice unavailable. Check Android voice settings.');
+    if(!mounted||ticket!=_speechTicket)return;if(!speaker.available)showSnack(context,'English voice unavailable. Check Android voice settings.');
   }
   void _setTab(int value){
     transform.value=Matrix4.identity();
     setState((){tab=value;if(tab==2&&selected==null&&topic.words.isNotEmpty)selected=topic.words.first;});
-    if(tab==2&&selected!=null)context.read<ProgressStore>().markSeen(selected!);
+    if(tab==2&&selected!=null){
+      final store=context.read<ProgressStore>();store.markSeen(selected!);
+      if(store.autoSpeak)unawaited(_speak(selected!));
+    }
   }
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),stats=p.topicStats(topic),count=vectorWords(topic).length;

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/models.dart';
 import '../illustrations/vector_art.dart';
+import 'title_cover.dart';
+export 'title_cover.dart';
 
 /// Original category illustrations, NOT vocabulary cues or replacements for
 /// missing word artwork. Fixed 240x136 canvas preserves proportions.
@@ -20,9 +22,12 @@ class CategoryCover extends StatelessWidget{
 class TopicCover extends StatelessWidget{
   final Topic topic;
   const TopicCover({super.key,required this.topic});
-  @override Widget build(BuildContext context)=>topic.words.any(hasVectorArt)
-    ?ColoredBox(color:const Color(0xffedf4f8),child:VectorTopicPreview(topic:topic))
-    :CategoryCover(category:topic.unitId);
+  @override Widget build(BuildContext context){
+    if(topic.words.any(hasVectorArt))return ColoredBox(color:const Color(0xffedf4f8),child:VectorTopicPreview(topic:topic));
+    final motifs=topicMotifs(topic.title);
+    if(motifs!=null)return TitleCover(key:ValueKey('topic-cover:${topic.id}'),motifs:motifs,title:topic.title);
+    return CategoryCover(category:topic.unitId);
+  }
 }
 class _CoverPainter extends CustomPainter{
   final String category;
