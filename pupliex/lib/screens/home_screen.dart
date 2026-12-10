@@ -54,7 +54,7 @@ class HomeScreen extends StatelessWidget{
           child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             SizedBox(height:188,child:Padding(padding:const EdgeInsets.all(8),child:ClipRRect(borderRadius:BorderRadius.circular(16),child:TopicCover(topic:featured)))),
             Padding(padding:const EdgeInsets.fromLTRB(19,16,19,20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text(repo.unitOfTopic(featured).title+(available==0?' · Category preview':''),style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13,fontWeight:FontWeight.w600)),
+              Text(repo.unitOfTopic(featured).title+(available==0?' · Topic preview':''),style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13,fontWeight:FontWeight.w600)),
               const SizedBox(height:4),Text(featured.title,style:Theme.of(context).textTheme.headlineMedium?.copyWith(color:scheme.onPrimaryContainer)),
               const SizedBox(height:8),Text('${stats.seen} of ${stats.total} words explored',style:TextStyle(color:scheme.onPrimaryContainer)),
               const SizedBox(height:10),LinearProgressIndicator(value:p.topicFraction(featured),minHeight:5,borderRadius:BorderRadius.circular(5),backgroundColor:scheme.onPrimaryContainer.withValues(alpha:.13)),
@@ -71,12 +71,12 @@ class HomeScreen extends StatelessWidget{
           const SectionTitle('Word of the day'),
           Row(children:[
             if(hasVectorArt(today))WordThumb(topic:repo.topicOfWord(today),word:today,size:78)
-            else SizedBox(width:78,height:78,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:CategoryCover(category:repo.topicOfWord(today).unitId))),
+            else SizedBox(width:78,height:78,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:TopicCover(topic:repo.topicOfWord(today)))),
             const SizedBox(width:14),
             Expanded(child:InkWell(borderRadius:BorderRadius.circular(12),onTap:()=>openTopic(context,repo.topicOfWord(today),word:today),
               child:Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text(today.display,style:Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height:4),Text(repo.topicOfWord(today).title+(hasVectorArt(today)?'':' · Category preview'),style:TextStyle(color:context.subtle)),
+                const SizedBox(height:4),Text(repo.topicOfWord(today).title+(hasVectorArt(today)?'':' · Topic preview'),style:TextStyle(color:context.subtle)),
               ])))),
             IconButton.filledTonal(tooltip:'Hear word of the day',icon:const Icon(Icons.volume_up_rounded),onPressed:()async{
               final speaker=context.read<Speaker>();p.markSeen(today);await speaker.say(today.speech);
@@ -103,7 +103,7 @@ class _HomeAction extends StatelessWidget{
   @override Widget build(BuildContext context){
     final scheme=Theme.of(context).colorScheme;
     return ListTile(contentPadding:const EdgeInsets.symmetric(horizontal:0,vertical:7),
-      leading:SizedBox(width:70,height:52,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:CategoryCover(category:art))),
+      leading:SizedBox(width:70,height:52,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:ActivityCover(activity:art))),
       title:Text(title,style:const TextStyle(fontWeight:FontWeight.w700)),
       subtitle:Text(detail,style:TextStyle(color:context.subtle)),
       trailing:onTap==null?Icon(Icons.check_circle_outline,color:scheme.primary):Icon(Icons.chevron_right_rounded,color:context.subtle),

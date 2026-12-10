@@ -6,6 +6,8 @@ import 'package:pupliex/core/theme.dart';
 import 'package:pupliex/core/ui_feedback.dart';
 import 'package:pupliex/widgets/cover_art.dart';
 import 'package:pupliex/core/models.dart';
+import 'package:pupliex/core/audio.dart';
+import 'package:pupliex/screens/topic_screen.dart';
 
 double contrast(Color a,Color b){
   final x=a.computeLuminance(),y=b.computeLuminance();
@@ -40,6 +42,37 @@ void main(){
     await t.pumpWidget(MaterialApp(home:Scaffold(body:TopicCover(topic:topic))));
     expect(find.byKey(const ValueKey('category-cover:health')),findsOneWidget);
     expect(topic.words,isEmpty);
+  });
+  test('Curated covers distinguish all 128 source topic titles and 13 activities',(){
+    expect(topicCoverMotifs.length,128);
+    expect(topicCoverMotifs.values.toSet().length,128);
+    expect(activityCoverMotifs.keys.toSet(),PracticeKind.values.map((k)=>k.name).toSet());
+    expect(activityCoverMotifs.values.toSet().length,13);
+    expect(topicMotifs(' A COFFEE SHOP MENU '),isNot(topicMotifs('A Restaurant')));
+  });
+  testWidgets('Distinct missing-art topic and activity previews are rendered',(t)async{
+    for(final title in ['The Telephone','A Hospital','A Bank','A Library']){
+      final topic=Topic(id:'t999',unitId:'community',title:title,emoji:'',
+        pages:const [TopicPage(image:'p999.webp',w:100,h:100,book:1)],words:const []);
+      await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox(width:108,height:88,child:TopicCover(topic:topic))))));
+      expect(find.byType(TitleCover),findsOneWidget);
+      expect(t.widget<TitleCover>(find.byType(TitleCover)).motifs,topicMotifs(title));
+      expect(t.takeException(),isNull);
+    }
+    for(final k in PracticeKind.values){
+      await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox(width:68,height:52,child:ActivityCover(activity:k.name))))));
+      expect(t.widget<TitleCover>(find.byType(TitleCover)).motifs,activityCoverMotifs[k.name]);
+      expect(t.takeException(),isNull);
+    }
+  });
+  test('Pronunciation defaults and previous default migrate safely',()async{
+    SharedPreferences.setMockInitialValues({'pupilex.v1.state':'{"schemaVersion":1,"profile":{"rate":0.45},"stats":{"xp":23}}'});
+    final p=await ProgressStore.load();
+    expect(p.saveError,isNull);expect(p.ttsRate,.30);expect(p.xp,23);
+    expect(Speaker.learningRate(p.ttsRate,slow:true),closeTo(.195,.0001));
+    expect(Speaker.learningRate(1),.50);
+    p.updateSettings(rate:.45);await p.flush();p.dispose();
+    final restored=await ProgressStore.load();expect(restored.saveError,isNull);expect(restored.ttsRate,.45);expect(restored.xp,23);restored.dispose();
   });
   test('Sound preference persists without changing learning progress',()async{
     SharedPreferences.setMockInitialValues({});

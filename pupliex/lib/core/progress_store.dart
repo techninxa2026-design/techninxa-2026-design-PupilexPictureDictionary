@@ -54,7 +54,9 @@ class ProgressStore extends ChangeNotifier {
   bool onboarded=false,haptics=true,autoSpeak=true,soundEffects=true;
   String name='',avatar='🦊';
   int dailyGoal=50;
-  double ttsRate=.45,ttsPitch=1;
+  static const defaultSpeechRate=.30;
+  static const maxSpeechRate=.50;
+  double ttsRate=defaultSpeechRate,ttsPitch=1;
   ThemeMode themeMode=ThemeMode.system;
   int xp=0,bestStreak=0,sessions=0,perfectSessions=0,speakPass=0;
   String? lastActive,lastTopicId;
@@ -74,10 +76,12 @@ class ProgressStore extends ChangeNotifier {
   }
   void _restore(Map<String,dynamic> j){
     if(j['schemaVersion']!=null&&j['schemaVersion']!=1)throw const FormatException('Unsupported progress schema');
-    final p=(j['profile']??{}) as Map<String,dynamic>,s=(j['stats']??{}) as Map<String,dynamic>;
+    final p=(j['profile']??<String,dynamic>{}) as Map<String,dynamic>,s=(j['stats']??<String,dynamic>{}) as Map<String,dynamic>;
     onboarded=(p['onboarded']??false) as bool;name=(p['name']??'') as String;avatar=(p['avatar']??'🦊') as String;
     dailyGoal=((p['goal']??50) as int).clamp(1,1000).toInt();
-    ttsRate=((p['rate']??.45) as num).toDouble().clamp(.1,1.0).toDouble();
+    final savedRate=((p['rate']??defaultSpeechRate) as num).toDouble();
+    // Migrate the old fast default once, while retaining custom slower rates.
+    ttsRate=(p['speechRateVersion']!=2&&savedRate==.45?defaultSpeechRate:savedRate).clamp(.1,maxSpeechRate).toDouble();
     ttsPitch=((p['pitch']??1.0) as num).toDouble().clamp(.5,2.0).toDouble();
     themeMode=ThemeMode.values[((p['theme']??0) as int).clamp(0,2).toInt()];
     haptics=(p['haptics']??true) as bool;autoSpeak=(p['auto']??true) as bool;soundEffects=(p['sounds']??true) as bool;
@@ -91,10 +95,10 @@ class ProgressStore extends ChangeNotifier {
     memoryWins=(s['memoryWins']??0) as int;lightningWins=(s['lightningWins']??0) as int;
     if(!s.containsKey('goalDays')){goalDays.addAll(xpByDay.entries.where((e)=>e.value>=dailyGoal).map((e)=>e.key));}
     topicsOpened.addAll(List<String>.from((s['opened']??[]) as List));
-    ((j['words']??{}) as Map<String,dynamic>).forEach((k,v)=>_wp[k]=WordProgress.fromJson(v as Map<String,dynamic>));
+    ((j['words']??<String,dynamic>{}) as Map<String,dynamic>).forEach((k,v)=>_wp[k]=WordProgress.fromJson(v as Map<String,dynamic>));
   }
   Map<String,dynamic> _toJson()=>{'schemaVersion':1,'profile':{
-    'onboarded':onboarded,'name':name,'avatar':avatar,'goal':dailyGoal,'rate':ttsRate,'pitch':ttsPitch,
+    'onboarded':onboarded,'name':name,'avatar':avatar,'goal':dailyGoal,'rate':ttsRate,'speechRateVersion':2,'pitch':ttsPitch,
     'theme':themeMode.index,'haptics':haptics,'auto':autoSpeak,'sounds':soundEffects},
     'stats':{'xp':xp,'streak':streak,'best':bestStreak,'last':lastActive,'sessions':sessions,'perfect':perfectSessions,
     'speak':speakPass,'goalDays':goalDays.toList(),'modeCorrect':modeCorrect,'memoryWins':memoryWins,'lightningWins':lightningWins,'lastTopic':lastTopicId,'byDay':xpByDay,'badges':badges.toList(),'opened':topicsOpened.toList()},
@@ -113,7 +117,7 @@ class ProgressStore extends ChangeNotifier {
   }
   void updateSettings({String? name,String? avatar,int? goal,double? rate,double? pitch,ThemeMode? theme,bool? haptics,bool? autoSpeak,bool? soundEffects}){
     if(name!=null)this.name=name.trim();if(avatar!=null)this.avatar=avatar;if(goal!=null){dailyGoal=goal.clamp(1,1000).toInt();if(todayXp>=dailyGoal){final today=dayKey(_clock());goalDays.add(today);lastActive=today;}_refreshStreak();}
-    if(rate!=null)ttsRate=rate.clamp(.1,1.0).toDouble();if(pitch!=null)ttsPitch=pitch.clamp(.5,2.0).toDouble();
+    if(rate!=null)ttsRate=rate.clamp(.1,maxSpeechRate).toDouble();if(pitch!=null)ttsPitch=pitch.clamp(.5,2.0).toDouble();
     if(theme!=null)themeMode=theme;if(haptics!=null)this.haptics=haptics;if(autoSpeak!=null)this.autoSpeak=autoSpeak;if(soundEffects!=null)this.soundEffects=soundEffects;_changed();
   }
   Future<void> resetAll()async{_wp.clear();xp=0;bestStreak=0;lastActive=null;xpByDay.clear();badges.clear();

@@ -14,6 +14,7 @@ class Speaker {
   int _generation=0;
   Future<void> _tail=Future.value();
   static const _platformTimeout=Duration(seconds:4);
+  static double learningRate(double rate,{bool slow=false})=> (slow?rate*.65:rate).clamp(.1,ProgressStore.maxSpeechRate).toDouble();
   Speaker(this.store);
   Future<void> _enqueue(Future<void> Function() action){
     final next=_tail.then((_)=>action());
@@ -23,7 +24,7 @@ class Speaker {
   Future<void> _initialize() async {
     try {
       if(await _tts.setLanguage('en-US').timeout(_platformTimeout)!=1)throw StateError('English voice unavailable');
-      await _tts.setSpeechRate(store.ttsRate).timeout(_platformTimeout);
+      await _tts.setSpeechRate(learningRate(store.ttsRate)).timeout(_platformTimeout);
       await _tts.setPitch(store.ttsPitch).timeout(_platformTimeout);
       await _tts.setVolume(1.0).timeout(_platformTimeout);
       available=true;_ready=true;
@@ -39,11 +40,13 @@ class Speaker {
         if(!_ready)await _initialize();
         if(!available||ticket!=_generation)return;
         await _tts.stop().timeout(_platformTimeout);
-        await _tts.setSpeechRate(slow?(store.ttsRate*.6).clamp(.1,1.0).toDouble():store.ttsRate).timeout(_platformTimeout);
+        if(ticket!=_generation)return;
+        await _tts.setSpeechRate(learningRate(store.ttsRate,slow:slow)).timeout(_platformTimeout);
+        if(ticket!=_generation)return;
         await _tts.setPitch(store.ttsPitch).timeout(_platformTimeout);
         if(ticket!=_generation)return;
         if(await _tts.speak(text).timeout(_platformTimeout)!=1)throw StateError('Speech unavailable');
-      }catch(_){available=false;_ready=false;}
+      }catch(_){if(ticket==_generation){available=false;_ready=false;}}
     });
   }
   Future<void> stop(){

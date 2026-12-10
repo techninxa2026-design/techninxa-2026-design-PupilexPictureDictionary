@@ -56,8 +56,9 @@ class _SettingsScreenState extends State<SettingsScreen>{
         Wrap(spacing:8,runSpacing:8,children:[for(final t in ThemeMode.values)
           ChoiceChip(label:Text(t.name),selected:p.themeMode==t,onSelected:(_)=>p.updateSettings(theme:t))]),
         const SectionTitle('Voice and sound'),
-        Text('Speech speed: ${rate.toStringAsFixed(2)}'),
-        Slider(value:rate,min:.1,max:1,divisions:18,onChanged:(v)=>setState(()=>rate=v),onChangeEnd:(v)=>p.updateSettings(rate:v)),
+        Text('Pronunciation speed: ${rate<=.2?'Slow':rate<=.35?'Clear and steady':'Faster'}'),
+        const Text('Adjust the voice, then listen to the preview.'),
+        Slider(value:rate,min:.1,max:ProgressStore.maxSpeechRate,divisions:8,onChanged:(v)=>setState(()=>rate=v),onChangeEnd:(v)=>p.updateSettings(rate:v)),
         Text('Voice pitch: ${pitch.toStringAsFixed(2)}'),
         Slider(value:pitch,min:.5,max:2,divisions:15,onChanged:(v)=>setState(()=>pitch=v),onChangeEnd:(v)=>p.updateSettings(pitch:v)),
         OutlinedButton.icon(icon:const Icon(Icons.volume_up),label:const Text('Preview English voice'),onPressed:()async{

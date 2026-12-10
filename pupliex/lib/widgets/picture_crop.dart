@@ -39,7 +39,7 @@ class WordThumb extends StatelessWidget{
   final Topic topic;final Word word;final double size;
   const WordThumb({super.key,required this.topic,required this.word,this.size=56});
   @override Widget build(BuildContext context)=>SizedBox.square(dimension:size,child:ClipRRect(
-    borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff7f2e8),child:VectorWordArt(word:word))));
+    borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff7f2e8),child:hasVectorArt(word)?VectorWordArt(word:word):const Tooltip(message:'Audio and text only',child:Icon(Icons.volume_up_outlined,color:Color(0xff486277))))));
 }
 class ScenePreview extends StatelessWidget{
   final Topic topic;final int page;final Color? tint;final int maxDecodeWidth;

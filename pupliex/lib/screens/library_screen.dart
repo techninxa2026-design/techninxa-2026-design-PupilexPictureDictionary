@@ -99,7 +99,7 @@ class TopicTile extends StatelessWidget{
       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(topic.title,style:Theme.of(context).textTheme.titleLarge),const SizedBox(height:5),
         Text(topic.words.isEmpty?'Reference topic':'${stats.total} words • ${vectorWords(topic).length} illustrated',style:TextStyle(color:context.subtle)),
-        if(!topic.words.any(hasVectorArt))Text('Category preview',style:Theme.of(context).textTheme.labelSmall?.copyWith(color:context.subtle)),
+        if(!topic.words.any(hasVectorArt))Text('Topic preview',style:Theme.of(context).textTheme.labelSmall?.copyWith(color:context.subtle)),
         if(topic.words.isNotEmpty)...[const SizedBox(height:8),LinearProgressIndicator(value:p.topicFraction(topic),minHeight:5,borderRadius:BorderRadius.circular(8))]
       ])),const Icon(Icons.chevron_right_rounded)
     ]));

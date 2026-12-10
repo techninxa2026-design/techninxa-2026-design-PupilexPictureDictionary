@@ -67,12 +67,12 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
           const Text('TODAY’S MISSION',style:TextStyle(color:Colors.white70,fontSize:11,fontWeight:FontWeight.w800,letterSpacing:1)),
           const SizedBox(height:6),const Text('Daily challenge',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.w800)),
           const SizedBox(height:5),const Text('A short personalized session.',style:TextStyle(color:Colors.white))
-        ])),const SizedBox(width:12),const SizedBox(width:104,height:94,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(12)),child:CategoryCover(category:'daily')))]),
+        ])),const SizedBox(width:12),const SizedBox(width:104,height:94,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(12)),child:ActivityCover(activity:'daily')))]),
         const SizedBox(height:12),PxButton(label:'Start challenge',icon:Icons.bolt_rounded,color:Colors.white,onTap:opening?null:()=>_open(PracticeKind.daily))
       ])),
       const SizedBox(height:10),
       PxCard(onTap:opening||due==0?null:()=>_open(PracticeKind.review),child:Row(children:[
-        const SizedBox(width:72,height:56,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(10)),child:CategoryCover(category:'review'))),const SizedBox(width:12),
+        const SizedBox(width:72,height:56,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(10)),child:ActivityCover(activity:'review'))),const SizedBox(width:12),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Smart review',style:Theme.of(context).textTheme.titleLarge),Text(due==0?'You’re caught up!':'$due words due today')])),
         if(due>0)const Icon(Icons.chevron_right)
       ])),
@@ -85,12 +85,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
           ListTile(contentPadding:const EdgeInsets.symmetric(horizontal:0,vertical:7),
             enabled:!opening&&(!k.needsPictures||approvals.ids.isNotEmpty),
             onTap:opening||(k.needsPictures&&approvals.ids.isEmpty)?null:()=>_open(k),
-            leading:SizedBox(width:68,height:52,child:ClipRRect(borderRadius:BorderRadius.circular(10),child:CategoryCover(category:switch(k){
-              PracticeKind.listen||PracticeKind.speak=>'listen',
-              PracticeKind.tiles||PracticeKind.typing=>'spelling',
-              PracticeKind.memory||PracticeKind.lightning||PracticeKind.mixed=>'daily',
-              PracticeKind.scene=>'housing',_=>'everyday',
-            }))),
+            leading:SizedBox(width:68,height:52,child:ClipRRect(borderRadius:BorderRadius.circular(10),child:ActivityCover(activity:k.name))),
             title:Text(k.title,style:const TextStyle(fontWeight:FontWeight.w700)),
             subtitle:Text(k.needsPictures&&approvals.ids.isEmpty?'Requires original illustrations':_description(k)),
             trailing:Icon(k.needsPictures&&approvals.ids.isEmpty?Icons.lock_outline:Icons.chevron_right_rounded,color:context.subtle)),
