@@ -38,6 +38,10 @@ Added 85 original drawings mapped to the authorized extracted IDs (22 house, 27 
 
 Added 39 original native drawings (29 vegetables, 10 complete food preparation entries); cumulative registry 420/2,786 across 18 topics. Original book pages 51 and 58 were inspected. Two incomplete source entries t044_045 and t044_0D are excluded rather than silently changed. Produce study cards demonstrate leaf separation, slicing, pod contents and husk movement; cooking study cards illustrate breaking eggs, beating, greasing, stirring, cooking, chopping, sautéing, steaming, grating and mixing. Motion is bounded with reduced-motion handling; no study interaction changes XP. All new art remains study-only pending human visual review. Existing graded modes are unaffected. No PDF scans, dataset files or new dependencies added.
 
+## Eighth delivery — Kitchen Utensils and Meat and Poultry
+
+Added 55 original drawings: 30 of 31 extracted utensil entries and all 25 extracted meat/poultry entries. Cumulative 475/2,786 across 20 topics. Book pages 52 and 59 were inspected. The local entry t045_03 ("plastic storage") is truncated; the original says "plastic storage container". It remains excluded without altering the local dataset. Ten authored utensil scene nodes provide touch selection and study cards. Native state controls cover can opening, grating, steaming, pressing garlic, draining, rotating a timer dial, moving beaters and tongs, rolling, mixing and placing food in baking tins. Food cuts and bird shapes are study-only pending semantic and device review; no new graded cues or XP changes. No new dependencies or source scans. Previous PR #5 passed privacy checks, analysis and tests and merged at 780b3709. This batch requires exact-head CI. APK packaging remains manual-only.
+
 ## Architecture
 
 - lib/illustrations/vector_art.dart: authored paths, shapes, colors, layered objects, scene nodes, hit targets and animation.
