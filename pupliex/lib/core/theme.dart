@@ -48,4 +48,4 @@ ThemeData buildTheme(Brightness b){
     inputDecorationTheme:InputDecorationThemeData(filled:true,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide.none)));
 }
 List<BoxShadow> softShadow(BuildContext c,{double y=6,double blur=18,double o=.10})=>[
-  BoxShadow(color:(c.isDark?Colors.black:PX.primaryDeep).a(c.isDark?.35:o),blurRadius:blur,offset:Offset(0,y))];
+  BoxShadow(color:(c.isDark?Colors.black:PX.primaryDeep).a(c.isDark ? .35 : o),blurRadius:blur,offset:Offset(0,y))];

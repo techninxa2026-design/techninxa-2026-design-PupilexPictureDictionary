@@ -102,7 +102,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>{
       },child:const Text('Start exploring')),
       const SizedBox(height:8),
       const Text('No account required. Your learning data stays on your device.',textAlign:TextAlign.center)
-    ]))));
+    ])));
 }
 
 class FoundationShell extends StatefulWidget{
@@ -188,7 +188,7 @@ class _TopicScreenState extends State<_TopicScreen>{
       SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.all(16),child:Column(children:[
         Card(clipBehavior:Clip.antiAlias,child:AspectRatio(aspectRatio:p.aspect,child:InteractiveViewer(
           maxScale:4,child:Image.asset(p.asset,fit:BoxFit.contain,gaplessPlayback:true,cacheWidth:1100,
-            errorBuilder:(_,_,_)=>const Center(child:Text('Illustration unavailable')))))),
+            errorBuilder:(context,error,stackTrace)=>const Center(child:Text('Illustration unavailable')))))),
         if(t.pages.length>1)Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
           IconButton(tooltip:'Previous page',onPressed:page>0?()=>setState(()=>page--):null,icon:const Icon(Icons.arrow_back)),
           Text('${page+1} / ${t.pages.length}'),
