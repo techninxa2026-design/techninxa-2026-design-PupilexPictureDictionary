@@ -10,6 +10,12 @@ The supplied 181-page PDF was reopened and reviewed via page-overview contact sh
 
 The remaining 2,708 entries and 125 topics require original illustrations. Two topics contain no extracted vocabulary and need native reference visuals. Unsupported entries remain text/audio study; no misleading generic drawing or PDF scan is substituted. Subtle or ambiguous art (e.g. similar fruit/color variants, book categories and action poses) is study-only. The initial 46 distinct code-drawn cues are enabled for visual quizzes by a conservative registry; human visual review is still required before calling them production ready. Scene Hunt uses native object selection, not old coordinates. Picture quiz, find the picture, spelling, true/false, flashcards and memory use native artwork for eligible words. All other learning behavior remains unchanged.
 
+## Second delivery — interactive concept illustrations
+
+Added 67 new mapped entries: Weather 20/21, Prepositions 9/10, Numbers and Measurements 38/39 (28 exact counting arrays and 10 measurement diagrams). The total registry is now 145/2,786 entries across six topics. Existing first-batch counts below/above describe the first delivery, not the current total. Three damaged or incomplete extracted entries are explicitly unillustrated (t007_04, t010_010, t011_12). No source wording was silently changed.
+
+Weather includes independently drawn precipitation, temperature, fog, wind and storm scenes. Spatial diagrams use colored three-dimensional boxes and highlight the referenced object. Number study cards let the learner tap each counter once, complete the count and reset. Weather and spatial study cards include a motion scrubber. Measurements show ruler ticks, dimensional arrows and percentage grids. Count arrays and a conservative weather subset are eligible for picture questions; ambiguous spatial and measurement diagrams remain study-only. These are original authored drawings, not reused scans. Human visual review and exact-head CI are still required.
+
 ## Architecture
 
 - lib/illustrations/vector_art.dart: authored paths, shapes, colors, layered objects, scene nodes, hit targets and animation.

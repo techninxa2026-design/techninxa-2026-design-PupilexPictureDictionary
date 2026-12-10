@@ -233,8 +233,11 @@ class _TopicScreenState extends State<TopicScreen>{
       ]),
       if(hasVectorArt(w))...[
         PxCard(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          AspectRatio(aspectRatio:1.4,child:VectorWordArt(key:ValueKey((w.id,motion)),word:w,animate:true)),
-          OutlinedButton.icon(onPressed:(){setState(()=>motion++);},icon:const Icon(Icons.replay_rounded),label:const Text('Replay animation')),
+          if(hasConceptArt(w))ConceptLab(key:ValueKey(w.id),word:w)
+          else...[
+            AspectRatio(aspectRatio:1.4,child:VectorWordArt(key:ValueKey((w.id,motion)),word:w,animate:true)),
+            OutlinedButton.icon(onPressed:(){setState(()=>motion++);},icon:const Icon(Icons.replay_rounded),label:const Text('Replay animation')),
+          ],
         ])),
         const SizedBox(height:10)
       ]else const Padding(padding:EdgeInsets.all(8),child:Text('Original drawing is not yet available for this word.')),

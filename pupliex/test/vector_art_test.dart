@@ -60,6 +60,17 @@ void main(){
     await t.pump();expect(ready,isTrue);expect(word.hasPic,isFalse);
     expect(find.byType(Image),findsNothing);
   });
+  testWidgets('Count lab does not count the same counter twice',(t)async{
+    await t.pumpWidget(MaterialApp(home:Scaffold(body:SingleChildScrollView(
+      child:ConceptLab(word:makeWord('t011_03'))))));
+    final first=find.byKey(const ValueKey('counter:0'));
+    await t.tap(first);await t.pumpAndSettle();await t.tap(first);await t.pumpAndSettle();
+    expect(find.text('Counted 1 of 3'),findsOneWidget);
+    for(final i in [1,2]){await t.tap(find.byKey(ValueKey('counter:'+i.toString())));await t.pumpAndSettle();}
+    expect(find.text('You counted all 3!'),findsOneWidget);
+    await t.tap(find.text('Count again'));await t.pumpAndSettle();
+    expect(find.text('Counted 0 of 3'),findsOneWidget);
+  });
   test('Native quiz uses stable word IDs, not legacy PDF hotspots',()async{
     SharedPreferences.setMockInitialValues({});
     final store=await ProgressStore.load();

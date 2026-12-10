@@ -183,3 +183,63 @@ void paintConcept(_D d,Word word,double phase){
   else if(count!=null){d.counted(count,phase);}
   else if(measure!=null){d.measure(measure,phase);}
 }
+
+/// A native study interaction, not a scored exercise. Every dot can be
+/// selected once, and learners can replay without affecting XP/mastery.
+class ConceptLab extends StatefulWidget{
+  final Word word;
+  const ConceptLab({super.key,required this.word});
+  @override State<ConceptLab> createState()=>_ConceptLabState();
+}
+class _ConceptLabState extends State<ConceptLab>{
+  final counted=<int>{};
+  double phase=0;
+  @override void didUpdateWidget(covariant ConceptLab oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(oldWidget.word.id!=widget.word.id){counted.clear();phase=0;}
+  }
+  @override Widget build(BuildContext context){
+    final word=widget.word,n=countArt[word.id];
+    if(n!=null){
+      final cols=n<=20?5:10;
+      return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        Text('Tap each counter once',style:Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height:8),
+        Semantics(liveRegion:true,child:Text('Counted '+counted.length.toString()+' of '+n.toString())),
+        const SizedBox(height:8),LinearProgressIndicator(value:counted.length/n),
+        const SizedBox(height:12),
+        LayoutBuilder(builder:(context,c){
+          final columns=math.min(cols,math.max(1,(c.maxWidth/48).floor()));
+          return GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
+            gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:columns,mainAxisSpacing:3,crossAxisSpacing:3),
+            itemCount:n,itemBuilder:(context,i){
+              final done=counted.contains(i);
+              return Semantics(button:true,selected:done,label:'Counter '+(i+1).toString(),
+                child:Material(color:done?const Color(0xffcce9d5):const Color(0xffe4e9f4),borderRadius:BorderRadius.circular(10),
+                  child:InkWell(key:ValueKey('counter:'+i.toString()),borderRadius:BorderRadius.circular(10),
+                    onTap:(){if(!done)setState(()=>counted.add(i));},child:Center(child:AnimatedContainer(
+                      duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:180),
+                      width:done?22:29,height:done?22:29,
+                      decoration:BoxDecoration(color:done?const Color(0xff29835b):const Color(0xff5288c9),shape:BoxShape.circle),
+                      child:done?const Icon(Icons.check,color:Colors.white,size:16):null)))));
+            });
+        }),
+        const SizedBox(height:8),
+        if(counted.length==n)Text('You counted all '+n.toString()+'!',style:Theme.of(context).textTheme.titleMedium),
+        OutlinedButton.icon(onPressed:counted.isEmpty?null:()=>setState(counted.clear),icon:const Icon(Icons.replay),label:const Text('Count again'))
+      ]);
+    }
+    final interactive=weatherArt.containsKey(word.id)||relationArt.containsKey(word.id);
+    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      AspectRatio(aspectRatio:1.4,child:RepaintBoundary(child:CustomPaint(
+        painter:_WordPainter(word,phase),child:const SizedBox.expand()))),
+      if(interactive)...[
+        const SizedBox(height:8),
+        Text(weatherArt.containsKey(word.id)?'Explore the weather motion':'Explore the spatial relationship',
+          style:Theme.of(context).textTheme.titleMedium),
+        Slider(value:phase,onChanged:(v)=>setState(()=>phase=v),semanticFormatterCallback:(v)=>(v*100).round().toString()+' percent of motion'),
+        OutlinedButton.icon(onPressed:()=>setState(()=>phase=0),icon:const Icon(Icons.replay),label:const Text('Reset illustration'))
+      ]
+    ]);
+  }
+}
