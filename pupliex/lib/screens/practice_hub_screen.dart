@@ -49,12 +49,6 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
     PracticeKind.typing=>'Type from a cue',
     PracticeKind.scene=>'Find an object in a scene',
     PracticeKind.lightning=>'A 60-second true/false challenge'};
-  Color _color(PracticeKind k)=>switch(k){
-    PracticeKind.flashcards||PracticeKind.picture||PracticeKind.find||PracticeKind.scene=>PX.primary,
-    PracticeKind.listen||PracticeKind.speak=>PX.accent,
-    PracticeKind.tiles||PracticeKind.typing=>const Color(0xFFAC641E),
-    PracticeKind.memory||PracticeKind.lightning=>const Color(0xFFB04A70),
-    _=>PX.primaryDeep};
   @override Widget build(BuildContext context){
     final approvals=context.read<PictureApprovals>(),repo=context.read<Repository>(),p=context.watch<ProgressStore>();
     final due=p.dueWords(repo).length;
@@ -79,7 +73,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
       ])),
       const SizedBox(height:10),
       PxCard(onTap:opening||due==0?null:()=>_open(PracticeKind.review),child:Row(children:[
-        const Icon(Icons.refresh_rounded,color:PX.accent,size:32),const SizedBox(width:12),
+        Icon(Icons.refresh_rounded,color:Theme.of(context).colorScheme.primary,size:32),const SizedBox(width:12),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Smart review',style:Theme.of(context).textTheme.titleLarge),Text(due==0?'You’re caught up!':'$due words due today')])),
         if(due>0)const Icon(Icons.chevron_right)
       ])),
@@ -88,21 +82,19 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
         'Visual games require reviewed artwork. Listening and spelling are available with an English voice.',style:TextStyle(color:context.subtle,fontSize:12))),
       for(final group in groups.entries)...[
         SectionTitle(group.key),
-        LayoutBuilder(builder:(context,c){
-          final cols=c.maxWidth>=560?3:MediaQuery.textScalerOf(context).scale(16)>23?1:2;
-          final width=(c.maxWidth-10*(cols-1))/cols;
-          return Wrap(spacing:10,runSpacing:10,children:[
-            for(final k in group.value)SizedBox(width:width,child:PxCard(
-              onTap:opening||(k.needsPictures&&approvals.ids.isEmpty)?null:()=>_open(k),
-              child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                Row(children:[Container(width:44,height:44,alignment:Alignment.center,decoration:BoxDecoration(
-                  color:_color(k).withValues(alpha:.14),borderRadius:BorderRadius.circular(14)),child:Icon(k.icon,color:context.isDark?Theme.of(context).colorScheme.primary:_color(k),size:26)),
-                  const Spacer(),Icon(k.needsPictures&&approvals.ids.isEmpty?Icons.lock_outline:Icons.arrow_outward_rounded,size:18,color:context.subtle)]),
-                const SizedBox(height:12),Text(k.title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17)),
-                const SizedBox(height:5),Text(k.needsPictures&&approvals.ids.isEmpty?'Requires original illustrations':_description(k),style:TextStyle(color:context.subtle,fontSize:13))
-              ])))
-          ]);
-        })
+        for(final k in group.value)...[
+          ListTile(contentPadding:const EdgeInsets.symmetric(horizontal:0,vertical:7),
+            enabled:!opening&&(!k.needsPictures||approvals.ids.isNotEmpty),
+            onTap:opening||(k.needsPictures&&approvals.ids.isEmpty)?null:()=>_open(k),
+            leading:Container(width:48,height:48,alignment:Alignment.center,decoration:BoxDecoration(
+              color:Theme.of(context).colorScheme.primaryContainer,borderRadius:BorderRadius.circular(14)),
+              child:Icon(k.icon,color:Theme.of(context).colorScheme.onPrimaryContainer,size:25)),
+            title:Text(k.title,style:const TextStyle(fontWeight:FontWeight.w700)),
+            subtitle:Text(k.needsPictures&&approvals.ids.isEmpty?'Requires original illustrations':_description(k)),
+            trailing:Icon(k.needsPictures&&approvals.ids.isEmpty?Icons.lock_outline:Icons.chevron_right_rounded,color:context.subtle)),
+          const Divider(height:1),
+        ],
+
       ],
       const SizedBox(height:16),const Text('Microphone practice requires an installed offline English speech recognizer.',style:TextStyle(fontSize:12))
     ]);

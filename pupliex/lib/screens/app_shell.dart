@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../core/ui_feedback.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'practice_hub_screen.dart';
@@ -23,7 +22,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver{
     if(state==AppLifecycleState.resumed&&mounted)setState((){});
   }
   @override void dispose(){refresh?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
-  void _select(int i){if(i!=tab){UiFeedback.tap(context);setState(()=>tab=i);}}
+  void _select(int i){if(i!=tab)setState(()=>tab=i);}
   static const _labels=['Home','Library','Practice','Progress'];
   static const _icons=[Icons.home_outlined,Icons.auto_stories_outlined,Icons.sports_esports_outlined,Icons.insights_outlined];
   static const _selected=[Icons.home_rounded,Icons.auto_stories_rounded,Icons.sports_esports_rounded,Icons.insights_rounded];

@@ -106,7 +106,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
                     const SizedBox(height:8),Text(w.kind,style:TextStyle(color:context.subtle))]
                   else if(picture)PictureCrop(key:ValueKey(w.id),topic:repo.topicOfWord(w),word:w,aspect:1.5,
                     onReady:(ok){if(mounted&&index<deck.length&&word.id==w.id&&ready!=ok)setState(()=>ready=ok);})
-                  else const Icon(Icons.record_voice_over_rounded,size:70,color:PX.primary),
+                  else Icon(Icons.record_voice_over_rounded,size:70,color:Theme.of(context).colorScheme.primary),
                   const SizedBox(height:12),Text(back?'Tap to hide':'Tap to reveal',style:TextStyle(color:context.subtle))
                 ])))));
           })),

@@ -197,16 +197,54 @@ class _D{
     oval(x,y,w,h,col,ink);shine(x+w*.18,y+h*.16,w*.17,h*.26);
     if(stem){line(x+w/2,y+2,x+w/2+3,y-11,wood,4);leaf(x+w/2+2,y-7);}
   }
-  void mango(Color col,{bool spots=false}){
+  void mango(Color col){
     path(Path()..moveTo(62,23)..cubicTo(101,12,121,49,104,81)..cubicTo(85,113,35,110,31,75)..cubicTo(28,47,39,30,62,23)..close(),col,ink);
-    leaf(64,24);shine(43,42,14,26);if(spots){for(var i=0;i<9;i++){oval(48+i*17%43,42+i*19%43,5+i%3*3,7,const Color(0xff684b38));}}
+    leaf(64,24);shine(43,42,14,26);
+  }
+  void banana(Color col,{bool bruised=false,double rotation=0,double x=0,double y=0,double scale=1}){
+    c.save();c.translate(70+x,60+y);c.rotate(rotation);c.scale(scale);
+    // A curved taper with a stem, longitudinal ridge and separate blossom tip.
+    final body=Path()..moveTo(-46,-27)..cubicTo(-39,-4,-29,14,-4,19)
+      ..cubicTo(17,24,36,8,45,-21)..lineTo(50,-24)
+      ..cubicTo(49,10,33,36,7,41)..cubicTo(-24,45,-46,22,-52,-18)..close();
+    path(body,col,const Color(0xff99824a));
+    c.save();c.clipPath(body);
+    c.drawPath(Path()..moveTo(-47,-20)..cubicTo(-32,13,-17,33,5,32)..cubicTo(24,29,39,10,48,-17),
+      stroke(Color.lerp(col,const Color(0xff786a3f),.32)!,2.4));
+    c.drawPath(Path()..moveTo(-40,-16)..quadraticBezierTo(-20,24,7,26)..quadraticBezierTo(30,21,42,-15),
+      stroke(const Color(0x77fff4b7),1.6));
+    if(bruised){
+      for(var i=0;i<15;i++){
+        final xx=-41.0+(i*19)%83,yy=-12.0+(i*23)%53;
+        oval(xx,yy,5+i%3*3,4+i%4*2,const Color(0xff5c4733));
+      }
+    }else{
+      for(var i=0;i<10;i++)dot(-26+(i*13)%61,17+(i*7)%17,.65,const Color(0xff9f803f));
+    }
+    c.restore();
+    poly([-52,-18,-55,-30,-50,-35,-44,-27,-46,-19],const Color(0xff80764b),ink);
+    poly([45,-21,46,-30,51,-31,53,-24,50,-21],const Color(0xff514537),ink);
+    c.restore();
+  }
+  void appleAt(double x,double y,double scale,Color col){
+    c.save();c.translate(x,y);c.scale(scale);
+    final shape=Path()..moveTo(0,-25)..cubicTo(-23,-40,-45,-24,-39,3)
+      ..cubicTo(-35,26,-19,44,-4,33)..quadraticBezierTo(0,30,6,33)
+      ..cubicTo(26,46,44,15,41,-9)..cubicTo(40,-29,18,-39,0,-25)..close();
+    path(shape,col,const Color(0xff754d41));
+    c.save();c.clipPath(shape);
+    oval(-29,-28,29,49,const Color(0x25ffbc80));
+    for(var i=0;i<24;i++)dot(-30+(i*17)%61,-22+(i*11)%49,.65,const Color(0x6af7dbad));
+    c.restore();
+    line(-8,-24,11,-27,const Color(0xff8e5741),2);line(0,-25,4,-43,wood,4);
+    leaf(4,-36);shine(-25,-16,9,19);c.restore();
   }
   void fruit(String k){
     switch(k){
-      case 'apple':path(Path()..moveTo(70,37)..cubicTo(39,15,18,44,31,78)..cubicTo(38,99,57,112,70,100)..cubicTo(85,112,106,99,111,76)..cubicTo(122,43,101,18,70,37)..close(),red,ink);line(70,39,74,22,wood,5);leaf(73,27);shine(40,44,13,26);break;
+      case 'apple':appleAt(49,59,.89,const Color(0xffbd463b));appleAt(96,75,.73,const Color(0xffdd7048));break;
       case 'grapes':line(70,23,77,13,wood,5);leaf(69,25);leaf(65,24,-2);for(var row=0;row<4;row++){for(var col=0;col<4-row;col++){final x=40.0+row*10+col*20,y=40.0+row*19;dot(x,y,13,[purple,const Color(0xff674c96),const Color(0xff9a79c2)][(row+col)%3],ink);shine(x-6,y-8,6,5);}}break;
       case 'pineapple':for(var i=0;i<5;i++){poly([58.0+i*5,45,38.0+i*15,11.0+i%2*10,76.0+i*2,48],i.isEven?leafGreen:green,leafGreen);}oval(35,39,70,70,gold,ink);c.save();c.clipPath(Path()..addOval(const Rect.fromLTWH(35,39,70,70)));for(var i=-3;i<8;i++){line(26+i*14,35,94+i*14,111,const Color(0xffb58a39));line(100+i*14,35,32+i*14,111,const Color(0xffb58a39));}c.restore();break;
-      case 'bananas':for(var i=0;i<3;i++){c.save();c.translate(0,i*9.0);c.rotate(-.04*i);path(Path()..moveTo(29,35)..cubicTo(43,79,85,84,112,38)..cubicTo(119,61,109,89,79,97)..cubicTo(48,103,22,76,21,39)..close(),[gold,const Color(0xfff2cd5d),const Color(0xfff7db76)][i],const Color(0xffb18b3d));box(20,33,10,10,wood,2);box(108,32,8,11,leafGreen,2);c.restore();}break;
+      case 'bananas':banana(const Color(0xffd3ab42),rotation:-.36,y:-10,scale:.82);banana(const Color(0xffecc95a),rotation:.10,x:4,y:2,scale:.93);banana(const Color(0xfff2d574),rotation:.35,x:2,y:12,scale:.95);break;
       case 'peach':roundFruit(const Color(0xfff3a17c),stem:false);oval(66,35,42,67,const Color(0xffe87e78));arc(const Rect.fromLTWH(60,35,20,66),1.4,3.5,const Color(0xffb45f61));leaf(68,32);break;
       case 'pear':path(Path()..moveTo(70,24)..cubicTo(85,22,86,47,99,60)..cubicTo(128,98,87,116,53,106)..cubicTo(13,95,38,63,48,47)..cubicTo(57,35,55,23,70,24)..close(),const Color(0xffa8c65e),ink);line(70,25,75,14,wood,4);leaf(74,19);shine(45,65,12,26);break;
       case 'apricot':roundFruit(const Color(0xffeca451),x:29,y:40,w:54,h:56,stem:false);roundFruit(const Color(0xfff2b767),x:67,y:51,w:49,h:49,stem:false);arc(const Rect.fromLTWH(70,54,25,44),1.4,3.4,const Color(0xffc07d3d));leaf(55,38);break;
@@ -221,9 +259,9 @@ class _D{
       case 'blueberry':for(final p in [const Offset(45,68),const Offset(88,56),const Offset(84,91)]){dot(p.dx,p.dy,24,const Color(0xff6477b2),ink);for(var i=0;i<5;i++){final a=i*math.pi*2/5;line(p.dx,p.dy,p.dx+7*math.cos(a),p.dy+7*math.sin(a),const Color(0xff344b83),3);}shine(p.dx-15,p.dy-17,9,7);}leaf(47,37);break;
       case 'papaya':oval(35,17,70,94,leafGreen,ink);oval(42,23,56,82,const Color(0xffe9954c));oval(56,32,28,61,const Color(0xfff6bf79));for(var i=0;i<18;i++){dot(60+i*11%19,37+i*13%50,2.7,ink);}break;
       case 'mango':mango(const Color(0xffedb54f));break;
-      case 'unripe':mango(const Color(0xff7eab54));break;
-      case 'ripe':mango(const Color(0xffeeac49));break;
-      case 'rotten':mango(const Color(0xffaf8754),spots:true);break;
+      case 'unripe':banana(const Color(0xff85ad59),rotation:-.6);break;
+      case 'ripe':banana(const Color(0xffeecb5e),rotation:-.6);break;
+      case 'rotten':banana(const Color(0xffb89a54),rotation:-.6,bruised:true);break;
       case 'coconut':oval(22,30,75,74,const Color(0xff976749),ink);for(var i=0;i<7;i++){line(31+i*8,46+i%2*8,36+i*8,90,const Color(0xff704a36),1.6);}oval(62,54,60,52,const Color(0xff86593d),ink);oval(67,58,50,43,paper,ink);oval(76,67,32,25,const Color(0xffd9ddce));break;
       case 'nuts':for(var i=0;i<3;i++){final x=29.0+i*27,y=46.0+i%2*24;path(Path()..moveTo(x,y)..quadraticBezierTo(x+20,y-13,x+30,y+8)..quadraticBezierTo(x+20,y+38,x,y+34)..quadraticBezierTo(x-12,y+18,x,y)..close(),const Color(0xffba8656),ink);line(x+13,y+1,x+13,y+29,const Color(0xff845437));}break;
       case 'watermelon':oval(21,29,96,74,green,ink);c.save();c.clipPath(Path()..addOval(const Rect.fromLTWH(21,29,96,74)));for(var i=0;i<5;i++){final x=33.0+i*19;arc(Rect.fromLTWH(x-18,22,33,89),-1.2,2.4,const Color(0xff315b45),5);}c.restore();path(Path()..moveTo(40,65)..lineTo(120,65)..quadraticBezierTo(112,119,78,115)..quadraticBezierTo(46,112,40,65)..close(),leafGreen,ink);path(Path()..moveTo(44,65)..lineTo(116,65)..quadraticBezierTo(105,109,78,108)..quadraticBezierTo(53,106,44,65)..close(),paper);path(Path()..moveTo(48,65)..lineTo(112,65)..quadraticBezierTo(103,103,78,102)..quadraticBezierTo(56,101,48,65)..close(),red);for(var i=0;i<6;i++){oval(57+i*11%44,72+i*7%20,3,6,ink);}break;
@@ -324,7 +362,7 @@ class VectorRoom extends StatelessWidget{
                   child:GestureDetector(key:ValueKey('scene:'+n.id),behavior:HitTestBehavior.opaque,onTap:onSelect==null?null:(){UiFeedback.tap(context);onSelect!(words[n.id]!);},
                     child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:180),
                       decoration:BoxDecoration(color:Colors.transparent,
-                        borderRadius:BorderRadius.circular(14),boxShadow:selectedId==n.id?[const BoxShadow(color:Color(0x55f1c56d),blurRadius:12,spreadRadius:1)]:null),
+                        borderRadius:BorderRadius.circular(14),border:selectedId==n.id?Border.all(color:const Color(0xffe6be65),width:1.5):null),
                       child:VectorWordArt(key:ValueKey((n.id,selectedId==n.id)),word:words[n.id]!,animate:selectedId==n.id,inScene:true))))),
         ]);
       })));
