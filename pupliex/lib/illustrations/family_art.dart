@@ -172,7 +172,7 @@ extension _FamilyDraw on _D{
     break;
    case 'babyMonitor':
     for(final x in [23.0,80.0]){box(x,31,39,72,_metal,9,ink);box(x+6,39,27,23,_darkGlass,4);line(x+29,31,x+29,15,ink,4);for(var i=0;i<3;i++)line(x+10,77+i*5,x+29,77+i*5,_steel,2);}
-    if(p>.05){dot(42,49,5,teal);dot(100,49,5,teal);for(var i=0;i<3;i++)arc(Rect.fromLTWH(56-i*6,11-i*5,28+i*12,28+i*10),-.8,1.6,teal,2);}break;
+    if(p>.05){dot(42,49,5,teal);dot(100,49,5,teal);for(var i=0;i<3;i++)arc(Rect.fromLTWH(56.0-i*6,11.0-i*5,28.0+i*12,28.0+i*10),-.8,1.6,teal,2);}break;
    case 'teddyBear':teddy(70,46);break;
    case 'smokeDetector':
     oval(19,29,102,67,_metal,ink);oval(22,22,96,65,paper,ink);for(var i=0;i<7;i++)line(41+i*9,43,41+i*9,65,_steel,2);

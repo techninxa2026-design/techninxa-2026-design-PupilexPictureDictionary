@@ -77,7 +77,7 @@ extension _MaintenanceDraw on _D{
     box(-19,26,38,6,red,2,ink);break;
    case 'wetMop':
     box(-7,19,14,9,_steel,2,ink);
-    for(var i=0;i<11;i++){final x=-25+i*5;c.drawPath(Path()..moveTo(0,23)..quadraticBezierTo(x,35,x,53),stroke(_steel,3));}break;
+    for(var i=0;i<11;i++){final x=-25.0+i*5;c.drawPath(Path()..moveTo(0,23)..quadraticBezierTo(x,35,x,53),stroke(_steel,3));}break;
    case 'dustMop':oval(-36,22,72,32,_linen,ink);for(var i=0;i<15;i++)line(-31+i*4,30,-31+i*4,48,wood,1.4);box(-14,26,28,10,teal,3,ink);break;
    case 'squeegee':box(-31,23,62,8,_steel,3,ink);box(-34,31,68,5,ink,1);break;
    case 'rake':
