@@ -12,6 +12,9 @@ import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
 import 'session_screen.dart';
+import 'flashcards_screen.dart';
+import 'memory_match_screen.dart';
+import 'speak_screen.dart';
 
 /// Local editorial approval, not automatic hotspot detection. Each approved ID
 /// must have an accurate crop AND answer-free full scene at the displayed scale.
@@ -41,19 +44,19 @@ class PictureApprovals{
   }
 }
 
-enum PracticeKind{mixed,review,daily,picture,find,listen,tiles,typing,scene,lightning}
+enum PracticeKind{mixed,review,daily,picture,find,listen,tiles,typing,scene,lightning,flashcards,memory,speak}
 extension PracticeKindInfo on PracticeKind{
   String get title=>switch(this){
     PracticeKind.mixed=>'Mixed practice',PracticeKind.review=>'Smart review',PracticeKind.daily=>'Daily challenge',
     PracticeKind.picture=>'Picture quiz',PracticeKind.find=>'Find the picture',PracticeKind.listen=>'Listen & pick',
     PracticeKind.tiles=>'Letter tiles',PracticeKind.typing=>'Type it',PracticeKind.scene=>'Scene hunt',
-    PracticeKind.lightning=>'True/false lightning'};
+    PracticeKind.lightning=>'True/false lightning',PracticeKind.flashcards=>'Flashcards',PracticeKind.memory=>'Memory match',PracticeKind.speak=>'Speak it'};
   IconData get icon=>switch(this){
     PracticeKind.mixed=>Icons.shuffle_rounded,PracticeKind.review=>Icons.refresh_rounded,PracticeKind.daily=>Icons.bolt_rounded,
     PracticeKind.picture=>Icons.image_outlined,PracticeKind.find=>Icons.grid_view_rounded,PracticeKind.listen=>Icons.headphones_rounded,
     PracticeKind.tiles=>Icons.abc_rounded,PracticeKind.typing=>Icons.keyboard_outlined,PracticeKind.scene=>Icons.travel_explore_rounded,
-    PracticeKind.lightning=>Icons.timer_outlined};
-  bool get needsPictures=>[PracticeKind.picture,PracticeKind.find,PracticeKind.scene,PracticeKind.lightning].contains(this);
+    PracticeKind.lightning=>Icons.timer_outlined,PracticeKind.flashcards=>Icons.style_outlined,PracticeKind.memory=>Icons.extension_outlined,PracticeKind.speak=>Icons.mic_none_rounded};
+  bool get needsPictures=>[PracticeKind.picture,PracticeKind.find,PracticeKind.scene,PracticeKind.lightning,PracticeKind.memory].contains(this);
   List<Question> questions(SessionBuilder e,List<Word> pool)=>switch(this){
     PracticeKind.mixed=>e.fromWords(pool,QType.values,count:10,allowFallback:true),
     PracticeKind.review=>e.review(),PracticeKind.daily=>e.dailyChallenge(),
@@ -63,7 +66,8 @@ extension PracticeKindInfo on PracticeKind{
     PracticeKind.tiles=>e.fromWords(pool,[QType.spell],count:8),
     PracticeKind.typing=>e.fromWords(pool,[QType.typeIt],count:8),
     PracticeKind.scene=>e.fromWords(pool,[QType.sceneHunt],count:8),
-    PracticeKind.lightning=>e.lightning(pool,count:20)};
+    PracticeKind.lightning=>e.lightning(pool,count:20),
+    PracticeKind.flashcards||PracticeKind.memory||PracticeKind.speak=>const []};
 }
 final Set<NavigatorState> _launching={};
 Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic,List<Word>? words})async{
@@ -77,6 +81,16 @@ Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic
   if(!context.mounted)return;
   final engine=SessionBuilder(repo,store,approvedPictures:approvals.ids,audioAvailable:speaker.available);
   final pool=List<Word>.unmodifiable(words??topic?.words??repo.allWords);
+  if(kind==PracticeKind.flashcards||kind==PracticeKind.memory||kind==PracticeKind.speak){
+    if(pool.isEmpty){showSnack(context,'No words available in this topic.');return;}
+    if(kind==PracticeKind.memory&&memoryDeck(pool,approvals.ids).isEmpty){showSnack(context,'Memory match needs six distinct reviewed pictures.');return;}
+    final screen=switch(kind){
+      PracticeKind.flashcards=>FlashcardsScreen(words:pool,approved:approvals.ids),
+      PracticeKind.memory=>MemoryMatchScreen(words:pool,approved:approvals.ids),
+      _=>SpeakScreen(words:pool)
+    };
+    await nav.push(MaterialPageRoute<void>(builder:(_)=>screen));return;
+  }
   final initial=kind.questions(engine,pool);
   if(initial.isEmpty){
     showSnack(context,kind==PracticeKind.review?'No words are due for review right now.':
