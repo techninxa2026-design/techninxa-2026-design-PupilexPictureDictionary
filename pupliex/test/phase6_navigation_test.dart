@@ -81,9 +81,9 @@ void main(){
     expect(store.lastTopicId,'t');
     await t.scrollUntilVisible(find.text('Kitten'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);
     expect(find.text('Kitten'),findsOneWidget);
-    await t.scrollUntilVisible(find.text('Save'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.tap(find.text('Save'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    await t.scrollUntilVisible(find.text('Save'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.ensureVisible(find.text('Save'));await t.pump();await t.tap(find.text('Save'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(store.isStarred('w10'),isTrue);
-    await t.scrollUntilVisible(find.text('I know it'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.tap(find.text('I know it'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    await t.scrollUntilVisible(find.text('I know it'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.ensureVisible(find.text('I know it'));await t.pump();await t.tap(find.text('I know it'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(store.boxOf('w10'),1);expect(store.xp,0);
     await unmount(t);
   });

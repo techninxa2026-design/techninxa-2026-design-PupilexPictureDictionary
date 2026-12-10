@@ -30,7 +30,7 @@ class OptionTile extends StatelessWidget{
     return WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
       child:AnimatedContainer(duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:200),
         padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(18),
-          border:Border.all(color:color,width:2)),
+          border:Border.all(color:color,width:state==OptState.idle?1.3:2)),
         child:Stack(alignment:Alignment.center,children:[
           Padding(padding:EdgeInsets.only(right:state==OptState.correct||state==OptState.wrong?24:0),child:child),
           if(state==OptState.correct||state==OptState.wrong)Positioned(right:0,child:Icon(
@@ -152,7 +152,8 @@ class _QuestionViewState extends State<QuestionView>{
       QType.trueFalse=>_trueFalse(),
     };
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Text(q.type.title,style:Theme.of(context).textTheme.headlineMedium),
+      Text(q.type.title.toUpperCase(),style:TextStyle(color:context.subtle,fontSize:12,letterSpacing:1.2,fontWeight:FontWeight.w800)),
+      const SizedBox(height:6),Text(switch(q.type){QType.pictureQuiz=>'What can you see?',QType.wordToPicture=>'Find the matching picture',QType.listenPick=>'What did you hear?',QType.spell=>'Build the word',QType.typeIt=>'Write the word',QType.sceneHunt=>'Explore the scene',QType.trueFalse=>'Is this correct?'},style:Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height:14),body,
       if(broken||(active&&(!ready||!cueReady)&&q.type!=QType.sceneHunt))...[
         const SizedBox(height:12),PxButton(label:'Skip without penalty',outlined:true,onTap:active?_skip:null)

@@ -198,7 +198,7 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
       ]),
       Row(children:[Expanded(child:Text('Look, tap and listen',style:Theme.of(context).textTheme.titleLarge)),IconButton(tooltip:showMarkers?'Hide hotspots':'Show hotspots',onPressed:()=>setState(()=>showMarkers=!showMarkers),icon:Icon(showMarkers?Icons.visibility_outlined:Icons.visibility_off_outlined))]),
       Text('Pinch to zoom • Tap a numbered hotspot',style:TextStyle(color:context.subtle)),
-      if(selected!=null)Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Row(children:[Expanded(child:Text(selected!.display,style:Theme.of(context).textTheme.titleLarge)),IconButton.filled(tooltip:'Hear selected word',onPressed:()=>unawaited(_speak(selected!)),icon:const Icon(Icons.volume_up_rounded))])),
+      if(selected!=null)Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Row(children:[Expanded(child:Text('Selected: ${selected!.display}',style:Theme.of(context).textTheme.titleLarge)),IconButton.filled(tooltip:'Hear selected word',onPressed:()=>unawaited(_speak(selected!)),icon:const Icon(Icons.volume_up_rounded))])),
       const SizedBox(height:8),
       ClipRRect(borderRadius:BorderRadius.circular(20),child:ColoredBox(color:Colors.white,
         child:SizedBox(height:(MediaQuery.sizeOf(context).height*.46).clamp(220.0,440.0).toDouble(),
@@ -234,17 +234,17 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
       ],
       if(selected!=null)...[const SizedBox(height:12),_wordCard(selected!)],
       if(topic.words.isEmpty)const EmptyState(emoji:'🗺️',title:'Reference illustration',message:'This topic has no extracted vocabulary. Explore its pages freely.'),
-      if(topic.words.isNotEmpty)...[const SectionTitle('Practice this topic'),_activities()]
+      if(topic.words.isNotEmpty)...[const SectionTitle('More activities'),_activities()]
     ]);
   }
   Widget _marker(Word w,int index,Rect rect){
     final x=(rect.left+w.hx!*rect.width-24).clamp(0.0,(viewport.width-48).clamp(0.0,double.infinity)).toDouble();
     final y=(rect.top+w.hy!*rect.height-24).clamp(0.0,(viewport.height-48).clamp(0.0,double.infinity)).toDouble();
     final active=selected?.id==w.id;
-    return Positioned(left:x,top:y,width:48,height:48,child:Semantics(button:true,selected:active,label:'Hotspot $index: ${w.text}',
+    return Positioned(left:x,top:y,width:48,height:48,child:Semantics(button:true,selected:active,label:'Hotspot ${w.label}: ${w.text}',
       child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:()=>_select(w),child:Center(
         child:PulseDot(size:24,pulse:active,color:active?PX.primaryDeep:PX.primary,
-          child:Text('$index',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w800)))))));
+          child:Padding(padding:const EdgeInsets.all(2),child:FittedBox(fit:BoxFit.scaleDown,child:Text(w.label.isEmpty?'$index':w.label,style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w800)))))))));
   }
   Widget _wordCard(Word w){
     final p=context.watch<ProgressStore>(),known=p.boxOf(w.id)>0;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/progress_store.dart';
+import '../core/repository.dart';
+import '../widgets/picture_crop.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 
@@ -17,7 +19,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>{
   @override Widget build(BuildContext context)=>Scaffold(body:SafeArea(child:ListView(
     padding:const EdgeInsets.fromLTRB(24,24,24,32),children:[
       PxCard(gradient:PX.hero,child:Column(children:[
-        const Icon(Icons.auto_stories_rounded,size:76,color:Colors.white),
+        SizedBox(height:148,width:double.infinity,child:ScenePreview(topic:context.read<Repository>().learnableTopics.first,tint:Colors.white)),
         const SizedBox(height:12),
         Text('Hello, explorer!',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge?.copyWith(color:Colors.white)),
         const SizedBox(height:8),

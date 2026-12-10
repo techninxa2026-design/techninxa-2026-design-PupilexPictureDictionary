@@ -18,7 +18,7 @@ class ProgressScreen extends StatelessWidget{
     final p=context.watch<ProgressStore>(),repo=context.read<Repository>();
     final weak=p.weakWords(repo,limit:10),days=recentDays(asOf??DateTime.now());
     return ListView(padding:const EdgeInsets.fromLTRB(20,12,20,24),children:[
-      Row(children:[Expanded(child:Text('Your learning journey',style:Theme.of(context).textTheme.headlineMedium)),
+      Row(children:[Expanded(child:Text('Your learning journey',style:Theme.of(context).textTheme.headlineLarge)),
         IconButton(tooltip:'Settings',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())),icon:const Icon(Icons.settings_outlined))]),
       const SizedBox(height:16),
       PxCard(gradient:PX.hero,child:Row(children:[
@@ -29,12 +29,16 @@ class ProgressScreen extends StatelessWidget{
         ]))
       ])),
       const SizedBox(height:12),
-      PxCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text('${p.wordsSeen} of ${repo.wordCount} explored',style:Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height:8),Text('${p.wordsMastered} mastered • ${p.sessions} sessions'),
-        Text('${p.dueWords(repo).length} words due for review'),
-        Text('${p.streak} day streak • best ${p.bestStreak} days')
-      ])),
+      LayoutBuilder(builder:(context,c){
+        final cols=MediaQuery.textScalerOf(context).scale(16)>23?1:2,width=(c.maxWidth-10*(cols-1))/cols;
+        final stats=[(Icons.auto_stories_outlined,'${p.wordsSeen}','Words explored'),(Icons.check_circle_outline,'${p.wordsMastered}','Words mastered'),
+          (Icons.local_fire_department_outlined,'${p.streak}','Day streak • best ${p.bestStreak}'),(Icons.flag_outlined,'${p.sessions}','Sessions completed')];
+        return Wrap(spacing:10,runSpacing:10,children:[for(final stat in stats)SizedBox(width:width,child:PxCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Icon(stat.$1,color:Theme.of(context).colorScheme.primary),const SizedBox(height:8),Text(stat.$2,style:Theme.of(context).textTheme.headlineMedium),
+          Text(stat.$3,style:TextStyle(color:context.subtle))
+        ])))]);
+      }),
+      const SizedBox(height:8),Text('${p.wordsSeen} of ${repo.wordCount} entries explored • ${p.dueWords(repo).length} due for review',style:TextStyle(color:context.subtle)),
       const SectionTitle('Last 14 days'),
       PxCard(child:LayoutBuilder(builder:(context,c){
         final width=(c.maxWidth-6*6)/7;
