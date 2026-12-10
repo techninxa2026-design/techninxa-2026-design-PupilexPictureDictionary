@@ -8,7 +8,7 @@ void main(){
  test('All illustrated pages indexed exactly once',(){
   expect(lessons.map((l)=>l.page).toList(),List.generate(168,(i)=>i+11));
   expect(lessons.map((l)=>l.unit).toSet().length,12);
-  expect(vocabulary.length,greaterThan(1000));
+  expect(vocabulary.length,2318);expect(lessons.every((l)=>l.words.isNotEmpty),isTrue);
  });
  test('Answer normalization and options',(){
   expect(normalize('  DRIVER’S   LICENSE '),"driver's license");
@@ -27,10 +27,10 @@ void main(){
   final prefs=await SharedPreferences.getInstance();
   final s=Learning(prefs)..load();
   final w=s.all.first;
-  await s.answer(w,true);await s.toggle(w);
+  await s.answer(w,true);await s.toggle(w);await s.linkPicture(w,[.1,.2,.3,.4]);
   await s.add(lessons.first,'new practice word');await s.add(lessons.first,'NEW PRACTICE WORD');
   final reloaded=Learning(prefs)..load();
-  expect(reloaded.level(w),1);expect(reloaded.xp,10);expect(reloaded.saved,contains(w.id));
+  expect(reloaded.level(w),1);expect(reloaded.xp,10);expect(reloaded.saved,contains(w.id));expect(reloaded.pictureRects[w.id],[.1,.2,.3,.4]);
   expect(reloaded.words(lessons.first).where((w)=>w.text=='new practice word').length,1);
  });
 }

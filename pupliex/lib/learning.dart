@@ -12,6 +12,7 @@ class Learning extends ChangeNotifier {
  Map<String,dynamic> records={};
  Set<String> saved={};
  Map<String,List<String>> additions={};
+ Map<String,List<double>> pictureRects={};
  String? pdfPath;
  int xp=0;
  bool dark=false;
@@ -22,6 +23,7 @@ class Learning extends ChangeNotifier {
     final raw=jsonDecode(prefs.getString('additions')??'{}') as Map;
     additions=raw.map((k,v)=>MapEntry(k.toString(),List<String>.from(v as List)));
    }catch(_){ records={}; additions={}; saved={}; }
+   try { final raw=jsonDecode(prefs.getString('pictureRects')??'{}') as Map; pictureRects=raw.map((k,v)=>MapEntry(k.toString(),(v as List).map((n)=>(n as num).toDouble()).toList())); }catch(_){pictureRects={};}
    xp=prefs.getInt('xp')??0; dark=prefs.getBool('dark')??false; pdfPath=prefs.getString('pdf');
  }
  List<Word> words(Lesson l) => [...l.words,...?additions[l.page.toString()]].map((w)=>Word(l.page,w)).toList();
@@ -42,6 +44,10 @@ class Learning extends ChangeNotifier {
  Future<void> add(Lesson l,String value) async {
   final s=value.trim(); if(s.isEmpty||words(l).any((w)=>normalize(w.text)==normalize(s))) return;
   (additions[l.page.toString()]??=[]).add(s); notifyListeners(); await prefs.setString('additions',jsonEncode(additions));
+ }
+ Future<void> linkPicture(Word w,List<double> bounds) async {
+  if(bounds.length!=4||bounds.any((v)=>!v.isFinite||v<0||v>1)||bounds[2]-bounds[0]<.01||bounds[3]-bounds[1]<.01) return;
+  pictureRects[w.id]=List.of(bounds);notifyListeners();await prefs.setString('pictureRects',jsonEncode(pictureRects));
  }
  Future<void> source(String path) async { pdfPath=path; notifyListeners(); await prefs.setString('pdf',path); }
  Future<void> theme(bool value) async { dark=value; notifyListeners(); await prefs.setBool('dark',value); }

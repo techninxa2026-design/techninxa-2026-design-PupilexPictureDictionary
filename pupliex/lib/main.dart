@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
@@ -136,7 +135,7 @@ class _HomeState extends State<Home> {
   game(c,'Flashcards','Reveal, listen and recall',Icons.style,s.all,'flash'),
   game(c,'Spelling challenge','Type the word you hear',Icons.keyboard,s.all,'spell'),
   game(c,'Listening quiz','Choose the word you hear',Icons.headphones,s.all,'listen'),
-  game(c,'Picture quiz','Recognize selected illustrated objects',Icons.image,s.all.where((w)=>crops.containsKey(w.id)).toList(),'picture'),
+  game(c,'Picture quiz','Recognize selected illustrated objects',Icons.image,s.all.where((w)=>cropFor(s,w)!=null).toList(),'picture'),
   game(c,'Saved words','Your personal collection',Icons.bookmark,s.all.where((w)=>s.saved.contains(w.id)).toList(),'mixed')
  ]);
  Widget game(BuildContext c,String title,String detail,IconData icon,List<Word> words,String mode)=>Padding(padding:const EdgeInsets.only(bottom:12),child:Card(child:ListTile(contentPadding:const EdgeInsets.all(14),leading:CircleAvatar(child:Icon(icon)),title:Text(title,style:const TextStyle(fontWeight:FontWeight.w800)),subtitle:Text(detail),
@@ -183,7 +182,12 @@ class LessonScreen extends StatelessWidget {
  heading(c,'Vocabulary','${words.length} cards · tap a word for flashcard'),
  if(words.isEmpty)const Text('This page is indexed but not transcribed yet. Add words from the source image to practice them.'),
  for(final w in words) Padding(padding:const EdgeInsets.only(bottom:8),child:Card(child:ListTile(leading:IconButton(tooltip:'Hear pronunciation',icon:const Icon(Icons.volume_up_outlined),onPressed:()=>speak(c,w.text)),title:Text(w.text,style:const TextStyle(fontWeight:FontWeight.w700)),
- subtitle:Text('Mastery ${s.level(w)}/5'),trailing:IconButton(tooltip:'Save word',icon:Icon(s.saved.contains(w.id)?Icons.bookmark:Icons.bookmark_border),onPressed:()=>s.toggle(w)),onTap:()=>open(c,Quiz(s,[w],'flash')))))
+ subtitle:Text('Mastery ${s.level(w)}/5'),trailing:PopupMenuButton<String>(tooltip:'Word actions',onSelected:(action){
+ if(action=='save'){s.toggle(w);}else if(action=='picture'&&s.pdfPath!=null){open(c,CropEditor(s,w));}
+ },itemBuilder:(_)=>[
+ PopupMenuItem(value:'save',child:Text(s.saved.contains(w.id)?'Remove bookmark':'Save word')),
+ PopupMenuItem(value:'picture',enabled:s.pdfPath!=null,child:const Text('Link an object picture'))
+ ]),onTap:()=>open(c,Quiz(s,[w],'flash')))))
  ]));
  });
 }
@@ -222,6 +226,40 @@ const crops=<String,Rect>{
  '142:rabbit':Rect.fromLTRB(.50,.44,.66,.52),
  '142:goldfish':Rect.fromLTRB(.68,.51,.80,.61),
 };
+Rect? cropFor(Learning s,Word w){
+ final custom=s.pictureRects[w.id];
+ if(custom!=null&&custom.length==4)return Rect.fromLTRB(custom[0],custom[1],custom[2],custom[3]);
+ return crops[w.id];
+}
+class CropEditor extends StatefulWidget {
+ final Learning s;final Word word;
+ const CropEditor(this.s,this.word,{super.key});
+ @override State<CropEditor> createState()=>_CropEditorState();
+}
+class _CropEditorState extends State<CropEditor>{
+ Offset? start,end;
+ Rect? get selection=>start==null||end==null?null:Rect.fromPoints(start!,end!);
+ Offset normalized(Offset p,Size size)=>Offset((p.dx/size.width).clamp(0.0,1.0).toDouble(),(p.dy/size.height).clamp(0.0,1.0).toDouble());
+ @override Widget build(BuildContext c){
+  final r=selection;
+  return Scaffold(appBar:AppBar(title:Text('Picture: ${widget.word.text}')),body:SafeArea(child:Column(children:[
+   const Padding(padding:EdgeInsets.all(16),child:Text('Drag a rectangle around only the object, excluding its written answer. This links the picture to this word on your device.')),
+   Expanded(child:Center(child:AspectRatio(aspectRatio:595/842,child:LayoutBuilder(builder:(c,b){
+    final size=Size(b.maxWidth,b.maxHeight);
+    return GestureDetector(behavior:HitTestBehavior.opaque,onPanStart:(e)=>setState(()=>start=end=normalized(e.localPosition,size)),
+     onPanUpdate:(e)=>setState(()=>end=normalized(e.localPosition,size)),
+     child:Stack(fit:StackFit.expand,children:[
+      PagePicture(widget.s.pdfPath!,widget.word.page),
+      if(r!=null)Positioned(left:r.left*size.width,top:r.top*size.height,width:r.width*size.width,height:r.height*size.height,
+       child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:mint.withValues(alpha:.15),border:Border.all(color:mint,width:3)))))
+     ]));
+   })))),
+   Padding(padding:const EdgeInsets.all(16),child:FilledButton.icon(onPressed:r==null||r.width<.01||r.height<.01?null:()async{
+     await widget.s.linkPicture(widget.word,[r.left,r.top,r.right,r.bottom]);if(c.mounted)Navigator.pop(c);
+   },icon:const Icon(Icons.check),label:const Text('Save picture link')))
+  ])));
+ }
+}
 class PagePicture extends StatefulWidget{
  final String path;final int page;final Rect? crop;
  const PagePicture(this.path,this.page,{this.crop,super.key});
@@ -287,9 +325,9 @@ class _QuizState extends State<Quiz>{
  Text(mode=='picture'?'Which word matches this picture?':mode=='spell'?'Listen and type the word':mode=='listen'?'Listen and choose the word':'Recall the word',style:Theme.of(c).textTheme.headlineSmall?.copyWith(fontWeight:FontWeight.w900)),
  const SizedBox(height:20),
  AnimatedSwitcher(duration:const Duration(milliseconds:250),child:Card(key:ValueKey('$i:$revealed'),child:Padding(padding:const EdgeInsets.all(24),child:Column(children:[
- if(mode=='picture'&&widget.s.pdfPath!=null&&crops[target.id]!=null) SizedBox(height:180,child:PagePicture(widget.s.pdfPath!,target.page,crop:crops[target.id])),
+ if(mode=='picture'&&widget.s.pdfPath!=null&&cropFor(widget.s,target)!=null) SizedBox(height:180,child:PagePicture(widget.s.pdfPath!,target.page,crop:cropFor(widget.s,target))),
  if(mode=='flash')...[
- if(widget.s.pdfPath!=null&&crops[target.id]!=null)SizedBox(height:150,child:PagePicture(widget.s.pdfPath!,target.page,crop:crops[target.id])),
+ if(widget.s.pdfPath!=null&&cropFor(widget.s,target)!=null)SizedBox(height:150,child:PagePicture(widget.s.pdfPath!,target.page,crop:cropFor(widget.s,target))),
  Text(revealed||answered?target.text:'Try to say what you hear',textAlign:TextAlign.center,style:Theme.of(c).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.w800)),
  if(!revealed&&!answered)TextButton(onPressed:()=>setState(()=>revealed=true),child:const Text('Reveal word'))
  ],
