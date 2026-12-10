@@ -33,7 +33,7 @@ class ResourceSetup extends StatelessWidget {
         const SizedBox(height:16),
         Text('Set up your picture dictionary',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height:12),
-        const Text('The authorized local dataset or an illustration is missing or could not be loaded. Follow PHASE2_SETUP.md in the project, then rebuild the app.',textAlign:TextAlign.center),
+        const Text('The authorized local vocabulary dataset is missing or could not be loaded. Install the local JSON dataset and rebuild. Native vector illustrations are compiled with the application.',textAlign:TextAlign.center),
       ]),
     )))));
 }

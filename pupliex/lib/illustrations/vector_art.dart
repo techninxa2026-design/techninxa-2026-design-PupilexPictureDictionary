@@ -32,6 +32,15 @@ const fruitArt=<String,String>{
 };
 bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id);
 Iterable<Word> vectorWords(Topic t)=>t.words.where(hasVectorArt);
+/// Unambiguous, label-free initial art subset. Similar fruit and color variants,
+/// printed letters/numbers, and subtle book categories are study-only.
+bool vectorQuizEligible(Word w)=>
+  (colorArt.containsKey(w.id)&&!const {'t009_02','t009_03','t009_04'}.contains(w.id))||
+  const {'board','screen','student','projector','teacher','desk','chair','bookcase','globe','clock',
+    'cassette','computer','pencil','ruler','notebook','sharpener','bulletin','map','eraser'}
+    .contains(schoolArt[w.id])||
+  const {'grapes','pineapple','bananas','apple','pear','lemon','avocado','cherries','raspberry',
+    'blueberry','papaya','mango','coconut','watermelon','nuts'}.contains(fruitArt[w.id]);
 const ink=Color(0xff29394d),paper=Color(0xfffbf7ed),wood=Color(0xffba8051),
  teal=Color(0xff3e9b91),blue=Color(0xff5288c9),green=Color(0xff54895f),
  gold=Color(0xffe8b94f),red=Color(0xffd65d59),skin=Color(0xffdba277),
@@ -40,23 +49,23 @@ class _D{
   final Canvas c;const _D(this.c);
   Paint fill(Color x)=>Paint()..color=x..isAntiAlias=true;
   Paint stroke(Color x,[double w=2])=>Paint()..color=x..style=PaintingStyle.stroke..strokeWidth=w..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
-  void box(double x,double y,double w,double h,Color col,[double radius=5,Color? edge]){
-    final r=RRect.fromRectAndRadius(Rect.fromLTWH(x,y,w,h),Radius.circular(radius));c.drawRRect(r,fill(col));if(edge!=null)c.drawRRect(r,stroke(edge,1.7));
+  void box(num x,num y,num w,num h,Color col,[num radius=5,Color? edge]){
+    final r=RRect.fromRectAndRadius(Rect.fromLTWH(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble()),Radius.circular(radius.toDouble()));c.drawRRect(r,fill(col));if(edge!=null)c.drawRRect(r,stroke(edge,1.7));
   }
-  void oval(double x,double y,double w,double h,Color col,[Color? edge]){
-    final r=Rect.fromLTWH(x,y,w,h);c.drawOval(r,fill(col));if(edge!=null)c.drawOval(r,stroke(edge,1.6));
+  void oval(num x,num y,num w,num h,Color col,[Color? edge]){
+    final r=Rect.fromLTWH(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble());c.drawOval(r,fill(col));if(edge!=null)c.drawOval(r,stroke(edge,1.6));
   }
-  void dot(double x,double y,double r,Color col,[Color? edge]){c.drawCircle(Offset(x,y),r,fill(col));if(edge!=null)c.drawCircle(Offset(x,y),r,stroke(edge,1.5));}
-  void line(double x,double y,double a,double b,Color col,[double w=2])=>c.drawLine(Offset(x,y),Offset(a,b),stroke(col,w));
+  void dot(num x,num y,num r,Color col,[Color? edge]){final p=Offset(x.toDouble(),y.toDouble());c.drawCircle(p,r.toDouble(),fill(col));if(edge!=null)c.drawCircle(p,r.toDouble(),stroke(edge,1.5));}
+  void line(num x,num y,num a,num b,Color col,[double w=2])=>c.drawLine(Offset(x.toDouble(),y.toDouble()),Offset(a.toDouble(),b.toDouble()),stroke(col,w));
   void path(Path p,Color col,[Color? edge]){c.drawPath(p,fill(col));if(edge!=null)c.drawPath(p,stroke(edge,1.7));}
-  void poly(List<double> v,Color col,[Color? edge]){
-    final p=Path()..moveTo(v[0],v[1]);for(var i=2;i<v.length;i+=2){p.lineTo(v[i],v[i+1]);}p.close();path(p,col,edge);
+  void poly(List<num> v,Color col,[Color? edge]){
+    final p=Path()..moveTo(v[0].toDouble(),v[1].toDouble());for(var i=2;i<v.length;i+=2){p.lineTo(v[i].toDouble(),v[i+1].toDouble());}p.close();path(p,col,edge);
   }
   void arc(Rect r,double a,double s,Color col,[double w=2])=>c.drawArc(r,a,s,false,stroke(col,w));
   void text(String s,double x,double y,double size,Color col){
     final p=TextPainter(text:TextSpan(text:s,style:TextStyle(color:col,fontSize:size,fontWeight:FontWeight.w800)),textDirection:TextDirection.ltr)..layout();p.paint(c,Offset(x,y));p.dispose();
   }
-  void shine(double x,double y,double w,double h)=>oval(x,y,w,h,const Color(0x55ffffff));
+  void shine(num x,num y,num w,num h)=>oval(x,y,w,h,const Color(0x55ffffff));
   void leaf(double x,double y,[double angle=-.4]){
     c.save();c.translate(x,y);c.rotate(angle);path(Path()..moveTo(0,0)..quadraticBezierTo(12,-19,27,-8)..quadraticBezierTo(14,7,0,0)..close(),leafGreen);
     line(2,0,21,-8,const Color(0xffb8d899),1);c.restore();
@@ -101,7 +110,7 @@ class _D{
     else if(kind=='workbook'){for(var i=0;i<5;i++){box(43,31+i*12,6,6,Colors.white,1,ink);line(54,34+i*12,99,34+i*12,blue,1.4);}}
     else if(kind=='dictionary'){for(var col=0;col<2;col++){for(var row=0;row<9;row++){line(42+col*32,30+row*7,65+col*32,30+row*7,ink,1.1);}}line(69,28,69,96,blue,1);}
     else if(kind=='textbook'){box(42,31,57,31,const Color(0xffcce4e2),3);poly([44,58,62,40,76,53,84,45,98,58],green);dot(89,38,4,gold);for(var i=0;i<4;i++){line(43,70+i*7,97-i*5,70+i*7,ink,1.4);}}
-    else{for(var i=0;i<8;i++){line(43,31+i*8,100,31+i*8,const Color(0xffb2c9de),1.3);}for(var i=0;i<7;i++){arc(Rect.fromLTWH(21,24+i*11,20,10),-.9,4.5,ink,3);}}
+    else{for(var i=0;i<8;i++){line(43,31+i*8,100,31+i*8,const Color(0xffb2c9de),1.3);}for(var i=0;i<7;i++){arc(Rect.fromLTWH(21,24.0+i*11,20,10),-.9,4.5,ink,3);}}
     box(101,23,5,77,col,1);
   }
   void tool(String k){
@@ -124,7 +133,7 @@ class _D{
       case 'raise':person(64,41,raised:true,motion:wave);break;
       case 'stand':person(70,41);break;
       case 'sit':c.save();c.translate(39,42);c.scale(.65);chair();c.restore();person(68,40,seated:true);break;
-      case 'listen':person(45,41,seated:true);box(81,52,51,31,blue,5,ink);dot(92,68,8,ink);dot(120,68,8,ink);box(103,61,9,13,paper,2);for(var i=0;i<3;i++){arc(Rect.fromLTWH(68-i*6,54-i*6,14+i*12,20+i*12),2.5,1.3,teal,2);}break;
+      case 'listen':person(45,41,seated:true);box(81,52,51,31,blue,5,ink);dot(92,68,8,ink);dot(120,68,8,ink);box(103,61,9,13,paper,2);for(var i=0;i<3;i++){arc(Rect.fromLTWH(68.0-i*6,54.0-i*6,14.0+i*12,20.0+i*12),2.5,1.3,teal,2);}break;
       case 'write':case 'erase':c.save();c.translate(37,2);c.scale(.73);board(k=='erase');c.restore();person(46,43,work:true,motion:wave);if(k=='erase'){box(83,38-wave*7,14,10,gold,2,ink);}else{line(87,43-wave*7,96,36-wave*7,paper,4);line(91,38-wave*7,102,38-wave*7,paper,2);}break;
       case 'bookcase':
         box(21,13,98,96,wood,4,ink);box(28,20,84,82,const Color(0xff76523e),2);
