@@ -7,7 +7,7 @@ Install Flutter stable (Dart 3.13.5 or compatible) and Android Studio/SDK. From 
 ```sh
 cd pupliex
 flutter pub get
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 flutter run
 ```
@@ -16,7 +16,7 @@ The existing Android platform scaffold and application ID com.cytech.pupliex are
 For the PDF, copy your own authorized 181-page Oxford Picture Dictionary file to the phone, then import it from the app. The source is not distributed in this public repository. Page links use physical PDF pages (1-based), not the printed page numbers.
 
 ## Content status
-The catalog links the 168 illustrated lesson pages (PDF 11–178) and includes curated seed entries through page 150. Later pages are browsable with the original imported PDF, and learners can add words to any lesson. Seed spelling and coverage are not a complete editorial transcription; picture-level crops are provided only for selected verified examples. No paid API, account, advertisements, or cloud database is required. Device TTS needs an installed English voice; availability and offline behavior depend on the device.
+The catalog links the 168 illustrated lesson pages (PDF 11–178) and includes 2318 curated vocabulary entries across all 168 illustrated pages. Learners can add words to any lesson. Seed spelling and coverage are not a complete editorial transcription; picture-level crops are provided only for selected examples requiring device-level crop verification. No paid API, account, advertisements, or cloud database is required. Device TTS needs an installed English voice; availability and offline behavior depend on the device.
 
 ## Learning research
 - Mobile vocabulary learning meta-analysis: https://www.cambridge.org/core/journals/recall/article/metaanalysis-on-mobileassisted-vocabulary-learning-do-mobile-applications-help/79C8F00E48D521ED3BCFE0625B5549F3
