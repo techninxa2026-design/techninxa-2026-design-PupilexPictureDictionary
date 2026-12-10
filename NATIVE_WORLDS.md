@@ -30,6 +30,10 @@ Added 49 original drawings: Bathroom 23 of 25 extracted entries, Bedroom 26 of 2
 
 Added 51 code-drawn entries (27 dining, 24 children's bedroom) for 296 of 2,786 extracted entries in 12 topics. The vocabulary IDs were checked against the local extracted JSON; direct review of the relevant PDF render was unavailable, so visual comparison remains pending. Two independent room layouts contain 19 new scene targets. Study cards support fan rotation, lights, pouring, cupboard opening, filling a glass, toy movement, coloring, puzzle placement and toy-chest opening. Controls are bounded, respect reduced-motion preferences, and do not award XP. Related tableware and fabric variants remain study-only. No scans, dataset files or new dependencies were added. New render, coverage, geometry and interaction tests require CI verification.
 
+## Sixth delivery — House, Yard, Housework and Cleaning Supplies
+
+Added 85 original drawings mapped to the authorized extracted IDs (22 house, 27 yard, 12 housework actions, 24 cleaning supplies). Cumulative 381 of 2,786 entries across 16 topics. Source pages 38, 39, 46 and 47 were inspected; the native composition is independently authored. House and yard have 18 separate selectable targets; controls demonstrate garage and mailbox opening, doorbell, lights, water flow, gardening tools and cleaning actions. New drawings are study-only until visual review, not falsely approved as graded cues. Existing approved visual modes remain unchanged. The original PDF has additional words absent from the extraction (e.g. lawn mower and housework actions M–Q), so 100% of the existing JSON would not prove 100% of the original book. No dataset or page images are committed.
+
 ## Architecture
 
 - lib/illustrations/vector_art.dart: authored paths, shapes, colors, layered objects, scene nodes, hit targets and animation.

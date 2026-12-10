@@ -19,7 +19,8 @@ void main(){
     expect(schoolArt.length,36);expect(colorArt.length,15);expect(fruitArt.length,27);
     expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys}.length,78);
     expect(weatherArt.length,20);expect(relationArt.length,9);expect(countArt.length,28);expect(measureArt.length,10);
-    expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys}.length,296);
+    expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys,...cleaningArt.keys,...choresArt.keys,...houseArt.keys,...gardenArt.keys}.length,381);
+    expect(cleaningArt.length,24);expect(choresArt.length,12);expect(houseArt.length,22);expect(gardenArt.length,27);
     expect(diningArt.length,27);expect(childrenArt.length,24);
     expect(bathArt.length,23);expect(bedroomArt.length,26);
     expect(hasVectorArt(makeWord('t031_017')),isFalse);expect(hasVectorArt(makeWord('t031_018')),isFalse);
@@ -41,7 +42,7 @@ void main(){
     expect(classroomHit(0,0),isNull);expect(classroomHit(double.nan,0),isNull);
   });
   test('Room layouts have reachable non-overlapping native nodes',(){
-    for(final id in ['t028','t030','t031','t032','t029','t033']){
+    for(final id in ['t028','t030','t031','t032','t029','t033','t026','t027']){
       final nodes=sceneNodes(id);
       for(final n in nodes){
         expect(vectorSceneHit(id,n.rect.center.dx/800,n.rect.center.dy/500),n.id);
@@ -81,6 +82,18 @@ void main(){
       expect(find.text('Resting state'),findsOneWidget);expect(t.takeException(),isNull);
     }
   });
+  testWidgets('Maintenance controls toggle and reset',(t)async{
+    final action=find.byKey(const ValueKey('maintenance-action'));
+    for(final id in ['t034_0E','t026_07','t027_08']){
+      await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox(width:340,
+        child:SingleChildScrollView(child:MaintenanceLab(key:ValueKey(id),word:makeWord(id))))))));
+      expect(find.text('Resting state'),findsOneWidget);
+      await t.ensureVisible(action);await t.tap(action);await t.pumpAndSettle();
+      expect(find.text('Active state'),findsOneWidget);
+      await t.tap(action);await t.pumpAndSettle();
+      expect(find.text('Resting state'),findsOneWidget);expect(t.takeException(),isNull);
+    }
+  });
   testWidgets('Tap native classroom object without a raster image',(t)async{
     String? selected;
     final topic=makeClassroom();
@@ -90,7 +103,7 @@ void main(){
     expect(selected,'t001_06');expect(find.byType(Image),findsNothing);expect(t.takeException(),isNull);
   });
   testWidgets('Every authored illustration paints without a source asset',(t)async{
-    final ids=[...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys];
+    final ids=[...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys,...cleaningArt.keys,...choresArt.keys,...houseArt.keys,...gardenArt.keys];
     for(final id in ids){
       await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox(width:220,height:180,
         child:VectorWordArt(word:makeWord(id),animate:true))))));
