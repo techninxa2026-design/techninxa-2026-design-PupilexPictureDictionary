@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'progress_store.dart';
+import 'ui_feedback.dart';
 
 /// Serializes platform calls; newest pronunciation wins. Missing voices are
 /// recoverable rather than permanently disabling audio.
@@ -49,8 +50,8 @@ class Speaker {
     ++_generation;
     return _enqueue(()async{try{await _tts.stop().timeout(_platformTimeout);}catch(_){}});
   }
-  void tap(){if(store.haptics)unawaited(HapticFeedback.selectionClick());}
-  void good(){if(store.haptics)unawaited(HapticFeedback.lightImpact());}
-  void bad(){if(store.haptics)unawaited(HapticFeedback.heavyImpact());}
-  void celebrate(){if(store.haptics)unawaited(HapticFeedback.mediumImpact());}
+  void tap(){if(store.haptics)unawaited(HapticFeedback.selectionClick().catchError((Object _){}));}
+  void good(){if(store.haptics)unawaited(HapticFeedback.lightImpact().catchError((Object _){}));unawaited(UiFeedback.play(UiCue.correct,enabled:store.soundEffects));}
+  void bad(){if(store.haptics)unawaited(HapticFeedback.heavyImpact().catchError((Object _){}));unawaited(UiFeedback.play(UiCue.retry,enabled:store.soundEffects));}
+  void celebrate(){if(store.haptics)unawaited(HapticFeedback.mediumImpact().catchError((Object _){}));}
 }

@@ -70,3 +70,7 @@ On the authorized local checkout run `python scripts/audit_native_coverage.py --
 ## Local-testing integration policy
 
 Every feature branch and pull request runs resource privacy checks, Flutter analysis and all available automated tests. APK packaging is optional and runs only on manual workflow dispatch. Merge completed batches after those CI checks pass, using the exact tested head. A partial local-testing merge is not a full-release or device-validation claim. Full publication still requires Android build and device testing.
+
+## UI quality contract
+
+All subsequent work must follow [UI_DESIGN_STANDARD.md](UI_DESIGN_STANDARD.md). Do not count a renderer-wide style change as manual review of all drawings. Existing local vocabulary and learning state remain compatible. APK packaging stays manual-only.

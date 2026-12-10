@@ -65,6 +65,7 @@ class _SettingsScreenState extends State<SettingsScreen>{
           if(!context.mounted)return;if(!speaker.available)showSnack(context,'English voice unavailable.');
         }),
         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Automatic pronunciation'),value:p.autoSpeak,onChanged:(v)=>p.updateSettings(autoSpeak:v)),
+        SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Learning sound effects'),subtitle:const Text('Gentle taps and answer sounds. Android touch sounds are controlled by your device.'),value:p.soundEffects,onChanged:(v)=>p.updateSettings(soundEffects:v)),
         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Haptic feedback'),value:p.haptics,onChanged:(v)=>p.updateSettings(haptics:v)),
         const SizedBox(height:12),PxButton(label:saving?'Saving…':'Save settings',onTap:saving?null:()=>unawaited(_save())),
         const SectionTitle('Local data'),

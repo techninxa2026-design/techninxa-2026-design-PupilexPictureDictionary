@@ -269,7 +269,10 @@ class _UtensilBackground extends CustomPainter{
   c.save();c.scale(size.width/800,size.height/500);final d=_D(c);
   d.box(0,0,800,500,const Color(0xffe3ede8),0);
   for(var row=0;row<4;row++){for(var col=0;col<14;col++)d.box(col*58,row*45,56,43,const Color(0xffcfded8),2);}
+  d.box(9,12,782,7,wood,2);d.line(15,22,785,22,_steel,4);
+  for(var i=0;i<4;i++){final x=79.0+i*210;d.line(x,22,x,40,_steel,3);d.arc(Rect.fromLTWH(x-7,34,14,18),0,math.pi,_steel,3);}
   d.box(0,176,800,159,_cream,0);d.box(0,326,800,10,wood,0);
+  d.box(10,322,780,8,const Color(0xffb49775),0);
   d.box(0,338,800,162,const Color(0xffd4dce0),0);
   for(var i=0;i<8;i++)d.line(0,350+i*19,800,350+i*19,const Color(0xffc1cbd0),1);
   c.restore();

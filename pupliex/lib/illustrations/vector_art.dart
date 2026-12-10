@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/models.dart';
+import '../core/ui_feedback.dart';
 
 part 'concept_art.dart';
 part 'housing_art.dart';
@@ -54,18 +55,28 @@ const ink=Color(0xff29394d),paper=Color(0xfffbf7ed),wood=Color(0xffba8051),
  gold=Color(0xffe8b94f),red=Color(0xffd65d59),skin=Color(0xffdba277),
  purple=Color(0xff806cba),leafGreen=Color(0xff397c52);
 class _D{
-  final Canvas c;const _D(this.c);
+  final Canvas c;final bool modeled;const _D(this.c,{this.modeled=false});
+  // Material shading is deliberately bounded to larger, opaque, outlined forms.
+  // Preserve literal color swatches, ink, small details and transparent effects.
+  Paint material(Color color,Rect bounds,Color? edge){
+    final p=fill(color);
+    if(!modeled||edge==null||color.a<.99||bounds.width<9||bounds.height<9||bounds.isEmpty)return p;
+    final light=Color.lerp(color,Colors.white,.19)!,shadow=Color.lerp(color,const Color(0xff37443d),.19)!;
+    p.shader=LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[light,color,shadow],stops:const [0,.48,1]).createShader(bounds);
+    return p;
+  }
+  Paint contour(Color color,double width)=>stroke(modeled?Color.lerp(color,const Color(0xff4b5448),.24)!:color,modeled?width*.78:width);
   Paint fill(Color x)=>Paint()..color=x..isAntiAlias=true;
   Paint stroke(Color x,[double w=2])=>Paint()..color=x..style=PaintingStyle.stroke..strokeWidth=w..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
   void box(num x,num y,num w,num h,Color col,[num radius=5,Color? edge]){
-    final r=RRect.fromRectAndRadius(Rect.fromLTWH(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble()),Radius.circular(radius.toDouble()));c.drawRRect(r,fill(col));if(edge!=null)c.drawRRect(r,stroke(edge,1.7));
+    final r=RRect.fromRectAndRadius(Rect.fromLTWH(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble()),Radius.circular(radius.toDouble()));c.drawRRect(r,material(col,r.outerRect,edge));if(edge!=null)c.drawRRect(r,contour(edge,1.7));
   }
   void oval(num x,num y,num w,num h,Color col,[Color? edge]){
-    final r=Rect.fromLTWH(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble());c.drawOval(r,fill(col));if(edge!=null)c.drawOval(r,stroke(edge,1.6));
+    final r=Rect.fromLTWH(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble());c.drawOval(r,material(col,r,edge));if(edge!=null)c.drawOval(r,contour(edge,1.6));
   }
-  void dot(num x,num y,num r,Color col,[Color? edge]){final p=Offset(x.toDouble(),y.toDouble());c.drawCircle(p,r.toDouble(),fill(col));if(edge!=null)c.drawCircle(p,r.toDouble(),stroke(edge,1.5));}
+  void dot(num x,num y,num r,Color col,[Color? edge]){final p=Offset(x.toDouble(),y.toDouble());c.drawCircle(p,r.toDouble(),material(col,Rect.fromCircle(center:p,radius:r.toDouble()),edge));if(edge!=null)c.drawCircle(p,r.toDouble(),contour(edge,1.5));}
   void line(num x,num y,num a,num b,Color col,[double w=2])=>c.drawLine(Offset(x.toDouble(),y.toDouble()),Offset(a.toDouble(),b.toDouble()),stroke(col,w));
-  void path(Path p,Color col,[Color? edge]){c.drawPath(p,fill(col));if(edge!=null)c.drawPath(p,stroke(edge,1.7));}
+  void path(Path p,Color col,[Color? edge]){c.drawPath(p,material(col,p.getBounds(),edge));if(edge!=null)c.drawPath(p,contour(edge,1.7));}
   void poly(List<num> v,Color col,[Color? edge]){
     final p=Path()..moveTo(v[0].toDouble(),v[1].toDouble());for(var i=2;i<v.length;i+=2){p.lineTo(v[i].toDouble(),v[i+1].toDouble());}p.close();path(p,col,edge);
   }
@@ -79,20 +90,35 @@ class _D{
     line(2,0,21,-8,const Color(0xffb8d899),1);c.restore();
   }
   void person(double x,double y,{bool teacher=false,bool seated=false,bool raised=false,bool work=false,double motion=0}){
-    final sk=teacher?const Color(0xff9c6549):skin;
+    // The original stick-like arms and oversized head are replaced with
+    // articulated sleeves, tapered limbs, neck, clothing and natural features.
+    final sk=teacher?const Color(0xffaa785a):const Color(0xffd8a486);
+    final shirt=teacher?const Color(0xff2d7465):const Color(0xff577d9b);
+    final pants=const Color(0xff414b51),hair=teacher?const Color(0xff332f2b):const Color(0xff594337);
     c.save();c.translate(x,y);
-    if(seated){line(-8,38,-22,51,ink,9);line(-22,51,-16,71,ink,8);line(8,38,20,52,ink,9);line(20,52,20,70,ink,8);}
-    else{line(-8,38,-11,70,ink,10);line(8,38,12,70,ink,10);}
-    box(-20,69,19,7,ink,3);box(7,69,20,7,ink,3);
-    box(-17,0,34,43,teacher?teal:blue,9,ink);
-    line(-13,9,-24,25,sk,8);line(-24,25,-15,38,sk,8);
-    if(raised){line(13,9,27,-4,sk,8);line(27,-4,27,-24-motion*7,sk,8);}
-    else if(work){line(13,9,32,8-motion*6,sk,8);line(32,8-motion*6,43,1-motion*6,sk,7);}
-    else{line(13,9,25,24,sk,8);line(25,24,16,38,sk,8);}
-    box(-6,-5,12,10,sk,4);dot(0,-17,17,sk,ink);
-    path(Path()..moveTo(-17,-17)..quadraticBezierTo(-22,-41,2,-35)..quadraticBezierTo(23,-31,16,-12)..lineTo(10,-23)..quadraticBezierTo(-2,-15,-15,-24)..close(),const Color(0xff654638));
-    dot(-6,-16,1.8,ink);dot(7,-16,1.8,ink);arc(const Rect.fromLTWH(-5,-14,11,9),.1,2.8,ink,1.2);
-    if(teacher){line(-10,4,0,13,paper);line(10,4,0,13,paper);}
+    if(seated){
+      line(-8,38,-22,51,pants,11);line(-22,51,-16,70,pants,8);
+      line(7,38,20,51,pants,11);line(20,51,20,70,pants,8);
+    }else{
+      poly([-15,34,-1,34,-3,67,-15,67],pants,ink);poly([1,34,15,34,18,67,6,67],pants,ink);
+    }
+    box(-20,67,18,8,const Color(0xff413e39),4,ink);box(6,67,20,8,const Color(0xff413e39),4,ink);
+    path(Path()..moveTo(-13,0)..quadraticBezierTo(0,-7,13,0)..quadraticBezierTo(20,15,16,38)
+      ..lineTo(-15,38)..quadraticBezierTo(-21,15,-13,0)..close(),shirt,ink);
+    box(-6,-8,12,11,sk,3);
+    line(-14,6,-21,20,shirt,11);line(-21,20,-15,34,sk,7);dot(-14,34,4,sk);
+    final elbow=raised?Offset(23,-4):work?Offset(29,8-motion*6):const Offset(23,21);
+    final hand=raised?Offset(24,-25-motion*5):work?Offset(41,2-motion*6):const Offset(15,35);
+    line(14,6,elbow.dx,elbow.dy,shirt,11);line(elbow.dx,elbow.dy,hand.dx,hand.dy,sk,7);
+    oval(hand.dx-4,hand.dy-5,8,10,sk);
+    oval(-14,-34,28,30,sk,ink);dot(-14,-19,3,sk);dot(14,-19,3,sk);
+    path(Path()..moveTo(-14,-20)..quadraticBezierTo(-21,-42,1,-38)
+      ..quadraticBezierTo(20,-40,16,-18)..lineTo(12,-29)..quadraticBezierTo(-2,-23,-11,-31)..close(),hair);
+    line(-8,-24,-4,-25,hair,1.1);line(4,-25,8,-24,hair,1.1);
+    dot(-5,-20,1.3,ink);dot(6,-20,1.3,ink);line(0,-19,-1,-15,const Color(0xffa76c4f),1);
+    arc(const Rect.fromLTWH(-4,-15,9,7),.15,2.75,const Color(0xff8e5342),1.1);
+    if(teacher){line(-8,1,0,10,paper,1.5);line(8,1,0,10,paper,1.5);}
+    line(-11,34,11,34,Color.lerp(shirt,ink,.3)!,1);
     c.restore();
   }
   void board([bool erased=false]){
@@ -171,16 +197,54 @@ class _D{
     oval(x,y,w,h,col,ink);shine(x+w*.18,y+h*.16,w*.17,h*.26);
     if(stem){line(x+w/2,y+2,x+w/2+3,y-11,wood,4);leaf(x+w/2+2,y-7);}
   }
-  void mango(Color col,{bool spots=false}){
+  void mango(Color col){
     path(Path()..moveTo(62,23)..cubicTo(101,12,121,49,104,81)..cubicTo(85,113,35,110,31,75)..cubicTo(28,47,39,30,62,23)..close(),col,ink);
-    leaf(64,24);shine(43,42,14,26);if(spots){for(var i=0;i<9;i++){oval(48+i*17%43,42+i*19%43,5+i%3*3,7,const Color(0xff684b38));}}
+    leaf(64,24);shine(43,42,14,26);
+  }
+  void banana(Color col,{bool bruised=false,double rotation=0,double x=0,double y=0,double scale=1}){
+    c.save();c.translate(70+x,60+y);c.rotate(rotation);c.scale(scale);
+    // A curved taper with a stem, longitudinal ridge and separate blossom tip.
+    final body=Path()..moveTo(-46,-27)..cubicTo(-39,-4,-29,14,-4,19)
+      ..cubicTo(17,24,36,8,45,-21)..lineTo(50,-24)
+      ..cubicTo(49,10,33,36,7,41)..cubicTo(-24,45,-46,22,-52,-18)..close();
+    path(body,col,const Color(0xff99824a));
+    c.save();c.clipPath(body);
+    c.drawPath(Path()..moveTo(-47,-20)..cubicTo(-32,13,-17,33,5,32)..cubicTo(24,29,39,10,48,-17),
+      stroke(Color.lerp(col,const Color(0xff786a3f),.32)!,2.4));
+    c.drawPath(Path()..moveTo(-40,-16)..quadraticBezierTo(-20,24,7,26)..quadraticBezierTo(30,21,42,-15),
+      stroke(const Color(0x77fff4b7),1.6));
+    if(bruised){
+      for(var i=0;i<15;i++){
+        final xx=-41.0+(i*19)%83,yy=-12.0+(i*23)%53;
+        oval(xx,yy,5+i%3*3,4+i%4*2,const Color(0xff5c4733));
+      }
+    }else{
+      for(var i=0;i<10;i++)dot(-26+(i*13)%61,17+(i*7)%17,.65,const Color(0xff9f803f));
+    }
+    c.restore();
+    poly([-52,-18,-55,-30,-50,-35,-44,-27,-46,-19],const Color(0xff80764b),ink);
+    poly([45,-21,46,-30,51,-31,53,-24,50,-21],const Color(0xff514537),ink);
+    c.restore();
+  }
+  void appleAt(double x,double y,double scale,Color col){
+    c.save();c.translate(x,y);c.scale(scale);
+    final shape=Path()..moveTo(0,-25)..cubicTo(-23,-40,-45,-24,-39,3)
+      ..cubicTo(-35,26,-19,44,-4,33)..quadraticBezierTo(0,30,6,33)
+      ..cubicTo(26,46,44,15,41,-9)..cubicTo(40,-29,18,-39,0,-25)..close();
+    path(shape,col,const Color(0xff754d41));
+    c.save();c.clipPath(shape);
+    oval(-29,-28,29,49,const Color(0x25ffbc80));
+    for(var i=0;i<24;i++)dot(-30+(i*17)%61,-22+(i*11)%49,.65,const Color(0x6af7dbad));
+    c.restore();
+    line(-8,-24,11,-27,const Color(0xff8e5741),2);line(0,-25,4,-43,wood,4);
+    leaf(4,-36);shine(-25,-16,9,19);c.restore();
   }
   void fruit(String k){
     switch(k){
-      case 'apple':path(Path()..moveTo(70,37)..cubicTo(39,15,18,44,31,78)..cubicTo(38,99,57,112,70,100)..cubicTo(85,112,106,99,111,76)..cubicTo(122,43,101,18,70,37)..close(),red,ink);line(70,39,74,22,wood,5);leaf(73,27);shine(40,44,13,26);break;
+      case 'apple':appleAt(49,59,.89,const Color(0xffbd463b));appleAt(96,75,.73,const Color(0xffdd7048));break;
       case 'grapes':line(70,23,77,13,wood,5);leaf(69,25);leaf(65,24,-2);for(var row=0;row<4;row++){for(var col=0;col<4-row;col++){final x=40.0+row*10+col*20,y=40.0+row*19;dot(x,y,13,[purple,const Color(0xff674c96),const Color(0xff9a79c2)][(row+col)%3],ink);shine(x-6,y-8,6,5);}}break;
       case 'pineapple':for(var i=0;i<5;i++){poly([58.0+i*5,45,38.0+i*15,11.0+i%2*10,76.0+i*2,48],i.isEven?leafGreen:green,leafGreen);}oval(35,39,70,70,gold,ink);c.save();c.clipPath(Path()..addOval(const Rect.fromLTWH(35,39,70,70)));for(var i=-3;i<8;i++){line(26+i*14,35,94+i*14,111,const Color(0xffb58a39));line(100+i*14,35,32+i*14,111,const Color(0xffb58a39));}c.restore();break;
-      case 'bananas':for(var i=0;i<3;i++){c.save();c.translate(0,i*9.0);c.rotate(-.04*i);path(Path()..moveTo(29,35)..cubicTo(43,79,85,84,112,38)..cubicTo(119,61,109,89,79,97)..cubicTo(48,103,22,76,21,39)..close(),[gold,const Color(0xfff2cd5d),const Color(0xfff7db76)][i],const Color(0xffb18b3d));box(20,33,10,10,wood,2);box(108,32,8,11,leafGreen,2);c.restore();}break;
+      case 'bananas':banana(const Color(0xffd3ab42),rotation:-.36,y:-10,scale:.82);banana(const Color(0xffecc95a),rotation:.10,x:4,y:2,scale:.93);banana(const Color(0xfff2d574),rotation:.35,x:2,y:12,scale:.95);break;
       case 'peach':roundFruit(const Color(0xfff3a17c),stem:false);oval(66,35,42,67,const Color(0xffe87e78));arc(const Rect.fromLTWH(60,35,20,66),1.4,3.5,const Color(0xffb45f61));leaf(68,32);break;
       case 'pear':path(Path()..moveTo(70,24)..cubicTo(85,22,86,47,99,60)..cubicTo(128,98,87,116,53,106)..cubicTo(13,95,38,63,48,47)..cubicTo(57,35,55,23,70,24)..close(),const Color(0xffa8c65e),ink);line(70,25,75,14,wood,4);leaf(74,19);shine(45,65,12,26);break;
       case 'apricot':roundFruit(const Color(0xffeca451),x:29,y:40,w:54,h:56,stem:false);roundFruit(const Color(0xfff2b767),x:67,y:51,w:49,h:49,stem:false);arc(const Rect.fromLTWH(70,54,25,44),1.4,3.4,const Color(0xffc07d3d));leaf(55,38);break;
@@ -195,9 +259,9 @@ class _D{
       case 'blueberry':for(final p in [const Offset(45,68),const Offset(88,56),const Offset(84,91)]){dot(p.dx,p.dy,24,const Color(0xff6477b2),ink);for(var i=0;i<5;i++){final a=i*math.pi*2/5;line(p.dx,p.dy,p.dx+7*math.cos(a),p.dy+7*math.sin(a),const Color(0xff344b83),3);}shine(p.dx-15,p.dy-17,9,7);}leaf(47,37);break;
       case 'papaya':oval(35,17,70,94,leafGreen,ink);oval(42,23,56,82,const Color(0xffe9954c));oval(56,32,28,61,const Color(0xfff6bf79));for(var i=0;i<18;i++){dot(60+i*11%19,37+i*13%50,2.7,ink);}break;
       case 'mango':mango(const Color(0xffedb54f));break;
-      case 'unripe':mango(const Color(0xff7eab54));break;
-      case 'ripe':mango(const Color(0xffeeac49));break;
-      case 'rotten':mango(const Color(0xffaf8754),spots:true);break;
+      case 'unripe':banana(const Color(0xff85ad59),rotation:-.6);break;
+      case 'ripe':banana(const Color(0xffeecb5e),rotation:-.6);break;
+      case 'rotten':banana(const Color(0xffb89a54),rotation:-.6,bruised:true);break;
       case 'coconut':oval(22,30,75,74,const Color(0xff976749),ink);for(var i=0;i<7;i++){line(31+i*8,46+i%2*8,36+i*8,90,const Color(0xff704a36),1.6);}oval(62,54,60,52,const Color(0xff86593d),ink);oval(67,58,50,43,paper,ink);oval(76,67,32,25,const Color(0xffd9ddce));break;
       case 'nuts':for(var i=0;i<3;i++){final x=29.0+i*27,y=46.0+i%2*24;path(Path()..moveTo(x,y)..quadraticBezierTo(x+20,y-13,x+30,y+8)..quadraticBezierTo(x+20,y+38,x,y+34)..quadraticBezierTo(x-12,y+18,x,y)..close(),const Color(0xffba8656),ink);line(x+13,y+1,x+13,y+29,const Color(0xff845437));}break;
       case 'watermelon':oval(21,29,96,74,green,ink);c.save();c.clipPath(Path()..addOval(const Rect.fromLTWH(21,29,96,74)));for(var i=0;i<5;i++){final x=33.0+i*19;arc(Rect.fromLTWH(x-18,22,33,89),-1.2,2.4,const Color(0xff315b45),5);}c.restore();path(Path()..moveTo(40,65)..lineTo(120,65)..quadraticBezierTo(112,119,78,115)..quadraticBezierTo(46,112,40,65)..close(),leafGreen,ink);path(Path()..moveTo(44,65)..lineTo(116,65)..quadraticBezierTo(105,109,78,108)..quadraticBezierTo(53,106,44,65)..close(),paper);path(Path()..moveTo(48,65)..lineTo(112,65)..quadraticBezierTo(103,103,78,102)..quadraticBezierTo(56,101,48,65)..close(),red);for(var i=0;i<6;i++){oval(57+i*11%44,72+i*7%20,3,6,ink);}break;
@@ -205,11 +269,16 @@ class _D{
     }
   }
 }
-void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0}){
+void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0,bool inScene=false}){
   if(!hasVectorArt(word)||dest.isEmpty)return;
-  final scale=math.min(dest.width/140,dest.height/120);
-  canvas.save();canvas.translate(dest.center.dx-70*scale,dest.center.dy-60*scale);canvas.scale(scale);
-  final d=_D(canvas);d.oval(21,104,98,11,const Color(0x24334a5c));
+  final frame=inScene?_sceneFrame(word.id):const Rect.fromLTWH(0,0,140,120);
+  final scale=math.min(dest.width/frame.width,dest.height/frame.height);
+  canvas.save();canvas.clipRect(dest);canvas.translate(dest.center.dx-frame.center.dx*scale,dest.center.dy-frame.center.dy*scale);canvas.scale(scale);
+  final d=_D(canvas,modeled:!colorArt.containsKey(word.id)&&!hasConceptArt(word));
+  if(!inScene&&!colorArt.containsKey(word.id)&&!hasConceptArt(word)){
+    final shadow=Rect.fromLTWH(25,106,90,9);
+    canvas.drawOval(shadow,Paint()..shader=const RadialGradient(colors:[Color(0x25444c3d),Color(0x00444c3d)]).createShader(shadow));
+  }
   final color=colorArt[word.id],school=schoolArt[word.id],fruit=fruitArt[word.id];
   if(color!=null){d.box(25,19,90,82,color,23,const Color(0xff647184));d.box(34,27,42,9,const Color(0x33ffffff),5);}
   else if(school!=null){d.school(school,motion);}
@@ -223,26 +292,48 @@ void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0}){
   else{paintConcept(d,word,motion);}
   canvas.restore();
 }
+// Tight scene-space framing for tall and wall-mounted objects, not stretched raster crops.
+Rect _sceneFrame(String id)=>switch(id){
+  't028_09'=>const Rect.fromLTWH(30,6,80,111),
+  't028_01'=>const Rect.fromLTWH(18,10,104,103),
+  't001_01'=>const Rect.fromLTWH(8,18,124,82),
+  't001_02'=>const Rect.fromLTWH(13,11,114,109),
+  't001_110'=>const Rect.fromLTWH(22,11,96,96),
+  't030_015'=>const Rect.fromLTWH(30,10,80,106),
+  't032_04'=>const Rect.fromLTWH(14,6,112,110),
+  't028_013'=>const Rect.fromLTWH(10,25,120,75),
+  't028_04'=>const Rect.fromLTWH(21,9,98,104),
+  't028_06'=>const Rect.fromLTWH(9,8,124,82),
+  't030_01'=>const Rect.fromLTWH(17,9,106,104),
+  't029_017'=>const Rect.fromLTWH(12,22,122,94),
+  't030_019'=>const Rect.fromLTWH(7,19,126,91),
+  't030_024'=>const Rect.fromLTWH(27,15,86,98),
+  't001_05'=>const Rect.fromLTWH(38,2,90,117),
+  't032_017'=>const Rect.fromLTWH(26,11,88,101),
+  _=>const Rect.fromLTWH(0,0,140,120),
+};
 class VectorWordArt extends StatelessWidget{
-  final Word word;final bool animate;
-  const VectorWordArt({super.key,required this.word,this.animate=false});
+  final Word word;final bool animate,inScene;
+  const VectorWordArt({super.key,required this.word,this.animate=false,this.inScene=false});
   @override Widget build(BuildContext context){
     if(!hasVectorArt(word))return const Center(child:Icon(Icons.text_fields_rounded,size:32));
     final reduced=MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(key:ValueKey(word.id),tween:Tween(begin:animate&&!reduced?0:1,end:1),
       duration:animate&&!reduced?const Duration(milliseconds:650):Duration.zero,
       builder:(context,v,_)=>RepaintBoundary(child:Transform.scale(scale:animate?1+.045*math.sin(v*math.pi):1,
-        child:CustomPaint(painter:_WordPainter(word,animate?v:0),child:const SizedBox.expand()))));
+        child:CustomPaint(painter:_WordPainter(word,animate?v:0,inScene:inScene),child:const SizedBox.expand()))));
   }
 }
 class _WordPainter extends CustomPainter{
-  final Word word;final double motion;const _WordPainter(this.word,this.motion);
-  @override void paint(Canvas c,Size s)=>paintVectorWord(c,word,Offset.zero&s,motion:motion);
-  @override bool shouldRepaint(covariant _WordPainter old)=>old.word.id!=word.id||old.motion!=motion;
+  final Word word;final double motion;final bool inScene;const _WordPainter(this.word,this.motion,{this.inScene=false});
+  @override void paint(Canvas c,Size s)=>paintVectorWord(c,word,Offset.zero&s,motion:motion,inScene:inScene);
+  @override bool shouldRepaint(covariant _WordPainter old)=>old.word.id!=word.id||old.motion!=motion||old.inScene!=inScene;
 }
 /// New authored scene coordinates; independent of PDF hotspot coordinates.
 class VectorNode{
-  final String id;final Rect rect;const VectorNode(this.id,this.rect);
+  final String id;final Rect rect;final Rect? artRect;final bool backgroundArt;
+  const VectorNode(this.id,this.rect,{this.artRect,this.backgroundArt=false});
+  Rect get displayRect=>artRect??rect;
 }
 const classroomNodes=<VectorNode>[
   VectorNode('t001_01',Rect.fromLTWH(30,22,235,145)),VectorNode('t001_02',Rect.fromLTWH(307,22,170,145)),
@@ -261,6 +352,8 @@ String? vectorSceneHit(String topicId,double x,double y){
   for(final n in sceneNodes(topicId).reversed){if(n.rect.contains(point))return n.id;}
   return null;
 }
+/// Artwork is composed back-to-front, independently from the nonoverlapping
+/// accessible hit targets. Props can sit on furniture instead of floating in tiles.
 class VectorRoom extends StatelessWidget{
   final Topic topic;final String? selectedId;final ValueChanged<Word>? onSelect;final bool revealLabels;
   const VectorRoom({super.key,required this.topic,this.selectedId,this.onSelect,this.revealLabels=true});
@@ -270,16 +363,35 @@ class VectorRoom extends StatelessWidget{
       child:LayoutBuilder(builder:(context,c){
         final sx=c.maxWidth/800,sy=c.maxHeight/500;
         return Stack(fit:StackFit.expand,children:[
-          CustomPaint(painter:switch(topic.id){'t001'=>const _ClassroomBackground(),'t031'=>const _BedBathBackground(true),'t032'=>const _BedBathBackground(false),'t029'=>const _FamilyBackground(false),'t033'=>const _FamilyBackground(true),'t026'||'t027'=>const _OutdoorBackground(),'t045'=>const _UtensilBackground(),_=>_HousingBackground(topic.id=='t028')}),
+          CustomPaint(painter:switch(topic.id){
+            't001'=>const _ClassroomBackground(),
+            't031'=>const _BedBathBackground(true),
+            't032'=>const _BedBathBackground(false),
+            't029'=>const _FamilyBackground(false),
+            't033'=>const _FamilyBackground(true),
+            't026'=>const _HouseFacadeBackground(),
+            't027'=>const _OutdoorBackground(),
+            't045'=>const _UtensilBackground(),
+            _=>_HousingBackground(topic.id=='t028'),
+          }),
           for(final n in nodes)
-            if(words[n.id]!=null)
-              Positioned(left:n.rect.left*sx,top:n.rect.top*sy,width:n.rect.width*sx,height:n.rect.height*sy,
-                child:Semantics(button:onSelect!=null,selected:selectedId==n.id,label:revealLabels?words[n.id]!.display:'Scene object '+(nodes.indexOf(n)+1).toString(),
-                  child:GestureDetector(key:ValueKey('scene:'+n.id),behavior:HitTestBehavior.opaque,onTap:onSelect==null?null:()=>onSelect!(words[n.id]!),
-                    child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:180),
-                      decoration:BoxDecoration(color:selectedId==n.id?const Color(0x44f8d267):Colors.transparent,
-                        borderRadius:BorderRadius.circular(12),border:Border.all(color:selectedId==n.id?const Color(0xffbe8b31):Colors.transparent,width:2)),
-                      child:VectorWordArt(key:ValueKey((n.id,selectedId==n.id)),word:words[n.id]!,animate:selectedId==n.id))))),
+            if(words[n.id]!=null&&!n.backgroundArt)
+              Positioned(left:n.displayRect.left*sx,top:n.displayRect.top*sy,
+                width:n.displayRect.width*sx,height:n.displayRect.height*sy,
+                child:IgnorePointer(child:ExcludeSemantics(child:VectorWordArt(
+                  key:ValueKey((n.id,selectedId==n.id)),word:words[n.id]!,
+                  animate:selectedId==n.id,inScene:true)))),
+          if(onSelect!=null||selectedId!=null)
+            for(final n in nodes)
+              if(words[n.id]!=null)
+                Positioned(left:n.rect.left*sx,top:n.rect.top*sy,width:n.rect.width*sx,height:n.rect.height*sy,
+                  child:Semantics(button:onSelect!=null,enabled:onSelect!=null,selected:selectedId==n.id,
+                    label:revealLabels?words[n.id]!.display:'Scene object '+(nodes.indexOf(n)+1).toString(),
+                    child:GestureDetector(key:ValueKey('scene:'+n.id),behavior:HitTestBehavior.opaque,
+                      onTap:onSelect==null?null:(){UiFeedback.tap(context);onSelect!(words[n.id]!);},
+                      child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:160),
+                        decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),
+                          border:selectedId==n.id?Border.all(color:const Color(0xffe6be65),width:2):null))))),
         ]);
       })));
   }
@@ -297,7 +409,9 @@ class _ClassroomBackground extends CustomPainter{
     d.box(0,300,800,11,const Color(0xffa98869),0);d.box(496,19,116,72,const Color(0xffa5d4e5),3,Colors.white);
     d.line(554,20,554,90,Colors.white,4);d.line(497,55,611,55,Colors.white,4);d.dot(590,37,12,const Color(0xfff5d47b));
     d.poly([480,90,612,90,710,306,438,306],const Color(0x22fff7cb));
-    d.box(465,310,160,15,wood,3);d.line(480,325,480,363,ink,6);d.line(610,325,610,363,ink,6);c.restore();
+    d.box(478,204,134,9,wood,3);d.line(483,213,483,224,wood,3);d.line(605,213,605,224,wood,3);
+    d.box(475,330,158,13,wood,3);d.line(486,343,486,396,wood,6);d.line(621,343,621,396,wood,6);
+    d.box(200,300,128,12,wood,3);d.line(212,312,212,353,wood,5);d.line(315,312,315,353,wood,5);c.restore();
   }
   @override bool shouldRepaint(covariant _ClassroomBackground old)=>false;
 }

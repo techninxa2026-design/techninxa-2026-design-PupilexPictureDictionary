@@ -6,6 +6,7 @@ import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
+import '../illustrations/vector_art.dart';
 import 'topic_screen.dart';
 
 class LibraryScreen extends StatefulWidget{
@@ -68,9 +69,11 @@ class UnitTile extends StatelessWidget{
   @override Widget build(BuildContext context){
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>();
     final topics=repo.topicsOf(unit),count=topics.fold<int>(0,(n,t)=>n+t.words.length);
+    final artTopics=topics.where((t)=>t.words.any(hasVectorArt));
+    final preview=artTopics.isEmpty?null:artTopics.first;
     return PxCard(onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>UnitScreen(unit:unit))),
       child:Row(children:[
-        SizedBox(width:92,height:92,child:ScenePreview(topic:topics.first,tint:Color.alphaBlend(unit.color.withValues(alpha:.14),context.cardColor))),
+        SizedBox(width:86,height:86,child:preview==null?DecoratedBox(decoration:BoxDecoration(color:Theme.of(context).colorScheme.primaryContainer,borderRadius:BorderRadius.circular(14)),child:Icon(Icons.auto_stories_outlined,color:Theme.of(context).colorScheme.onPrimaryContainer,size:32)):ScenePreview(topic:preview,tint:const Color(0xfff4f1e9))),
         const SizedBox(width:14),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(unit.title,style:Theme.of(context).textTheme.titleLarge),
@@ -97,7 +100,7 @@ class TopicTile extends StatelessWidget{
       SizedBox(width:100,height:108,child:ScenePreview(topic:topic)),const SizedBox(width:12),
       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(topic.title,style:Theme.of(context).textTheme.titleLarge),const SizedBox(height:5),
-        Text(topic.words.isEmpty?'Illustration reference':'${stats.total} words • ${stats.seen} explored',style:TextStyle(color:context.subtle)),
+        Text(topic.words.isEmpty?'Reference topic':'${stats.total} words • ${vectorWords(topic).length} illustrated',style:TextStyle(color:context.subtle)),
         if(topic.words.isNotEmpty)...[const SizedBox(height:8),LinearProgressIndicator(value:p.topicFraction(topic),minHeight:5,borderRadius:BorderRadius.circular(8))]
       ])),const Icon(Icons.chevron_right_rounded)
     ]));

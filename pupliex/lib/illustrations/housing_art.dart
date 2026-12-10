@@ -243,27 +243,27 @@ void paintHousing(_D d,Word w,double motion){
 /// Independent room layouts. Each node is a separate touch target, not an
 /// overlay on a raster image. Small objects are also accessible from the list.
 const kitchenNodes=<VectorNode>[
-  VectorNode('t028_01',Rect.fromLTWH(22,18,170,136)),
-  VectorNode('t028_013',Rect.fromLTWH(218,25,155,115)),
-  VectorNode('t028_09',Rect.fromLTWH(590,17,192,270)),
-  VectorNode('t028_06',Rect.fromLTWH(24,166,178,122)),
-  VectorNode('t028_018',Rect.fromLTWH(216,154,180,138)),
-  VectorNode('t028_012',Rect.fromLTWH(418,160,146,130)),
-  VectorNode('t028_04',Rect.fromLTWH(24,309,174,164)),
-  VectorNode('t028_023',Rect.fromLTWH(215,308,180,160)),
-  VectorNode('t028_027',Rect.fromLTWH(420,327,163,135)),
-  VectorNode('t028_017',Rect.fromLTWH(602,318,166,143)),
+  VectorNode('t028_01',Rect.fromLTWH(26,22,270,151)),
+  VectorNode('t028_013',Rect.fromLTWH(317,95,180,80)),
+  VectorNode('t028_09',Rect.fromLTWH(601,25,174,401)),
+  VectorNode('t028_06',Rect.fromLTWH(27,187,190,111)),
+  VectorNode('t028_018',Rect.fromLTWH(258,306,181,153)),
+  VectorNode('t028_012',Rect.fromLTWH(452,177,128,121)),
+  VectorNode('t028_04',Rect.fromLTWH(34,306,176,153)),
+  VectorNode('t028_023',Rect.fromLTWH(448,306,142,153)),
+  VectorNode('t028_027',Rect.fromLTWH(255,203,179,95)),
+  VectorNode('t028_017',Rect.fromLTWH(460,27,126,65)),
 ];
 const livingNodes=<VectorNode>[
-  VectorNode('t030_01',Rect.fromLTWH(15,26,166,245)),
-  VectorNode('t030_09',Rect.fromLTWH(192,85,190,180)),
-  VectorNode('t030_026',Rect.fromLTWH(406,25,180,150)),
-  VectorNode('t030_017',Rect.fromLTWH(608,18,178,142)),
-  VectorNode('t030_015',Rect.fromLTWH(18,285,140,185)),
-  VectorNode('t030_019',Rect.fromLTWH(176,281,273,174)),
-  VectorNode('t030_023',Rect.fromLTWH(465,319,173,150)),
-  VectorNode('t030_024',Rect.fromLTWH(608,174,174,132)),
-  VectorNode('t030_018',Rect.fromLTWH(649,329,130,141)),
+  VectorNode('t030_01',Rect.fromLTWH(18,53,153,233)),
+  VectorNode('t030_09',Rect.fromLTWH(185,88,194,199)),
+  VectorNode('t030_026',Rect.fromLTWH(405,84,177,122)),
+  VectorNode('t030_017',Rect.fromLTWH(609,21,172,144)),
+  VectorNode('t030_015',Rect.fromLTWH(18,301,108,185)),
+  VectorNode('t030_019',Rect.fromLTWH(137,301,286,175)),
+  VectorNode('t030_023',Rect.fromLTWH(439,382,164,106)),
+  VectorNode('t030_024',Rect.fromLTWH(621,181,161,192)),
+  VectorNode('t030_018',Rect.fromLTWH(644,382,130,107)),
 ];
 class _HousingBackground extends CustomPainter{
   final bool kitchen;
@@ -273,11 +273,21 @@ class _HousingBackground extends CustomPainter{
     d.box(0,0,800,500,kitchen?const Color(0xfff0e8d5):const Color(0xffdce8dd),0);
     d.box(0,304,800,196,kitchen?const Color(0xffc6b7a6):const Color(0xffd9b78d),0);
     if(kitchen){
-      for(var row=0;row<5;row++){for(var col=0;col<12;col++){d.box(col*68,row*59,66,57,const Color(0xffdce8df),2);}}
+      for(var row=0;row<5;row++){for(var col=0;col<12;col++){d.box(col*68,row*59,66,57,const Color(0xffe3e8df),2);}}
+      // Continuous built-in cabinetry with a countertop and wall-mounted shelf.
+      d.box(18,294,579,158,const Color(0xff9aa996),3,const Color(0xff596d60));
+      d.box(18,445,580,12,const Color(0xff58665c),2);
+      d.poly([14,289,576,289,597,304,35,304],const Color(0xffcfc6b4),const Color(0xff8a8376));
+      d.box(35,302,562,9,const Color(0xffa79d89),2);
+      d.box(311,175,277,10,const Color(0xffa48662),2);
+      d.box(456,92,135,8,const Color(0xffa48662),2);
+      d.line(310,185,310,211,const Color(0xff76644e),3);d.line(575,185,575,211,const Color(0xff76644e),3);
       for(var i=0;i<7;i++){d.line(0,308+i*31,800,308+i*31,const Color(0xffafa99f),1);}
     }else{
       d.box(0,294,800,12,wood,0);
       for(var i=0;i<6;i++){d.line(0,313+i*34,800,313+i*34,const Color(0xffbe9972),1);}
+      d.box(394,205,199,12,const Color(0xff917658),3);d.box(408,217,171,75,const Color(0xffb19a7b),4,const Color(0xff74634e));
+      d.line(493,220,493,288,const Color(0xff74634e),2);d.box(470,238,12,4,ink,2);d.box(506,238,12,4,ink,2);
       d.oval(171,314,487,165,const Color(0xffb7c6b8));
       d.oval(190,328,449,135,const Color(0xffcdd9c7));
     }

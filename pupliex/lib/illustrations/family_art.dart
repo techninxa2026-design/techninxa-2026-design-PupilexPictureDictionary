@@ -222,15 +222,16 @@ void paintFamily(_D d,Word w,double phase){
 }
 
 const diningNodes=<VectorNode>[
- VectorNode('t029_01',Rect.fromLTWH(12,12,204,275)),
+ VectorNode('t029_01',Rect.fromLTWH(15,20,190,267)),
  VectorNode('t029_04',Rect.fromLTWH(240,5,290,123)),
  VectorNode('t029_05',Rect.fromLTWH(585,8,195,121)),
- VectorNode('t029_017',Rect.fromLTWH(235,181,315,207)),
- VectorNode('t029_016',Rect.fromLTWH(562,246,218,240)),
- VectorNode('t029_09',Rect.fromLTWH(584,140,188,101)),
- VectorNode('t029_011',Rect.fromLTWH(18,301,190,171)),
- VectorNode('t029_02',Rect.fromLTWH(251,393,135,95)),
- VectorNode('t029_010',Rect.fromLTWH(400,393,145,95)),
+ // The table occupies a full visual plane. Its touch target is the front apron/legs.
+ VectorNode('t029_017',Rect.fromLTWH(245,382,320,105),artRect:Rect.fromLTWH(210,185,390,303)),
+ VectorNode('t029_016',Rect.fromLTWH(613,300,167,185)),
+ VectorNode('t029_09',Rect.fromLTWH(610,141,165,94)),
+ VectorNode('t029_011',Rect.fromLTWH(275,229,115,77)),
+ VectorNode('t029_02',Rect.fromLTWH(418,238,112,67)),
+ VectorNode('t029_010',Rect.fromLTWH(346,309,145,62)),
 ];
 const childrenNodes=<VectorNode>[
  VectorNode('t033_01',Rect.fromLTWH(15,18,252,250)),
@@ -252,7 +253,13 @@ class _FamilyBackground extends CustomPainter{
   if(children){for(var row=0;row<5;row++){for(var col=0;col<14;col++){d.dot(29+col*58,24+row*57,5,const Color(0xffd8c5e5));}}}
   d.box(0,295,800,205,const Color(0xffd7b68f),0);d.box(0,290,800,9,wood,0);
   for(var i=0;i<7;i++)d.line(0,310+i*30,800,310+i*30,const Color(0xffb89670),1);
-  d.oval(208,318,436,162,children?const Color(0xffbbd4cb):const Color(0xffc6d3bf));c.restore();
+  d.oval(208,318,436,162,children?const Color(0xffbbd4cb):const Color(0xffc6d3bf));
+  if(!children){
+   d.box(603,232,183,12,wood,3);d.box(610,244,168,51,_cream,3,ink);d.line(694,247,694,290,wood,2);
+  }else{
+   d.box(536,285,247,9,wood,2);d.box(552,294,12,15,wood,2);d.box(760,294,12,15,wood,2);
+  }
+  c.restore();
  }
  @override bool shouldRepaint(covariant _FamilyBackground old)=>old.children!=children;
 }

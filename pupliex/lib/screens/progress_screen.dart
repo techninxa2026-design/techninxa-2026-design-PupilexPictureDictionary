@@ -5,7 +5,6 @@ import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
-import 'settings_screen.dart';
 import 'topic_screen.dart';
 
 List<DateTime> recentDays(DateTime now,{int count=14})=>[
@@ -18,8 +17,7 @@ class ProgressScreen extends StatelessWidget{
     final p=context.watch<ProgressStore>(),repo=context.read<Repository>();
     final weak=p.weakWords(repo,limit:10),days=recentDays(asOf??DateTime.now());
     return ListView(padding:const EdgeInsets.fromLTRB(20,12,20,24),children:[
-      Row(children:[Expanded(child:Text('Your learning journey',style:Theme.of(context).textTheme.headlineLarge)),
-        IconButton(tooltip:'Settings',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())),icon:const Icon(Icons.settings_outlined))]),
+      Text('Your learning journey',style:Theme.of(context).textTheme.headlineLarge),
       const SizedBox(height:16),
       PxCard(gradient:PX.hero,child:Row(children:[
         ProgressRing(value:p.levelFraction,color:PX.sun,size:76,child:Text('${p.level}',style:const TextStyle(fontSize:26,color:Colors.white,fontWeight:FontWeight.w900))),
@@ -61,7 +59,7 @@ class ProgressScreen extends StatelessWidget{
         return Wrap(spacing:10,runSpacing:10,children:[
           for(final b in badgeDefs)SizedBox(width:width,child:PxCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Row(children:[Text(b.emoji,style:const TextStyle(fontSize:30)),const Spacer(),
-              Icon(p.badges.contains(b.id)?Icons.check_circle:Icons.lock_outline,color:p.badges.contains(b.id)?PX.good:context.subtle,size:18)]),
+              Icon(p.badges.contains(b.id)?Icons.check_circle:Icons.lock_outline,color:p.badges.contains(b.id)?Theme.of(context).colorScheme.primary:context.subtle,size:18)]),
             const SizedBox(height:8),Text(b.title,style:const TextStyle(fontWeight:FontWeight.w800)),
             Text(b.desc,style:TextStyle(color:context.subtle,fontSize:12))
           ])))

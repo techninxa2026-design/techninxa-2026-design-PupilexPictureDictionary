@@ -263,7 +263,7 @@ const bathroomNodes=<VectorNode>[
 ];
 const bedroomNodes=<VectorNode>[
  VectorNode('t032_01',Rect.fromLTWH(15,17,171,164)),
- VectorNode('t032_04',Rect.fromLTWH(201,17,165,214)),
+ VectorNode('t032_04',Rect.fromLTWH(201,17,165,223)),
  VectorNode('t032_05',Rect.fromLTWH(382,17,193,152)),
  VectorNode('t032_07',Rect.fromLTWH(597,17,184,145)),
  VectorNode('t032_08',Rect.fromLTWH(257,245,313,236)),
@@ -277,9 +277,16 @@ class _BedBathBackground extends CustomPainter{
  @override void paint(Canvas c,Size size){
   c.save();c.scale(size.width/800,size.height/500);final d=_D(c);
   d.box(0,0,800,500,bath?const Color(0xffe7f2ef):const Color(0xffe9e0f0),0);
-  d.box(0,316,800,184,bath?const Color(0xffd1e0e4):const Color(0xffd9ba95),0);
-  if(bath){for(var i=0;i<12;i++){for(var j=0;j<5;j++){d.box(i*67,j*63,65,61,const Color(0xffd7ebe8),2);}}}
-  else{d.oval(224,343,391,146,const Color(0xffc5afd6));d.oval(242,358,355,119,_linen);}
+  d.box(0,bath?316:240,800,bath?184:260,bath?const Color(0xffd1e0e4):const Color(0xffd9ba95),0);
+  if(bath){for(var i=0;i<12;i++){for(var j=0;j<5;j++){d.box(i*67,j*63,65,61,const Color(0xffd7ebe8),2);}}
+   d.box(516,326,259,15,_cream,3);d.box(533,340,221,49,wood,4,ink);d.line(644,343,644,384,_cream,2);
+   d.box(602,353,20,4,ink,2);d.box(671,353,20,4,ink,2);
+  }
+  else{
+   d.box(0,235,800,8,wood,0);
+   d.oval(224,343,391,146,const Color(0xffc5afd6));d.oval(242,358,355,119,_linen);
+   d.box(15,305,202,13,wood,3);d.box(587,301,191,10,wood,3);
+  }
   for(var i=0;i<6;i++)d.line(0,322+i*32,800,322+i*32,bath?_steel:wood,1);
   if(bath){for(var i=0;i<9;i++)d.line(400+(i-4)*53,316,(i-1)*116,500,_steel,1);}
   c.restore();

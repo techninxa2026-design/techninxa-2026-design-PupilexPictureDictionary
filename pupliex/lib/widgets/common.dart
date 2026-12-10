@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../core/ui_feedback.dart';
 
 bool reduceMotion(BuildContext context)=>MediaQuery.disableAnimationsOf(context);
 
@@ -21,7 +22,7 @@ class _BouncyTapState extends State<BouncyTap>{
   @override Widget build(BuildContext context){
     return Semantics(button:true,enabled:widget.onTap!=null,label:widget.semanticLabel,
       child:Material(type:MaterialType.transparency,child:InkWell(
-        borderRadius:BorderRadius.circular(16),onTap:widget.onTap,onHighlightChanged:_press,
+        borderRadius:BorderRadius.circular(16),onTap:UiFeedback.action(context,widget.onTap),enableFeedback:false,onHighlightChanged:_press,
         child:ConstrainedBox(constraints:const BoxConstraints(minWidth:48,minHeight:48),
           child:AnimatedScale(scale:pressed&&!reduceMotion(context)?widget.scale:1,
             duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:120),
@@ -40,23 +41,23 @@ class PxButton extends StatelessWidget{
   @override Widget build(BuildContext context){
     final child=Row(mainAxisSize:MainAxisSize.min,mainAxisAlignment:MainAxisAlignment.center,children:[
       if(icon!=null)...[Icon(icon),const SizedBox(width:8)],
-      Flexible(child:Text(label,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800)))
+      Flexible(child:Text(label,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w700)))
     ]);
     final min=Size(48,math.max(48.0,height));
     return SizedBox(width:double.infinity,child:outlined
-      ?OutlinedButton(onPressed:onTap,style:OutlinedButton.styleFrom(minimumSize:min),child:child)
-      :FilledButton(onPressed:onTap,style:FilledButton.styleFrom(backgroundColor:color,
-        foregroundColor:ThemeData.estimateBrightnessForColor(color)==Brightness.dark?Colors.white:PX.ink,
+      ?OutlinedButton(onPressed:UiFeedback.action(context,onTap),style:OutlinedButton.styleFrom(minimumSize:min,enableFeedback:false),child:child)
+      :FilledButton(onPressed:UiFeedback.action(context,onTap),style:FilledButton.styleFrom(enableFeedback:false,backgroundColor:color==PX.primary?Theme.of(context).colorScheme.primary:color,
+        foregroundColor:color==PX.primary?Theme.of(context).colorScheme.onPrimary:(color.computeLuminance()>.35?PX.ink:Colors.white),
         minimumSize:min),child:child));
   }
 }
 class PxCard extends StatelessWidget{
   final Widget child;final EdgeInsets padding;final Gradient? gradient;final Color? color;
   final double radius;final VoidCallback? onTap;
-  const PxCard({super.key,required this.child,this.padding=const EdgeInsets.all(16),this.gradient,this.color,this.radius=24,this.onTap});
+  const PxCard({super.key,required this.child,this.padding=const EdgeInsets.all(16),this.gradient,this.color,this.radius=18,this.onTap});
   @override Widget build(BuildContext context){
     final content=Container(padding:padding,decoration:BoxDecoration(color:gradient==null?(color??context.cardColor):null,
-      gradient:gradient,borderRadius:BorderRadius.circular(radius),border:gradient==null?Border.all(color:Theme.of(context).colorScheme.outlineVariant.withValues(alpha:.55)):null,boxShadow:gradient==null?null:softShadow(context)),child:child);
+      gradient:gradient,borderRadius:BorderRadius.circular(radius),border:gradient==null?Border.all(color:Theme.of(context).colorScheme.outlineVariant.withValues(alpha:.8)):null,boxShadow:gradient==null?null:softShadow(context)),child:child);
     return onTap==null?content:BouncyTap(onTap:onTap,scale:.97,child:content);
   }
 }
@@ -95,7 +96,7 @@ class StatPill extends StatelessWidget{
 class SectionTitle extends StatelessWidget{
   final String title;final String? action;final VoidCallback? onAction;
   const SectionTitle(this.title,{super.key,this.action,this.onAction});
-  @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(top:20,bottom:10),
+  @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(top:26,bottom:10),
     child:Row(children:[Expanded(child:Semantics(header:true,child:Text(title,style:Theme.of(context).textTheme.titleLarge))),
       if(action!=null&&onAction!=null)TextButton(onPressed:onAction,child:Text(action!))]));
 }
