@@ -47,7 +47,7 @@ const topicCoverMotifs=<String,CoverMotifs>{
   "the market": (Icons.storefront, Icons.shopping_basket),
   "containers and packaged foods": (Icons.inventory_2, Icons.local_drink),
   "weights and measures": (Icons.scale, Icons.straighten),
-  "food preparation": (Icons.restaurant, Icons.skillet),
+  "food preparation": (Icons.restaurant, Icons.microwave),
   "kitchen utensils": (Icons.restaurant, Icons.soup_kitchen),
   "fast food": (Icons.fastfood, Icons.local_drink),
   "a coffee shop menu": (Icons.coffee, Icons.menu_book),
@@ -157,7 +157,7 @@ class TitleCover extends StatelessWidget {
     return Semantics(image:true,label:'Preview of $title',child:ExcludeSemantics(
       child:LayoutBuilder(builder:(context,box){
         final width=box.maxWidth,height=box.maxHeight;
-        final size=(height*.76).clamp(20.0,width*.52).toDouble();
+        final size=(height*.76).clamp(0.0,width*.52).toDouble();
         return DecoratedBox(decoration:const BoxDecoration(color:Color(0xffe4f2fa)),
           child:Stack(clipBehavior:Clip.hardEdge,alignment:Alignment.center,children:[
             Positioned(left:width*.08,top:height*.12,child:Container(width:size*1.25,height:size*1.05,
