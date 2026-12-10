@@ -247,7 +247,8 @@ class _TopicScreenState extends State<TopicScreen>{
       ]),
       if(hasVectorArt(w))...[
         PxCard(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          if(hasKitchenToolsArt(w))KitchenToolsLab(key:ValueKey(w.id),word:w)
+          if(hasDeliPackArt(w))DeliPackLab(key:ValueKey(w.id),word:w)
+          else if(hasKitchenToolsArt(w))KitchenToolsLab(key:ValueKey(w.id),word:w)
           else if(hasProduceArt(w))ProduceLab(key:ValueKey(w.id),word:w)
           else if(hasMaintenanceArt(w))MaintenanceLab(key:ValueKey(w.id),word:w)
           else if(hasFamilyArt(w))FamilyLab(key:ValueKey(w.id),word:w)
