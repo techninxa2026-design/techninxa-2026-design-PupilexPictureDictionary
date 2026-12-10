@@ -181,10 +181,11 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
         const SizedBox(height:8),LinearProgressIndicator(value:p.topicFraction(topic),minHeight:6,borderRadius:BorderRadius.circular(8)),
         const SizedBox(height:12),SizedBox(width:double.infinity,child:SegmentedButton<int>(
           segments:const [ButtonSegment(value:0,icon:Icon(Icons.image_outlined),label:Text('Scene')),
-            ButtonSegment(value:1,icon:Icon(Icons.list_rounded),label:Text('Words'))],
-          selected:{tab},onSelectionChanged:(v){_resetZoom();setState((){tab=v.first;if(tab==0)imageReady=false;});}))
+            ButtonSegment(value:1,icon:Icon(Icons.list_rounded),label:Text('Words')),
+            ButtonSegment(value:2,icon:Icon(Icons.style_outlined),label:Text('Cards'))],
+          selected:{tab},onSelectionChanged:(v){_resetZoom();setState((){tab=v.first;if(tab==0)imageReady=false;if(tab==2&&selected==null&&topic.words.isNotEmpty){selected=topic.words.first;page=selected!.page;}});if(tab==2&&selected!=null)context.read<ProgressStore>().markSeen(selected!);}))
       ])),
-      Expanded(child:tab==0?_sceneContent():_wordList()),
+      Expanded(child:tab==0?_sceneContent():tab==1?_wordList():_studyContent()),
       if(topic.words.isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(16,6,16,10),child:PxButton(label:'Practice this topic',icon:Icons.play_arrow_rounded,onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,topic:topic)))),
     ])));
   }
@@ -198,7 +199,7 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
       ]),
       Row(children:[Expanded(child:Text('Look, tap and listen',style:Theme.of(context).textTheme.titleLarge)),IconButton(tooltip:showMarkers?'Hide hotspots':'Show hotspots',onPressed:()=>setState(()=>showMarkers=!showMarkers),icon:Icon(showMarkers?Icons.visibility_outlined:Icons.visibility_off_outlined))]),
       Text('Pinch to zoom • Tap a numbered hotspot',style:TextStyle(color:context.subtle)),
-      if(selected!=null)Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Row(children:[Expanded(child:Text('Selected: ${selected!.display}',style:Theme.of(context).textTheme.titleLarge)),IconButton.filled(tooltip:'Hear selected word',onPressed:()=>unawaited(_speak(selected!)),icon:const Icon(Icons.volume_up_rounded))])),
+      if(selected!=null)Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Row(children:[Expanded(child:Text('Selected: ${selected!.display}',style:Theme.of(context).textTheme.titleLarge)),IconButton(tooltip:'Study selected word',onPressed:(){_resetZoom();setState(()=>tab=2);},icon:const Icon(Icons.style_outlined)),IconButton.filled(tooltip:'Hear selected word',onPressed:()=>unawaited(_speak(selected!)),icon:const Icon(Icons.volume_up_rounded))])),
       const SizedBox(height:8),
       ClipRRect(borderRadius:BorderRadius.circular(20),child:ColoredBox(color:Colors.white,
         child:SizedBox(height:(MediaQuery.sizeOf(context).height*.46).clamp(220.0,440.0).toDouble(),
@@ -246,10 +247,10 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
         child:PulseDot(size:24,pulse:active,color:active?PX.primaryDeep:PX.primary,
           child:Padding(padding:const EdgeInsets.all(2),child:FittedBox(fit:BoxFit.scaleDown,child:Text(w.label.isEmpty?'$index':w.label,style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w800)))))))));
   }
-  Widget _wordCard(Word w){
+  Widget _wordCard(Word w,{bool showThumb=true}){
     final p=context.watch<ProgressStore>(),known=p.boxOf(w.id)>0;
     return PxCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Row(children:[if(w.hasPic)...[WordThumb(topic:topic,word:w,size:72),const SizedBox(width:12)],Expanded(child:Text(w.display,style:Theme.of(context).textTheme.headlineMedium))]),
+      Row(children:[if(w.hasPic&&showThumb)...[WordThumb(topic:topic,word:w,size:72),const SizedBox(width:12)],Expanded(child:Text(w.display,style:Theme.of(context).textTheme.headlineMedium))]),
       Text('${w.kind} • Memory box ${p.boxOf(w.id)}/5',style:TextStyle(color:context.subtle)),
       const SizedBox(height:8),Row(children:[for(var i=1;i<=5;i++)Expanded(child:Container(height:6,margin:const EdgeInsets.only(right:4),decoration:BoxDecoration(color:i<=p.boxOf(w.id)?PX.accent:Theme.of(context).colorScheme.surfaceContainerHighest,borderRadius:BorderRadius.circular(5))))]),
       const SizedBox(height:8),
@@ -265,6 +266,36 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
       }),
       const SizedBox(height:4),const Text('Self-assessment starts the review schedule; no XP is awarded.',style:TextStyle(fontSize:12))
     ]));
+  }
+  void _studyWord(int index){
+    if(index<0||index>=topic.words.length)return;
+    final w=topic.words[index];
+    context.read<ProgressStore>().markSeen(w);
+    _resetZoom();
+    setState((){selected=w;page=w.page;imageReady=false;});
+    if(context.read<ProgressStore>().autoSpeak)unawaited(_speak(w));
+  }
+  Widget _studyContent(){
+    if(topic.words.isEmpty)return const Center(child:EmptyState(emoji:'📖',title:'Reference illustration',message:'Use Scene to explore the original pages.'));
+    final w=selected??topic.words.first,index=topic.words.indexWhere((e)=>e.id==w.id);
+    final approved=context.read<PictureApprovals>().ids.contains(w.id);
+    return ListView(padding:const EdgeInsets.fromLTRB(16,4,16,24),children:[
+      Row(children:[
+        IconButton(tooltip:'Previous word',onPressed:index>0?()=>_studyWord(index-1):null,icon:const Icon(Icons.chevron_left_rounded)),
+        Expanded(child:Column(children:[Text('Word ${index+1} of ${topic.words.length}',style:const TextStyle(fontWeight:FontWeight.w800)),
+          Text('Book page ${topic.pages[w.page].book}',style:TextStyle(color:context.subtle,fontSize:12))])),
+        IconButton(tooltip:'Next word',onPressed:index+1<topic.words.length?()=>_studyWord(index+1):null,icon:const Icon(Icons.chevron_right_rounded))
+      ]),
+      const SizedBox(height:8),
+      PxCard(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        if(w.hasPic&&approved)PictureCrop(topic:topic,word:w,aspect:1.4)
+        else SizedBox(height:240,child:ScenePreview(topic:topic,page:w.page,tint:Colors.white)),
+        Padding(padding:const EdgeInsets.fromLTRB(8,10,8,4),child:Text(w.hasPic&&approved?'Reviewed picture':'Original page context • locate the word using the book label',style:TextStyle(color:context.subtle,fontSize:12))),
+        if(w.label.isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(8,0,8,8),child:Text('Book label: ${w.label}',style:TextStyle(color:context.subtle,fontWeight:FontWeight.w700)))
+      ])),
+      const SizedBox(height:10),_wordCard(w,showThumb:false),
+      const SizedBox(height:10),OutlinedButton.icon(onPressed:()=>_select(w),icon:const Icon(Icons.open_in_full_rounded),label:const Text('Find in original scene'))
+    ]);
   }
   Widget _wordList(){
     if(topic.words.isEmpty)return const Center(child:EmptyState(emoji:'📘',title:'Reference topic',message:'No extracted words are available.'));
