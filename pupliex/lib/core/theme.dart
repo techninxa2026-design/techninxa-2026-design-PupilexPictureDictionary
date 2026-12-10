@@ -17,7 +17,6 @@ class PX {
   static const mint=LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[accent,Color(0xFF3275C5)]);
 }
 extension ColorX on Color {
-  Color a(double o)=>withAlpha((o.clamp(0.0,1.0)*255).round());
   Color darken([double amount=.15]){final h=HSLColor.fromColor(this);return h.withLightness((h.lightness-amount).clamp(0.0,1.0).toDouble()).toColor();}
   Color lighten([double amount=.15]){final h=HSLColor.fromColor(this);return h.withLightness((h.lightness+amount).clamp(0.0,1.0).toDouble()).toColor();}
 }
@@ -48,4 +47,4 @@ ThemeData buildTheme(Brightness b){
     inputDecorationTheme:InputDecorationThemeData(filled:true,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide.none)));
 }
 List<BoxShadow> softShadow(BuildContext c,{double y=6,double blur=18,double o=.10})=>[
-  BoxShadow(color:(c.isDark?Colors.black:PX.primaryDeep).a(c.isDark ? .35 : o),blurRadius:blur,offset:Offset(0,y))];
+  BoxShadow(color:(c.isDark?Colors.black:PX.primaryDeep).withValues(alpha: c.isDark ? .35 : o),blurRadius:blur,offset:Offset(0,y))];

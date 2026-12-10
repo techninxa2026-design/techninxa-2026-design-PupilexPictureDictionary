@@ -169,7 +169,7 @@ class _FeedbackPanel extends StatelessWidget{
     return TweenAnimationBuilder<double>(tween:Tween(begin:reduceMotion(context)?1:0,end:1),
       duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:260),curve:Curves.easeOutCubic,
       builder:(context,v,child)=>Transform.translate(offset:Offset(0,(1-v)*24),child:Opacity(opacity:v,child:child)),
-      child:Material(color:Color.alphaBlend(color.a(.16),scheme.surface),
+      child:Material(color:Color.alphaBlend(color.withValues(alpha: .16),scheme.surface),
         shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(24))),
         child:Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:Column(mainAxisSize:MainAxisSize.min,children:[
           Row(children:[

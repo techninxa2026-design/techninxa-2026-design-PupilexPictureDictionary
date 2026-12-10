@@ -12,7 +12,7 @@ Repository makeRepo(){
       {'image':'p001.webp','w':1000,'h':1000,'book':1},
       {'image':'p002.webp','w':1000,'h':1000,'book':2}],
       'words':[for(var i=0;i<names.length;i++){'id':'w$i','label':'$i','text':names[i],'kind':'word','page':i<4?i%2:0,
-        if(i<4)...{'hx':i<2?.2:.8,'hy':.2}},
+        if(i<4)...{'hx':i < 2 ? .2 : .8,'hy':.2}},
         {'id':'dup','label':'21','text':' APPLE ','kind':'word','page':0},
         {'id':'phrase','label':'22','text':'take a walk','kind':'phrase','page':0}]}]});
 }

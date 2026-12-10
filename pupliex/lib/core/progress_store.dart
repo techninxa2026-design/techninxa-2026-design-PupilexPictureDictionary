@@ -73,6 +73,7 @@ class ProgressStore extends ChangeNotifier {
     s._refreshStreak();return s;
   }
   void _restore(Map<String,dynamic> j){
+    if(j['schemaVersion']!=null&&j['schemaVersion']!=1)throw const FormatException('Unsupported progress schema');
     final p=(j['profile']??{}) as Map<String,dynamic>,s=(j['stats']??{}) as Map<String,dynamic>;
     onboarded=(p['onboarded']??false) as bool;name=(p['name']??'') as String;avatar=(p['avatar']??'🦊') as String;
     dailyGoal=((p['goal']??50) as int).clamp(1,1000).toInt();
@@ -142,7 +143,7 @@ class ProgressStore extends ChangeNotifier {
   List<Word> weakWords(Repository repo,{int limit=20}){
     final list=<MapEntry<Word,double>>[];
     _wp.forEach((id,p){final w=repo.word(id);if(p.wrong>0&&p.box<4&&w!=null)list.add(MapEntry(w,(p.wrong-p.correct*.5)+(5-p.box)));});
-    list.sort((a,b)=>b.value.compareTo(a.value));return list.take(limit).map((e)=>e.key).toList();
+    list.sort((a,b)=>b.value.compareTo(a.value));return list.take(max(0,limit)).map((e)=>e.key).toList();
   }
   List<Word> starredWords(Repository repo)=>repo.allWords.where((w)=>isStarred(w.id)).toList();
   ({int mastered,int seen,int total}) topicStats(Topic t){

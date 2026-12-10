@@ -83,7 +83,7 @@ class HomeScreen extends StatelessWidget{
       SectionTitle('Explore worlds',action:'See all',onAction:onLibrary),
       SizedBox(height:152,child:ListView.separated(scrollDirection:Axis.horizontal,itemCount:repo.units.length,
         separatorBuilder:(_,_)=>const SizedBox(width:10),itemBuilder:(context,i){
-          final u=repo.units[i];return SizedBox(width:150,child:PxCard(color:Color.alphaBlend(u.color.a(.14),context.cardColor),
+          final u=repo.units[i];return SizedBox(width:150,child:PxCard(color:Color.alphaBlend(u.color.withValues(alpha: .14),context.cardColor),
             onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>UnitScreen(unit:u))),
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text(u.emoji,style:const TextStyle(fontSize:28)),const SizedBox(height:4),

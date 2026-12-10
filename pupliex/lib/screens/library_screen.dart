@@ -68,7 +68,7 @@ class UnitTile extends StatelessWidget{
     final topics=repo.topicsOf(unit),count=topics.fold<int>(0,(n,t)=>n+t.words.length);
     return PxCard(onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>UnitScreen(unit:unit))),
       child:Row(children:[
-        Container(width:56,height:56,alignment:Alignment.center,decoration:BoxDecoration(color:unit.color.a(.18),borderRadius:BorderRadius.circular(16)),
+        Container(width:56,height:56,alignment:Alignment.center,decoration:BoxDecoration(color:unit.color.withValues(alpha: .18),borderRadius:BorderRadius.circular(16)),
           child:Text(unit.emoji,style:const TextStyle(fontSize:30))),
         const SizedBox(width:14),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[

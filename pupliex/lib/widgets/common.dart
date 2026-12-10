@@ -78,7 +78,7 @@ class _RingPainter extends CustomPainter{
     final width=stroke.clamp(0.0,size.shortestSide).toDouble();
     final rect=(Offset.zero&size).deflate(width/2);
     final p=Paint()..style=PaintingStyle.stroke..strokeWidth=width..strokeCap=StrokeCap.round;
-    canvas.drawArc(rect,0,math.pi*2,false,p..color=color.a(.18));
+    canvas.drawArc(rect,0,math.pi*2,false,p..color=color.withValues(alpha: .18));
     if(v>0)canvas.drawArc(rect,-math.pi/2,math.pi*2*v,false,p..color=color);
   }
   @override bool shouldRepaint(covariant _RingPainter old)=>old.v!=v||old.stroke!=stroke||old.color!=color;
@@ -88,7 +88,7 @@ class StatPill extends StatelessWidget{
   const StatPill({super.key,required this.emoji,required this.text,this.color=PX.sun});
   @override Widget build(BuildContext context)=>Container(
     padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),
-    decoration:BoxDecoration(color:color.a(.16),borderRadius:BorderRadius.circular(30)),
+    decoration:BoxDecoration(color:color.withValues(alpha: .16),borderRadius:BorderRadius.circular(30)),
     child:Row(mainAxisSize:MainAxisSize.min,children:[Text(emoji),const SizedBox(width:6),
       Flexible(child:Text(text,style:TextStyle(color:context.textColor,fontWeight:FontWeight.w800)))]));
 }
@@ -106,7 +106,7 @@ class PulseDot extends StatefulWidget{
 }
 class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin{
   late final AnimationController _c=AnimationController(vsync:this,duration:const Duration(milliseconds:1400));
-  void _sync(){if(widget.pulse&&!reduceMotion(context)&&TickerMode.of(context)){if(!_c.isAnimating)_c.repeat();}
+  void _sync(){if(widget.pulse&&!reduceMotion(context)&&TickerMode.valuesOf(context).enabled){if(!_c.isAnimating)_c.repeat();}
     else{_c.stop();_c.value=0;}}
   @override void didChangeDependencies(){super.didChangeDependencies();_sync();}
   @override void didUpdateWidget(covariant PulseDot oldWidget){super.didUpdateWidget(oldWidget);_sync();}
@@ -114,7 +114,7 @@ class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin
   @override Widget build(BuildContext context)=>SizedBox.square(dimension:widget.size*1.9,child:Stack(alignment:Alignment.center,children:[
     if(widget.pulse&&!reduceMotion(context))AnimatedBuilder(animation:_c,builder:(context,child)=>Container(
       width:widget.size*(1+_c.value*.9),height:widget.size*(1+_c.value*.9),
-      decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color.a(.4*(1-_c.value))))),
+      decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color.withValues(alpha: .4*(1-_c.value))))),
     Container(width:widget.size,height:widget.size,alignment:Alignment.center,
       decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color,border:Border.all(color:Colors.white,width:2)),child:widget.child)
   ]));

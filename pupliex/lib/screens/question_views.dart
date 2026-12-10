@@ -26,7 +26,7 @@ class OptionTile extends StatelessWidget{
     this.padding=const EdgeInsets.all(14),this.semanticLabel});
   @override Widget build(BuildContext context){
     final color=switch(state){OptState.correct=>PX.good,OptState.wrong=>PX.bad,_=>Theme.of(context).colorScheme.outlineVariant};
-    final fill=state==OptState.correct||state==OptState.wrong?color.a(.16):context.cardColor;
+    final fill=state==OptState.correct||state==OptState.wrong?color.withValues(alpha: .16):context.cardColor;
     return WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
       child:AnimatedContainer(duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:200),
         padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(18),

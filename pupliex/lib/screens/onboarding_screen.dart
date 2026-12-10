@@ -37,7 +37,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>{
         setState(()=>saving=true);final p=context.read<ProgressStore>();
         p.completeOnboarding(name:name.text.trim().isEmpty?'Explorer':name.text,avatar:avatar,goal:goal);
         await p.flush();
-        if(!mounted)return;
+        if(!context.mounted)return;
         if(p.saveError!=null)showSnack(context,'Profile could not be confirmed saved.');
         setState(()=>saving=false);
       }),

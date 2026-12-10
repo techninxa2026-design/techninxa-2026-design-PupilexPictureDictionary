@@ -55,7 +55,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
     setState(()=>audioReady=speaker.available);
     if(!speaker.available)showSnack(context,'English voice unavailable. Reveal the card to study it.');
   }
-  void _flip(){if(busy||finishing)return;setState((){if(!flipped)cueBeforeReveal=ready||audioReady;flipped=!flipped;});}
+  void _flip(){if(busy||finishing)return;setState((){if(!flipped)cueBeforeReveal=cueBeforeReveal||ready||audioReady;flipped=!flipped;});}
   Future<void> _rate(bool known,{bool ungraded=false})async{
     if(busy||!flipped||finishing)return;
     setState(()=>busy=true);

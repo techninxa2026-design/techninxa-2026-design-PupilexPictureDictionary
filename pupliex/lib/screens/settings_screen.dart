@@ -62,7 +62,7 @@ class _SettingsScreenState extends State<SettingsScreen>{
         Slider(value:pitch,min:.5,max:2,divisions:15,onChanged:(v)=>setState(()=>pitch=v),onChangeEnd:(v)=>p.updateSettings(pitch:v)),
         OutlinedButton.icon(icon:const Icon(Icons.volume_up),label:const Text('Preview English voice'),onPressed:()async{
           p.updateSettings(rate:rate,pitch:pitch);await speaker.say('Welcome to Pupilex.');
-          if(!mounted)return;if(!speaker.available)showSnack(context,'English voice unavailable.');
+          if(!context.mounted)return;if(!speaker.available)showSnack(context,'English voice unavailable.');
         }),
         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Automatic pronunciation'),value:p.autoSpeak,onChanged:(v)=>p.updateSettings(autoSpeak:v)),
         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Haptic feedback'),value:p.haptics,onChanged:(v)=>p.updateSettings(haptics:v)),

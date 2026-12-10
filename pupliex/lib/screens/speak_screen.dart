@@ -7,7 +7,6 @@ import '../core/audio.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
-import '../core/theme.dart';
 import '../widgets/common.dart';
 import 'flashcards_screen.dart';
 import 'result_screen.dart';

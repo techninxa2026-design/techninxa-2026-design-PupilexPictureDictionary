@@ -33,7 +33,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver{
       TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>setState(()=>tab=1))),
       TickerMode(enabled:tab==1,child:const LibraryScreen()),
       TickerMode(enabled:tab==2,child:const PracticeHubScreen()),
-      TickerMode(enabled:tab==3,child:ProgressScreen())
+      TickerMode(enabled:tab==3,child:const ProgressScreen())
     ])),
     bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(i)=>setState(()=>tab=i),destinations:const [
       NavigationDestination(icon:Icon(Icons.home_outlined),selectedIcon:Icon(Icons.home_rounded),label:'Home'),

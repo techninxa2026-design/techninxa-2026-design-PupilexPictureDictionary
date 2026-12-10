@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../core/models.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
@@ -63,7 +62,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
         final width=(c.maxWidth-10*(columns-1))/columns;
         return Wrap(spacing:10,runSpacing:10,children:[
           for(final k in PracticeKind.values)SizedBox(width:width,child:PxCard(
-            color:Color.alphaBlend(PX.primary.a(.045),context.cardColor),
+            color:Color.alphaBlend(PX.primary.withValues(alpha: .045),context.cardColor),
             onTap:opening||(k.needsPictures&&approvals.ids.isEmpty)?null:()=>_open(k),
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Icon(k.icon,color:PX.primary,size:30),const SizedBox(height:8),

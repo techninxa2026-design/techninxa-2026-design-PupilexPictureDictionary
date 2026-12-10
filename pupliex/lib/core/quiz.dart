@@ -56,8 +56,8 @@ class SessionBuilder {
       }
     }
     add(topic.words);
-    add(repo.topicsOf(repo.unitOfTopic(topic)).expand((t)=>t.words));
-    add(repo.allWords);
+    if(out.length<3)add(repo.topicsOf(repo.unitOfTopic(topic)).expand((t)=>t.words));
+    if(out.length<3)add(repo.allWords);
     return out;
   }
   Question? make(QType type,Word w){
