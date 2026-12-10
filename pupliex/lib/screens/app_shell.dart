@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
@@ -33,7 +34,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver{
       TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>setState(()=>tab=1))),
       TickerMode(enabled:tab==1,child:const LibraryScreen()),
       TickerMode(enabled:tab==2,child:const PracticeOverview()),
-      TickerMode(enabled:tab==3,child:const ProgressOverview())
+      TickerMode(enabled:tab==3,child:ProgressOverview())
     ])),
     bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(i)=>setState(()=>tab=i),destinations:const [
       NavigationDestination(icon:Icon(Icons.home_outlined),selectedIcon:Icon(Icons.home_rounded),label:'Home'),
@@ -48,6 +49,7 @@ class PracticeOverview extends StatelessWidget{
   const PracticeOverview({super.key});
   @override Widget build(BuildContext context){
     final approvals=context.read<PictureApprovals>(),repo=context.read<Repository>();
+    final topics=repo.learnableTopics;
     return ListView(padding:const EdgeInsets.fromLTRB(20,12,20,24),children:[
       Text('Practice studio',style:Theme.of(context).textTheme.headlineMedium),
       Text('Choose a way to strengthen your vocabulary.',style:TextStyle(color:context.subtle)),
@@ -61,21 +63,21 @@ class PracticeOverview extends StatelessWidget{
         leading:Icon(k.icon,color:PX.primary),title:Text(k.title,style:const TextStyle(fontWeight:FontWeight.w700)),
         subtitle:k.needsPictures&&approvals.ids.isEmpty?const Text('Requires approved pictures'):null,
         trailing:const Icon(Icons.chevron_right),
-        onTap:k.needsPictures&&approvals.ids.isEmpty?null:(){
-          if(k==PracticeKind.daily||k==PracticeKind.review){unawaited(launchPractice(context,k));return;}
-          showModalBottomSheet<void>(context:context,isScrollControlled:true,builder:(sheetContext)=>SafeArea(child:SizedBox(
+        onTap:k.needsPictures&&approvals.ids.isEmpty?null:()async{
+          if(k==PracticeKind.daily||k==PracticeKind.review){await launchPractice(context,k);return;}
+          final selection=await showModalBottomSheet<String>(context:context,isScrollControlled:true,builder:(sheetContext)=>SafeArea(child:SizedBox(
             height:MediaQuery.sizeOf(sheetContext).height*.72,child:Column(children:[
               const Padding(padding:EdgeInsets.all(16),child:Text('Choose a topic',style:TextStyle(fontSize:20,fontWeight:FontWeight.w800))),
-              ListTile(leading:const Icon(Icons.public),title:const Text('All topics'),onTap:(){
-                Navigator.pop(sheetContext);if(context.mounted)unawaited(launchPractice(context,k));
-              }),
-              Expanded(child:ListView.builder(itemCount:repo.learnableTopics.length,itemBuilder:(ctx,i){
-                final t=repo.learnableTopics[i];
-                return ListTile(title:Text(t.title),subtitle:Text('${t.words.length} words'),onTap:(){
-                  Navigator.pop(sheetContext);if(context.mounted)unawaited(launchPractice(context,k,topic:t));
-                });
+              ListTile(leading:const Icon(Icons.public),title:const Text('All topics'),onTap:()=>Navigator.pop(sheetContext,'*')),
+              Expanded(child:ListView.builder(itemCount:topics.length,itemBuilder:(ctx,i){
+                final Topic t=topics[i];
+                return ListTile(title:Text(t.title),subtitle:Text('${t.words.length} words'),onTap:()=>Navigator.pop(sheetContext,t.id));
               }))
             ]))));
+          if(!context.mounted||selection==null)return;
+          final t=selection=='*'?null:repo.topicOrNull(selection);
+          if(selection!='*'&&t==null)return;
+          await launchPractice(context,k,topic:t);
         })))
     ]);
   }

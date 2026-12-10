@@ -65,10 +65,15 @@ extension PracticeKindInfo on PracticeKind{
     PracticeKind.scene=>e.fromWords(pool,[QType.sceneHunt],count:8),
     PracticeKind.lightning=>e.lightning(pool,count:20)};
 }
+final Set<NavigatorState> _launching={};
 Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic,List<Word>? words})async{
+  final nav=Navigator.of(context);
+  if(!_launching.add(nav))return;
+  try{
   final repo=context.read<Repository>(),store=context.read<ProgressStore>(),speaker=context.read<Speaker>();
   final approvals=context.read<PictureApprovals>();
   if(!speaker.available)await speaker.init();
+  await speaker.stop();
   if(!context.mounted)return;
   final engine=SessionBuilder(repo,store,approvedPictures:approvals.ids,audioAvailable:speaker.available);
   final pool=List<Word>.unmodifiable(words??topic?.words??repo.allWords);
@@ -84,14 +89,24 @@ Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic
     if(first){first=false;return initial;}
     return kind.questions(engine,pool);
   }
-  await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SessionScreen(
+  await nav.push(MaterialPageRoute<void>(builder:(_)=>SessionScreen(
     builder:engine,questions:factory,title:kind.title,timed:kind==PracticeKind.lightning)));
+  }finally{_launching.remove(nav);}
 }
 
 void openTopic(BuildContext context,Topic topic,{Word? word}){
   final p=context.read<ProgressStore>();p.openTopic(topic.id);
   if(word!=null)p.markSeen(word);
   Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>TopicScreen(topic:topic,initialWord:word)));
+}
+/// Matrix for a hotspot in viewport coordinates, constrained to the scene bounds.
+Matrix4 sceneFocusTransform(Size viewport,Rect artRect,double hx,double hy,{double scale=2.5}){
+  if(viewport.isEmpty||artRect.isEmpty)return Matrix4.identity();
+  final pos=Offset(artRect.left+hx*artRect.width,artRect.top+hy*artRect.height);
+  final s=scale.clamp(1.0,4.0).toDouble();
+  final dx=(viewport.width/2-pos.dx*s).clamp(viewport.width*(1-s),0.0).toDouble();
+  final dy=(viewport.height/2-pos.dy*s).clamp(viewport.height*(1-s),0.0).toDouble();
+  return Matrix4.identity()..setEntry(0,0,s)..setEntry(1,1,s)..setEntry(0,3,dx)..setEntry(1,3,dy);
 }
 class TopicScreen extends StatefulWidget{
   final Topic topic;final Word? initialWord;
@@ -102,6 +117,7 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
   final transform=TransformationController();
   late final AnimationController zoom=AnimationController(vsync:this,duration:const Duration(milliseconds:450));
   Matrix4Tween? movement;
+  late Speaker speaker;
   late int page;
   int tab=0;
   Word? selected;
@@ -111,13 +127,14 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
   Topic get topic=>widget.topic;
   @override void initState(){
     super.initState();
+    speaker=context.read<Speaker>();
     final initial=widget.initialWord;
     selected=initial!=null&&initial.topicId==topic.id?initial:null;
     page=selected?.page??0;
     zoom.addListener(_animate);
   }
-  void _animate(){final m=movement;if(m!=null)transform.value=m.evaluate(CurvedAnimation(parent:zoom,curve:Curves.easeInOutCubic));}
-  @override void dispose(){zoom.removeListener(_animate);zoom.dispose();transform.dispose();super.dispose();}
+  void _animate(){final m=movement;if(m!=null)transform.value=m.lerp(Curves.easeInOutCubic.transform(zoom.value));}
+  @override void dispose(){zoom.removeListener(_animate);zoom.dispose();transform.dispose();unawaited(speaker.stop());super.dispose();}
   void _resetZoom(){zoom.stop();movement=null;transform.value=Matrix4.identity();}
   void _changePage(int n){
     if(n<0||n>=topic.pages.length||n==page)return;
@@ -131,13 +148,9 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
   }
   void _focus(Word w){
     if(viewport.isEmpty||artRect.isEmpty||!w.hasPic||w.page!=page)return;
-    final pos=Offset(artRect.left+w.hx!*artRect.width,artRect.top+w.hy!*artRect.height);
-    const scale=2.5;
-    final dx=(viewport.width/2-pos.dx*scale).clamp(viewport.width*(1-scale),0.0).toDouble();
-    final dy=(viewport.height/2-pos.dy*scale).clamp(viewport.height*(1-scale),0.0).toDouble();
-    final end=Matrix4.identity()..setEntry(0,0,scale)..setEntry(1,1,scale)..setEntry(0,3,dx)..setEntry(1,3,dy);
+    final end=sceneFocusTransform(viewport,artRect,w.hx!,w.hy!);
     zoom.stop();
-    if(reduceMotion(context)){transform.value=end;return;}
+    if(reduceMotion(context)){movement=null;transform.value=end;return;}
     movement=Matrix4Tween(begin:Matrix4.copy(transform.value),end:end);zoom.forward(from:0);
   }
   Future<void> _speak(Word w,{bool slow=false})async{
@@ -180,7 +193,10 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
               onInteractionStart:(_)=>zoom.stop(),child:SizedBox(width:viewport.width,height:viewport.height,
                 child:Stack(clipBehavior:Clip.hardEdge,children:[
                   Positioned.fromRect(rect:rect,child:ReadyArtwork(key:ValueKey(art.asset),page:art,cacheWidth:art.w,
-                    onReady:(ok){if(mounted&&topic.pages[page].asset==art.asset&&imageReady!=ok)setState(()=>imageReady=ok);})),
+                    onReady:(ok){
+                      if(!mounted||tab!=0||topic.pages[page].asset!=art.asset||imageReady==ok)return;
+                      setState(()=>imageReady=ok);
+                    })),
                   if(imageReady)for(var i=0;i<pictured.length;i++)_marker(pictured[i],i+1,rect)
                 ])));
           })))),

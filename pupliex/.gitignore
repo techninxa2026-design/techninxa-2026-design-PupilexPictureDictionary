@@ -54,3 +54,6 @@ app.*.map.json
 # Local authorized source pack; do not distribute through the public repository.
 /assets/data/pupilex.json
 /assets/art/*.webp
+
+# Local editorial approval manifest
+/assets/data/approved_pictures.json

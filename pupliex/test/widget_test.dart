@@ -24,6 +24,7 @@ void main(){
     expect(find.text('Demo'),findsOneWidget);
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.widgetWithText(ChoiceChip,'dark'),150,scrollable:find.byType(Scrollable).first);
     await tester.tap(find.widgetWithText(ChoiceChip,'dark'));
     await tester.pumpAndSettle();
     expect(store.themeMode,ThemeMode.dark);
