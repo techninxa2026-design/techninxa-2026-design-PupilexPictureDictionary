@@ -75,3 +75,26 @@ class WordThumb extends StatelessWidget{
     ?PictureCrop(topic:topic,word:word,zoom:.3,radius:14)
     :const Icon(Icons.text_fields_rounded));
 }
+
+/// Low-resolution *context* preview. Never use this as a graded question cue.
+/// Contain preserves the original composition (including dialogues/labels).
+class ScenePreview extends StatelessWidget{
+  final Topic topic;
+  final int page;
+  final Color? tint;
+  const ScenePreview({super.key,required this.topic,this.page=0,this.tint});
+  @override Widget build(BuildContext context){
+    final art=topic.pages[page.clamp(0,topic.pages.length-1).toInt()];
+    final placeholder=Center(child:Icon(Icons.auto_stories_outlined,size:32,color:Theme.of(context).colorScheme.primary));
+    return ClipRRect(borderRadius:BorderRadius.circular(16),child:ColoredBox(
+      color:tint??Theme.of(context).colorScheme.surfaceContainerLow,
+      child:LayoutBuilder(builder:(context,c){
+        final decode=(c.maxWidth*MediaQuery.devicePixelRatioOf(context)).ceil().clamp(160,480).toInt();
+        return Padding(padding:const EdgeInsets.all(5),child:Image.asset(art.asset,
+          fit:BoxFit.contain,width:c.maxWidth,height:c.maxHeight,cacheWidth:math.min(art.w,decode),
+          filterQuality:FilterQuality.medium,excludeFromSemantics:true,
+          frameBuilder:(context,child,frame,sync)=>sync||frame!=null?child:placeholder,
+          errorBuilder:(context,error,stack)=>placeholder));
+      })));
+  }
+}

@@ -5,6 +5,7 @@ import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/picture_crop.dart';
 import 'topic_screen.dart';
 
 class LibraryScreen extends StatefulWidget{
@@ -24,7 +25,8 @@ class _LibraryScreenState extends State<LibraryScreen>{
       q.isEmpty?<Word>[]:repo.search(q,limit:150);
     return Column(children:[
       Padding(padding:const EdgeInsets.fromLTRB(20,12,20,8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text('Picture library',style:Theme.of(context).textTheme.headlineMedium),
+        Text('Picture library',style:Theme.of(context).textTheme.headlineLarge),
+        Text('${repo.units.length} worlds to explore',style:TextStyle(color:context.subtle)),
         const SizedBox(height:10),TextField(controller:search,onChanged:(v)=>setState(()=>query=v),
           decoration:InputDecoration(hintText:'Search words, topics or units',prefixIcon:const Icon(Icons.search_rounded),
             suffixIcon:query.isEmpty?null:IconButton(tooltip:'Clear search',onPressed:(){search.clear();setState(()=>query='');},icon:const Icon(Icons.close)))),
@@ -68,8 +70,7 @@ class UnitTile extends StatelessWidget{
     final topics=repo.topicsOf(unit),count=topics.fold<int>(0,(n,t)=>n+t.words.length);
     return PxCard(onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>UnitScreen(unit:unit))),
       child:Row(children:[
-        Container(width:56,height:56,alignment:Alignment.center,decoration:BoxDecoration(color:unit.color.withValues(alpha: .18),borderRadius:BorderRadius.circular(16)),
-          child:Text(unit.emoji,style:const TextStyle(fontSize:30))),
+        SizedBox(width:92,height:92,child:ScenePreview(topic:topics.first,tint:Color.alphaBlend(unit.color.withValues(alpha:.14),context.cardColor))),
         const SizedBox(width:14),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(unit.title,style:Theme.of(context).textTheme.titleLarge),
@@ -92,11 +93,13 @@ class TopicTile extends StatelessWidget{
   final Topic topic;const TopicTile({super.key,required this.topic});
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),stats=p.topicStats(topic);
-    return Card(child:ListTile(leading:Text(topic.emoji,style:const TextStyle(fontSize:28)),
-      title:Text(topic.title,style:const TextStyle(fontWeight:FontWeight.w700)),
-      subtitle:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(topic.words.isEmpty?'Illustration reference':'${stats.seen}/${stats.total} explored'),
-        if(topic.words.isNotEmpty)...[const SizedBox(height:6),LinearProgressIndicator(value:p.topicFraction(topic))]
-      ]),trailing:const Icon(Icons.chevron_right),onTap:()=>openTopic(context,topic)));
+    return PxCard(padding:const EdgeInsets.all(10),onTap:()=>openTopic(context,topic),child:Row(children:[
+      SizedBox(width:100,height:108,child:ScenePreview(topic:topic)),const SizedBox(width:12),
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(topic.title,style:Theme.of(context).textTheme.titleLarge),const SizedBox(height:5),
+        Text(topic.words.isEmpty?'Illustration reference':'${stats.total} words • ${stats.seen} explored',style:TextStyle(color:context.subtle)),
+        if(topic.words.isNotEmpty)...[const SizedBox(height:8),LinearProgressIndicator(value:p.topicFraction(topic),minHeight:5,borderRadius:BorderRadius.circular(8))]
+      ])),const Icon(Icons.chevron_right_rounded)
+    ]));
   }
 }

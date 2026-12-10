@@ -137,7 +137,7 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
   Word? selected;
   Size viewport=Size.zero;
   Rect artRect=Rect.zero;
-  bool imageReady=false;
+  bool imageReady=false,showMarkers=true;
   Topic get topic=>widget.topic;
   @override void initState(){
     super.initState();
@@ -159,6 +159,7 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
     if(page!=w.page){_resetZoom();imageReady=false;}
     setState((){page=w.page;selected=w;tab=0;});
     if(focus&&w.hasPic)WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&selected?.id==w.id&&tab==0)_focus(w);});
+    if(context.read<ProgressStore>().autoSpeak)unawaited(_speak(w));
   }
   void _focus(Word w){
     if(viewport.isEmpty||artRect.isEmpty||!w.hasPic||w.page!=page)return;
@@ -184,6 +185,7 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
           selected:{tab},onSelectionChanged:(v){_resetZoom();setState((){tab=v.first;if(tab==0)imageReady=false;});}))
       ])),
       Expanded(child:tab==0?_sceneContent():_wordList()),
+      if(topic.words.isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(16,6,16,10),child:PxButton(label:'Practice this topic',icon:Icons.play_arrow_rounded,onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,topic:topic)))),
     ])));
   }
   Widget _sceneContent(){
@@ -194,7 +196,9 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
         Expanded(child:Text('Page ${page+1} of ${topic.pages.length}',textAlign:TextAlign.center)),
         IconButton(tooltip:'Next page',onPressed:page<topic.pages.length-1?()=>_changePage(page+1):null,icon:const Icon(Icons.chevron_right))
       ]),
+      Row(children:[Expanded(child:Text('Look, tap and listen',style:Theme.of(context).textTheme.titleLarge)),IconButton(tooltip:showMarkers?'Hide hotspots':'Show hotspots',onPressed:()=>setState(()=>showMarkers=!showMarkers),icon:Icon(showMarkers?Icons.visibility_outlined:Icons.visibility_off_outlined))]),
       Text('Pinch to zoom • Tap a numbered hotspot',style:TextStyle(color:context.subtle)),
+      if(selected!=null)Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Row(children:[Expanded(child:Text(selected!.display,style:Theme.of(context).textTheme.titleLarge)),IconButton.filled(tooltip:'Hear selected word',onPressed:()=>unawaited(_speak(selected!)),icon:const Icon(Icons.volume_up_rounded))])),
       const SizedBox(height:8),
       ClipRRect(borderRadius:BorderRadius.circular(20),child:ColoredBox(color:Colors.white,
         child:SizedBox(height:(MediaQuery.sizeOf(context).height*.46).clamp(220.0,440.0).toDouble(),
@@ -211,7 +215,7 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
                       if(!mounted||tab!=0||topic.pages[page].asset!=art.asset||imageReady==ok)return;
                       setState(()=>imageReady=ok);
                     })),
-                  if(imageReady)for(var i=0;i<pictured.length;i++)_marker(pictured[i],i+1,rect)
+                  if(imageReady&&showMarkers)for(var i=0;i<pictured.length;i++)_marker(pictured[i],i+1,rect)
                 ])));
           })))),
       Row(children:[
@@ -219,6 +223,15 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
         TextButton.icon(onPressed:_resetZoom,icon:const Icon(Icons.zoom_out_map),label:const Text('Reset zoom'))
       ]),
       if(pictured.isNotEmpty)const Text('Extracted positions are approximate. Use the word list if a marker is hard to identify.',style:TextStyle(fontSize:12)),
+      if(topic.wordsOnPage(page).isNotEmpty)...[
+        const SizedBox(height:8),Text('Words on this page',style:Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height:8),
+        SizedBox(height:52,child:ListView.separated(scrollDirection:Axis.horizontal,
+          itemCount:topic.wordsOnPage(page).length,separatorBuilder:(_,_)=>const SizedBox(width:8),itemBuilder:(context,i){
+            final w=topic.wordsOnPage(page)[i];
+            return Center(child:ChoiceChip(label:Text('${w.label}  ${w.display}'),selected:selected?.id==w.id,onSelected:(_)=>_select(w)));
+          })),
+      ],
       if(selected!=null)...[const SizedBox(height:12),_wordCard(selected!)],
       if(topic.words.isEmpty)const EmptyState(emoji:'🗺️',title:'Reference illustration',message:'This topic has no extracted vocabulary. Explore its pages freely.'),
       if(topic.words.isNotEmpty)...[const SectionTitle('Practice this topic'),_activities()]
@@ -236,8 +249,9 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
   Widget _wordCard(Word w){
     final p=context.watch<ProgressStore>(),known=p.boxOf(w.id)>0;
     return PxCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Text(w.display,style:Theme.of(context).textTheme.headlineMedium),
+      Row(children:[if(w.hasPic)...[WordThumb(topic:topic,word:w,size:72),const SizedBox(width:12)],Expanded(child:Text(w.display,style:Theme.of(context).textTheme.headlineMedium))]),
       Text('${w.kind} • Memory box ${p.boxOf(w.id)}/5',style:TextStyle(color:context.subtle)),
+      const SizedBox(height:8),Row(children:[for(var i=1;i<=5;i++)Expanded(child:Container(height:6,margin:const EdgeInsets.only(right:4),decoration:BoxDecoration(color:i<=p.boxOf(w.id)?PX.accent:Theme.of(context).colorScheme.surfaceContainerHighest,borderRadius:BorderRadius.circular(5))))]),
       const SizedBox(height:8),
       Wrap(spacing:8,runSpacing:8,children:[
         OutlinedButton.icon(onPressed:()=>unawaited(_speak(w)),icon:const Icon(Icons.volume_up_rounded),label:const Text('Speak')),
@@ -266,9 +280,7 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
     final visual=topic.words.any((w)=>approvals.ids.contains(w.id));
     final kinds=PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily);
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      for(final k in kinds)Padding(padding:const EdgeInsets.only(bottom:8),child:OutlinedButton.icon(
-        onPressed:k.needsPictures&&!visual?null:()=>unawaited(launchPractice(context,k,topic:topic)),
-        icon:Icon(k.icon),label:Text(k.title))),
+      Wrap(spacing:8,runSpacing:8,children:[for(final k in kinds)ActionChip(avatar:Icon(k.icon,size:20),label:Text(k.title),onPressed:k.needsPictures&&!visual?null:()=>unawaited(launchPractice(context,k,topic:topic)))]),
       if(!visual)const Text('Picture games need editorially approved illustrations. Other eligible activities are available.',style:TextStyle(fontSize:12))
     ]);
   }
@@ -280,7 +292,7 @@ class VocabularyRow extends StatelessWidget{
     final p=context.watch<ProgressStore>();
     return Card(child:ListTile(
       leading:WordThumb(topic:topic,word:word,size:48),title:Text(word.display),
-      subtitle:Text('Page ${word.page+1} • Box ${p.boxOf(word.id)}'),
+      subtitle:Text('${word.kind} • Page ${word.page+1} • Box ${p.boxOf(word.id)}'),
       onTap:onOpen,trailing:IconButton(tooltip:p.isStarred(word.id)?'Remove saved word':'Save word',
         icon:Icon(p.isStarred(word.id)?Icons.star_rounded:Icons.star_border_rounded),onPressed:()=>p.toggleStar(word))));
   }

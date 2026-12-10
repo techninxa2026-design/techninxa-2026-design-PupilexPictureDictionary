@@ -56,7 +56,7 @@ class PxCard extends StatelessWidget{
   const PxCard({super.key,required this.child,this.padding=const EdgeInsets.all(16),this.gradient,this.color,this.radius=24,this.onTap});
   @override Widget build(BuildContext context){
     final content=Container(padding:padding,decoration:BoxDecoration(color:gradient==null?(color??context.cardColor):null,
-      gradient:gradient,borderRadius:BorderRadius.circular(radius),boxShadow:softShadow(context)),child:child);
+      gradient:gradient,borderRadius:BorderRadius.circular(radius),border:gradient==null?Border.all(color:Theme.of(context).colorScheme.outlineVariant.withValues(alpha:.55)):null,boxShadow:gradient==null?null:softShadow(context)),child:child);
     return onTap==null?content:BouncyTap(onTap:onTap,scale:.97,child:content);
   }
 }
@@ -89,14 +89,14 @@ class StatPill extends StatelessWidget{
   @override Widget build(BuildContext context)=>Container(
     padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),
     decoration:BoxDecoration(color:color.withValues(alpha: .16),borderRadius:BorderRadius.circular(30)),
-    child:Row(mainAxisSize:MainAxisSize.min,children:[Text(emoji),const SizedBox(width:6),
+    child:Row(mainAxisSize:MainAxisSize.min,children:[Text(emoji,style:const TextStyle(fontSize:16)),const SizedBox(width:6),
       Flexible(child:Text(text,style:TextStyle(color:context.textColor,fontWeight:FontWeight.w800)))]));
 }
 class SectionTitle extends StatelessWidget{
   final String title;final String? action;final VoidCallback? onAction;
   const SectionTitle(this.title,{super.key,this.action,this.onAction});
   @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(top:20,bottom:10),
-    child:Row(children:[Expanded(child:Text(title,style:Theme.of(context).textTheme.titleLarge)),
+    child:Row(children:[Expanded(child:Semantics(header:true,child:Text(title,style:Theme.of(context).textTheme.titleLarge))),
       if(action!=null&&onAction!=null)TextButton(onPressed:onAction,child:Text(action!))]));
 }
 class PulseDot extends StatefulWidget{
