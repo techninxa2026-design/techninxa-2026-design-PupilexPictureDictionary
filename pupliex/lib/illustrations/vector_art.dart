@@ -11,6 +11,7 @@ part 'maintenance_art.dart';
 part 'produce_art.dart';
 part 'kitchen_tools_art.dart';
 part 'deli_pack_art.dart';
+part 'market_art.dart';
 
 /// Original vector artwork. Stable vocabulary IDs are the only link to the book.
 const schoolArt=<String,String>{
@@ -40,7 +41,7 @@ const fruitArt=<String,String>{
   't037_022':'coconut','t037_023':'nuts','t037_024':'watermelon','t037_025':'dates',
   't037_026':'prunes','t037_028':'unripe','t037_029':'ripe','t037_030':'rotten',
 };
-bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id)||hasConceptArt(w)||hasHousingArt(w)||hasBedBathArt(w)||hasFamilyArt(w)||hasMaintenanceArt(w)||hasProduceArt(w)||hasKitchenToolsArt(w)||hasDeliPackArt(w);
+bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id)||hasConceptArt(w)||hasHousingArt(w)||hasBedBathArt(w)||hasFamilyArt(w)||hasMaintenanceArt(w)||hasProduceArt(w)||hasKitchenToolsArt(w)||hasDeliPackArt(w)||hasMarketArt(w);
 Iterable<Word> vectorWords(Topic t)=>t.words.where(hasVectorArt);
 /// Unambiguous, label-free initial art subset. Similar fruit and color variants,
 /// printed letters/numbers, and subtle book categories are study-only.
@@ -291,6 +292,7 @@ void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0,bool inS
   else if(hasProduceArt(word)){paintProduce(d,word,motion);}
   else if(hasKitchenToolsArt(word)){paintKitchenTools(d,word,motion);}
   else if(hasDeliPackArt(word)){paintDeliPack(d,word,motion);}
+  else if(hasMarketArt(word)){paintMarket(d,word,motion);}
   else{paintConcept(d,word,motion);}
   canvas.restore();
 }
@@ -345,7 +347,7 @@ const classroomNodes=<VectorNode>[
   VectorNode('t001_03',Rect.fromLTWH(337,180,137,157)),VectorNode('t001_06',Rect.fromLTWH(83,340,183,150)),
   VectorNode('t001_07',Rect.fromLTWH(570,335,142,145)),
 ];
-List<VectorNode> sceneNodes(String topicId)=>switch(topicId){'t001'=>classroomNodes,'t028'=>kitchenNodes,'t030'=>livingNodes,'t031'=>bathroomNodes,'t032'=>bedroomNodes,'t029'=>diningNodes,'t033'=>childrenNodes,'t026'=>houseNodes,'t027'=>gardenNodes,'t045'=>utensilNodes,_=>const []};
+List<VectorNode> sceneNodes(String topicId)=>switch(topicId){'t001'=>classroomNodes,'t028'=>kitchenNodes,'t030'=>livingNodes,'t031'=>bathroomNodes,'t032'=>bedroomNodes,'t029'=>diningNodes,'t033'=>childrenNodes,'t026'=>houseNodes,'t027'=>gardenNodes,'t045'=>utensilNodes,'t041'=>marketNodes,_=>const []};
 bool vectorSceneContains(Word w)=>sceneNodes(w.topicId).any((n)=>n.id==w.id);
 String? classroomHit(double x,double y)=>vectorSceneHit('t001',x,y);
 String? vectorSceneHit(String topicId,double x,double y){
@@ -374,6 +376,7 @@ class VectorRoom extends StatelessWidget{
             't026'=>const _HouseFacadeBackground(),
             't027'=>const _OutdoorBackground(),
             't045'=>const _UtensilBackground(),
+            't041'=>const _MarketBackground(),
             _=>_HousingBackground(topic.id=='t028'),
           }),
           for(final n in nodes)

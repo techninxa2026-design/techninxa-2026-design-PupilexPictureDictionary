@@ -252,8 +252,8 @@ void paintDeliPack(_D d,Word w,double motion){
   case 'smokedTurkey':case 'salami':case 'pastrami':case 'roastBeef':case 'cornedBeef':d.dpDeliMeat(k!,p);break;
   case 'american':case 'cheddar':case 'swiss':case 'jack':d.dpCheese(k!,p);break;
   case 'potatoSalad':case 'coleslaw':case 'pastaSalad':d.dpSalad(k!,p);break;
-  case 'trout':case 'catfish':case 'salmon':case 'halibut':case 'freshFish':d.dpFish(k!,p);break;
-  case 'salmonSteak':case 'sole':case 'frozenFish':d.dpFillet(k!,p);break;
+  case 'trout':case 'catfish':case 'salmon':case 'freshFish':d.dpFish(k!,p);break;
+  case 'salmonSteak':case 'halibut':case 'sole':case 'frozenFish':d.dpFillet(k!,p);break;
   case 'crab':case 'lobster':case 'shrimp':case 'scallops':case 'mussels':case 'oysters':case 'clams':d.dpShell(k!,p);break;
  }
 }
