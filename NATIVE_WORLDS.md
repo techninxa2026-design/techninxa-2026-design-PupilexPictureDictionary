@@ -26,6 +26,10 @@ Previous 145-entry revision 013fe539 passed analysis, automated tests and debug 
 
 Added 49 original drawings: Bathroom 23 of 25 extracted entries, Bedroom 26 of 26. Total 245 of 2,786 across ten topics. Reviewed original book pages 43–44. The bathroom extraction has two confirmed OCR errors: t031_017 "tone" (toilet) and t031_018 "rica" (mirror). These were not silently changed or illustrated against incorrect wording. Eighteen new authored scene nodes provide object selection, zoom, pronunciation and scene practice; individual cards include water, tub filling, window coverings, cabinets, lamps, bedding and other direct-manipulation study controls. Visually ambiguous bedding and towel variants remain study-only. No scanned assets or new dependencies are bundled. Previous merged revision 7601dc1 passed all main CI checks (48597388230). This batch has new tests and requires exact-head CI and real-device visual validation.
 
+## Fifth delivery — Dining Area and Children's Bedroom
+
+Added 51 code-drawn entries (27 dining, 24 children's bedroom) for 296 of 2,786 extracted entries in 12 topics. The vocabulary IDs were checked against the local extracted JSON; direct review of the relevant PDF render was unavailable, so visual comparison remains pending. Two independent room layouts contain 19 new scene targets. Study cards support fan rotation, lights, pouring, cupboard opening, filling a glass, toy movement, coloring, puzzle placement and toy-chest opening. Controls are bounded, respect reduced-motion preferences, and do not award XP. Related tableware and fabric variants remain study-only. No scans, dataset files or new dependencies were added. New render, coverage, geometry and interaction tests require CI verification.
+
 ## Architecture
 
 - lib/illustrations/vector_art.dart: authored paths, shapes, colors, layered objects, scene nodes, hit targets and animation.
