@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'practice_hub_screen.dart';
@@ -23,22 +22,31 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver{
     if(state==AppLifecycleState.resumed&&mounted)setState((){});
   }
   @override void dispose(){refresh?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
-  @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Row(children:[
-      Icon(Icons.auto_stories_rounded,color:PX.primary),SizedBox(width:8),
-      Text('pupilex',style:TextStyle(fontWeight:FontWeight.w900,letterSpacing:-1))
-    ]),actions:[IconButton(tooltip:'Search',icon:const Icon(Icons.search),onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen()))),
-      IconButton(tooltip:'App settings',icon:const Icon(Icons.settings_outlined),onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())))]),
-    body:SafeArea(child:IndexedStack(index:tab,children:[
-      TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>setState(()=>tab=1))),
+  void _select(int i){if(i!=tab)setState(()=>tab=i);}
+  static const _labels=['Home','Library','Practice','Progress'];
+  static const _icons=[Icons.home_outlined,Icons.auto_stories_outlined,Icons.sports_esports_outlined,Icons.insights_outlined];
+  static const _selected=[Icons.home_rounded,Icons.auto_stories_rounded,Icons.sports_esports_rounded,Icons.insights_rounded];
+  @override Widget build(BuildContext context){
+    final wide=MediaQuery.sizeOf(context).width>=840;
+    final content=IndexedStack(index:tab,children:[
+      TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>_select(1))),
       TickerMode(enabled:tab==1,child:const LibraryScreen()),
       TickerMode(enabled:tab==2,child:const PracticeHubScreen()),
       TickerMode(enabled:tab==3,child:ProgressScreen(asOf:DateTime.now()))
-    ])),
-    bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(i)=>setState(()=>tab=i),destinations:const [
-      NavigationDestination(icon:Icon(Icons.home_outlined),selectedIcon:Icon(Icons.home_rounded),label:'Home'),
-      NavigationDestination(icon:Icon(Icons.auto_stories_outlined),selectedIcon:Icon(Icons.auto_stories_rounded),label:'Library'),
-      NavigationDestination(icon:Icon(Icons.sports_esports_outlined),selectedIcon:Icon(Icons.sports_esports_rounded),label:'Practice'),
-      NavigationDestination(icon:Icon(Icons.insights_outlined),selectedIcon:Icon(Icons.insights_rounded),label:'Progress')
-    ]));
+    ]);
+    return Scaffold(
+    appBar:AppBar(title:Row(children:[
+      Icon(Icons.auto_stories_rounded,color:Theme.of(context).colorScheme.primary,size:25),const SizedBox(width:9),
+      Text(tab==0?'pupilex':switch(tab){1=>'Picture dictionary',2=>'Practice studio',_=>'Learning progress'},style:const TextStyle(fontWeight:FontWeight.w700,letterSpacing:-.5))
+    ]),actions:[IconButton(tooltip:'Search',icon:const Icon(Icons.search),onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen()))),
+      IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined),onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())))]),
+    body:SafeArea(child:wide?Row(children:[
+      NavigationRail(selectedIndex:tab,onDestinationSelected:_select,labelType:NavigationRailLabelType.all,
+        destinations:[for(var i=0;i<_labels.length;i++)NavigationRailDestination(icon:Icon(_icons[i]),selectedIcon:Icon(_selected[i]),label:Text(_labels[i]))]),
+      const VerticalDivider(width:1),Expanded(child:content)
+    ]):content),
+    bottomNavigationBar:wide?null:DecoratedBox(decoration:BoxDecoration(border:Border(top:BorderSide(color:Theme.of(context).colorScheme.outlineVariant))),
+      child:NavigationBar(selectedIndex:tab,onDestinationSelected:_select,labelBehavior:NavigationDestinationLabelBehavior.alwaysShow,
+        destinations:[for(var i=0;i<_labels.length;i++)NavigationDestination(icon:Icon(_icons[i]),selectedIcon:Icon(_selected[i]),label:_labels[i])])));
+  }
 }
