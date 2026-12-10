@@ -233,7 +233,8 @@ class _TopicScreenState extends State<TopicScreen>{
       ]),
       if(hasVectorArt(w))...[
         PxCard(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          if(hasMaintenanceArt(w))MaintenanceLab(key:ValueKey(w.id),word:w)
+          if(hasProduceArt(w))ProduceLab(key:ValueKey(w.id),word:w)
+          else if(hasMaintenanceArt(w))MaintenanceLab(key:ValueKey(w.id),word:w)
           else if(hasFamilyArt(w))FamilyLab(key:ValueKey(w.id),word:w)
           else if(hasBedBathArt(w))BedBathLab(key:ValueKey(w.id),word:w)
           else if(hasHousingArt(w))HousingLab(key:ValueKey(w.id),word:w)
