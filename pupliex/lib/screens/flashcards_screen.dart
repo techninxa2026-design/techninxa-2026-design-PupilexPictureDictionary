@@ -9,6 +9,7 @@ import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
+import '../illustrations/vector_art.dart';
 import 'result_screen.dart';
 
 List<Word> distinctPracticeWords(Iterable<Word> words,{int limit=10,math.Random? random}){
@@ -46,7 +47,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
   }
   bool get retry=>index>=firstCount;
   Word get word=>deck[index];
-  bool get picture=>word.hasPic&&widget.approved.contains(word.id);
+  bool get picture=>(word.hasPic||hasVectorArt(word))&&widget.approved.contains(word.id);
   @override void dispose(){watch.stop();unawaited(speaker.stop());unawaited(store.flush());super.dispose();}
   Future<void> _hear()async{
     final w=word,id=w.id,turn=index;
