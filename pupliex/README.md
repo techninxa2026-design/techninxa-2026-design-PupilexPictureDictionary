@@ -1,17 +1,27 @@
-# pupliex
+# Pupilex – Picture Dictionary
 
-A new Flutter project.
+Android-first Flutter vocabulary learning app by Cytech Engineering. Offline local study, adaptive review, bookmarks, search, native pronunciation, original source PDF import and zoom, and multiple generated exercises.
 
-## Getting Started
+## Run on Android
+Install Flutter stable (Dart 3.13.5 or compatible) and Android Studio/SDK. From the repository root:
+```sh
+cd pupliex
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+The existing Android platform scaffold and application ID com.cytech.pupliex are preserved.
 
-This project is a starting point for a Flutter application.
+For the PDF, copy your own authorized 181-page Oxford Picture Dictionary file to the phone, then import it from the app. The source is not distributed in this public repository. Page links use physical PDF pages (1-based), not the printed page numbers.
 
-A few resources to get you started if this is your first Flutter project:
+## Content status
+The catalog links the 168 illustrated lesson pages (PDF 11–178) and includes curated seed entries through page 150. Later pages are browsable with the original imported PDF, and learners can add words to any lesson. Seed spelling and coverage are not a complete editorial transcription; picture-level crops are provided only for selected verified examples. No paid API, account, advertisements, or cloud database is required. Device TTS needs an installed English voice; availability and offline behavior depend on the device.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Learning research
+- Mobile vocabulary learning meta-analysis: https://www.cambridge.org/core/journals/recall/article/metaanalysis-on-mobileassisted-vocabulary-learning-do-mobile-applications-help/79C8F00E48D521ED3BCFE0625B5549F3
+- Word-picture pretesting and corrective feedback: https://doi.org/10.1186/s41235-026-00708-y
+- Retrieval and spaced practice: https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/abs/review-of-laboratory-studies-of-adult-second-language-vocabulary-training/18F0A5D1FFC829CE05931B2EEE83124A
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Release gate
+Run analysis, unit and widget tests, then test PDF import with the actual scan, TTS, quizzes, persistence, accessibility, and small-screen layout on physical Android hardware. No production-readiness claim until verified. Use a licensed or original art/content pack before public distribution of the source illustrations.

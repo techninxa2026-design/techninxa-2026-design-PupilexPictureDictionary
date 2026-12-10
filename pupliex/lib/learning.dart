@@ -1,0 +1,54 @@
+import 'dart:convert';
+import 'dart:math';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'catalog.dart';
+
+String normalize(String s) => s.toLowerCase().trim().replaceAll('’', "'").replaceAll(RegExp(r'\s+'),' ');
+DateTime nextReview(DateTime now,int level,bool correct) => now.add(correct ? Duration(days: [1,3,7,14,30][level.clamp(0,4).toInt()]) : const Duration(minutes:10));
+class Learning extends ChangeNotifier {
+ final SharedPreferences prefs;
+ Learning(this.prefs);
+ Map<String,dynamic> records={};
+ Set<String> saved={};
+ Map<String,List<String>> additions={};
+ String? pdfPath;
+ int xp=0;
+ bool dark=false;
+ void load(){
+   try{
+    records=Map<String,dynamic>.from(jsonDecode(prefs.getString('records')??'{}') as Map);
+    saved=(prefs.getStringList('saved')??[]).toSet();
+    final raw=jsonDecode(prefs.getString('additions')??'{}') as Map;
+    additions=raw.map((k,v)=>MapEntry(k.toString(),List<String>.from(v as List)));
+   }catch(_){ records={}; additions={}; saved={}; }
+   xp=prefs.getInt('xp')??0; dark=prefs.getBool('dark')??false; pdfPath=prefs.getString('pdf');
+ }
+ List<Word> words(Lesson l) => [...l.words,...?additions[l.page.toString()]].map((w)=>Word(l.page,w)).toList();
+ List<Word> get all => [for(final l in lessons) ...words(l)];
+ int level(Word w) => (records[w.id]?['level'] as int?)??0;
+ bool due(Word w) => records.containsKey(w.id) && !(DateTime.tryParse(records[w.id]['due'] as String? ?? '')??DateTime(2000)).isAfter(DateTime.now());
+ List<Word> get review => all.where(due).toList();
+ int get mastered => all.where((w)=>level(w)>=4).length;
+ int get studied => all.where((w)=>records.containsKey(w.id)).length;
+ Future<void> answer(Word w,bool correct) async {
+  final old=level(w); final n=correct?min(5,old+1):max(0,old-1);
+  records[w.id]={'level':n,'due':nextReview(DateTime.now(),correct?max(0,n-1):0,correct).toIso8601String()};
+  if(correct) xp+=10;
+  notifyListeners();
+  await prefs.setString('records',jsonEncode(records)); await prefs.setInt('xp',xp);
+ }
+ Future<void> toggle(Word w) async { if(!saved.add(w.id)) saved.remove(w.id); notifyListeners(); await prefs.setStringList('saved',saved.toList()); }
+ Future<void> add(Lesson l,String value) async {
+  final s=value.trim(); if(s.isEmpty||words(l).any((w)=>normalize(w.text)==normalize(s))) return;
+  (additions[l.page.toString()]??=[]).add(s); notifyListeners(); await prefs.setString('additions',jsonEncode(additions));
+ }
+ Future<void> source(String path) async { pdfPath=path; notifyListeners(); await prefs.setString('pdf',path); }
+ Future<void> theme(bool value) async { dark=value; notifyListeners(); await prefs.setBool('dark',value); }
+}
+List<Word> sessionWords(List<Word> input,{int limit=10,Random? random}) => (input.toList()..shuffle(random)).take(limit).toList();
+List<String> options(Word target,List<Word> pool,{Random? random}){
+ final r=random??Random();
+ final others=pool.map((w)=>w.text).where((s)=>normalize(s)!=normalize(target.text)).toSet().toList()..shuffle(r);
+ return ([target.text,...others.take(3)]..shuffle(r));
+}
