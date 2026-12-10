@@ -68,11 +68,11 @@ void main(){
   test('Pronunciation defaults and previous default migrate safely',()async{
     SharedPreferences.setMockInitialValues({'pupilex.v1.state':'{"schemaVersion":1,"profile":{"rate":0.45},"stats":{"xp":23}}'});
     final p=await ProgressStore.load();
-    expect(p.ttsRate,.30);expect(p.xp,23);
+    expect(p.saveError,isNull);expect(p.ttsRate,.30);expect(p.xp,23);
     expect(Speaker.learningRate(p.ttsRate,slow:true),closeTo(.195,.0001));
     expect(Speaker.learningRate(1),.50);
     p.updateSettings(rate:.45);await p.flush();p.dispose();
-    final restored=await ProgressStore.load();expect(restored.ttsRate,.45);restored.dispose();
+    final restored=await ProgressStore.load();expect(restored.saveError,isNull);expect(restored.ttsRate,.45);expect(restored.xp,23);restored.dispose();
   });
   test('Sound preference persists without changing learning progress',()async{
     SharedPreferences.setMockInitialValues({});

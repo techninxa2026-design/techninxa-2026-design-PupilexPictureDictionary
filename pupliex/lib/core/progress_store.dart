@@ -76,7 +76,7 @@ class ProgressStore extends ChangeNotifier {
   }
   void _restore(Map<String,dynamic> j){
     if(j['schemaVersion']!=null&&j['schemaVersion']!=1)throw const FormatException('Unsupported progress schema');
-    final p=(j['profile']??{}) as Map<String,dynamic>,s=(j['stats']??{}) as Map<String,dynamic>;
+    final p=(j['profile']??<String,dynamic>{}) as Map<String,dynamic>,s=(j['stats']??<String,dynamic>{}) as Map<String,dynamic>;
     onboarded=(p['onboarded']??false) as bool;name=(p['name']??'') as String;avatar=(p['avatar']??'🦊') as String;
     dailyGoal=((p['goal']??50) as int).clamp(1,1000).toInt();
     final savedRate=((p['rate']??defaultSpeechRate) as num).toDouble();
@@ -95,7 +95,7 @@ class ProgressStore extends ChangeNotifier {
     memoryWins=(s['memoryWins']??0) as int;lightningWins=(s['lightningWins']??0) as int;
     if(!s.containsKey('goalDays')){goalDays.addAll(xpByDay.entries.where((e)=>e.value>=dailyGoal).map((e)=>e.key));}
     topicsOpened.addAll(List<String>.from((s['opened']??[]) as List));
-    ((j['words']??{}) as Map<String,dynamic>).forEach((k,v)=>_wp[k]=WordProgress.fromJson(v as Map<String,dynamic>));
+    ((j['words']??<String,dynamic>{}) as Map<String,dynamic>).forEach((k,v)=>_wp[k]=WordProgress.fromJson(v as Map<String,dynamic>));
   }
   Map<String,dynamic> _toJson()=>{'schemaVersion':1,'profile':{
     'onboarded':onboarded,'name':name,'avatar':avatar,'goal':dailyGoal,'rate':ttsRate,'speechRateVersion':2,'pitch':ttsPitch,
