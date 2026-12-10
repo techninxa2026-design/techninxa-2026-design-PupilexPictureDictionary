@@ -1,17 +1,34 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupliex/main.dart';
-import 'package:pupliex/learning.dart';
+import 'package:pupliex/core/audio.dart';
+import 'package:pupliex/core/progress_store.dart';
+import 'package:pupliex/core/repository.dart';
+import 'data_test.dart' show fixture;
+
 void main(){
- testWidgets('Home and practice destinations', (tester) async {
-  SharedPreferences.setMockInitialValues({});
-  final s=Learning(await SharedPreferences.getInstance())..load();
-  await tester.pumpWidget(Pupilex(s));
-  expect(find.text('Pupilex'),findsOneWidget);
-  expect(find.text('Start learning'),findsOneWidget);
-  await tester.tap(find.text('Practice'));
-  await tester.pumpAndSettle();
-  expect(find.text('Train your memory'),findsOneWidget);
-  expect(find.text('Flashcards'),findsOneWidget);
- });
+  testWidgets('First launch onboarding then library and theme', (tester)async{
+    SharedPreferences.setMockInitialValues({});
+    final store=await ProgressStore.load(),repo=Repository.fromJson(fixture());
+    await tester.pumpWidget(Pupilex(repo:repo,progress:store,speaker:Speaker(store)));
+    expect(find.text('Hello, explorer!'),findsOneWidget);
+    await tester.ensureVisible(find.text('Start exploring'));
+    await tester.tap(find.text('Start exploring'));
+    await tester.pumpAndSettle();
+    expect(find.text('pupilex'),findsOneWidget);
+    expect(store.onboarded,isTrue);
+    await store.flush();
+    await tester.tap(find.text('Library'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo'),findsOneWidget);
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip,'dark'));
+    await tester.pumpAndSettle();
+    expect(store.themeMode,ThemeMode.dark);
+    await store.flush();
+    await tester.pumpWidget(const SizedBox());
+    store.dispose();
+  });
 }
