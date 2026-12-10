@@ -86,8 +86,9 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
       final locale=english.firstWhere((l)=>l.localeId.replaceAll('-','_').toLowerCase()=='en_us',orElse:()=>english.first);
       setState((){busy=false;listening=true;});
       timeout=Timer(const Duration(seconds:12),(){if(mounted&&ticket==t)_error('timeout');});
-      await _SpeechBridge.speech.listen(localeId:locale.localeId,listenFor:const Duration(seconds:8),
-        pauseFor:const Duration(seconds:3),listenOptions:stt.SpeechListenOptions(onDevice:true,partialResults:true,cancelOnError:true),
+      await _SpeechBridge.speech.listen(listenOptions:stt.SpeechListenOptions(
+        localeId:locale.localeId,listenFor:const Duration(seconds:8),pauseFor:const Duration(seconds:3),
+        onDevice:true,partialResults:true,cancelOnError:true),
         onResult:(res){
           if(!mounted||ticket!=t||!listening)return;
           setState(()=>transcript=res.recognizedWords);
