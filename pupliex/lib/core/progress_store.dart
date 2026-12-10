@@ -25,25 +25,29 @@ class BadgeDef {
   const BadgeDef(this.id,this.emoji,this.title,this.desc);
 }
 const badgeDefs=[
-  BadgeDef('first','🌱','First Steps','Finish your first lesson'),
-  BadgeDef('words25','📘','Word Collector','Meet 25 words'),
-  BadgeDef('words100','📚','Bookworm','Meet 100 words'),
-  BadgeDef('words500','🏛️','Walking Dictionary','Meet 500 words'),
-  BadgeDef('master10','⭐','Rising Star','Master 10 words'),
-  BadgeDef('master50','🌟','Word Wizard','Master 50 words'),
-  BadgeDef('streak3','🔥','On Fire','Learn 3 days in a row'),
-  BadgeDef('streak7','🚀','Unstoppable','Learn 7 days in a row'),
-  BadgeDef('streak30','👑','Legend','Learn 30 days in a row'),
-  BadgeDef('perfect','🎯','Sharpshooter','Perfect lesson'),
-  BadgeDef('speaker','🎤','Great Speaker','Pass 10 speech checks'),
-  BadgeDef('explorer','🧭','Explorer','Open 10 topics'),
-  BadgeDef('xp1000','💎','Diamond Learner','Earn 1,000 XP')
+  BadgeDef('first_steps','🌱','First Steps','Finish your first session'),
+  BadgeDef('bookworm','📚','Bookworm','Practice 50 distinct words'),
+  BadgeDef('explorer','🧭','Explorer','Practice words in 10 topics'),
+  BadgeDef('eagle_eye','👁️','Eagle Eye','Answer 50 picture questions'),
+  BadgeDef('good_listener','🎧','Good Listener','Answer 50 listening questions'),
+  BadgeDef('spelling_bee','✍️','Spelling Bee','Answer 50 spelling questions'),
+  BadgeDef('confident_voice','🗣️','Confident Voice','Pass 25 spoken-word checks'),
+  BadgeDef('memory_master','🧠','Memory Master','Win 10 matching games'),
+  BadgeDef('lightning_fast','⚡','Lightning Fast','Complete a perfect timed challenge'),
+  BadgeDef('on_fire','🔥','On Fire','Reach a 7-day goal streak'),
+  BadgeDef('unstoppable','💎','Unstoppable','Reach a 30-day goal streak'),
+  BadgeDef('perfectionist','🎯','Perfectionist','Complete 10 perfect sessions'),
+  BadgeDef('vocabulary_legend','👑','Vocabulary Legend','Master 1,000 entries'),
 ];
 
-/// Source-derived local store. Phase 3 will finalize the scheduling and rewards.
+/// Local learning state, scheduling and rewards. SessionRun owns first-attempt deduplication.
 class ProgressStore extends ChangeNotifier {
   static const _key='pupilex.v1.state';
-  static const _intervalsMin=[5,1440,4320,10080,20160,43200];
+  static const _intervalsMin=[10,1440,4320,10080,20160,43200];
+  final DateTime Function() _clock;
+  final Set<String> goalDays={};
+  final Map<String,int> modeCorrect={};
+  int memoryWins=0,lightningWins=0;
   final SharedPreferences _prefs;
   final Map<String,WordProgress> _wp={};
   Future<void> _pending=Future.value();
@@ -57,14 +61,14 @@ class ProgressStore extends ChangeNotifier {
   final Map<String,int> xpByDay={};
   final Set<String> badges={},topicsOpened={};
   Object? saveError;
-  ProgressStore._(this._prefs);
+  ProgressStore._(this._prefs,this._clock);
 
-  static Future<ProgressStore> load()async{
+  static Future<ProgressStore> load({DateTime Function()? clock})async{
     final prefs=await SharedPreferences.getInstance();
-    final s=ProgressStore._(prefs),raw=prefs.getString(_key);
+    final s=ProgressStore._(prefs,clock??DateTime.now),raw=prefs.getString(_key);
     if(raw!=null){
       try{s._restore(jsonDecode(raw) as Map<String,dynamic>);}
-      catch(_){return ProgressStore._(prefs);}
+      catch(e){final fresh=ProgressStore._(prefs,clock??DateTime.now);fresh.saveError=e;await prefs.setString('${_key}.recovery',raw);return fresh;}
     }
     s._refreshStreak();return s;
   }
@@ -81,6 +85,10 @@ class ProgressStore extends ChangeNotifier {
     speakPass=(s['speak']??0) as int;lastTopicId=s['lastTopic'] as String?;
     xpByDay.addAll(Map<String,int>.from((s['byDay']??{}) as Map));
     badges.addAll(List<String>.from((s['badges']??[]) as List));
+    goalDays.addAll(List<String>.from((s['goalDays']??[]) as List));
+    modeCorrect.addAll(Map<String,int>.from((s['modeCorrect']??{}) as Map));
+    memoryWins=(s['memoryWins']??0) as int;lightningWins=(s['lightningWins']??0) as int;
+    if(!s.containsKey('goalDays')){goalDays.addAll(xpByDay.entries.where((e)=>e.value>=dailyGoal).map((e)=>e.key));}
     topicsOpened.addAll(List<String>.from((s['opened']??[]) as List));
     ((j['words']??{}) as Map<String,dynamic>).forEach((k,v)=>_wp[k]=WordProgress.fromJson(v as Map<String,dynamic>));
   }
@@ -88,7 +96,7 @@ class ProgressStore extends ChangeNotifier {
     'onboarded':onboarded,'name':name,'avatar':avatar,'goal':dailyGoal,'rate':ttsRate,'pitch':ttsPitch,
     'theme':themeMode.index,'haptics':haptics,'auto':autoSpeak},
     'stats':{'xp':xp,'streak':streak,'best':bestStreak,'last':lastActive,'sessions':sessions,'perfect':perfectSessions,
-    'speak':speakPass,'lastTopic':lastTopicId,'byDay':xpByDay,'badges':badges.toList(),'opened':topicsOpened.toList()},
+    'speak':speakPass,'goalDays':goalDays.toList(),'modeCorrect':modeCorrect,'memoryWins':memoryWins,'lightningWins':lightningWins,'lastTopic':lastTopicId,'byDay':xpByDay,'badges':badges.toList(),'opened':topicsOpened.toList()},
     'words':_wp.map((k,v)=>MapEntry(k,v.toJson()))};
   void _changed(){
     final snapshot=jsonEncode(_toJson());
@@ -108,29 +116,32 @@ class ProgressStore extends ChangeNotifier {
     if(theme!=null)themeMode=theme;if(haptics!=null)this.haptics=haptics;if(autoSpeak!=null)this.autoSpeak=autoSpeak;_changed();
   }
   Future<void> resetAll()async{_wp.clear();xp=0;streak=0;bestStreak=0;lastActive=null;xpByDay.clear();badges.clear();
-    topicsOpened.clear();sessions=0;perfectSessions=0;speakPass=0;lastTopicId=null;_changed();await flush();}
+    topicsOpened.clear();goalDays.clear();modeCorrect.clear();memoryWins=0;lightningWins=0;sessions=0;perfectSessions=0;speakPass=0;lastTopicId=null;_changed();await flush();}
   WordProgress? progressOf(String wordId)=>_wp[wordId];
   int boxOf(String wordId)=>_wp[wordId]?.box??0;
   bool isStarred(String wordId)=>_wp[wordId]?.starred??false;
   void toggleStar(Word w){final p=_wp.putIfAbsent(w.id,WordProgress.new);p.starred=!p.starred;_changed();}
   void markSeen(Word w){final p=_wp.putIfAbsent(w.id,WordProgress.new);if(p.seen==0){
-    p.seen=1;p.lastAt=DateTime.now().millisecondsSinceEpoch;p.dueAt=p.lastAt+_intervalsMin[0]*60000;_changed();}}
-  void recordAnswer(Word w,bool correct){
-    final p=_wp.putIfAbsent(w.id,WordProgress.new);final now=DateTime.now().millisecondsSinceEpoch;p.seen++;p.lastAt=now;
+    p.seen=1;p.lastAt=_clock().millisecondsSinceEpoch;p.dueAt=p.lastAt+_intervalsMin[0]*60000;_changed();}}
+  void recordAnswer(Word w,bool correct,{String? mode,int earnedXp=0}){
+    final p=_wp.putIfAbsent(w.id,WordProgress.new);final now=_clock().millisecondsSinceEpoch;p.seen++;p.lastAt=now;
     if(correct){p.correct++;p.box=min(5,p.box+1);}else{p.wrong++;p.box=max(0,p.box-1);}
-    p.dueAt=now+_intervalsMin[p.box]*60000;_changed();
+    p.dueAt=now+(correct?_intervalsMin[p.box]:10)*60000;
+    if(correct&&mode!=null){modeCorrect[mode]=(modeCorrect[mode]??0)+1;if(mode=='speak')speakPass++;}
+    if(correct&&earnedXp>0)_applyXp(earnedXp);
+    _changed();
   }
   void openTopic(String topicId){lastTopicId=topicId;topicsOpened.add(topicId);_changed();}
   int get wordsSeen=>_wp.values.where((p)=>p.seen>0).length;
   int get wordsMastered=>_wp.values.where((p)=>p.mastered).length;
   List<Word> dueWords(Repository repo,{int limit=1000}){
-    final now=DateTime.now().millisecondsSinceEpoch,out=<Word>[];
+    final now=_clock().millisecondsSinceEpoch,out=<Word>[];
     _wp.forEach((id,p){final w=repo.word(id);if(p.seen>0&&p.dueAt<=now&&w!=null)out.add(w);});
-    out.sort((a,b)=>_wp[a.id]!.box.compareTo(_wp[b.id]!.box));return out.take(limit).toList();
+    out.sort((a,b){final x=_wp[a.id]!,y=_wp[b.id]!;final byDue=x.dueAt.compareTo(y.dueAt);return byDue!=0?byDue:x.box.compareTo(y.box);});return out.take(max(0,limit)).toList();
   }
   List<Word> weakWords(Repository repo,{int limit=20}){
     final list=<MapEntry<Word,double>>[];
-    _wp.forEach((id,p){final w=repo.word(id);if(p.wrong>0&&w!=null)list.add(MapEntry(w,(p.wrong-p.correct*.5)+(5-p.box)));});
+    _wp.forEach((id,p){final w=repo.word(id);if(p.wrong>0&&p.box<4&&w!=null)list.add(MapEntry(w,(p.wrong-p.correct*.5)+(5-p.box)));});
     list.sort((a,b)=>b.value.compareTo(a.value));return list.take(limit).map((e)=>e.key).toList();
   }
   List<Word> starredWords(Repository repo)=>repo.allWords.where((w)=>isStarred(w.id)).toList();
@@ -140,25 +151,42 @@ class ProgressStore extends ChangeNotifier {
   }
   double topicFraction(Topic t){if(t.words.isEmpty)return 0;final st=topicStats(t);return(st.mastered+(st.seen-st.mastered)*.4)/st.total;}
   double unitFraction(Repository repo,Unit u){final ts=repo.topicsOf(u).where((t)=>t.words.isNotEmpty).toList();return ts.isEmpty?0:ts.map(topicFraction).reduce((a,b)=>a+b)/ts.length;}
-  int get todayXp=>xpByDay[dayKey(DateTime.now())]??0;
-  bool get goalReached=>todayXp>=dailyGoal;
-  void _refreshStreak(){final now=DateTime.now();if(lastActive!=dayKey(now)&&lastActive!=dayKey(DateTime(now.year,now.month,now.day-1)))streak=0;}
-  void addXp(int amount){if(amount<=0)return;final now=DateTime.now(),today=dayKey(DateTime.now());
-    xp+=amount;xpByDay[today]=(xpByDay[today]??0)+amount;
-    if(lastActive!=today){streak=lastActive==dayKey(DateTime(now.year,now.month,now.day-1))?streak+1:1;
-      lastActive=today;bestStreak=max(streak,bestStreak);}_changed();
+  int get todayXp=>xpByDay[dayKey(_clock())]??0;
+  bool get goalReached=>goalDays.contains(dayKey(_clock()))||todayXp>=dailyGoal;
+  int _streakAt(DateTime now){
+    var day=DateTime(now.year,now.month,now.day);
+    if(!goalDays.contains(dayKey(day)))day=DateTime(day.year,day.month,day.day-1);
+    var run=0;
+    while(goalDays.contains(dayKey(day))){run++;day=DateTime(day.year,day.month,day.day-1);}
+    return run;
   }
-  int get level=>max(1,((1+sqrt(1+xp/25))/2).floor());
-  int get xpForLevel=>100*level*(level-1);
-  int get xpForNext=>100*(level+1)*level;
+  int get activeStreak=>_streakAt(_clock());
+  void _refreshStreak(){streak=activeStreak;bestStreak=max(bestStreak,streak);}
+  void _applyXp(int amount){
+    if(amount<=0)return;
+    final today=dayKey(_clock());xp+=amount;xpByDay[today]=(xpByDay[today]??0)+amount;
+    if(xpByDay[today]!>=dailyGoal){goalDays.add(today);lastActive=today;}
+    _refreshStreak();
+  }
+  void addXp(int amount){if(amount<=0)return;_applyXp(amount);_changed();}
+  int get level=>1+sqrt(xp/100).floor();
+  int get xpForLevel=>100*(level-1)*(level-1);
+  int get xpForNext=>100*level*level;
   double get levelFraction=>((xp-xpForLevel)/(xpForNext-xpForLevel)).clamp(0.0,1.0).toDouble();
   String get levelTitle{const t=['Seedling','Explorer','Word Hunter','Chatterbox','Storyteller','Wordsmith','Scholar','Linguist','Maestro','Legend'];return t[min(level-1,t.length-1)];}
-  void finishSession({required bool perfect}){sessions++;if(perfect)perfectSessions++;_changed();}
+  void finishSession({required bool perfect,int bonusXp=0,bool memoryWin=false,bool lightningWin=false}){sessions++;if(perfect)perfectSessions++;if(memoryWin)memoryWins++;if(lightningWin)lightningWins++;_applyXp(bonusXp);_changed();}
   void addSpeakPass(){speakPass++;_changed();}
-  List<BadgeDef> checkBadges(){
-    final eligible=<String,bool>{'first':sessions>=1,'words25':wordsSeen>=25,'words100':wordsSeen>=100,'words500':wordsSeen>=500,
-      'master10':wordsMastered>=10,'master50':wordsMastered>=50,'streak3':bestStreak>=3,'streak7':bestStreak>=7,
-      'streak30':bestStreak>=30,'perfect':perfectSessions>=1,'speaker':speakPass>=10,'explorer':topicsOpened.length>=10,'xp1000':xp>=1000};
+  List<BadgeDef> checkBadges({Repository? repo}){
+    int count(List<String> modes)=>modes.fold(0,(sum,m)=>sum+(modeCorrect[m]??0));
+    final practiced=_wp.entries.where((e)=>e.value.correct+e.value.wrong>0).toList();
+    final practicedTopics=<String>{if(repo!=null)for(final e in practiced)if(repo.word(e.key)!=null)repo.word(e.key)!.topicId};
+    final eligible=<String,bool>{
+      'first_steps':sessions>=1,'bookworm':practiced.length>=50,'explorer':practicedTopics.length>=10,
+      'eagle_eye':count(['pictureQuiz','wordToPicture','sceneHunt','trueFalse'])>=50,
+      'good_listener':count(['listenPick'])>=50,'spelling_bee':count(['spell','typeIt'])>=50,
+      'confident_voice':speakPass>=25,'memory_master':memoryWins>=10,'lightning_fast':lightningWins>=1,
+      'on_fire':bestStreak>=7,'unstoppable':bestStreak>=30,'perfectionist':perfectSessions>=10,
+      'vocabulary_legend':wordsMastered>=1000};
     final unlocked=badgeDefs.where((b)=>eligible[b.id]==true&&badges.add(b.id)).toList();if(unlocked.isNotEmpty)_changed();return unlocked;
   }
 }
