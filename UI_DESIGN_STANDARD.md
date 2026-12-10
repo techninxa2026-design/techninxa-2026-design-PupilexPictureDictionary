@@ -4,13 +4,13 @@ This document is the design contract for every future feature. Do not return to 
 
 ## Product hierarchy
 - Home is a quiet editorial learning page: greeting, compact goal/streak, one primary continue-learning lesson, secondary daily/review rows, word of the day, and a route into the library. Avoid redundant statistics, multiple hero cards and decorative cards for ordinary actions.
-- Bottom navigation stays consistent: Home, Library, Practice, Progress; labeled destinations and platform safe areas. Use adaptive navigation rail on large widths. Preserve state while navigating.
-- Library and practice use clean, grouped rows; use illustration thumbnails only where relevant native art exists. Large artwork and meaningful controls belong in the study view, not tiny decorative thumbnails.
+- Bottom navigation stays consistent: Home, Library, Practice, Progress; labeled destinations and platform safe areas. Use a rounded, centered bottom navigation dock at all widths, with safe-area handling, clear selected pill and labeled destinations. Preserve state while navigating.
+- Home dictionary browsing shows all twelve categories as illustrated tiles. Library and practice use clean, grouped rows and purpose-built category or activity covers. Topic previews use native vocabulary artwork when available; otherwise visibly label the contextual category preview. Category covers are never scored vocabulary images. Large artwork and meaningful controls belong in the study view, not tiny decorative thumbnails.
 - Maintain dark and light mode, scalable text, at least 48dp for ordinary touch controls, semantic labels, no information conveyed by color alone, reduced-motion handling and no hidden text clipped by a fixed card.
 - Primary action should be obvious, secondary actions remain quieter. Use Material 3 platform conventions and Flutter adaptive guidance.
 
 ## Visual tokens
-Forest #20624E; deep forest #133F34; warm paper #FAF8F3; ink #1D2924; gold #F4C46C only for reward/highlights. Dark surfaces #151E1B and #222E29; light green foreground #9CD8BB. Use semantic theme colors rather than hardcoded foreground colors. Keep 4.5:1 minimum contrast for ordinary text. Shared surfaces use modest 18dp radii, intentional whitespace, no unnecessary gradients/shadows.
+Ocean blue #086B9B; deep ocean #073D63; ice paper #F3F8FC; ink #142D43; gold #F4C46C only for reward/highlights. Dark surfaces #0E1D2D and #172D42; light sky foreground #8AD5FF. Use semantic theme colors rather than hardcoded foreground colors. Keep 4.5:1 minimum contrast for ordinary text. Shared surfaces use modest 18dp radii, intentional whitespace, no unnecessary gradients/shadows.
 
 ## Illustration authoring
 1. Open the precise source page and match the vocabulary ID to the actual item or action. Verify shape, proportions, features, material, quantity, placement and relative size. A gradient does not repair an incorrect silhouette. Never silently correct extracted text or invent missing words.
@@ -36,3 +36,6 @@ Run resource privacy checks, Flutter analysis and all tests on the exact PR head
 All 475 registered entries retain their IDs; shared material/outline/framing changes apply across the native object renderer. Characters have redesigned proportions; the kitchen has a connected countertop, cabinetry, wall shelf and tighter tall-appliance framing. Fruit reference page 50 confirms the three ripeness concepts use bananas, not mangoes; they now use banana geometry and separate color/bruise states. Apples and banana bunches have individually shaped fruit and texture. The remaining object-specific silhouettes and scene compositions still require individual visual revision and review. This is not a declaration that all 475 illustrations are now realistic or fully approved.
 
 Scene composition update: visual rectangles and hit rectangles are separate. Dining tableware sits on a continuous table, the house is a connected facade with structural targets, and classroom, living room, bathroom, bedroom, yard and utensil scenes include actual support surfaces. Still require rendered-device review for artistic quality, natural proportions and exact touch affordances; these changes do not certify the remaining individual drawings.
+
+## Ocean visual refresh
+All 12 units have original code-drawn category covers; the home browser shows the full collection. Category and activity covers are navigation artwork, not additional word-level illustration coverage. No copyrighted scans or new external assets are used. The bottom dock retains all four destinations and screen state. Existing approved visual quizzes are unchanged.

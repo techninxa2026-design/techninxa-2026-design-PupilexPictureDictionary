@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../widgets/picture_crop.dart';
+import '../widgets/cover_art.dart';
 import '../core/audio.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
@@ -51,9 +52,9 @@ class HomeScreen extends StatelessWidget{
         // Editorial lesson feature: art, title, progress, one clear action.
         ClipRRect(borderRadius:BorderRadius.circular(22),child:ColoredBox(color:scheme.primaryContainer,
           child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-            if(available>0)SizedBox(height:188,child:Padding(padding:const EdgeInsets.all(8),child:ScenePreview(topic:featured,tint:const Color(0xfff4f0e6)))),
+            SizedBox(height:188,child:Padding(padding:const EdgeInsets.all(8),child:ClipRRect(borderRadius:BorderRadius.circular(16),child:TopicCover(topic:featured)))),
             Padding(padding:const EdgeInsets.fromLTRB(19,16,19,20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text(repo.unitOfTopic(featured).title,style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13,fontWeight:FontWeight.w600)),
+              Text(repo.unitOfTopic(featured).title+(available==0?' · Category preview':''),style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13,fontWeight:FontWeight.w600)),
               const SizedBox(height:4),Text(featured.title,style:Theme.of(context).textTheme.headlineMedium?.copyWith(color:scheme.onPrimaryContainer)),
               const SizedBox(height:8),Text('${stats.seen} of ${stats.total} words explored',style:TextStyle(color:scheme.onPrimaryContainer)),
               const SizedBox(height:10),LinearProgressIndicator(value:p.topicFraction(featured),minHeight:5,borderRadius:BorderRadius.circular(5),backgroundColor:scheme.onPrimaryContainer.withValues(alpha:.13)),
@@ -61,21 +62,21 @@ class HomeScreen extends StatelessWidget{
             ]))
           ]))),
         const SectionTitle('Practice today'),
-        _HomeAction(icon:Icons.bolt_rounded,title:'Daily challenge',detail:p.goalReached?'Daily goal reached':'A short session toward your goal',
+        _HomeAction(art:'daily',title:'Daily challenge',detail:p.goalReached?'Daily goal reached':'A short session toward your goal',
           onTap:()=>unawaited(launchPractice(context,PracticeKind.daily))),
         const Divider(height:1),
-        _HomeAction(icon:Icons.history_rounded,title:'Smart review',detail:due==0?'You’re caught up!':'$due words ready to revisit',
+        _HomeAction(art:'review',title:'Smart review',detail:due==0?'You’re caught up!':'$due words ready to revisit',
           onTap:due==0?null:()=>unawaited(launchPractice(context,PracticeKind.review))),
         if(today!=null)...[
           const SectionTitle('Word of the day'),
           Row(children:[
-            if(hasVectorArt(today))...[
-              WordThumb(topic:repo.topicOfWord(today),word:today,size:78),const SizedBox(width:14),
-            ],
+            if(hasVectorArt(today))WordThumb(topic:repo.topicOfWord(today),word:today,size:78)
+            else SizedBox(width:78,height:78,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:CategoryCover(category:repo.topicOfWord(today).unitId))),
+            const SizedBox(width:14),
             Expanded(child:InkWell(borderRadius:BorderRadius.circular(12),onTap:()=>openTopic(context,repo.topicOfWord(today),word:today),
               child:Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text(today.display,style:Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height:4),Text(repo.topicOfWord(today).title,style:TextStyle(color:context.subtle)),
+                const SizedBox(height:4),Text(repo.topicOfWord(today).title+(hasVectorArt(today)?'':' · Category preview'),style:TextStyle(color:context.subtle)),
               ])))),
             IconButton.filledTonal(tooltip:'Hear word of the day',icon:const Icon(Icons.volume_up_rounded),onPressed:()async{
               final speaker=context.read<Speaker>();p.markSeen(today);await speaker.say(today.speech);
@@ -84,11 +85,12 @@ class HomeScreen extends StatelessWidget{
           ]),
         ],
         SectionTitle('Browse the dictionary',action:'See all',onAction:onLibrary),
-        for(final u in repo.units.take(3))...[
-          _HomeAction(icon:Icons.auto_stories_outlined,title:u.title,detail:'${u.topicIds.length} topics',
-            onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>UnitScreen(unit:u)))),
-          const Divider(height:1),
-        ],
+        LayoutBuilder(builder:(context,box){
+          final columns=box.maxWidth>=650?3:2;
+          final width=(box.maxWidth-(columns-1)*12)/columns;
+          return Wrap(spacing:12,runSpacing:12,children:[for(final u in repo.units)
+            SizedBox(width:width,child:IllustratedUnitCard(unit:u))]);
+        }),
         const SizedBox(height:12),
         OutlinedButton.icon(onPressed:onLibrary,icon:const Icon(Icons.grid_view_rounded),label:const Text('All learning worlds')),
       ])))
@@ -96,13 +98,12 @@ class HomeScreen extends StatelessWidget{
   }
 }
 class _HomeAction extends StatelessWidget{
-  final IconData icon;final String title,detail;final VoidCallback? onTap;
-  const _HomeAction({required this.icon,required this.title,required this.detail,this.onTap});
+  final String art,title,detail;final VoidCallback? onTap;
+  const _HomeAction({required this.art,required this.title,required this.detail,this.onTap});
   @override Widget build(BuildContext context){
     final scheme=Theme.of(context).colorScheme;
     return ListTile(contentPadding:const EdgeInsets.symmetric(horizontal:0,vertical:7),
-      leading:Container(width:46,height:46,alignment:Alignment.center,decoration:BoxDecoration(
-        color:scheme.primaryContainer,borderRadius:BorderRadius.circular(14)),child:Icon(icon,color:scheme.onPrimaryContainer)),
+      leading:SizedBox(width:70,height:52,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:CategoryCover(category:art))),
       title:Text(title,style:const TextStyle(fontWeight:FontWeight.w700)),
       subtitle:Text(detail,style:TextStyle(color:context.subtle)),
       trailing:onTap==null?Icon(Icons.check_circle_outline,color:scheme.primary):Icon(Icons.chevron_right_rounded,color:context.subtle),
