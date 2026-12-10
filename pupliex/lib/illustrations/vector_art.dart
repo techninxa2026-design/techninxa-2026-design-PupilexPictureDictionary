@@ -10,6 +10,7 @@ part 'family_art.dart';
 part 'maintenance_art.dart';
 part 'produce_art.dart';
 part 'kitchen_tools_art.dart';
+part 'deli_pack_art.dart';
 
 /// Original vector artwork. Stable vocabulary IDs are the only link to the book.
 const schoolArt=<String,String>{
@@ -39,7 +40,7 @@ const fruitArt=<String,String>{
   't037_022':'coconut','t037_023':'nuts','t037_024':'watermelon','t037_025':'dates',
   't037_026':'prunes','t037_028':'unripe','t037_029':'ripe','t037_030':'rotten',
 };
-bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id)||hasConceptArt(w)||hasHousingArt(w)||hasBedBathArt(w)||hasFamilyArt(w)||hasMaintenanceArt(w)||hasProduceArt(w)||hasKitchenToolsArt(w);
+bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id)||hasConceptArt(w)||hasHousingArt(w)||hasBedBathArt(w)||hasFamilyArt(w)||hasMaintenanceArt(w)||hasProduceArt(w)||hasKitchenToolsArt(w)||hasDeliPackArt(w);
 Iterable<Word> vectorWords(Topic t)=>t.words.where(hasVectorArt);
 /// Unambiguous, label-free initial art subset. Similar fruit and color variants,
 /// printed letters/numbers, and subtle book categories are study-only.
@@ -289,6 +290,7 @@ void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0,bool inS
   else if(hasMaintenanceArt(word)){paintMaintenance(d,word,motion);}
   else if(hasProduceArt(word)){paintProduce(d,word,motion);}
   else if(hasKitchenToolsArt(word)){paintKitchenTools(d,word,motion);}
+  else if(hasDeliPackArt(word)){paintDeliPack(d,word,motion);}
   else{paintConcept(d,word,motion);}
   canvas.restore();
 }

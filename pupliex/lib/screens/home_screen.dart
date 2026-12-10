@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../widgets/picture_crop.dart';
 import '../widgets/cover_art.dart';
@@ -44,7 +45,7 @@ class HomeScreen extends StatelessWidget{
           Text('${p.xp} XP',style:const TextStyle(fontWeight:FontWeight.w700)),
         ]),
         const SizedBox(height:12),
-        Row(children:[Expanded(child:LinearProgressIndicator(value:goal,minHeight:5,borderRadius:BorderRadius.circular(6))),
+        Row(children:[Expanded(child:MotionProgress(value:goal,minHeight:5,borderRadius:BorderRadius.circular(6))),
           const SizedBox(width:12),Text('${p.todayXp}/${p.dailyGoal} XP today',style:TextStyle(color:context.subtle,fontSize:12))]),
         const SizedBox(height:28),
         Text(previous==null?'Your first lesson':'Pick up where you left off',style:Theme.of(context).textTheme.titleLarge),
@@ -57,7 +58,7 @@ class HomeScreen extends StatelessWidget{
               Text(repo.unitOfTopic(featured).title+(available==0?' · Topic preview':''),style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13,fontWeight:FontWeight.w600)),
               const SizedBox(height:4),Text(featured.title,style:Theme.of(context).textTheme.headlineMedium?.copyWith(color:scheme.onPrimaryContainer)),
               const SizedBox(height:8),Text('${stats.seen} of ${stats.total} words explored',style:TextStyle(color:scheme.onPrimaryContainer)),
-              const SizedBox(height:10),LinearProgressIndicator(value:p.topicFraction(featured),minHeight:5,borderRadius:BorderRadius.circular(5),backgroundColor:scheme.onPrimaryContainer.withValues(alpha:.13)),
+              const SizedBox(height:10),MotionProgress(value:p.topicFraction(featured),minHeight:5,borderRadius:BorderRadius.circular(5),backgroundColor:scheme.onPrimaryContainer.withValues(alpha:.13)),
               const SizedBox(height:16),PxButton(label:previous==null?'Start exploring':'Continue learning',icon:Icons.arrow_forward_rounded,onTap:()=>openTopic(context,featured))
             ]))
           ]))),

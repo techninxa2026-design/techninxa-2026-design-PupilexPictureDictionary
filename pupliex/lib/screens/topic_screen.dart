@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:flutter/services.dart';
 import '../illustrations/vector_art.dart';
 import 'package:provider/provider.dart';
@@ -169,7 +170,7 @@ class _TopicScreenState extends State<TopicScreen>{
     return Scaffold(appBar:AppBar(title:Text(topic.title)),body:SafeArea(child:Column(children:[
       Padding(padding:const EdgeInsets.fromLTRB(16,4,16,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(stats.seen.toString()+'/'+stats.total.toString()+' explored • '+count.toString()+' illustrated',style:TextStyle(color:context.subtle)),
-        const SizedBox(height:8),LinearProgressIndicator(value:p.topicFraction(topic),minHeight:6,borderRadius:BorderRadius.circular(8)),
+        const SizedBox(height:8),MotionProgress(value:p.topicFraction(topic),minHeight:6,borderRadius:BorderRadius.circular(8)),
         const SizedBox(height:12),SizedBox(width:double.infinity,child:SegmentedButton<int>(
           showSelectedIcon:false,segments:const [
             ButtonSegment(value:0,icon:Icon(Icons.image_outlined),label:Text('Scene')),
@@ -247,7 +248,8 @@ class _TopicScreenState extends State<TopicScreen>{
       ]),
       if(hasVectorArt(w))...[
         PxCard(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          if(hasKitchenToolsArt(w))KitchenToolsLab(key:ValueKey(w.id),word:w)
+          if(hasDeliPackArt(w))DeliPackLab(key:ValueKey(w.id),word:w)
+          else if(hasKitchenToolsArt(w))KitchenToolsLab(key:ValueKey(w.id),word:w)
           else if(hasProduceArt(w))ProduceLab(key:ValueKey(w.id),word:w)
           else if(hasMaintenanceArt(w))MaintenanceLab(key:ValueKey(w.id),word:w)
           else if(hasFamilyArt(w))FamilyLab(key:ValueKey(w.id),word:w)

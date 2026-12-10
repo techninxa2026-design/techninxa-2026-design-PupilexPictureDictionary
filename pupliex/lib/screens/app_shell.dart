@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'practice_hub_screen.dart';
@@ -28,10 +29,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver{
   static const _selected=[Icons.home_rounded,Icons.auto_stories_rounded,Icons.sports_esports_rounded,Icons.insights_rounded];
   @override Widget build(BuildContext context){
     final content=IndexedStack(index:tab,children:[
-      TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>_select(1))),
-      TickerMode(enabled:tab==1,child:const LibraryScreen()),
-      TickerMode(enabled:tab==2,child:const PracticeHubScreen()),
-      TickerMode(enabled:tab==3,child:ProgressScreen(asOf:DateTime.now()))
+      TickerMode(enabled:tab==0,child:PageArrival(active:tab==0,child:HomeScreen(onLibrary:()=>_select(1)))),
+      TickerMode(enabled:tab==1,child:PageArrival(active:tab==1,child:const LibraryScreen())),
+      TickerMode(enabled:tab==2,child:PageArrival(active:tab==2,child:const PracticeHubScreen())),
+      TickerMode(enabled:tab==3,child:PageArrival(active:tab==3,child:ProgressScreen(asOf:DateTime.now())))
     ]);
     return Scaffold(
     appBar:AppBar(title:Row(children:[

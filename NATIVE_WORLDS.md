@@ -74,3 +74,6 @@ Every feature branch and pull request runs resource privacy checks, Flutter anal
 ## UI quality contract
 
 All subsequent work must follow [UI_DESIGN_STANDARD.md](UI_DESIGN_STANDARD.md). Do not count a renderer-wide style change as manual review of all drawings. Existing local vocabulary and learning state remain compatible. APK packaging stays manual-only.
+
+## Eighth delivery — Deli and Seafood; Containers and Packaged Foods
+Source book pages 53 and 56 visually inspected. 30 deli/seafood and 24 container/package entries added with original Canvas geometry, food textures, fish silhouettes and study-only package opening, slicing and serving controls. Cumulative registry 529/2786 (22 topics). New visual cues are not graded until individually reviewed. No source scans or dataset committed. Market topic remains next.

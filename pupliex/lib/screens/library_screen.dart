@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
@@ -76,7 +77,7 @@ class UnitTile extends StatelessWidget{
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(unit.title,style:Theme.of(context).textTheme.titleLarge),
           Text('${topics.length} topics • $count words',style:TextStyle(color:context.subtle)),
-          const SizedBox(height:8),LinearProgressIndicator(value:p.unitFraction(repo,unit),minHeight:5,borderRadius:BorderRadius.circular(6))
+          const SizedBox(height:8),MotionProgress(value:p.unitFraction(repo,unit),minHeight:5,borderRadius:BorderRadius.circular(6))
         ])),const Icon(Icons.chevron_right)
       ]));
   }
@@ -100,7 +101,7 @@ class TopicTile extends StatelessWidget{
         Text(topic.title,style:Theme.of(context).textTheme.titleLarge),const SizedBox(height:5),
         Text(topic.words.isEmpty?'Reference topic':'${stats.total} words • ${vectorWords(topic).length} illustrated',style:TextStyle(color:context.subtle)),
         if(!topic.words.any(hasVectorArt))Text('Topic preview',style:Theme.of(context).textTheme.labelSmall?.copyWith(color:context.subtle)),
-        if(topic.words.isNotEmpty)...[const SizedBox(height:8),LinearProgressIndicator(value:p.topicFraction(topic),minHeight:5,borderRadius:BorderRadius.circular(8))]
+        if(topic.words.isNotEmpty)...[const SizedBox(height:8),MotionProgress(value:p.topicFraction(topic),minHeight:5,borderRadius:BorderRadius.circular(8))]
       ])),const Icon(Icons.chevron_right_rounded)
     ]));
   }
@@ -124,7 +125,7 @@ class IllustratedUnitCard extends StatelessWidget{
           Expanded(child:Text('${unit.topicIds.length} topics',style:Theme.of(context).textTheme.bodySmall?.copyWith(color:context.subtle))),
           Icon(Icons.arrow_outward_rounded,size:16,color:scheme.primary),
         ]),
-        const SizedBox(height:9),LinearProgressIndicator(value:p.unitFraction(repo,unit),minHeight:4,borderRadius:BorderRadius.circular(6)),
+        const SizedBox(height:9),MotionProgress(value:p.unitFraction(repo,unit),minHeight:4,borderRadius:BorderRadius.circular(6)),
         const SizedBox(height:3),
       ]));
   }
