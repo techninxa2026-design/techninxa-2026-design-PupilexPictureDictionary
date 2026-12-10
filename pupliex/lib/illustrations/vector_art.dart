@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/models.dart';
@@ -54,18 +55,28 @@ const ink=Color(0xff29394d),paper=Color(0xfffbf7ed),wood=Color(0xffba8051),
  gold=Color(0xffe8b94f),red=Color(0xffd65d59),skin=Color(0xffdba277),
  purple=Color(0xff806cba),leafGreen=Color(0xff397c52);
 class _D{
-  final Canvas c;const _D(this.c);
+  final Canvas c;final bool modeled;const _D(this.c,{this.modeled=false});
+  // Material shading is deliberately bounded to larger, opaque, outlined forms.
+  // Preserve literal color swatches, ink, small details and transparent effects.
+  Paint material(Color color,Rect bounds,Color? edge){
+    final p=fill(color);
+    if(!modeled||edge==null||color.a<.99||bounds.width<9||bounds.height<9||bounds.isEmpty)return p;
+    final light=Color.lerp(color,Colors.white,.19)!,shadow=Color.lerp(color,const Color(0xff37443d),.19)!;
+    p.shader=LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[light,color,shadow],stops:const [0,.48,1]).createShader(bounds);
+    return p;
+  }
+  Paint contour(Color color,double width)=>stroke(modeled?Color.lerp(color,const Color(0xff4b5448),.24)!:color,modeled?width*.78:width);
   Paint fill(Color x)=>Paint()..color=x..isAntiAlias=true;
   Paint stroke(Color x,[double w=2])=>Paint()..color=x..style=PaintingStyle.stroke..strokeWidth=w..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
   void box(num x,num y,num w,num h,Color col,[num radius=5,Color? edge]){
-    final r=RRect.fromRectAndRadius(Rect.fromLTWH(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble()),Radius.circular(radius.toDouble()));c.drawRRect(r,fill(col));if(edge!=null)c.drawRRect(r,stroke(edge,1.7));
+    final r=RRect.fromRectAndRadius(Rect.fromLTWH(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble()),Radius.circular(radius.toDouble()));c.drawRRect(r,material(col,r.outerRect,edge));if(edge!=null)c.drawRRect(r,contour(edge,1.7));
   }
   void oval(num x,num y,num w,num h,Color col,[Color? edge]){
-    final r=Rect.fromLTWH(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble());c.drawOval(r,fill(col));if(edge!=null)c.drawOval(r,stroke(edge,1.6));
+    final r=Rect.fromLTWH(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble());c.drawOval(r,material(col,r,edge));if(edge!=null)c.drawOval(r,contour(edge,1.6));
   }
-  void dot(num x,num y,num r,Color col,[Color? edge]){final p=Offset(x.toDouble(),y.toDouble());c.drawCircle(p,r.toDouble(),fill(col));if(edge!=null)c.drawCircle(p,r.toDouble(),stroke(edge,1.5));}
+  void dot(num x,num y,num r,Color col,[Color? edge]){final p=Offset(x.toDouble(),y.toDouble());c.drawCircle(p,r.toDouble(),material(col,Rect.fromCircle(center:p,radius:r.toDouble()),edge));if(edge!=null)c.drawCircle(p,r.toDouble(),contour(edge,1.5));}
   void line(num x,num y,num a,num b,Color col,[double w=2])=>c.drawLine(Offset(x.toDouble(),y.toDouble()),Offset(a.toDouble(),b.toDouble()),stroke(col,w));
-  void path(Path p,Color col,[Color? edge]){c.drawPath(p,fill(col));if(edge!=null)c.drawPath(p,stroke(edge,1.7));}
+  void path(Path p,Color col,[Color? edge]){c.drawPath(p,material(col,p.getBounds(),edge));if(edge!=null)c.drawPath(p,contour(edge,1.7));}
   void poly(List<num> v,Color col,[Color? edge]){
     final p=Path()..moveTo(v[0].toDouble(),v[1].toDouble());for(var i=2;i<v.length;i+=2){p.lineTo(v[i].toDouble(),v[i+1].toDouble());}p.close();path(p,col,edge);
   }
@@ -79,20 +90,35 @@ class _D{
     line(2,0,21,-8,const Color(0xffb8d899),1);c.restore();
   }
   void person(double x,double y,{bool teacher=false,bool seated=false,bool raised=false,bool work=false,double motion=0}){
-    final sk=teacher?const Color(0xff9c6549):skin;
+    // The original stick-like arms and oversized head are replaced with
+    // articulated sleeves, tapered limbs, neck, clothing and natural features.
+    final sk=teacher?const Color(0xffaa785a):const Color(0xffd8a486);
+    final shirt=teacher?const Color(0xff2d7465):const Color(0xff577d9b);
+    final pants=const Color(0xff414b51),hair=teacher?const Color(0xff332f2b):const Color(0xff594337);
     c.save();c.translate(x,y);
-    if(seated){line(-8,38,-22,51,ink,9);line(-22,51,-16,71,ink,8);line(8,38,20,52,ink,9);line(20,52,20,70,ink,8);}
-    else{line(-8,38,-11,70,ink,10);line(8,38,12,70,ink,10);}
-    box(-20,69,19,7,ink,3);box(7,69,20,7,ink,3);
-    box(-17,0,34,43,teacher?teal:blue,9,ink);
-    line(-13,9,-24,25,sk,8);line(-24,25,-15,38,sk,8);
-    if(raised){line(13,9,27,-4,sk,8);line(27,-4,27,-24-motion*7,sk,8);}
-    else if(work){line(13,9,32,8-motion*6,sk,8);line(32,8-motion*6,43,1-motion*6,sk,7);}
-    else{line(13,9,25,24,sk,8);line(25,24,16,38,sk,8);}
-    box(-6,-5,12,10,sk,4);dot(0,-17,17,sk,ink);
-    path(Path()..moveTo(-17,-17)..quadraticBezierTo(-22,-41,2,-35)..quadraticBezierTo(23,-31,16,-12)..lineTo(10,-23)..quadraticBezierTo(-2,-15,-15,-24)..close(),const Color(0xff654638));
-    dot(-6,-16,1.8,ink);dot(7,-16,1.8,ink);arc(const Rect.fromLTWH(-5,-14,11,9),.1,2.8,ink,1.2);
-    if(teacher){line(-10,4,0,13,paper);line(10,4,0,13,paper);}
+    if(seated){
+      line(-8,38,-22,51,pants,11);line(-22,51,-16,70,pants,8);
+      line(7,38,20,51,pants,11);line(20,51,20,70,pants,8);
+    }else{
+      poly([-15,34,-1,34,-3,67,-15,67],pants,ink);poly([1,34,15,34,18,67,6,67],pants,ink);
+    }
+    box(-20,67,18,8,const Color(0xff413e39),4,ink);box(6,67,20,8,const Color(0xff413e39),4,ink);
+    path(Path()..moveTo(-13,0)..quadraticBezierTo(0,-7,13,0)..quadraticBezierTo(20,15,16,38)
+      ..lineTo(-15,38)..quadraticBezierTo(-21,15,-13,0)..close(),shirt,ink);
+    box(-6,-8,12,11,sk,3);
+    line(-14,6,-21,20,shirt,11);line(-21,20,-15,34,sk,7);dot(-14,34,4,sk);
+    final elbow=raised?Offset(23,-4):work?Offset(29,8-motion*6):const Offset(23,21);
+    final hand=raised?Offset(24,-25-motion*5):work?Offset(41,2-motion*6):const Offset(15,35);
+    line(14,6,elbow.dx,elbow.dy,shirt,11);line(elbow.dx,elbow.dy,hand.dx,hand.dy,sk,7);
+    oval(hand.dx-4,hand.dy-5,8,10,sk);
+    oval(-14,-34,28,30,sk,ink);dot(-14,-19,3,sk);dot(14,-19,3,sk);
+    path(Path()..moveTo(-14,-20)..quadraticBezierTo(-21,-42,1,-38)
+      ..quadraticBezierTo(20,-40,16,-18)..lineTo(12,-29)..quadraticBezierTo(-2,-23,-11,-31)..close(),hair);
+    line(-8,-24,-4,-25,hair,1.1);line(4,-25,8,-24,hair,1.1);
+    dot(-5,-20,1.3,ink);dot(6,-20,1.3,ink);line(0,-19,-1,-15,const Color(0xffa76c4f),1);
+    arc(const Rect.fromLTWH(-4,-15,9,7),.15,2.75,const Color(0xff8e5342),1.1);
+    if(teacher){line(-8,1,0,10,paper,1.5);line(8,1,0,10,paper,1.5);}
+    line(-11,34,11,34,Color.lerp(shirt,ink,.3)!,1);
     c.restore();
   }
   void board([bool erased=false]){
@@ -205,11 +231,16 @@ class _D{
     }
   }
 }
-void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0}){
+void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0,bool inScene=false}){
   if(!hasVectorArt(word)||dest.isEmpty)return;
-  final scale=math.min(dest.width/140,dest.height/120);
-  canvas.save();canvas.translate(dest.center.dx-70*scale,dest.center.dy-60*scale);canvas.scale(scale);
-  final d=_D(canvas);d.oval(21,104,98,11,const Color(0x24334a5c));
+  final frame=inScene?_sceneFrame(word.id):const Rect.fromLTWH(0,0,140,120);
+  final scale=math.min(dest.width/frame.width,dest.height/frame.height);
+  canvas.save();canvas.clipRect(dest);canvas.translate(dest.center.dx-frame.center.dx*scale,dest.center.dy-frame.center.dy*scale);canvas.scale(scale);
+  final d=_D(canvas,modeled:!colorArt.containsKey(word.id)&&!hasConceptArt(word));
+  if(!inScene&&!colorArt.containsKey(word.id)&&!hasConceptArt(word)){
+    final shadow=Rect.fromLTWH(25,106,90,9);
+    canvas.drawOval(shadow,Paint()..shader=const RadialGradient(colors:[Color(0x25444c3d),Color(0x00444c3d)]).createShader(shadow));
+  }
   final color=colorArt[word.id],school=schoolArt[word.id],fruit=fruitArt[word.id];
   if(color!=null){d.box(25,19,90,82,color,23,const Color(0xff647184));d.box(34,27,42,9,const Color(0x33ffffff),5);}
   else if(school!=null){d.school(school,motion);}
@@ -223,22 +254,36 @@ void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0}){
   else{paintConcept(d,word,motion);}
   canvas.restore();
 }
+// Tight scene-space framing for tall and wall-mounted objects, not stretched raster crops.
+Rect _sceneFrame(String id)=>switch(id){
+  't028_09'=>const Rect.fromLTWH(30,6,80,111),
+  't001_01'=>const Rect.fromLTWH(8,18,124,82),
+  't001_02'=>const Rect.fromLTWH(13,11,114,109),
+  't001_110'=>const Rect.fromLTWH(22,11,96,96),
+  't030_015'=>const Rect.fromLTWH(30,10,80,106),
+  't032_04'=>const Rect.fromLTWH(14,6,112,110),
+  't028_013'=>const Rect.fromLTWH(10,25,120,75),
+  't028_04'=>const Rect.fromLTWH(21,9,98,104),
+  't028_06'=>const Rect.fromLTWH(9,8,124,82),
+  't030_01'=>const Rect.fromLTWH(17,9,106,104),
+  _=>const Rect.fromLTWH(0,0,140,120),
+};
 class VectorWordArt extends StatelessWidget{
-  final Word word;final bool animate;
-  const VectorWordArt({super.key,required this.word,this.animate=false});
+  final Word word;final bool animate,inScene;
+  const VectorWordArt({super.key,required this.word,this.animate=false,this.inScene=false});
   @override Widget build(BuildContext context){
     if(!hasVectorArt(word))return const Center(child:Icon(Icons.text_fields_rounded,size:32));
     final reduced=MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(key:ValueKey(word.id),tween:Tween(begin:animate&&!reduced?0:1,end:1),
       duration:animate&&!reduced?const Duration(milliseconds:650):Duration.zero,
       builder:(context,v,_)=>RepaintBoundary(child:Transform.scale(scale:animate?1+.045*math.sin(v*math.pi):1,
-        child:CustomPaint(painter:_WordPainter(word,animate?v:0),child:const SizedBox.expand()))));
+        child:CustomPaint(painter:_WordPainter(word,animate?v:0,inScene:inScene),child:const SizedBox.expand()))));
   }
 }
 class _WordPainter extends CustomPainter{
-  final Word word;final double motion;const _WordPainter(this.word,this.motion);
-  @override void paint(Canvas c,Size s)=>paintVectorWord(c,word,Offset.zero&s,motion:motion);
-  @override bool shouldRepaint(covariant _WordPainter old)=>old.word.id!=word.id||old.motion!=motion;
+  final Word word;final double motion;final bool inScene;const _WordPainter(this.word,this.motion,{this.inScene=false});
+  @override void paint(Canvas c,Size s)=>paintVectorWord(c,word,Offset.zero&s,motion:motion,inScene:inScene);
+  @override bool shouldRepaint(covariant _WordPainter old)=>old.word.id!=word.id||old.motion!=motion||old.inScene!=inScene;
 }
 /// New authored scene coordinates; independent of PDF hotspot coordinates.
 class VectorNode{
@@ -275,11 +320,11 @@ class VectorRoom extends StatelessWidget{
             if(words[n.id]!=null)
               Positioned(left:n.rect.left*sx,top:n.rect.top*sy,width:n.rect.width*sx,height:n.rect.height*sy,
                 child:Semantics(button:onSelect!=null,selected:selectedId==n.id,label:revealLabels?words[n.id]!.display:'Scene object '+(nodes.indexOf(n)+1).toString(),
-                  child:GestureDetector(key:ValueKey('scene:'+n.id),behavior:HitTestBehavior.opaque,onTap:onSelect==null?null:()=>onSelect!(words[n.id]!),
+                  child:GestureDetector(key:ValueKey('scene:'+n.id),behavior:HitTestBehavior.opaque,onTap:onSelect==null?null:(){unawaited(Feedback.forTap(context).catchError((Object _){}));onSelect!(words[n.id]!);},
                     child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:180),
-                      decoration:BoxDecoration(color:selectedId==n.id?const Color(0x44f8d267):Colors.transparent,
-                        borderRadius:BorderRadius.circular(12),border:Border.all(color:selectedId==n.id?const Color(0xffbe8b31):Colors.transparent,width:2)),
-                      child:VectorWordArt(key:ValueKey((n.id,selectedId==n.id)),word:words[n.id]!,animate:selectedId==n.id))))),
+                      decoration:BoxDecoration(color:Colors.transparent,
+                        borderRadius:BorderRadius.circular(14),boxShadow:selectedId==n.id?[const BoxShadow(color:Color(0x55f1c56d),blurRadius:12,spreadRadius:1)]:null),
+                      child:VectorWordArt(key:ValueKey((n.id,selectedId==n.id)),word:words[n.id]!,animate:selectedId==n.id,inScene:true))))),
         ]);
       })));
   }

@@ -177,23 +177,26 @@ class _TopicScreenState extends State<TopicScreen>{
       if(available.isEmpty)EmptyState(emoji:'🎨',title:'New illustration not available yet',
         message:'This topic remains available for vocabulary, listening and spelling. No scanned picture is used.')
       else...[
-        Text(room?'Explore ${topic.title.toLowerCase()}':'Explore the illustrations',style:Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height:6),const Text('Tap a drawing to hear its name and see it animate.'),
+        Text(room?'Look around':'Illustrated vocabulary',style:Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height:4),Text(room?'Tap an object to discover its name.':'Choose an illustration to study it.',style:TextStyle(color:context.subtle)),
         if(room)...[
           const SizedBox(height:10),
           AspectRatio(aspectRatio:1.6,child:InteractiveViewer(transformationController:transform,minScale:1,maxScale:4,
             child:VectorRoom(topic:topic,selectedId:selected?.id,onSelect:(w)=>_choose(w)))),
           Row(children:[const Expanded(child:Text('Pinch to zoom. Tap an object.')),TextButton.icon(
             onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset'))]),
-          if(selected!=null)_wordCard(selected!),
+          if(selected!=null)...[
+            _wordCard(selected!),
+            Padding(padding:const EdgeInsets.only(top:8),child:FilledButton.tonalIcon(onPressed:()=>_choose(selected!,cards:true),icon:const Icon(Icons.touch_app_outlined),label:const Text('Explore this object'))),
+          ],
           const SectionTitle('All illustrated vocabulary')
         ]else const SizedBox(height:12),
         LayoutBuilder(builder:(context,c){
           final cols=c.maxWidth>=520?3:2,width=(c.maxWidth-10*(cols-1))/cols;
           return Wrap(spacing:10,runSpacing:10,children:[
-            for(final w in available)SizedBox(width:width,child:PxCard(padding:const EdgeInsets.all(9),onTap:()=>_choose(w,cards:true),
+            for(final w in available)SizedBox(width:width,child:PxCard(padding:const EdgeInsets.all(10),radius:16,onTap:()=>_choose(w,cards:true),
               child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-                AspectRatio(aspectRatio:1.35,child:VectorWordArt(word:w)),
+                AspectRatio(aspectRatio:1.35,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff4f1e9),child:VectorWordArt(word:w)))),
                 const SizedBox(height:4),Text(w.display,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800))
               ])))
           ]);

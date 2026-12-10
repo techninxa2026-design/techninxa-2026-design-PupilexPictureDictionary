@@ -31,8 +31,8 @@ class PictureCrop extends StatelessWidget{
     final available=hasVectorArt(word);
     WidgetsBinding.instance.addPostFrameCallback((_){if(context.mounted)onReady?.call(available);});
     return AspectRatio(aspectRatio:aspect,child:ClipRRect(borderRadius:BorderRadius.circular(radius),
-      child:ColoredBox(color:const Color(0xfff7f2e8),child:available?VectorWordArt(word:word):
-        const Center(child:Text('Original illustration not yet available',textAlign:TextAlign.center)))));
+      child:ColoredBox(color:const Color(0xfff4f1e9),child:available?VectorWordArt(word:word):
+        const Center(child:Padding(padding:EdgeInsets.all(12),child:Text('Illustration not available yet',textAlign:TextAlign.center,style:TextStyle(color:Color(0xff535d54))))))));
   }
 }
 class WordThumb extends StatelessWidget{

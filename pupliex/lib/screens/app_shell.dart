@@ -37,7 +37,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver{
     return Scaffold(
     appBar:AppBar(title:Row(children:[
       Icon(Icons.auto_stories_rounded,color:Theme.of(context).colorScheme.primary,size:25),const SizedBox(width:9),
-      Text(tab==0?'pupilex':switch(tab){1=>'Picture dictionary',2=>'Practice studio',_=>'Learning progress'},style:const TextStyle(fontWeight:FontWeight.w700,letterSpacing:-.5))
+      Flexible(child:Text(tab==0?'pupilex':switch(tab){1=>'Dictionary',2=>'Activities',_=>'Your progress'},maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700,letterSpacing:-.5)))
     ]),actions:[IconButton(tooltip:'Search',icon:const Icon(Icons.search),onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen()))),
       IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined),onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())))]),
     body:SafeArea(child:wide?Row(children:[
