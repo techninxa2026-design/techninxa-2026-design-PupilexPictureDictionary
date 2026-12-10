@@ -82,14 +82,15 @@ class ScenePreview extends StatelessWidget{
   final Topic topic;
   final int page;
   final Color? tint;
-  const ScenePreview({super.key,required this.topic,this.page=0,this.tint});
+  final int maxDecodeWidth;
+  const ScenePreview({super.key,required this.topic,this.page=0,this.tint,this.maxDecodeWidth=480});
   @override Widget build(BuildContext context){
     final art=topic.pages[page.clamp(0,topic.pages.length-1).toInt()];
     final placeholder=Center(child:Icon(Icons.auto_stories_outlined,size:32,color:Theme.of(context).colorScheme.primary));
     return ClipRRect(borderRadius:BorderRadius.circular(16),child:ColoredBox(
       color:tint??Theme.of(context).colorScheme.surfaceContainerLow,
       child:LayoutBuilder(builder:(context,c){
-        final decode=(c.maxWidth*MediaQuery.devicePixelRatioOf(context)).ceil().clamp(160,480).toInt();
+        final decode=(c.maxWidth*MediaQuery.devicePixelRatioOf(context)).ceil().clamp(160,math.max(160,maxDecodeWidth)).toInt();
         return Padding(padding:const EdgeInsets.all(5),child:Image.asset(art.asset,
           fit:BoxFit.contain,width:c.maxWidth,height:c.maxHeight,cacheWidth:math.min(art.w,decode),
           filterQuality:FilterQuality.medium,excludeFromSemantics:true,
@@ -97,4 +98,16 @@ class ScenePreview extends StatelessWidget{
           errorBuilder:(context,error,stack)=>placeholder));
       })));
   }
+}
+
+/// Browsing thumbnails distinguish a reviewed object from its page context.
+class WordContextPreview extends StatelessWidget{
+  final Topic topic;
+  final Word word;
+  final bool approved;
+  final double size;
+  const WordContextPreview({super.key,required this.topic,required this.word,required this.approved,this.size=64});
+  @override Widget build(BuildContext context)=>SizedBox.square(dimension:size,child:approved&&word.hasPic
+    ?WordThumb(topic:topic,word:word,size:size)
+    :Semantics(label:'Original page context',child:ScenePreview(topic:topic,page:word.page)));
 }

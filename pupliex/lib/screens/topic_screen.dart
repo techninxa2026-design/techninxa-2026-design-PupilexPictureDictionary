@@ -250,7 +250,7 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
   Widget _wordCard(Word w,{bool showThumb=true}){
     final p=context.watch<ProgressStore>(),known=p.boxOf(w.id)>0;
     return PxCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Row(children:[if(w.hasPic&&showThumb)...[WordThumb(topic:topic,word:w,size:72),const SizedBox(width:12)],Expanded(child:Text(w.display,style:Theme.of(context).textTheme.headlineMedium))]),
+      Row(children:[if(showThumb)...[WordContextPreview(topic:topic,word:w,approved:context.read<PictureApprovals>().ids.contains(w.id),size:72),const SizedBox(width:12)],Expanded(child:Text(w.display,style:Theme.of(context).textTheme.headlineMedium))]),
       Text('${w.kind} • Memory box ${p.boxOf(w.id)}/5',style:TextStyle(color:context.subtle)),
       const SizedBox(height:8),Row(children:[for(var i=1;i<=5;i++)Expanded(child:Container(height:6,margin:const EdgeInsets.only(right:4),decoration:BoxDecoration(color:i<=p.boxOf(w.id)?PX.accent:Theme.of(context).colorScheme.surfaceContainerHighest,borderRadius:BorderRadius.circular(5))))]),
       const SizedBox(height:8),
@@ -289,7 +289,7 @@ class _TopicScreenState extends State<TopicScreen> with SingleTickerProviderStat
       const SizedBox(height:8),
       PxCard(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         if(w.hasPic&&approved)PictureCrop(topic:topic,word:w,aspect:1.4)
-        else SizedBox(height:240,child:ScenePreview(topic:topic,page:w.page,tint:Colors.white)),
+        else SizedBox(height:240,child:ScenePreview(topic:topic,page:w.page,tint:Colors.white,maxDecodeWidth:1100)),
         Padding(padding:const EdgeInsets.fromLTRB(8,10,8,4),child:Text(w.hasPic&&approved?'Reviewed picture':'Original page context • locate the word using the book label',style:TextStyle(color:context.subtle,fontSize:12))),
         if(w.label.isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(8,0,8,8),child:Text('Book label: ${w.label}',style:TextStyle(color:context.subtle,fontWeight:FontWeight.w700)))
       ])),
@@ -322,7 +322,7 @@ class VocabularyRow extends StatelessWidget{
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>();
     return Card(child:ListTile(
-      leading:WordThumb(topic:topic,word:word,size:48),title:Text(word.display),
+      leading:WordContextPreview(topic:topic,word:word,approved:context.read<PictureApprovals>().ids.contains(word.id),size:48),title:Text(word.display),
       subtitle:Text('${word.kind} • Page ${word.page+1} • Box ${p.boxOf(word.id)}'),
       onTap:onOpen,trailing:IconButton(tooltip:p.isStarred(word.id)?'Remove saved word':'Save word',
         icon:Icon(p.isStarred(word.id)?Icons.star_rounded:Icons.star_border_rounded),onPressed:()=>p.toggleStar(word))));

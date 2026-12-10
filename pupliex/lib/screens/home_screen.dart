@@ -21,7 +21,7 @@ class HomeScreen extends StatelessWidget{
   final VoidCallback onLibrary;
   const HomeScreen({super.key,required this.onLibrary});
   @override Widget build(BuildContext context){
-    final repo=context.read<Repository>(),p=context.watch<ProgressStore>();
+    final repo=context.read<Repository>(),p=context.watch<ProgressStore>(),approvals=context.read<PictureApprovals>();
     final previous=repo.topicOrNull(p.lastTopicId),today=wordOfDay(repo,DateTime.now());
     final featured=previous??repo.learnableTopics.first;
     final unit=repo.unitOfTopic(featured),due=p.dueWords(repo).length;
@@ -63,7 +63,7 @@ class HomeScreen extends StatelessWidget{
       if(today!=null)...[
         const SectionTitle('Word of the day'),
         PxCard(child:Row(children:[
-          SizedBox(width:84,height:94,child:today.hasPic?Center(child:WordThumb(topic:repo.topicOfWord(today),word:today,size:84)):ScenePreview(topic:repo.topicOfWord(today),page:today.page)),
+          WordContextPreview(topic:repo.topicOfWord(today),word:today,approved:approvals.ids.contains(today.id),size:84),
           const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(today.display,style:Theme.of(context).textTheme.titleLarge),
             Text(repo.topicOfWord(today).title,style:TextStyle(color:context.subtle)),
