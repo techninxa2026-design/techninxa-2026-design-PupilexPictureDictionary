@@ -207,7 +207,8 @@ class SessionRun {
     index++;_answered=false;return true;
   }
   List<BadgeDef> finish({bool timed=false,bool timedSuccess=false}){
-    if(_finished||!done||initialCount==0)return [];
+    if(_finished||initialCount==0||(!done&&!timed))return [];
+    if(_first.isEmpty){_finished=true;return [];}
     _finished=true;
     final perfect=correctFirst==initialCount;
     final bonus=perfect&&initialCount>=5?20:0;

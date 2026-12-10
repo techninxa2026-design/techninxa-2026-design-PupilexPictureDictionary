@@ -56,7 +56,7 @@ class ProgressStore extends ChangeNotifier {
   int dailyGoal=50;
   double ttsRate=.45,ttsPitch=1;
   ThemeMode themeMode=ThemeMode.system;
-  int xp=0,streak=0,bestStreak=0,sessions=0,perfectSessions=0,speakPass=0;
+  int xp=0,bestStreak=0,sessions=0,perfectSessions=0,speakPass=0;
   String? lastActive,lastTopicId;
   final Map<String,int> xpByDay={};
   final Set<String> badges={},topicsOpened={};
@@ -80,7 +80,7 @@ class ProgressStore extends ChangeNotifier {
     ttsPitch=((p['pitch']??1.0) as num).toDouble().clamp(.5,2.0).toDouble();
     themeMode=ThemeMode.values[((p['theme']??0) as int).clamp(0,2).toInt()];
     haptics=(p['haptics']??true) as bool;autoSpeak=(p['auto']??true) as bool;
-    xp=max(0,(s['xp']??0) as int);streak=(s['streak']??0) as int;bestStreak=(s['best']??0) as int;
+    xp=max(0,(s['xp']??0) as int);bestStreak=(s['best']??0) as int;
     lastActive=s['last'] as String?;sessions=(s['sessions']??0) as int;perfectSessions=(s['perfect']??0) as int;
     speakPass=(s['speak']??0) as int;lastTopicId=s['lastTopic'] as String?;
     xpByDay.addAll(Map<String,int>.from((s['byDay']??{}) as Map));
@@ -111,11 +111,11 @@ class ProgressStore extends ChangeNotifier {
     this.name=name.trim();this.avatar=avatar;dailyGoal=goal.clamp(1,1000).toInt();onboarded=true;_changed();
   }
   void updateSettings({String? name,String? avatar,int? goal,double? rate,double? pitch,ThemeMode? theme,bool? haptics,bool? autoSpeak}){
-    if(name!=null)this.name=name.trim();if(avatar!=null)this.avatar=avatar;if(goal!=null)dailyGoal=goal.clamp(1,1000).toInt();
+    if(name!=null)this.name=name.trim();if(avatar!=null)this.avatar=avatar;if(goal!=null){dailyGoal=goal.clamp(1,1000).toInt();if(todayXp>=dailyGoal){final today=dayKey(_clock());goalDays.add(today);lastActive=today;}_refreshStreak();}
     if(rate!=null)ttsRate=rate.clamp(.1,1.0).toDouble();if(pitch!=null)ttsPitch=pitch.clamp(.5,2.0).toDouble();
     if(theme!=null)themeMode=theme;if(haptics!=null)this.haptics=haptics;if(autoSpeak!=null)this.autoSpeak=autoSpeak;_changed();
   }
-  Future<void> resetAll()async{_wp.clear();xp=0;streak=0;bestStreak=0;lastActive=null;xpByDay.clear();badges.clear();
+  Future<void> resetAll()async{_wp.clear();xp=0;bestStreak=0;lastActive=null;xpByDay.clear();badges.clear();
     topicsOpened.clear();goalDays.clear();modeCorrect.clear();memoryWins=0;lightningWins=0;sessions=0;perfectSessions=0;speakPass=0;lastTopicId=null;_changed();await flush();}
   WordProgress? progressOf(String wordId)=>_wp[wordId];
   int boxOf(String wordId)=>_wp[wordId]?.box??0;
@@ -161,7 +161,8 @@ class ProgressStore extends ChangeNotifier {
     return run;
   }
   int get activeStreak=>_streakAt(_clock());
-  void _refreshStreak(){streak=activeStreak;bestStreak=max(bestStreak,streak);}
+  int get streak=>activeStreak;
+  void _refreshStreak(){bestStreak=max(bestStreak,streak);}
   void _applyXp(int amount){
     if(amount<=0)return;
     final today=dayKey(_clock());xp+=amount;xpByDay[today]=(xpByDay[today]??0)+amount;
