@@ -48,7 +48,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     if(widget.timed&&!run.done)timer=Timer.periodic(const Duration(milliseconds:200),(_)=>_tick());
   }
   void _tick(){
-    if(!mounted||finishing||summary!=null||leaving)return;
+    if(!widget.timed||!mounted||finishing||summary!=null||leaving)return;
     if(expired){unawaited(_finish(timedOut:true));return;}
     final remaining=(started.add(widget.timeLimit).difference(now).inMilliseconds/1000).ceil().clamp(0,86400).toInt();
     if(remaining!=seconds)setState(()=>seconds=remaining);
@@ -92,7 +92,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     if(finishing||leaving||summary!=null)return;
     setState(()=>finishing=true);timer?.cancel();
     final badges=run.finish(timed:widget.timed,timedSuccess:widget.timed&&!timedOut);
-    final elapsed=now.difference(started).inSeconds.clamp(0,2147483647).toInt();
+    final elapsed=now.difference(started).inSeconds.clamp(0,widget.timed?widget.timeLimit.inSeconds.clamp(0,2147483647).toInt():2147483647).toInt();
     await speaker.stop();await widget.builder.store.flush();
     if(!mounted||leaving)return;
     final value=SessionSummary(planned:run.initialCount,attempted:run.attempted,correct:run.correctFirst,

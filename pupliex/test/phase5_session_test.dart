@@ -1,0 +1,103 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:pupliex/core/audio.dart';
+import 'package:pupliex/core/progress_store.dart';
+import 'package:pupliex/core/quiz.dart';
+import 'package:pupliex/core/repository.dart';
+import 'package:pupliex/core/theme.dart';
+import 'package:pupliex/screens/session_screen.dart';
+import 'package:pupliex/screens/result_screen.dart';
+import 'phase3_engine_test.dart' show makeRepo;
+
+class TestSpeaker extends Speaker{
+  TestSpeaker(super.store);
+  @override Future<void> say(String text,{bool slow=false})async{available=true;}
+  @override Future<void> stop()async{}
+  @override void good(){}
+  @override void bad(){}
+  @override void celebrate(){}
+}
+void main(){
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late ProgressStore store;
+  late Repository repo;
+  late SessionBuilder engine;
+  late TestSpeaker speaker;
+  late DateTime clock;
+  setUp(()async{
+    SharedPreferences.setMockInitialValues({});
+    clock=DateTime(2026,12,10,9);
+    store=await ProgressStore.load(clock:()=>clock);
+    store.updateSettings(autoSpeak:false);
+    repo=makeRepo();engine=SessionBuilder(repo,store,rnd:Random(2));
+    speaker=TestSpeaker(store);
+  });
+  tearDown(()async{await store.flush();store.dispose();});
+  List<Question> make(int n)=>[for(var i=0;i<n;i++)engine.make(QType.listenPick,repo.word('w$i')!)!];
+  Widget host(List<Question> Function() factory,{bool timed=false})=>Provider<Speaker>.value(value:speaker,
+    child:MaterialApp(theme:buildTheme(Brightness.dark),home:Builder(builder:(context)=>Scaffold(body:Center(
+      child:FilledButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SessionScreen(
+        builder:engine,questions:factory,timed:timed,clock:()=>clock))),child:const Text('Open practice')))))));
+  Future<void> tap(WidgetTester t,Finder finder)async{
+    await t.ensureVisible(finder);await t.tap(finder);await t.pump();await t.pump(const Duration(milliseconds:350));
+  }
+  test('Ungraded skip preserves mastery and disqualifies perfect bonus',(){
+    final run=SessionRun(store,repo,make(5));
+    expect(run.skip(),isTrue);expect(run.skippedInitial,1);expect(run.attempted,0);
+    expect(store.progressOf('w0'),isNull);
+    for(var i=0;i<4;i++){run.answer(true);run.advance();}
+    expect(run.done,isTrue);expect(run.initialResolved,5);expect(run.unattempted,0);
+    run.finish();expect(store.xp,45);expect(store.perfectSessions,0);
+    expect(run.finish(),isEmpty);expect(store.sessions,1);
+  });
+  test('Timed interruption retains earned XP and cannot finish twice',(){
+    final run=SessionRun(store,repo,make(5));
+    run.answer(true);run.advance();
+    expect(run.finish(),isEmpty);expect(run.finished,isFalse);
+    run.finish(timed:true);expect(run.unattempted,4);expect(store.xp,10);
+    run.finish(timed:true);expect(store.sessions,1);
+  });
+  test('Result summary distinguishes wrong, skipped and unanswered',(){
+    final s=SessionSummary(planned:10,attempted:4,correct:3,skipped:2,recovered:1,xp:30,elapsedSeconds:60,timedOut:true);
+    expect(s.wrong,1);expect(s.remaining,4);expect(s.accuracy,.75);expect(s.stars,2);
+    expect(s.perfect,isFalse);
+  });
+  testWidgets('Feedback, results, replay and done preserve rewards',(t)async{
+    var generated=0;await t.pumpWidget(host((){generated++;return make(1);}));
+    await tap(t,find.text('Open practice'));
+    await tap(t,find.byTooltip('Play pronunciation'));
+    await tap(t,find.text(repo.word('w0')!.display));
+    expect(find.text('Excellent!'),findsOneWidget);
+    expect(store.xp,10);
+    await tap(t,find.text('Continue'));await t.pumpAndSettle();
+    expect(find.byType(ResultScreen),findsOneWidget);expect(store.sessions,1);
+    await tap(t,find.text('Practice again'));expect(generated,2);
+    expect(store.xp,10);expect(find.byType(ResultScreen),findsNothing);
+    await tap(t,find.byTooltip('Close practice'));
+    await tap(t,find.text('Leave'));await t.pumpAndSettle();
+    expect(find.text('Open practice'),findsOneWidget);
+    expect(store.sessions,1);
+  });
+  testWidgets('Timeout ends session without grading unanswered words',(t)async{
+    await t.pumpWidget(host(()=>make(2),timed:true));
+    await tap(t,find.text('Open practice'));
+    clock=clock.add(const Duration(seconds:61));
+    await t.pump(const Duration(milliseconds:250));await t.pumpAndSettle();
+    expect(find.byType(ResultScreen),findsOneWidget);
+    final result=t.widget<ResultScreen>(find.byType(ResultScreen)).summary;
+    expect(result.timedOut,isTrue);expect(result.attempted,0);expect(result.remaining,2);
+    expect(result.elapsedSeconds,60);expect(store.xp,0);expect(store.sessions,0);
+    await tap(t,find.text('Done'));await t.pumpAndSettle();
+    expect(find.text('Open practice'),findsOneWidget);
+  });
+  testWidgets('Empty question pool offers a safe exit',(t)async{
+    await t.pumpWidget(host(()=>[]));
+    await tap(t,find.text('Open practice'));
+    expect(find.text('No questions available'),findsOneWidget);
+    await tap(t,find.text('Done'));await t.pumpAndSettle();
+    expect(find.text('Open practice'),findsOneWidget);
+  });
+}

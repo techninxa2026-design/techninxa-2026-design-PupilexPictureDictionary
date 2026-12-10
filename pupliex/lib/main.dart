@@ -6,6 +6,8 @@ import 'core/repository.dart';
 import 'core/theme.dart';
 import 'core/progress_store.dart';
 import 'core/audio.dart';
+import 'core/quiz.dart';
+import 'screens/session_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -150,6 +152,14 @@ class _Home extends StatelessWidget{
           const SizedBox(height:16),
           FilledButton.tonal(onPressed:previous==null?onLibrary:()=>_openTopic(context,previous),child:Text(previous==null?'Explore the library':'Continue learning'))
         ])),
+      const SizedBox(height:20),
+      Card(child:ListTile(leading:const Icon(Icons.bolt_rounded,color:PX.primary),title:const Text('Daily challenge'),
+        subtitle:const Text('Practice up to ten personalized words'),trailing:const Icon(Icons.chevron_right),
+        onTap:(){
+          final engine=SessionBuilder(repo,p,audioAvailable:context.read<Speaker>().available);
+          Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SessionScreen(
+            builder:engine,questions:()=>engine.dailyChallenge(),title:'Daily challenge')));
+        })),
       const SizedBox(height:20),
       Text('Your picture dictionary',style:Theme.of(context).textTheme.titleLarge),
       const SizedBox(height:12),
