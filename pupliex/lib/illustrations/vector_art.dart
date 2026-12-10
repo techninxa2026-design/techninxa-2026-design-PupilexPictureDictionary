@@ -305,6 +305,11 @@ Rect _sceneFrame(String id)=>switch(id){
   't028_04'=>const Rect.fromLTWH(21,9,98,104),
   't028_06'=>const Rect.fromLTWH(9,8,124,82),
   't030_01'=>const Rect.fromLTWH(17,9,106,104),
+  't029_017'=>const Rect.fromLTWH(12,22,122,94),
+  't030_019'=>const Rect.fromLTWH(7,19,126,91),
+  't030_024'=>const Rect.fromLTWH(27,15,86,98),
+  't001_05'=>const Rect.fromLTWH(38,2,90,117),
+  't032_017'=>const Rect.fromLTWH(26,11,88,101),
   _=>const Rect.fromLTWH(0,0,140,120),
 };
 class VectorWordArt extends StatelessWidget{
@@ -326,7 +331,9 @@ class _WordPainter extends CustomPainter{
 }
 /// New authored scene coordinates; independent of PDF hotspot coordinates.
 class VectorNode{
-  final String id;final Rect rect;const VectorNode(this.id,this.rect);
+  final String id;final Rect rect;final Rect? artRect;final bool backgroundArt;
+  const VectorNode(this.id,this.rect,{this.artRect,this.backgroundArt=false});
+  Rect get displayRect=>artRect??rect;
 }
 const classroomNodes=<VectorNode>[
   VectorNode('t001_01',Rect.fromLTWH(30,22,235,145)),VectorNode('t001_02',Rect.fromLTWH(307,22,170,145)),
@@ -345,6 +352,8 @@ String? vectorSceneHit(String topicId,double x,double y){
   for(final n in sceneNodes(topicId).reversed){if(n.rect.contains(point))return n.id;}
   return null;
 }
+/// Artwork is composed back-to-front, independently from the nonoverlapping
+/// accessible hit targets. Props can sit on furniture instead of floating in tiles.
 class VectorRoom extends StatelessWidget{
   final Topic topic;final String? selectedId;final ValueChanged<Word>? onSelect;final bool revealLabels;
   const VectorRoom({super.key,required this.topic,this.selectedId,this.onSelect,this.revealLabels=true});
@@ -354,16 +363,35 @@ class VectorRoom extends StatelessWidget{
       child:LayoutBuilder(builder:(context,c){
         final sx=c.maxWidth/800,sy=c.maxHeight/500;
         return Stack(fit:StackFit.expand,children:[
-          CustomPaint(painter:switch(topic.id){'t001'=>const _ClassroomBackground(),'t031'=>const _BedBathBackground(true),'t032'=>const _BedBathBackground(false),'t029'=>const _FamilyBackground(false),'t033'=>const _FamilyBackground(true),'t026'||'t027'=>const _OutdoorBackground(),'t045'=>const _UtensilBackground(),_=>_HousingBackground(topic.id=='t028')}),
+          CustomPaint(painter:switch(topic.id){
+            't001'=>const _ClassroomBackground(),
+            't031'=>const _BedBathBackground(true),
+            't032'=>const _BedBathBackground(false),
+            't029'=>const _FamilyBackground(false),
+            't033'=>const _FamilyBackground(true),
+            't026'=>const _HouseFacadeBackground(),
+            't027'=>const _OutdoorBackground(),
+            't045'=>const _UtensilBackground(),
+            _=>_HousingBackground(topic.id=='t028'),
+          }),
           for(final n in nodes)
-            if(words[n.id]!=null)
-              Positioned(left:n.rect.left*sx,top:n.rect.top*sy,width:n.rect.width*sx,height:n.rect.height*sy,
-                child:Semantics(button:onSelect!=null,selected:selectedId==n.id,label:revealLabels?words[n.id]!.display:'Scene object '+(nodes.indexOf(n)+1).toString(),
-                  child:GestureDetector(key:ValueKey('scene:'+n.id),behavior:HitTestBehavior.opaque,onTap:onSelect==null?null:(){UiFeedback.tap(context);onSelect!(words[n.id]!);},
-                    child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:180),
-                      decoration:BoxDecoration(color:Colors.transparent,
-                        borderRadius:BorderRadius.circular(14),border:selectedId==n.id?Border.all(color:const Color(0xffe6be65),width:1.5):null),
-                      child:VectorWordArt(key:ValueKey((n.id,selectedId==n.id)),word:words[n.id]!,animate:selectedId==n.id,inScene:true))))),
+            if(words[n.id]!=null&&!n.backgroundArt)
+              Positioned(left:n.displayRect.left*sx,top:n.displayRect.top*sy,
+                width:n.displayRect.width*sx,height:n.displayRect.height*sy,
+                child:IgnorePointer(child:ExcludeSemantics(child:VectorWordArt(
+                  key:ValueKey((n.id,selectedId==n.id)),word:words[n.id]!,
+                  animate:selectedId==n.id,inScene:true)))),
+          if(onSelect!=null||selectedId!=null)
+            for(final n in nodes)
+              if(words[n.id]!=null)
+                Positioned(left:n.rect.left*sx,top:n.rect.top*sy,width:n.rect.width*sx,height:n.rect.height*sy,
+                  child:Semantics(button:onSelect!=null,enabled:onSelect!=null,selected:selectedId==n.id,
+                    label:revealLabels?words[n.id]!.display:'Scene object '+(nodes.indexOf(n)+1).toString(),
+                    child:GestureDetector(key:ValueKey('scene:'+n.id),behavior:HitTestBehavior.opaque,
+                      onTap:onSelect==null?null:(){UiFeedback.tap(context);onSelect!(words[n.id]!);},
+                      child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:160),
+                        decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),
+                          border:selectedId==n.id?Border.all(color:const Color(0xffe6be65),width:2):null)))))),
         ]);
       })));
   }
@@ -381,7 +409,9 @@ class _ClassroomBackground extends CustomPainter{
     d.box(0,300,800,11,const Color(0xffa98869),0);d.box(496,19,116,72,const Color(0xffa5d4e5),3,Colors.white);
     d.line(554,20,554,90,Colors.white,4);d.line(497,55,611,55,Colors.white,4);d.dot(590,37,12,const Color(0xfff5d47b));
     d.poly([480,90,612,90,710,306,438,306],const Color(0x22fff7cb));
-    d.box(465,310,160,15,wood,3);d.line(480,325,480,363,ink,6);d.line(610,325,610,363,ink,6);c.restore();
+    d.box(478,204,134,9,wood,3);d.line(483,213,483,224,wood,3);d.line(605,213,605,224,wood,3);
+    d.box(475,330,158,13,wood,3);d.line(486,343,486,396,wood,6);d.line(621,343,621,396,wood,6);
+    d.box(200,300,128,12,wood,3);d.line(212,312,212,353,wood,5);d.line(315,312,315,353,wood,5);c.restore();
   }
   @override bool shouldRepaint(covariant _ClassroomBackground old)=>false;
 }

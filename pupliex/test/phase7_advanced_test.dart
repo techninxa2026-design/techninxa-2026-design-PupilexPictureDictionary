@@ -54,7 +54,7 @@ void main(){
     store.completeOnboarding(name:'Student',avatar:'🦊',goal:50);store.addXp(60);await store.flush();
     await tester.pumpWidget(Pupilex(repo:makeRepo(),progress:store,speaker:SettingsTestVoice(store)));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('App settings'));await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField),'Explorer');await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Save settings'),200,scrollable:find.descendant(of:find.byType(SettingsScreen),matching:find.byType(Scrollable)).first);await tester.tap(find.text('Save settings'));await tester.pumpAndSettle();
     expect(store.name,'Explorer');

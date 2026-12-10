@@ -325,14 +325,14 @@ void paintMaintenance(_D d,Word w,double motion){
  else if(garden!=null)d.garden(garden,p);
 }
 const houseNodes=<VectorNode>[
- VectorNode('t026_06',Rect.fromLTWH(12,23,224,214)),
- VectorNode('t026_020',Rect.fromLTWH(254,9,300,124)),
- VectorNode('t026_021',Rect.fromLTWH(595,15,164,129)),
- VectorNode('t026_011',Rect.fromLTWH(294,150,172,172)),
- VectorNode('t026_017',Rect.fromLTWH(522,159,250,143)),
- VectorNode('t026_04',Rect.fromLTWH(20,271,166,211)),
- VectorNode('t026_03',Rect.fromLTWH(200,350,205,132)),
- VectorNode('t026_016',Rect.fromLTWH(431,325,342,157)),
+ VectorNode('t026_06',Rect.fromLTWH(42,177,166,149),backgroundArt:true),
+ VectorNode('t026_020',Rect.fromLTWH(225,70,407,93),backgroundArt:true),
+ VectorNode('t026_021',Rect.fromLTWH(559,15,62,52),backgroundArt:true),
+ VectorNode('t026_011',Rect.fromLTWH(350,191,106,137),backgroundArt:true),
+ VectorNode('t026_017',Rect.fromLTWH(493,184,143,97),backgroundArt:true),
+ VectorNode('t026_04',Rect.fromLTWH(20,351,114,133)),
+ VectorNode('t026_03',Rect.fromLTWH(150,388,195,100),backgroundArt:true),
+ VectorNode('t026_016',Rect.fromLTWH(461,349,313,139),backgroundArt:true),
 ];
 const gardenNodes=<VectorNode>[
  VectorNode('t027_01',Rect.fromLTWH(15,10,234,126)),
@@ -346,6 +346,42 @@ const gardenNodes=<VectorNode>[
  VectorNode('t027_019',Rect.fromLTWH(401,346,173,140)),
  VectorNode('t027_020',Rect.fromLTWH(597,355,177,131)),
 ];
+/// One connected facade, rather than floating icons for roof, garage and door.
+class _HouseFacadeBackground extends CustomPainter{
+ const _HouseFacadeBackground();
+ @override void paint(Canvas c,Size size){
+  c.save();c.scale(size.width/800,size.height/500);final d=_D(c,modeled:true);
+  d.box(0,0,800,500,const Color(0xffd3e7e8),0);
+  d.box(0,306,800,194,const Color(0xffa6bb83),0);
+  d.box(204,153,473,184,const Color(0xffe6d1aa),3,ink);
+  for(var i=0;i<9;i++)d.line(207,166+i*18,675,166+i*18,const Color(0xffc8aa82),1.1);
+  d.box(559,13,62,92,const Color(0xffab7258),2,ink);
+  for(var i=0;i<6;i++){d.line(560,26+i*12,619,26+i*12,const Color(0xffe5c4a1),1.5);d.line(579+i%2*20,15+i*12,579+i%2*20,26+i*12,const Color(0xffe5c4a1),1);}
+  d.poly([178,166,434,43,700,166],const Color(0xff786653),ink);
+  for(var i=0;i<6;i++){final y=82.0+i*14,x=434-(y-43)*2.07;d.line(x,y,434+(y-43)*2.07,y,const Color(0xffaf9578),1.5);}
+  d.box(179,161,520,9,const Color(0xff695642),2,ink);
+  // Attached garage and paved approach.
+  d.box(27,180,187,157,const Color(0xffead9bd),3,ink);d.poly([18,182,118,127,218,182],const Color(0xff8b735e),ink);
+  d.box(42,190,166,136,const Color(0xffd4c6ac),4,ink);
+  for(var i=0;i<6;i++)d.line(47,207+i*18,203,207+i*18,const Color(0xff978872),1.4);
+  d.poly([45,326,203,326,250,499,1,499],const Color(0xffc8c4b5),const Color(0xffa5a394));
+  // Front door, window and shutters are the actual interactive elements.
+  d.box(343,182,120,154,wood,5,ink);d.box(350,191,106,137,const Color(0xff567c70),3,ink);
+  d.box(361,203,84,48,const Color(0xff83a99b),2,ink);d.box(361,264,84,53,const Color(0xff6b9184),2,ink);d.dot(439,261,4,gold,ink);
+  d.box(486,175,157,113,wood,4,ink);d.box(493,184,143,97,const Color(0xffaacdd7),2,ink);
+  d.line(564,186,564,279,paper,5);d.line(495,233,634,233,paper,5);
+  d.poly([349,330,457,330,442,345,337,345],_metal,ink);d.poly([342,345,448,345,474,499,310,499],const Color(0xffd9d1bb),const Color(0xffb7aa94));
+  // Deck projects from the right side of the house; planks share a perspective.
+  d.poly([465,329,675,329,779,450,474,485],const Color(0xffbc956f),ink);
+  for(var i=0;i<9;i++)d.line(468+i*24,332,480+i*32,482-i*4,const Color(0xff87694e),1.4);
+  d.line(474,485,779,450,wood,7);d.line(477,484,477,499,wood,5);d.line(773,451,773,486,wood,5);
+  // Fence actually stands in the foreground.
+  d.line(147,421,346,421,wood,6);d.line(147,459,346,459,wood,6);
+  for(var i=0;i<8;i++){final x=151+i*25;d.poly([x,408,x+9,390,x+18,408,x+18,488,x,488],_cream,ink);}
+  c.restore();
+ }
+ @override bool shouldRepaint(covariant _HouseFacadeBackground old)=>false;
+}
 class _OutdoorBackground extends CustomPainter{
  const _OutdoorBackground();
  @override void paint(Canvas c,Size size){
@@ -353,6 +389,10 @@ class _OutdoorBackground extends CustomPainter{
   d.box(0,0,800,500,const Color(0xffcfe7f1),0);
   d.box(0,150,800,350,const Color(0xffb2cc94),0);
   d.dot(692,65,36,gold);
+  d.poly([10,145,251,145,265,329,0,329],const Color(0xffdac7aa),const Color(0xffa89c83));
+  for(var i=0;i<5;i++)d.line(1,166+i*34,255,166+i*34,const Color(0xffb9ab91),1.1);
+  d.poly([540,16,800,16,800,185,521,185],const Color(0xffddd3b9),const Color(0xffb9aa8c));
+  for(var i=0;i<4;i++)d.line(539,45+i*34,800,45+i*34,const Color(0xffb9aa8c),1.1);
   for(var i=0;i<28;i++)d.line((i*59)%800,245+(i*37)%245,(i*59)%800+4,238+(i*37)%245,green,2);
   c.restore();
  }

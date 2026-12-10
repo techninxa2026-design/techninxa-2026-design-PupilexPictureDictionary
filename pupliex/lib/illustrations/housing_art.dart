@@ -255,15 +255,15 @@ const kitchenNodes=<VectorNode>[
   VectorNode('t028_017',Rect.fromLTWH(460,27,126,65)),
 ];
 const livingNodes=<VectorNode>[
-  VectorNode('t030_01',Rect.fromLTWH(15,26,166,245)),
-  VectorNode('t030_09',Rect.fromLTWH(192,85,190,180)),
-  VectorNode('t030_026',Rect.fromLTWH(406,25,180,150)),
-  VectorNode('t030_017',Rect.fromLTWH(608,18,178,142)),
-  VectorNode('t030_015',Rect.fromLTWH(18,285,140,185)),
-  VectorNode('t030_019',Rect.fromLTWH(176,281,273,174)),
-  VectorNode('t030_023',Rect.fromLTWH(465,319,173,150)),
-  VectorNode('t030_024',Rect.fromLTWH(608,174,174,132)),
-  VectorNode('t030_018',Rect.fromLTWH(649,329,130,141)),
+  VectorNode('t030_01',Rect.fromLTWH(18,53,153,233)),
+  VectorNode('t030_09',Rect.fromLTWH(185,88,194,199)),
+  VectorNode('t030_026',Rect.fromLTWH(405,84,177,122)),
+  VectorNode('t030_017',Rect.fromLTWH(609,21,172,144)),
+  VectorNode('t030_015',Rect.fromLTWH(18,301,108,185)),
+  VectorNode('t030_019',Rect.fromLTWH(137,301,286,175)),
+  VectorNode('t030_023',Rect.fromLTWH(439,382,164,106)),
+  VectorNode('t030_024',Rect.fromLTWH(621,181,161,192)),
+  VectorNode('t030_018',Rect.fromLTWH(644,382,130,107)),
 ];
 class _HousingBackground extends CustomPainter{
   final bool kitchen;
@@ -286,8 +286,8 @@ class _HousingBackground extends CustomPainter{
     }else{
       d.box(0,294,800,12,wood,0);
       for(var i=0;i<6;i++){d.line(0,313+i*34,800,313+i*34,const Color(0xffbe9972),1);}
-      d.box(396,170,195,12,const Color(0xff917658),3);d.box(411,182,164,75,const Color(0xffb19a7b),4,const Color(0xff74634e));
-      d.line(493,185,493,252,const Color(0xff74634e),2);
+      d.box(394,205,199,12,const Color(0xff917658),3);d.box(408,217,171,75,const Color(0xffb19a7b),4,const Color(0xff74634e));
+      d.line(493,220,493,288,const Color(0xff74634e),2);d.box(470,238,12,4,ink,2);d.box(506,238,12,4,ink,2);
       d.oval(171,314,487,165,const Color(0xffb7c6b8));
       d.oval(190,328,449,135,const Color(0xffcdd9c7));
     }
