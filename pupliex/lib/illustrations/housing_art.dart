@@ -97,7 +97,7 @@ extension _HousingDraw on _D{
         box(39,15,62,k=='freezer'?92:30,paper,4,ink);
         if(k=='fridge'){box(39,48,62,61,paper,4,ink);box(46,54,5,27,ink,2);}
         box(46,21,5,19,ink,2);
-        if(k=='freezer'){snowflake(74,58,15);}
+        if(k=='freezer'){this.snowflake(74,58,15);}
         if(p>.12){box(39,48,62,61,_darkGlass,4,ink);for(var i=0;i<3;i++){line(42,60+i*14,97,60+i*14,_metal,2);box(49+i*9,50+i*14,12,9,[gold,teal,red][i],2);}
           poly([101,48,101-36*p,53,101-36*p,103,101,109],paper,ink);}
         break;
@@ -161,7 +161,7 @@ extension _HousingDraw on _D{
     }
     final base=kind=='logs'?87.0:kind=='fire'?99.0:93.0;
     for(var i=0;i<3;i++){final x=kind=='logs'?28.0+i*16:45.0+i*9;
-      c.save();c.translate(x,base-i*4);c.rotate(i.isEven?.16:-.18);box(0,0,kind=='logs'?65:39,9,wood,4,ink);dot(3,4,3,_cream);c.restore();}
+      c.save();c.translate(x,base-i*4);c.rotate(i.isEven ? .16 : -.18);box(0,0,kind=='logs'?65:39,9,wood,4,ink);dot(3,4,3,_cream);c.restore();}
     if(kind=='fire'||kind=='fireplace'||kind=='fireScreen'){
       final s=kind=='fire'?1.5:1.0;c.save();c.translate(70,base);c.scale(s);
       path(Path()..moveTo(-22,0)..quadraticBezierTo(-36,-25,-12,-45)..quadraticBezierTo(-14,-24,0,-32)
@@ -182,7 +182,7 @@ extension _HousingDraw on _D{
         for(var i=0;i<8;i++){line(28+i*12,49,35+i*10,91,wood,1.4);}oval(25,38,90,22,_copper,ink);oval(32,42,76,13,_darkGlass);break;
       case 'trackLight':
         line(15,24,125,24,ink,6);
-        for(var i=0;i<3;i++){final x=35.0+i*35;line(x,24,x,41,ink,4);c.save();c.translate(x,42);c.rotate(i.isEven?-.28:.28);
+        for(var i=0;i<3;i++){final x=35.0+i*35;line(x,24,x,41,ink,4);c.save();c.translate(x,42);c.rotate(i.isEven ? -.28 : .28);
           box(-9,0,18,25,_metal,5,ink);oval(-9,20,18,7,gold);if(p>.05)poly([-8,26,8,26,24,82,-24,82],const Color(0x55f1cd60));c.restore();}break;
       case 'bulb':
         if(p>.05)for(var i=0;i<8;i++){final a=i*math.pi/4;line(70+39*math.cos(a),49+39*math.sin(a),70+47*math.cos(a),49+47*math.sin(a),gold,3);}
@@ -210,7 +210,7 @@ extension _HousingDraw on _D{
         break;
       case 'plant':
         box(46,76,48,34,_copper,7,ink);oval(45,72,50,10,wood,ink);
-        for(var i=0;i<5;i++){final a=-1.1+i*.48,x=70+32*math.sin(a),y=30+7*(i%2);line(70,76,x,y,leafGreen,3);c.save();c.translate(x,y);c.rotate(a);oval(-13,-17,26,32,i.isEven?green:leafGreen,ink);line(0,-13,0,11,_cream,1);c.restore();}break;
+        for(var i=0;i<5;i++){final a=-1.1+i*.48,x=70+32*math.sin(a),y=30.0+7*(i%2);line(70,76,x,y,leafGreen,3);c.save();c.translate(x,y);c.rotate(a);oval(-13,-17,26,32,i.isEven?green:leafGreen,ink);line(0,-13,0,11,_cream,1);c.restore();}break;
       case 'sofa':case 'armchair':case 'loveSeat':upholstery(k);break;
       case 'pillow':
         path(Path()..moveTo(29,24)..quadraticBezierTo(70,32,111,24)..quadraticBezierTo(104,60,111,96)..quadraticBezierTo(70,88,29,96)..quadraticBezierTo(38,60,29,24)..close(),gold,ink);

@@ -40,7 +40,7 @@ class SessionBuilder {
     other.id!=w.id&&other.hasPic&&normalizedText(other.text)!=normalizedText(w.text)&&_distance(w,other)<.14));
   bool sceneHit(Word w,double x,double y){
     if(!sceneEligible(w)||!x.isFinite||!y.isFinite||x<0||x>1||y<0||y>1)return false;
-    if(nativeArt)return classroomHit(x,y)==w.id;
+    if(nativeArt)return vectorSceneHit(w.topicId,x,y)==w.id;
     final aspect=repo.topicOfWord(w).pages[w.page].aspect;
     final dx=x-w.hx!,dy=(y-w.hy!)/aspect;
     return sqrt(dx*dx+dy*dy)<.07;
@@ -80,7 +80,7 @@ class SessionBuilder {
       case QType.trueFalse:
         if(!visual(w))return null;
         if(rnd.nextBool())return Question(type,w,shown:w);
-        final d=_choices(w);
+        final d=_choices(w,pictures:true);
         return d.isEmpty?Question(type,w,shown:w):Question(type,w,shown:d.first);
     }
   }

@@ -247,7 +247,7 @@ class _QuestionViewState extends State<QuestionView>{
     Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
     const SizedBox(height:8),const Text('Tap the matching object. Pinch to zoom.',textAlign:TextAlign.center),const SizedBox(height:12),
     AspectRatio(aspectRatio:1.6,child:InteractiveViewer(transformationController:transform,maxScale:4,
-      child:VectorClassroom(topic:builder.repo.topicOfWord(q.word),selectedId:result==null?null:q.word.id,revealLabels:false,
+      child:VectorRoom(topic:builder.repo.topicOfWord(q.word),selectedId:result==null?null:q.word.id,revealLabels:false,
         onSelect:canAnswer?(word)=>_submit(word.id==q.word.id,choice:word.id):null))),
     TextButton.icon(onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset zoom')),
     TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty'))

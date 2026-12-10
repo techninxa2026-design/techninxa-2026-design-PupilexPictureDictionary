@@ -52,9 +52,9 @@ void main(){
         if(w.hasPic){expect(w.hx,inInclusiveRange(0,1));expect(w.hy,inInclusiveRange(0,1));}
       }
     }
-    final ids={...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys};
+    final ids={...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys};
     expect(ids.every((id)=>repo.word(id)!=null),isTrue);
-    expect(repo.allWords.where(hasVectorArt).length,145);
+    expect(repo.allWords.where(hasVectorArt).length,196);
     final manifest=await AssetManifest.loadFromAssetBundle(rootBundle);
     expect(manifest.listAssets().any((p)=>p.startsWith('assets/art/')),isFalse);
   },skip:!File('assets/data/pupilex.json').existsSync()?'Authorized local resource pack is not in this checkout.':false,

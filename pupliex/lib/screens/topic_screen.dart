@@ -172,21 +172,21 @@ class _TopicScreenState extends State<TopicScreen>{
     ])));
   }
   Widget _sceneContent(){
-    final available=vectorWords(topic).toList(),classroom=topic.id=='t001'&&available.any(vectorSceneContains);
+    final available=vectorWords(topic).toList(),room=available.any(vectorSceneContains);
     return ListView(padding:const EdgeInsets.fromLTRB(16,4,16,24),children:[
       if(available.isEmpty)EmptyState(emoji:'🎨',title:'New illustration not available yet',
         message:'This topic remains available for vocabulary, listening and spelling. No scanned picture is used.')
       else...[
-        Text(classroom?'Explore the classroom':'Explore the illustrations',style:Theme.of(context).textTheme.headlineMedium),
+        Text(room?'Explore ${topic.title.toLowerCase()}':'Explore the illustrations',style:Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height:6),const Text('Tap a drawing to hear its name and see it animate.'),
-        if(classroom)...[
+        if(room)...[
           const SizedBox(height:10),
           AspectRatio(aspectRatio:1.6,child:InteractiveViewer(transformationController:transform,minScale:1,maxScale:4,
-            child:VectorClassroom(topic:topic,selectedId:selected?.id,onSelect:(w)=>_choose(w)))),
+            child:VectorRoom(topic:topic,selectedId:selected?.id,onSelect:(w)=>_choose(w)))),
           Row(children:[const Expanded(child:Text('Pinch to zoom. Tap an object.')),TextButton.icon(
             onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset'))]),
           if(selected!=null)_wordCard(selected!),
-          const SectionTitle('All classroom vocabulary')
+          const SectionTitle('All illustrated vocabulary')
         ]else const SizedBox(height:12),
         LayoutBuilder(builder:(context,c){
           final cols=c.maxWidth>=520?3:2,width=(c.maxWidth-10*(cols-1))/cols;
@@ -233,7 +233,8 @@ class _TopicScreenState extends State<TopicScreen>{
       ]),
       if(hasVectorArt(w))...[
         PxCard(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          if(hasConceptArt(w))ConceptLab(key:ValueKey(w.id),word:w)
+          if(hasHousingArt(w))HousingLab(key:ValueKey(w.id),word:w)
+          else if(hasConceptArt(w))ConceptLab(key:ValueKey(w.id),word:w)
           else...[
             AspectRatio(aspectRatio:1.4,child:VectorWordArt(key:ValueKey((w.id,motion)),word:w,animate:true)),
             OutlinedButton.icon(onPressed:(){setState(()=>motion++);},icon:const Icon(Icons.replay_rounded),label:const Text('Replay animation')),
@@ -243,7 +244,7 @@ class _TopicScreenState extends State<TopicScreen>{
       ]else const Padding(padding:EdgeInsets.all(8),child:Text('Original drawing is not yet available for this word.')),
       _wordCard(w),
       if(vectorSceneContains(w))Padding(padding:const EdgeInsets.only(top:8),child:OutlinedButton.icon(
-        onPressed:()=>_setTab(0),icon:const Icon(Icons.open_in_full_rounded),label:const Text('Find in classroom')))
+        onPressed:()=>_setTab(0),icon:const Icon(Icons.open_in_full_rounded),label:const Text('Find in scene')))
     ]);
   }
   Widget _wordList(){
