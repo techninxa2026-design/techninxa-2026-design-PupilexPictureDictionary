@@ -67,7 +67,7 @@ class _QuestionViewState extends State<QuestionView>{
   late final List<String> tiles;
   final List<int> selectedTiles=[];
   String? picked;bool? result;Offset? sceneTap;
-  bool terminal=false,audioFailed=false;
+  bool terminal=false,audioFailed=false,audioPlayed=false;
   Question get q=>widget.q;
   SessionBuilder get builder=>widget.builder;
   bool get active=>widget.enabled&&!terminal;
@@ -84,7 +84,7 @@ class _QuestionViewState extends State<QuestionView>{
   @override void initState(){
     super.initState();
     tiles=q.type==QType.spell?builder.scramble(q.word.letters):[];
-    if(q.type==QType.listenPick||([QType.spell,QType.typeIt].contains(q.type)&&!pictured)){
+    if(q.type==QType.listenPick||([QType.spell,QType.typeIt].contains(q.type)&&builder.audioAvailable&&!pictured)){
       WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&active&&context.read<Speaker>().store.autoSpeak)unawaited(_speak());});
     }
   }
@@ -92,15 +92,14 @@ class _QuestionViewState extends State<QuestionView>{
   Future<void> _speak()async{
     final sp=context.read<Speaker>();await sp.say(q.word.speech);
     if(!mounted||terminal)return;
-    if(audioFailed==sp.available)setState(()=>audioFailed=!sp.available);
+    setState((){audioFailed=!sp.available;if(sp.available)audioPlayed=true;});
     if(!sp.available)showSnack(context,'English voice unavailable. Retry or skip this question.');
   }
   void _image(String id,bool ok){
     if(!mounted||images[id]==ok)return;setState(()=>images[id]=ok);
   }
   void _submit(bool ok,{String? choice,Offset? point}){
-    if(!active||!ready||broken)return;
-    if(audioFailed&&!pictured&&[QType.listenPick,QType.spell,QType.typeIt].contains(q.type))return;
+    if(!canAnswer)return;
     setState((){terminal=true;result=ok;picked=choice;sceneTap=point;});
     FocusManager.instance.primaryFocus?.unfocus();
     final sp=context.read<Speaker>();if(ok){sp.good();}else{sp.bad();}
@@ -135,7 +134,9 @@ class _QuestionViewState extends State<QuestionView>{
     if([QType.spell,QType.typeIt].contains(q.type)&&!pictured&&!builder.audioAvailable)return false;
     return true;
   }
-  bool get canAnswer=>active&&ready&&!broken&&(!audioFailed||pictured&&q.type!=QType.listenPick);
+  bool get spelling=>q.type==QType.spell||q.type==QType.typeIt;
+  bool get cueReady=>q.type==QType.listenPick?audioPlayed:spelling?(audioPlayed||(pictured&&images[q.word.id]==true)):true;
+  bool get canAnswer=>active&&ready&&!broken&&cueReady;
   @override Widget build(BuildContext context){
     if(!_valid)return Column(mainAxisSize:MainAxisSize.min,children:[
       const EmptyState(emoji:'📘',title:'Question unavailable',message:'This item does not have the required learning resource.'),
@@ -153,7 +154,7 @@ class _QuestionViewState extends State<QuestionView>{
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       Text(q.type.title,style:Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height:14),body,
-      if(broken||audioFailed&&!pictured||audioFailed&&q.type==QType.listenPick)...[
+      if(broken||(active&&(!ready||!cueReady)&&q.type!=QType.sceneHunt))...[
         const SizedBox(height:12),PxButton(label:'Skip without penalty',outlined:true,onTap:active?_skip:null)
       ],
       if(result!=null)Padding(padding:const EdgeInsets.only(top:12),child:Semantics(liveRegion:true,
@@ -235,7 +236,7 @@ class _QuestionViewState extends State<QuestionView>{
           ])));
       }))),
       TextButton.icon(onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset zoom')),
-      TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty'))
+      if(!broken)TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty'))
     ]);
   }
   Widget _trueFalse()=>Column(children:[
