@@ -1,5 +1,7 @@
 # Pupilex — Picture Dictionary
 
+> Native illustration redesign in progress: this branch replaces scanned artwork with original Dart Canvas drawings. See [NATIVE_WORLDS.md](NATIVE_WORLDS.md) for actual coverage and setup. The old scan-based feature descriptions below refer to the previous release and are not a completion claim for the native artwork.
+
 An Android-first, offline-oriented English vocabulary learning app by Cytech Engineering. The Flutter project lives in `pupliex/` (existing folder and package spelling retained). Application ID: `com.cytech.pupliex`.
 
 ## Features

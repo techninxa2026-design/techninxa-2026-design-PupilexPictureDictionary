@@ -8,6 +8,7 @@ import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
+import '../illustrations/vector_art.dart';
 
 typedef AnswerCallback=void Function(bool correct);
 
@@ -75,6 +76,7 @@ class _QuestionViewState extends State<QuestionView>{
   bool get visualRequired=>[QType.pictureQuiz,QType.wordToPicture,QType.sceneHunt,QType.trueFalse].contains(q.type)||
     ([QType.spell,QType.typeIt].contains(q.type)&&pictured&&!builder.audioAvailable);
   Set<String> get requiredImages{
+    if(builder.nativeArt&&q.type==QType.sceneHunt)return {};
     if(q.type==QType.wordToPicture)return q.options.map((w)=>w.id).toSet();
     if(visualRequired)return {q.word.id};
     return {};
@@ -218,6 +220,7 @@ class _QuestionViewState extends State<QuestionView>{
   ]);
   void _checkTyped(){if(canAnswer&&input.text.trim().isNotEmpty)_submit(normalizedText(input.text)==normalizedText(q.word.text));}
   Widget _scene(){
+    if(builder.nativeArt)return _nativeScene();
     final page=builder.repo.topicOfWord(q.word).pages[q.word.page];
     return Column(children:[
       Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
@@ -240,6 +243,15 @@ class _QuestionViewState extends State<QuestionView>{
       if(!broken)TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty'))
     ]);
   }
+  Widget _nativeScene()=>Column(children:[
+    Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
+    const SizedBox(height:8),const Text('Tap the matching object. Pinch to zoom.',textAlign:TextAlign.center),const SizedBox(height:12),
+    AspectRatio(aspectRatio:1.6,child:InteractiveViewer(transformationController:transform,maxScale:4,
+      child:VectorRoom(topic:builder.repo.topicOfWord(q.word),selectedId:result==null?null:q.word.id,revealLabels:false,
+        onSelect:canAnswer?(word)=>_submit(word.id==q.word.id,choice:word.id):null))),
+    TextButton.icon(onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset zoom')),
+    TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty'))
+  ]);
   Widget _trueFalse()=>Column(children:[
     _picture(q.word,ring:true),const SizedBox(height:16),
     Text('This is “${q.shown!.text}”',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),

@@ -19,12 +19,7 @@ class Repository {
   static Future<Repository> load({AssetBundle? bundle}) async {
     final assets=bundle??rootBundle;
     final raw=await assets.loadString('assets/data/pupilex.json');
-    final repo=Repository.fromJson(jsonDecode(raw) as Map<String,dynamic>);
-    final manifest=await AssetManifest.loadFromAssetBundle(assets);
-    final available=manifest.listAssets().toSet();
-    final missing=repo.imageAssets.difference(available);
-    if(missing.isNotEmpty)throw FormatException('Missing ${missing.length} illustration assets');
-    return repo;
+    return Repository.fromJson(jsonDecode(raw) as Map<String,dynamic>);
   }
 
   factory Repository.fromJson(Map<String,dynamic> j){

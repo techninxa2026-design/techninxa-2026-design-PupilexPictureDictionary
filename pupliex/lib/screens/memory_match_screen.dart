@@ -8,6 +8,7 @@ import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
+import '../illustrations/vector_art.dart';
 import 'flashcards_screen.dart';
 import 'result_screen.dart';
 
@@ -18,7 +19,7 @@ class MatchTile{
 }
 List<MatchTile> memoryDeck(Iterable<Word> words,Set<String> approved,{Random? random}){
   final rng=random??Random();
-  final chosen=distinctPracticeWords(words.where((w)=>w.hasPic&&approved.contains(w.id)),limit:6,random:rng);
+  final chosen=distinctPracticeWords(words.where((w)=>(w.hasPic||hasVectorArt(w))&&approved.contains(w.id)),limit:6,random:rng);
   if(chosen.length!=6)return [];
   return [for(final w in chosen)...[MatchTile(w,true),MatchTile(w,false)]]..shuffle(rng);
 }

@@ -84,7 +84,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
         if(due>0)const Icon(Icons.chevron_right)
       ])),
       if(approvals.ids.isEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text(approvals.invalid?
-        'Picture approval file is invalid. Visual grading is disabled.':
+        'Native illustration configuration is invalid. Visual grading is disabled.':
         'Visual games require reviewed artwork. Listening and spelling are available with an English voice.',style:TextStyle(color:context.subtle,fontSize:12))),
       for(final group in groups.entries)...[
         SectionTitle(group.key),
@@ -99,7 +99,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
                   color:_color(k).withValues(alpha:.14),borderRadius:BorderRadius.circular(14)),child:Icon(k.icon,color:context.isDark?Theme.of(context).colorScheme.primary:_color(k),size:26)),
                   const Spacer(),Icon(k.needsPictures&&approvals.ids.isEmpty?Icons.lock_outline:Icons.arrow_outward_rounded,size:18,color:context.subtle)]),
                 const SizedBox(height:12),Text(k.title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17)),
-                const SizedBox(height:5),Text(k.needsPictures&&approvals.ids.isEmpty?'Requires approved pictures':_description(k),style:TextStyle(color:context.subtle,fontSize:13))
+                const SizedBox(height:5),Text(k.needsPictures&&approvals.ids.isEmpty?'Requires original illustrations':_description(k),style:TextStyle(color:context.subtle,fontSize:13))
               ])))
           ]);
         })

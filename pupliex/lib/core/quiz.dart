@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'models.dart';
+import '../illustrations/vector_art.dart';
 import 'progress_store.dart';
 import 'repository.dart';
 
@@ -26,19 +27,20 @@ class SessionBuilder {
   final ProgressStore store;
   final Random rnd;
   final Set<String> approvedPictures;
-  final bool audioAvailable;
-  SessionBuilder(this.repo,this.store,{Random? rnd,Set<String> approvedPictures=const {},this.audioAvailable=true})
+  final bool audioAvailable,nativeArt;
+  SessionBuilder(this.repo,this.store,{Random? rnd,Set<String> approvedPictures=const {},this.audioAvailable=true,this.nativeArt=false})
     :rnd=rnd??Random(),approvedPictures=Set.unmodifiable(approvedPictures);
-  bool visual(Word w)=>w.hasPic&&approvedPictures.contains(w.id);
+  bool visual(Word w)=>approvedPictures.contains(w.id)&&(nativeArt?vectorQuizEligible(w):w.hasPic);
   double _distance(Word a,Word b){
     final page=repo.topicOfWord(a).pages[a.page];
     final dx=a.hx!-b.hx!,dy=(a.hy!-b.hy!)/page.aspect;
     return sqrt(dx*dx+dy*dy);
   }
-  bool sceneEligible(Word w)=>visual(w)&&!repo.topicOfWord(w).wordsOnPage(w.page).any((other)=>
-    other.id!=w.id&&other.hasPic&&normalizedText(other.text)!=normalizedText(w.text)&&_distance(w,other)<.14);
+  bool sceneEligible(Word w)=>visual(w)&&(nativeArt?vectorSceneContains(w):!repo.topicOfWord(w).wordsOnPage(w.page).any((other)=>
+    other.id!=w.id&&other.hasPic&&normalizedText(other.text)!=normalizedText(w.text)&&_distance(w,other)<.14));
   bool sceneHit(Word w,double x,double y){
     if(!sceneEligible(w)||!x.isFinite||!y.isFinite||x<0||x>1||y<0||y>1)return false;
+    if(nativeArt)return vectorSceneHit(w.topicId,x,y)==w.id;
     final aspect=repo.topicOfWord(w).pages[w.page].aspect;
     final dx=x-w.hx!,dy=(y-w.hy!)/aspect;
     return sqrt(dx*dx+dy*dy)<.07;
@@ -50,8 +52,8 @@ class SessionBuilder {
       final items=input.where((c)=>c.id!=w.id&&c.kind==w.kind&&(!pictures||visual(c))).toList()..shuffle(rnd);
       for(final c in items){
         if(out.length==3)return;
-        if(pictures&&c.topicId==w.topicId&&c.page==w.page&&_distance(w,c)<.14)continue;
-        if(pictures&&out.any((d)=>d.topicId==c.topicId&&d.page==c.page&&_distance(d,c)<.14))continue;
+        if(pictures&&!nativeArt&&c.topicId==w.topicId&&c.page==w.page&&_distance(w,c)<.14)continue;
+        if(pictures&&!nativeArt&&out.any((d)=>d.topicId==c.topicId&&d.page==c.page&&_distance(d,c)<.14))continue;
         if(seen.add(normalizedText(c.text)))out.add(c);
       }
     }
@@ -78,7 +80,7 @@ class SessionBuilder {
       case QType.trueFalse:
         if(!visual(w))return null;
         if(rnd.nextBool())return Question(type,w,shown:w);
-        final d=_choices(w);
+        final d=_choices(w,pictures:nativeArt);
         return d.isEmpty?Question(type,w,shown:w):Question(type,w,shown:d.first);
     }
   }
