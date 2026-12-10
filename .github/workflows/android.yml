@@ -1,7 +1,7 @@
 name: Pupilex Android checks
 on:
   push:
-    branches: [main, feat/pupilex-app, feat/interactive-vector-worlds]
+    branches: [main, 'feat/**']
   pull_request:
   workflow_dispatch:
 permissions:

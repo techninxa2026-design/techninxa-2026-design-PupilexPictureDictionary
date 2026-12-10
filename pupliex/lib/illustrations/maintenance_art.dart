@@ -65,7 +65,8 @@ extension _MaintenanceDraw on _D{
  }
  void handled(String k,double p){
   c.save();c.translate(70,61);c.rotate(-.35+.17*p);
-  line(0,-51,0,25,wood,6);
+  line(0,k=='trowel'?-12:-51,0,25,wood,6);
+  if(k=='trowel')box(-7,-22,14,24,wood,5,ink);
   switch(k){
    case 'duster':
     for(var i=0;i<9;i++){final a=-1.2+i*.3;line(0,15,math.sin(a)*32,55-13*math.cos(a),wood,2.5);oval(math.sin(a)*27-6,28,12,28,_copper);}
@@ -82,7 +83,8 @@ extension _MaintenanceDraw on _D{
    case 'rake':
     line(-32,25,32,25,_steel,5);for(var i=0;i<10;i++)line(-31+i*7,26,-31+i*7,48,_steel,2.5);break;
    case 'shovel':case 'trowel':
-    path(Path()..moveTo(-22,20)..lineTo(22,20)..quadraticBezierTo(23,48,0,58)..quadraticBezierTo(-23,48,-22,20)..close(),_metal,ink);break;
+    final width=k=='trowel'?13.0:22.0;
+    path(Path()..moveTo(-width,20)..lineTo(width,20)..quadraticBezierTo(width+1,48,0,58)..quadraticBezierTo(-width-1,48,-width,20)..close(),_metal,ink);break;
   }
   c.restore();
  }
