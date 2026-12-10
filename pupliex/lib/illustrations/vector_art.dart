@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/models.dart';
 
+part 'concept_art.dart';
+
 /// Original vector artwork. Stable vocabulary IDs are the only link to the book.
 const schoolArt=<String,String>{
   't001_01':'board','t001_02':'screen','t001_03':'student','t001_04':'projector',
@@ -30,11 +32,11 @@ const fruitArt=<String,String>{
   't037_022':'coconut','t037_023':'nuts','t037_024':'watermelon','t037_025':'dates',
   't037_026':'prunes','t037_028':'unripe','t037_029':'ripe','t037_030':'rotten',
 };
-bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id);
+bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id)||hasConceptArt(w);
 Iterable<Word> vectorWords(Topic t)=>t.words.where(hasVectorArt);
 /// Unambiguous, label-free initial art subset. Similar fruit and color variants,
 /// printed letters/numbers, and subtle book categories are study-only.
-bool vectorQuizEligible(Word w)=>
+bool vectorQuizEligible(Word w)=>conceptQuizEligible(w)||
   (colorArt.containsKey(w.id)&&!const {'t009_02','t009_03','t009_04'}.contains(w.id))||
   const {'board','screen','student','projector','teacher','desk','chair','bookcase','globe','clock',
     'cassette','computer','pencil','ruler','notebook','sharpener','bulletin','map','eraser'}
@@ -206,6 +208,7 @@ void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0}){
   if(color!=null){d.box(25,19,90,82,color,23,const Color(0xff647184));d.box(34,27,42,9,const Color(0x33ffffff),5);}
   else if(school!=null){d.school(school,motion);}
   else if(fruit!=null){d.fruit(fruit);}
+  else{paintConcept(d,word,motion);}
   canvas.restore();
 }
 class VectorWordArt extends StatelessWidget{

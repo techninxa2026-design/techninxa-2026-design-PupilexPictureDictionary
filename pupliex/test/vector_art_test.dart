@@ -18,6 +18,12 @@ void main(){
   test('Original artwork covers the first three topic registries',(){
     expect(schoolArt.length,36);expect(colorArt.length,15);expect(fruitArt.length,27);
     expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys}.length,78);
+    expect(weatherArt.length,20);expect(relationArt.length,9);expect(countArt.length,28);expect(measureArt.length,10);
+    expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys}.length,145);
+    expect(hasVectorArt(makeWord('t007_04')),isFalse);
+    expect(hasVectorArt(makeWord('t010_010')),isFalse);
+    expect(vectorQuizEligible(makeWord('t011_0100')),isTrue);
+    expect(vectorQuizEligible(makeWord('t010_01')),isFalse);
     expect(hasVectorArt(makeWord('t001_01')),isTrue);
     expect(hasVectorArt(makeWord('t001_unknown')),isFalse);
     expect(vectorQuizEligible(makeWord('t001_130')),isFalse);
@@ -39,7 +45,7 @@ void main(){
     expect(selected,'t001_06');expect(find.byType(Image),findsNothing);expect(t.takeException(),isNull);
   });
   testWidgets('Every authored illustration paints without a source asset',(t)async{
-    final ids=[...schoolArt.keys,...colorArt.keys,...fruitArt.keys];
+    final ids=[...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys];
     for(final id in ids){
       await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox(width:220,height:180,
         child:VectorWordArt(word:makeWord(id),animate:true))))));
