@@ -1,10 +1,9 @@
 import 'dart:io';
 import 'dart:math';
-import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pupliex/core/models.dart';
 import 'package:pupliex/core/repository.dart';
+import 'package:pupliex/illustrations/vector_art.dart';
 
 Map<String,dynamic> fixture()=>{'units':[{'id':'u','title':'Demo','emoji':'📚','color':'6755D8','topics':['t']}],
   'topics':[{'id':'t','unit':'u','title':'Demo topic','emoji':'📚',
@@ -40,7 +39,7 @@ void main(){
     final d=fixture();(words(d).first as Map).remove('hy');
     expect(()=>Repository.fromJson(d),throwsFormatException);
   });
-  test('Local authorized pack has valid unique IDs, hotspots and all artwork',()async{
+  test('Local authorized vocabulary has valid IDs and native coverage',()async{
     final repo=await Repository.load();
     expect(repo.units.length,12);expect(repo.topics.length,128);
     expect(repo.wordCount,2786);expect(repo.imageAssets.length,168);
@@ -53,13 +52,11 @@ void main(){
         if(w.hasPic){expect(w.hx,inInclusiveRange(0,1));expect(w.hy,inInclusiveRange(0,1));}
       }
     }
-    final pages=<String,TopicPage>{for(final t in repo.topics)for(final p in t.pages)p.asset:p};
-    for(final p in pages.values){
-      final data=await rootBundle.load(p.asset);
-      final codec=await ui.instantiateImageCodec(data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
-      try{final frame=await codec.getNextFrame();try{expect(frame.image.width,p.w);expect(frame.image.height,p.h);}finally{frame.image.dispose();}}
-      finally{codec.dispose();}
-    }
+    final ids={...schoolArt.keys,...colorArt.keys,...fruitArt.keys};
+    expect(ids.every((id)=>repo.word(id)!=null),isTrue);
+    expect(repo.allWords.where(hasVectorArt).length,78);
+    final manifest=await AssetManifest.loadFromAssetBundle(rootBundle);
+    expect(manifest.listAssets().any((p)=>p.startsWith('assets/art/')),isFalse);
   },skip:!File('assets/data/pupilex.json').existsSync()?'Authorized local resource pack is not in this checkout.':false,
     timeout:const Timeout(Duration(minutes:3)));
 }
