@@ -28,8 +28,8 @@ class MemoryMatchScreen extends StatefulWidget{
   @override State<MemoryMatchScreen> createState()=>_MemoryMatchScreenState();
 }
 class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
-  late final ProgressStore store=context.read<ProgressStore>();
-  late final Repository repo=context.read<Repository>();
+  late final ProgressStore store;
+  late final Repository repo;
   late List<MatchTile> deck;
   final matched=<int>{},loaded=<int,bool>{};
   final Stopwatch watch=Stopwatch();
@@ -38,7 +38,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
   int moves=0,xp=0,round=0;
   bool finishing=false;
   SessionSummary? summary;
-  @override void initState(){super.initState();_reset();}
+  @override void initState(){super.initState();store=context.read<ProgressStore>();repo=context.read<Repository>();_reset();}
   void _reset(){
     flipTimer?.cancel();tick?.cancel();watch..stop()..reset();
     deck=memoryDeck(widget.words,widget.approved);matched.clear();loaded.clear();first=null;second=null;
@@ -121,8 +121,8 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
                 // Keep the image mounted and decode it even while hidden.
                 if(t.picture)PictureCrop(key:ValueKey((round,i,'picture')),topic:repo.topicOfWord(t.word),word:t.word,aspect: .8,radius:14,
                   onReady:(ok)=>_decoded(i,ok,generation))
-                else ColoredBox(color:context.cardColor,child:Center(child:Padding(padding:const EdgeInsets.all(6),
-                  child:Text(t.word.display,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800))))),
+                else ExcludeSemantics(excluding:!show,child:ColoredBox(color:context.cardColor,child:Center(child:Padding(padding:const EdgeInsets.all(6),
+                  child:Text(t.word.display,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800)))))),
                 if(!show)const ColoredBox(color:PX.primary,child:Center(child:Icon(Icons.question_mark_rounded,color:Colors.white,size:32))),
                 if(show&&matched.contains(i))Align(alignment:Alignment.topRight,child:Container(
                   padding:const EdgeInsets.all(3),decoration:const BoxDecoration(color:PX.good,shape:BoxShape.circle),child:const Icon(Icons.check,color:Colors.white,size:18)))

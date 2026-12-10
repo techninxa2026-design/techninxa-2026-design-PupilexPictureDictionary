@@ -41,9 +41,9 @@ class SpeakScreen extends StatefulWidget{
   @override State<SpeakScreen> createState()=>_SpeakScreenState();
 }
 class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
-  late final ProgressStore store=context.read<ProgressStore>();
-  late final Repository repo=context.read<Repository>();
-  late final Speaker speaker=context.read<Speaker>();
+  late final ProgressStore store;
+  late final Repository repo;
+  late final Speaker speaker;
   late List<Word> deck;
   final missed=<Word>[];
   final Stopwatch watch=Stopwatch();
@@ -57,7 +57,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
   Word get word=>deck[index];
   bool get retry=>index>=initial;
   @override void initState(){
-    super.initState();WidgetsBinding.instance.addObserver(this);_SpeechBridge.error=_error;_reset();
+    super.initState();store=context.read<ProgressStore>();repo=context.read<Repository>();speaker=context.read<Speaker>();WidgetsBinding.instance.addObserver(this);_SpeechBridge.error=_error;_reset();
   }
   void _reset(){
     deck=distinctPracticeWords(widget.words.where((w)=>RegExp(r"^[a-zA-Z]+(?:[ '-][a-zA-Z]+)*$").hasMatch(w.text.trim())),limit:10);

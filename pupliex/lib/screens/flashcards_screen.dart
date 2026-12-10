@@ -28,20 +28,20 @@ class FlashcardsScreen extends StatefulWidget{
   @override State<FlashcardsScreen> createState()=>_FlashcardsScreenState();
 }
 class _FlashcardsScreenState extends State<FlashcardsScreen>{
-  late final ProgressStore store=context.read<ProgressStore>();
-  late final Repository repo=context.read<Repository>();
-  late final Speaker speaker=context.read<Speaker>();
+  late final ProgressStore store;
+  late final Repository repo;
+  late final Speaker speaker;
   late List<Word> deck;
   final missed=<Word>[];
-  int index=0,firstCount=0,correct=0,recovered=0,xp=0,combo=0;
-  bool flipped=false,ready=false,audioReady=false,busy=false,finishing=false;
+  int index=0,firstCount=0,correct=0,recovered=0,xp=0,combo=0,skipped=0;
+  bool flipped=false,ready=false,audioReady=false,busy=false,finishing=false,cueBeforeReveal=false;
   int round=0;
   late Stopwatch watch;
   SessionSummary? summary;
-  @override void initState(){super.initState();_reset();}
+  @override void initState(){super.initState();store=context.read<ProgressStore>();repo=context.read<Repository>();speaker=context.read<Speaker>();_reset();}
   void _reset(){
     deck=distinctPracticeWords(widget.words);firstCount=deck.length;index=0;correct=0;recovered=0;xp=0;combo=0;
-    missed.clear();flipped=false;ready=false;audioReady=false;busy=false;finishing=false;summary=null;round++;
+    missed.clear();skipped=0;flipped=false;ready=false;audioReady=false;cueBeforeReveal=false;busy=false;finishing=false;summary=null;round++;
     watch=Stopwatch()..start();
   }
   bool get retry=>index>=firstCount;
@@ -55,13 +55,14 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
     setState(()=>audioReady=speaker.available);
     if(!speaker.available)showSnack(context,'English voice unavailable. Reveal the card to study it.');
   }
-  void _flip(){if(busy||finishing)return;setState(()=>flipped=!flipped);}
-  Future<void> _rate(bool known)async{
+  void _flip(){if(busy||finishing)return;setState((){if(!flipped)cueBeforeReveal=ready||audioReady;flipped=!flipped;});}
+  Future<void> _rate(bool known,{bool ungraded=false})async{
     if(busy||!flipped||finishing)return;
     setState(()=>busy=true);
     final w=word;
     // Self-rated recall is recorded once per original word; retries are practice only.
-    if(!retry){
+    if(ungraded){store.markSeen(w);if(!retry){skipped++;combo=0;}}
+    else if(!retry){
       if(known){correct++;combo++;final gain=10+(combo%3==0?5:0);xp+=gain;store.recordAnswer(w,true,mode:'flashcard',earnedXp:gain);}
       else{combo=0;missed.add(w);store.recordAnswer(w,false,mode:'flashcard');}
     }else if(known){recovered++;}
@@ -69,15 +70,15 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
     if(index+1>=deck.length){
       finishing=true;watch.stop();
       final perfect=correct==firstCount,bonus=perfect&&firstCount>=5?20:0;xp+=bonus;
-      store.finishSession(perfect:perfect,bonusXp:bonus);
+      if(firstCount>skipped)store.finishSession(perfect:perfect,bonusXp:bonus);
       final badges=store.checkBadges(repo:repo);await speaker.stop();await store.flush();
       if(!mounted)return;
-      setState(()=>summary=SessionSummary(planned:firstCount,attempted:firstCount,correct:correct,skipped:0,
+      setState(()=>summary=SessionSummary(planned:firstCount,attempted:firstCount-skipped,correct:correct,skipped:skipped,
         recovered:recovered,xp:xp,elapsedSeconds:watch.elapsed.inSeconds,badges:badges,saveFailed:store.saveError!=null));
       return;
     }
     await speaker.stop();if(!mounted)return;
-    setState((){index++;flipped=false;ready=false;audioReady=false;busy=false;});
+    setState((){index++;flipped=false;ready=false;audioReady=false;cueBeforeReveal=false;busy=false;});
   }
   @override Widget build(BuildContext context){
     if(summary!=null)return ResultScreen(key:ValueKey(round),summary:summary!,onAgain:()=>setState(_reset),onDone:()=>Navigator.pop(context));
@@ -112,8 +113,13 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
         OutlinedButton.icon(onPressed:busy?null:()=>unawaited(_hear()),icon:const Icon(Icons.volume_up_rounded),label:const Text('Hear pronunciation')),
         if(!picture&&!audioReady&&!flipped)const Text('You can listen first, or reveal the word for self-study.',textAlign:TextAlign.center),
         if(flipped)...[
-          const SizedBox(height:12),PxButton(label:'Still learning',outlined:true,onTap:busy?null:()=>unawaited(_rate(false))),
-          const SizedBox(height:8),PxButton(label:'Got it',color:PX.good,onTap:busy?null:()=>unawaited(_rate(true)))
+          if(cueBeforeReveal)...[
+            const SizedBox(height:12),PxButton(label:'Still learning',outlined:true,onTap:busy?null:()=>unawaited(_rate(false))),
+            const SizedBox(height:8),PxButton(label:'Got it',color:PX.good,onTap:busy?null:()=>unawaited(_rate(true)))
+          ]else...[
+            const Text('Self-study: no recall cue was available before revealing. No grade or XP will be recorded.'),
+            const SizedBox(height:8),PxButton(label:'Next card',onTap:busy?null:()=>unawaited(_rate(false,ungraded:true)))
+          ]
         ],
         if(finishing)const Center(child:CircularProgressIndicator())
       ])));
