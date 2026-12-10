@@ -18,7 +18,9 @@ void main(){
     final store=await ProgressStore.load(),repo=Repository.fromJson(fixture());
     await tester.pumpWidget(Pupilex(repo:repo,progress:store,speaker:OnboardingTestVoice(store)));
     expect(find.text('Hello, explorer!'),findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Start exploring'), 160, scrollable:find.byType(Scrollable).first);
     await tester.ensureVisible(find.text('Start exploring'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start exploring'));
     await tester.pumpAndSettle();
     expect(find.text('pupilex'),findsOneWidget);
