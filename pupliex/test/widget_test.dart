@@ -7,11 +7,16 @@ import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'data_test.dart' show fixture;
 
+class OnboardingTestVoice extends Speaker {
+  OnboardingTestVoice(super.store);
+  @override Future<void> stop() async {}
+}
+
 void main(){
   testWidgets('First launch onboarding then library and theme', (tester)async{
     SharedPreferences.setMockInitialValues({});
     final store=await ProgressStore.load(),repo=Repository.fromJson(fixture());
-    await tester.pumpWidget(Pupilex(repo:repo,progress:store,speaker:Speaker(store)));
+    await tester.pumpWidget(Pupilex(repo:repo,progress:store,speaker:OnboardingTestVoice(store)));
     expect(find.text('Hello, explorer!'),findsOneWidget);
     await tester.ensureVisible(find.text('Start exploring'));
     await tester.tap(find.text('Start exploring'));

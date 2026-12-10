@@ -121,8 +121,8 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     await speaker.stop();await widget.builder.store.flush();
     if(!mounted)return;
     // Allow PopScope to rebuild before requesting the route pop.
-    WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)Navigator.of(context).pop();});
-    WidgetsBinding.instance.ensureVisualUpdate();
+    await WidgetsBinding.instance.endOfFrame;
+    if(mounted)Navigator.of(context).pop();
   }
   @override Widget build(BuildContext context){
     final s=summary;

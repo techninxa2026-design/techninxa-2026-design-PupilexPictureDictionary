@@ -18,20 +18,22 @@ void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
   late ProgressStore store;
   late Repository repo;
-  setUp(()async{
+  Future<void> setup()async{
     SharedPreferences.setMockInitialValues({});
     store=await ProgressStore.load();
     store.completeOnboarding(name:'Student',avatar:'🦊',goal:50);
     await store.flush();repo=makeRepo();
-  });
-  tearDown(()async{await store.flush().timeout(const Duration(seconds:10));store.dispose();});
-  test('Word of the day is stable on the local calendar date',(){
+  }
+  Future<void> cleanup()async{await store.flush();store.dispose();}
+  test('Word of the day is stable on the local calendar date',()async{
+    await setup();addTearDown(cleanup);
     final a=wordOfDay(repo,DateTime(2026,12,10,0));
     final b=wordOfDay(repo,DateTime(2026,12,10,23,59));
     final c=wordOfDay(repo,DateTime(2026,12,11));
     expect(a!.id,b!.id);expect(c!.id,isNot(a.id));
   });
-  test('Picture approval is explicit and rejects unknown or unlocated IDs',(){
+  test('Picture approval is explicit and rejects unknown or unlocated IDs',()async{
+    await setup();addTearDown(cleanup);
     expect(const PictureApprovals.empty().ids,isEmpty);
     final a=PictureApprovals.fromJson({'version':1,'approvedWordIds':['w0','w0']},repo);
     expect(a.ids,{'w0'});
@@ -53,8 +55,9 @@ void main(){
     await t.pumpWidget(Pupilex(repo:repo,progress:store,speaker:TestVoice(store)));
     await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
   }
-  Future<void> unmount(WidgetTester t)async{await t.pumpWidget(const SizedBox());await t.pump();}
+  Future<void> unmount(WidgetTester t)async{await t.pumpWidget(const SizedBox());await t.pump();await cleanup();}
   testWidgets('Four tabs and visual approval notice', (t)async{
+    await setup();
     await mount(t);
     expect(find.byType(NavigationDestination),findsNWidgets(4));
     await t.tap(find.text('Practice'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
@@ -65,6 +68,7 @@ void main(){
     await unmount(t);
   });
   testWidgets('Search finds vocabulary and opens the word card; save and self-rate', (t)async{
+    await setup();
     await mount(t);
     await t.tap(find.text('Library'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     await t.enterText(find.byType(TextField),'kitten');await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
@@ -75,6 +79,7 @@ void main(){
     await t.pump(const Duration(milliseconds:500));
     expect(find.byType(TopicScreen),findsOneWidget);
     expect(store.lastTopicId,'t');
+    await t.scrollUntilVisible(find.text('Kitten'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);
     expect(find.text('Kitten'),findsOneWidget);
     await t.scrollUntilVisible(find.text('Save'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.tap(find.text('Save'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(store.isStarred('w10'),isTrue);
@@ -83,6 +88,7 @@ void main(){
     await unmount(t);
   });
   testWidgets('Small-screen dark home and library navigation', (t)async{
+    await setup();
     t.view.physicalSize=const Size(360,640);t.view.devicePixelRatio=1;
     addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
     store.updateSettings(theme:ThemeMode.dark);

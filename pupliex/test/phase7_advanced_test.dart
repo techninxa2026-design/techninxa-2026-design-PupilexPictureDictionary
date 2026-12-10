@@ -14,6 +14,11 @@ import 'package:pupliex/screens/progress_screen.dart';
 import 'package:pupliex/screens/settings_screen.dart';
 import 'phase3_engine_test.dart' show makeRepo;
 
+class SettingsTestVoice extends Speaker {
+  SettingsTestVoice(super.store);
+  @override Future<void> stop() async {}
+}
+
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
   test('Practice words deduplicate by ID and normalized spelling',(){
@@ -47,7 +52,7 @@ void main(){
     SharedPreferences.setMockInitialValues({});
     final store=await ProgressStore.load();
     store.completeOnboarding(name:'Student',avatar:'🦊',goal:50);store.addXp(60);await store.flush();
-    await tester.pumpWidget(Pupilex(repo:makeRepo(),progress:store,speaker:Speaker(store)));
+    await tester.pumpWidget(Pupilex(repo:makeRepo(),progress:store,speaker:SettingsTestVoice(store)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('App settings'));await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField),'Explorer');await tester.pumpAndSettle();

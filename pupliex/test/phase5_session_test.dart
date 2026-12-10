@@ -27,25 +27,26 @@ void main(){
   late SessionBuilder engine;
   late TestSpeaker speaker;
   late DateTime clock;
-  setUp(()async{
+  Future<void> setup()async{
     SharedPreferences.setMockInitialValues({});
     clock=DateTime(2026,12,10,9);
     store=await ProgressStore.load(clock:()=>clock);
     store.updateSettings(autoSpeak:false);await store.flush();
     repo=makeRepo();engine=SessionBuilder(repo,store,rnd:Random(2));
     speaker=TestSpeaker(store);
-  });
-  tearDown(()async{await store.flush().timeout(const Duration(seconds:10));store.dispose();});
+  }
+  Future<void> cleanup()async{await store.flush();store.dispose();}
   List<Question> make(int n)=>[for(var i=0;i<n;i++)engine.make(QType.listenPick,repo.word('w$i')!)!];
   Widget host(List<Question> Function() factory,{bool timed=false})=>Provider<Speaker>.value(value:speaker,
-    child:MaterialApp(theme:buildTheme(Brightness.dark),home:Builder(builder:(context)=>Scaffold(body:Center(
+    child:MaterialApp(theme:buildTheme(Brightness.dark),builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),home:Builder(builder:(context)=>Scaffold(body:Center(
       child:FilledButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SessionScreen(
         builder:engine,questions:factory,timed:timed,clock:()=>clock))),child:const Text('Open practice')))))));
   Future<void> tap(WidgetTester t,Finder finder)async{
     if(finder.evaluate().isEmpty){await t.scrollUntilVisible(finder,180,scrollable:find.byType(Scrollable).first);}
     await t.ensureVisible(finder);await t.pump();await t.tap(finder);await t.pump();await t.pump(const Duration(milliseconds:350));
   }
-  test('Ungraded skip preserves mastery and disqualifies perfect bonus',(){
+  test('Ungraded skip preserves mastery and disqualifies perfect bonus',()async{
+    await setup();addTearDown(cleanup);
     final run=SessionRun(store,repo,make(5));
     expect(run.skip(),isTrue);expect(run.skippedInitial,1);expect(run.attempted,0);
     expect(store.progressOf('w0'),isNull);
@@ -54,7 +55,8 @@ void main(){
     run.finish();expect(store.xp,45);expect(store.perfectSessions,0);
     expect(run.finish(),isEmpty);expect(store.sessions,1);
   });
-  test('Timed interruption retains earned XP and cannot finish twice',(){
+  test('Timed interruption retains earned XP and cannot finish twice',()async{
+    await setup();addTearDown(cleanup);
     final run=SessionRun(store,repo,make(5));
     run.answer(true);run.advance();
     expect(run.finish(),isEmpty);expect(run.finished,isFalse);
@@ -67,6 +69,7 @@ void main(){
     expect(s.perfect,isFalse);
   });
   testWidgets('Feedback, results, replay and done preserve rewards',(t)async{
+    await setup();
     var generated=0;await t.pumpWidget(host((){generated++;return make(1);}));
     await tap(t,find.text('Open practice'));
     await tap(t,find.byTooltip('Play pronunciation'));
@@ -81,8 +84,10 @@ void main(){
     await tap(t,find.text('Leave'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Open practice'),findsOneWidget);
     expect(store.sessions,1);
+    await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
   });
   testWidgets('Timeout ends session without grading unanswered words',(t)async{
+    await setup();
     await t.pumpWidget(host(()=>make(2),timed:true));
     await tap(t,find.text('Open practice'));
     clock=clock.add(const Duration(seconds:61));
@@ -93,12 +98,15 @@ void main(){
     expect(result.elapsedSeconds,60);expect(store.xp,0);expect(store.sessions,0);
     await tap(t,find.text('Done'));await t.pumpAndSettle();
     expect(find.text('Open practice'),findsOneWidget);
+    await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
   });
   testWidgets('Empty question pool offers a safe exit',(t)async{
+    await setup();
     await t.pumpWidget(host(()=>[]));
     await tap(t,find.text('Open practice'));
     expect(find.text('No questions available'),findsOneWidget);
     await tap(t,find.text('Done'));await t.pumpAndSettle();
     expect(find.text('Open practice'),findsOneWidget);
+    await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
   });
 }
