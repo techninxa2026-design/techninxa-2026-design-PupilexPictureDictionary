@@ -204,7 +204,7 @@ extension _KitchenToolsDraw on _D{
     oval(22,34,92,61,k=='ham'?_copper:_meatEdge,ink);
     cutMeat(28,39,62,53,col,bone:k=='legOfLamb');
     if(k=='legOfLamb'){line(95,51,123,36,_fat,11);dot(121,35,7,_fat,_meatEdge);}
-    else{for(var i=0;i<3;i++)cutMeat(67+i*9,53+i*7,41,30,col);}
+    else{for(var i=0;i<3;i++)cutMeat(67.0+i*9,53.0+i*7,41,30,col);}
     break;
    case 'steak':cutMeat(19,35,101,59,_rawMeat,bone:true);line(55,54,72,75,_fat,3);break;
    case 'stewingBeef':
@@ -221,7 +221,7 @@ extension _KitchenToolsDraw on _D{
     for(var row=0;row<5;row++){for(var col=0;col<8;col++){final x=30.0+col*11+row%2*5,y=45.0+row*9;oval(x,y,8,7,_cream,wood);}}break;
    case 'porkChops':case 'lambChops':
     final col=k=='porkChops'?_pork:_rawMeat;
-    for(var i=0;i<2;i++){cutMeat(18+i*51,40,51,48,col,bone:true);line(43+i*51,44,51+i*51,k=='lambChops'?23:34,_fat,7);}break;
+    for(var i=0;i<2;i++){cutMeat(18.0+i*51,40,51,48,col,bone:true);line(43+i*51,44,51+i*51,k=='lambChops'?23:34,_fat,7);}break;
    case 'bacon':
     for(var i=0;i<4;i++){final y=34.0+i*17;path(Path()..moveTo(20,y)..quadraticBezierTo(45,y-8,70,y)..quadraticBezierTo(95,y+6,119,y-3)..lineTo(119,y+12)..quadraticBezierTo(94,y+20,70,y+13)..quadraticBezierTo(45,y+6,20,y+15)..close(),_pork,_meatEdge);line(26,y+5,112,y+5,_fat,3);}break;
    case 'sausage':
