@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/models.dart';
 
 part 'concept_art.dart';
+part 'housing_art.dart';
 
 /// Original vector artwork. Stable vocabulary IDs are the only link to the book.
 const schoolArt=<String,String>{
@@ -32,11 +33,11 @@ const fruitArt=<String,String>{
   't037_022':'coconut','t037_023':'nuts','t037_024':'watermelon','t037_025':'dates',
   't037_026':'prunes','t037_028':'unripe','t037_029':'ripe','t037_030':'rotten',
 };
-bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id)||hasConceptArt(w);
+bool hasVectorArt(Word w)=>schoolArt.containsKey(w.id)||colorArt.containsKey(w.id)||fruitArt.containsKey(w.id)||hasConceptArt(w)||hasHousingArt(w);
 Iterable<Word> vectorWords(Topic t)=>t.words.where(hasVectorArt);
 /// Unambiguous, label-free initial art subset. Similar fruit and color variants,
 /// printed letters/numbers, and subtle book categories are study-only.
-bool vectorQuizEligible(Word w)=>conceptQuizEligible(w)||
+bool vectorQuizEligible(Word w)=>conceptQuizEligible(w)||housingQuizEligible(w)||
   (colorArt.containsKey(w.id)&&!const {'t009_02','t009_03','t009_04'}.contains(w.id))||
   const {'board','screen','student','projector','teacher','desk','chair','bookcase','globe','clock',
     'cassette','computer','pencil','ruler','notebook','sharpener','bulletin','map','eraser'}
@@ -208,6 +209,7 @@ void paintVectorWord(Canvas canvas,Word word,Rect dest,{double motion=0}){
   if(color!=null){d.box(25,19,90,82,color,23,const Color(0xff647184));d.box(34,27,42,9,const Color(0x33ffffff),5);}
   else if(school!=null){d.school(school,motion);}
   else if(fruit!=null){d.fruit(fruit);}
+  else if(hasHousingArt(word)){paintHousing(d,word,motion);}
   else{paintConcept(d,word,motion);}
   canvas.restore();
 }
@@ -240,27 +242,29 @@ const classroomNodes=<VectorNode>[
   VectorNode('t001_03',Rect.fromLTWH(337,180,137,157)),VectorNode('t001_06',Rect.fromLTWH(83,340,183,150)),
   VectorNode('t001_07',Rect.fromLTWH(570,335,142,145)),
 ];
-bool vectorSceneContains(Word w)=>w.topicId=='t001'&&classroomNodes.any((n)=>n.id==w.id);
-String? classroomHit(double x,double y){
+List<VectorNode> sceneNodes(String topicId)=>switch(topicId){'t001'=>classroomNodes,'t028'=>kitchenNodes,'t030'=>livingNodes,_=>const []};
+bool vectorSceneContains(Word w)=>sceneNodes(w.topicId).any((n)=>n.id==w.id);
+String? classroomHit(double x,double y)=>vectorSceneHit('t001',x,y);
+String? vectorSceneHit(String topicId,double x,double y){
   if(!x.isFinite||!y.isFinite||x<0||x>1||y<0||y>1)return null;
   final point=Offset(x*800,y*500);
-  for(final n in classroomNodes.reversed){if(n.rect.contains(point))return n.id;}
+  for(final n in sceneNodes(topicId).reversed){if(n.rect.contains(point))return n.id;}
   return null;
 }
-class VectorClassroom extends StatelessWidget{
+class VectorRoom extends StatelessWidget{
   final Topic topic;final String? selectedId;final ValueChanged<Word>? onSelect;final bool revealLabels;
-  const VectorClassroom({super.key,required this.topic,this.selectedId,this.onSelect,this.revealLabels=true});
+  const VectorRoom({super.key,required this.topic,this.selectedId,this.onSelect,this.revealLabels=true});
   @override Widget build(BuildContext context){
-    final words={for(final w in topic.words)w.id:w};
+    final words={for(final w in topic.words)w.id:w},nodes=sceneNodes(topic.id);
     return ClipRRect(borderRadius:BorderRadius.circular(18),child:AspectRatio(aspectRatio:1.6,
       child:LayoutBuilder(builder:(context,c){
         final sx=c.maxWidth/800,sy=c.maxHeight/500;
         return Stack(fit:StackFit.expand,children:[
-          const CustomPaint(painter:_ClassroomBackground()),
-          for(final n in classroomNodes)
+          CustomPaint(painter:topic.id=='t001'?const _ClassroomBackground():_HousingBackground(topic.id=='t028')),
+          for(final n in nodes)
             if(words[n.id]!=null)
               Positioned(left:n.rect.left*sx,top:n.rect.top*sy,width:n.rect.width*sx,height:n.rect.height*sy,
-                child:Semantics(button:onSelect!=null,selected:selectedId==n.id,label:revealLabels?words[n.id]!.display:'Classroom object '+(classroomNodes.indexOf(n)+1).toString(),
+                child:Semantics(button:onSelect!=null,selected:selectedId==n.id,label:revealLabels?words[n.id]!.display:'Scene object '+(nodes.indexOf(n)+1).toString(),
                   child:GestureDetector(key:ValueKey('scene:'+n.id),behavior:HitTestBehavior.opaque,onTap:onSelect==null?null:()=>onSelect!(words[n.id]!),
                     child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:180),
                       decoration:BoxDecoration(color:selectedId==n.id?const Color(0x44f8d267):Colors.transparent,
@@ -269,6 +273,9 @@ class VectorClassroom extends StatelessWidget{
         ]);
       })));
   }
+}
+class VectorClassroom extends VectorRoom{
+  const VectorClassroom({super.key,required super.topic,super.selectedId,super.onSelect,super.revealLabels});
 }
 class _ClassroomBackground extends CustomPainter{
   const _ClassroomBackground();
@@ -287,7 +294,7 @@ class _ClassroomBackground extends CustomPainter{
 class VectorTopicPreview extends StatelessWidget{
   final Topic topic;const VectorTopicPreview({super.key,required this.topic});
   @override Widget build(BuildContext context){
-    if(topic.id=='t001'&&topic.words.any(vectorSceneContains))return Center(child:VectorClassroom(topic:topic,revealLabels:false));
+    if(topic.words.any(vectorSceneContains))return Center(child:VectorRoom(topic:topic,revealLabels:false));
     final words=vectorWords(topic).take(6).toList();
     if(words.isEmpty)return const Center(child:Icon(Icons.draw_outlined,size:34));
     return Center(child:AspectRatio(aspectRatio:1.5,child:LayoutBuilder(builder:(context,c){
