@@ -177,6 +177,11 @@ class SessionRun {
   final Set<String> _first={};
   final Set<String> _retryQueued={};
   int index=0,correctFirst=0,combo=0,earnedXp=0,retryCorrect=0;
+  int skippedInitial=0,skippedRetries=0;
+  int get attempted=>_first.length;
+  int get initialResolved=>min(initialCount,attempted+skippedInitial);
+  int get wrongFirst=>attempted-correctFirst;
+  int get unattempted=>initialCount-attempted-skippedInitial;
   bool _answered=false,_finished=false;
   SessionRun(this.store,this.repo,List<Question> questions)
     :_queue=_unique(questions),initialCount=_unique(questions).length;
@@ -206,11 +211,17 @@ class SessionRun {
     if(!_answered||done||_finished)return false;
     index++;_answered=false;return true;
   }
+  /// Unavailable resources are not mistakes, do not change mastery, and earn no XP.
+  bool skip(){
+    if(done||_answered||_finished)return false;
+    if(isRetry){skippedRetries++;}else{skippedInitial++;combo=0;}
+    index++;return true;
+  }
   List<BadgeDef> finish({bool timed=false,bool timedSuccess=false}){
     if(_finished||initialCount==0||(!done&&!timed))return [];
     if(_first.isEmpty){_finished=true;return [];}
     _finished=true;
-    final perfect=correctFirst==initialCount;
+    final perfect=correctFirst==initialCount&&skippedInitial==0;
     final bonus=perfect&&initialCount>=5?20:0;
     earnedXp+=bonus;
     store.finishSession(perfect:perfect,bonusXp:bonus,lightningWin:timed&&timedSuccess&&perfect&&initialCount>=5);
