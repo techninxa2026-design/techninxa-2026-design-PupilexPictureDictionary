@@ -54,7 +54,7 @@ void main(){
     }
     final ids={...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys,...cleaningArt.keys,...choresArt.keys,...houseArt.keys,...gardenArt.keys,...vegetableArt.keys,...cookingArt.keys,...utensilArt.keys,...meatArt.keys,...deliArt.keys,...packageArt.keys,...marketArt.keys,...marketMeasureArt.keys};
     expect(ids.every((id)=>repo.word(id)!=null),isTrue);
-    expect(repo.allWords.where(hasVectorArt).length,579);
+    expect(repo.allWords.where(hasVectorArt).length,580);
     final manifest=await AssetManifest.loadFromAssetBundle(rootBundle);
     expect(manifest.listAssets().any((p)=>p.startsWith('assets/art/')),isFalse);
   },skip:!File('assets/data/pupilex.json').existsSync()?'Authorized local resource pack is not in this checkout.':false,

@@ -19,8 +19,8 @@ void main(){
     expect(schoolArt.length,36);expect(colorArt.length,15);expect(fruitArt.length,27);
     expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys}.length,78);
     expect(weatherArt.length,20);expect(relationArt.length,9);expect(countArt.length,28);expect(measureArt.length,10);
-    expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys,...cleaningArt.keys,...choresArt.keys,...houseArt.keys,...gardenArt.keys,...vegetableArt.keys,...cookingArt.keys,...utensilArt.keys,...meatArt.keys,...deliArt.keys,...packageArt.keys,...marketArt.keys,...marketMeasureArt.keys}.length,579);
-    expect(marketArt.length,38);expect(marketMeasureArt.length,12);
+    expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys,...cleaningArt.keys,...choresArt.keys,...houseArt.keys,...gardenArt.keys,...vegetableArt.keys,...cookingArt.keys,...utensilArt.keys,...meatArt.keys,...deliArt.keys,...packageArt.keys,...marketArt.keys,...marketMeasureArt.keys}.length,580);
+    expect(marketArt.length,39);expect(marketMeasureArt.length,12);
     expect(hasVectorArt(makeWord('t043_02')),isFalse);
     expect(hasVectorArt(makeWord('t043_030')),isFalse);
     expect(vectorQuizEligible(makeWord('t041_03')),isFalse);

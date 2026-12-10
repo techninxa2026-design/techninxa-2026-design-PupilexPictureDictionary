@@ -61,7 +61,7 @@ const _marketSteel=Color(0xff8c9eab),_marketGlass=Color(0xffc7e2ed),
  _marketWood=Color(0xffab8968),_marketCream=Color(0xfff5e7cb);
 extension _MarketDraw on _D{
  void marketCart(double p){
-  c.save();c.translate(8*p,0);
+  c.save();c.translate(-5+5*p,0);
   poly([17,25,119,25,104,77,30,77],const Color(0xffd4e1e7),ink);
   for(var i=0;i<7;i++)line(24+i*14,27,34+i*11,74,_marketSteel,1.8);
   for(var i=0;i<4;i++)line(22+i*3,33+i*12,116-i*4,33+i*12,_marketSteel,1.6);
@@ -192,7 +192,7 @@ extension _MarketDraw on _D{
   }
  }
  void marketCup(double amount,{Color contents=const Color(0xffd6e5ed),bool dry=false,double p=0}){
-  final y=92-amount.clamp(0.0,1.0)*63;
+  final y=92-amount.clamp(0.0,1.0).toDouble()*63;
   arc(const Rect.fromLTWH(88,28,40,64),-math.pi/2,math.pi,_marketSteel,6);
   path(Path()..moveTo(23,21)..lineTo(103,21)..lineTo(94,101)..quadraticBezierTo(64,109,34,101)..close(),_marketGlass,ink);
   path(Path()..moveTo(27,y)..lineTo(99,y)..lineTo(92,100)..quadraticBezierTo(64,106,36,100)..close(),contents,ink);
@@ -267,14 +267,14 @@ class _MarketBackground extends CustomPainter{
   const sections=['meatSection','cannedGoods','dairy','produce'];
   const xs=[20.0,205.0,423.0,608.0];
   for(var i=0;i<4;i++){
-   d.dpAt(xs[i],48,1.24,()=>d.marketShelf(sections[i]));
+   d.dpAt(xs[i]+1,48,1.18,()=>d.marketShelf(sections[i]));
    d.box(xs[i]+13,45,146,8,[red,blue,teal,green][i],2);
   }
   d.poly([235,337,540,337,580,369,279,369],_marketSteel,ink);
   d.box(279,369,301,105,teal,4,ink);d.poly([235,337,279,369,279,474,235,441],const Color(0xff527582),ink);
   d.box(280,369,297,21,ink,2);d.box(288,395,280,10,_marketSteel,1);
   d.box(539,348,207,12,_marketSteel,2);d.box(553,360,177,106,_marketWood,3,ink);
-  d.dpAt(569,350,1.08,()=>d.marketRegister(0));
+  d.dpAt(566,354,1.0,()=>d.marketRegister(0));
   d.dpAt(297,270,.75,()=>d.person(55,35,work:true));
   d.dpAt(185,362,.78,()=>d.person(55,35));
   c.restore();
