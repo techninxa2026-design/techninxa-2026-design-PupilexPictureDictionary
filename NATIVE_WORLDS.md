@@ -26,6 +26,14 @@ Previous 145-entry revision 013fe539 passed analysis, automated tests and debug 
 
 Added 49 original drawings: Bathroom 23 of 25 extracted entries, Bedroom 26 of 26. Total 245 of 2,786 across ten topics. Reviewed original book pages 43–44. The bathroom extraction has two confirmed OCR errors: t031_017 "tone" (toilet) and t031_018 "rica" (mirror). These were not silently changed or illustrated against incorrect wording. Eighteen new authored scene nodes provide object selection, zoom, pronunciation and scene practice; individual cards include water, tub filling, window coverings, cabinets, lamps, bedding and other direct-manipulation study controls. Visually ambiguous bedding and towel variants remain study-only. No scanned assets or new dependencies are bundled. Previous merged revision 7601dc1 passed all main CI checks (48597388230). This batch has new tests and requires exact-head CI and real-device visual validation.
 
+## Fifth delivery — Dining Area and Children's Bedroom
+
+Added 51 code-drawn entries (27 dining, 24 children's bedroom) for 296 of 2,786 extracted entries in 12 topics. The vocabulary IDs were checked against the local extracted JSON; direct review of the relevant PDF render was unavailable, so visual comparison remains pending. Two independent room layouts contain 19 new scene targets. Study cards support fan rotation, lights, pouring, cupboard opening, filling a glass, toy movement, coloring, puzzle placement and toy-chest opening. Controls are bounded, respect reduced-motion preferences, and do not award XP. Related tableware and fabric variants remain study-only. No scans, dataset files or new dependencies were added. New render, coverage, geometry and interaction tests require CI verification.
+
+## Sixth delivery — House, Yard, Housework and Cleaning Supplies
+
+Added 85 original drawings mapped to the authorized extracted IDs (22 house, 27 yard, 12 housework actions, 24 cleaning supplies). Cumulative 381 of 2,786 entries across 16 topics. Source pages 38, 39, 46 and 47 were inspected; the native composition is independently authored. House and yard have 18 separate selectable targets; controls demonstrate garage and mailbox opening, doorbell, lights, water flow, gardening tools and cleaning actions. New drawings are study-only until visual review, not falsely approved as graded cues. Existing approved visual modes remain unchanged. The original PDF has additional words absent from the extraction (e.g. lawn mower and housework actions M–Q), so 100% of the existing JSON would not prove 100% of the original book. No dataset or page images are committed.
+
 ## Architecture
 
 - lib/illustrations/vector_art.dart: authored paths, shapes, colors, layered objects, scene nodes, hit targets and animation.
@@ -46,3 +54,11 @@ From pupliex, run python scripts/install_resources.py /path/to/pupilex_project.z
 ## Verification gate
 
 This is the first native artwork batch, not a finished illustration library. Verify the exact current CI head and review real device renders at compact and larger sizes. Check shapes against the source vocabulary and replay gestures, audio, accessibility and reduced motion. Preserve main until the new branch passes engineering checks and the partial-coverage rollout is accepted.
+
+## Full completion gate
+
+On the authorized local checkout run `python scripts/audit_native_coverage.py --require-complete` from pupliex. This returns nonzero for missing, unknown or duplicate registry IDs. It measures authored mapping coverage only, not visual accuracy, source extraction completeness, or device validation. Full release additionally requires missing book entries recovered from the original material, reference-only topics handled, human semantic/visual review of each illustration and interaction, and successful exact-head Flutter analysis, tests and Android build. Until those conditions hold, do not merge this work as a completed release. The local JSON stays outside the public repository.
+
+## Local-testing integration policy
+
+Every feature branch and pull request runs resource privacy checks, Flutter analysis and all available automated tests. APK packaging is optional and runs only on manual workflow dispatch. Merge completed batches after those CI checks pass, using the exact tested head. A partial local-testing merge is not a full-release or device-validation claim. Full publication still requires Android build and device testing.
