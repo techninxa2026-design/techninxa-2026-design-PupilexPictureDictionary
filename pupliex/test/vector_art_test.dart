@@ -19,7 +19,11 @@ void main(){
     expect(schoolArt.length,36);expect(colorArt.length,15);expect(fruitArt.length,27);
     expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys}.length,78);
     expect(weatherArt.length,20);expect(relationArt.length,9);expect(countArt.length,28);expect(measureArt.length,10);
-    expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys,...cleaningArt.keys,...choresArt.keys,...houseArt.keys,...gardenArt.keys,...vegetableArt.keys,...cookingArt.keys,...utensilArt.keys,...meatArt.keys,...deliArt.keys,...packageArt.keys}.length,529);
+    expect({...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys,...cleaningArt.keys,...choresArt.keys,...houseArt.keys,...gardenArt.keys,...vegetableArt.keys,...cookingArt.keys,...utensilArt.keys,...meatArt.keys,...deliArt.keys,...packageArt.keys,...marketArt.keys,...marketMeasureArt.keys}.length,580);
+    expect(marketArt.length,39);expect(marketMeasureArt.length,12);
+    expect(hasVectorArt(makeWord('t043_02')),isFalse);
+    expect(hasVectorArt(makeWord('t043_030')),isFalse);
+    expect(vectorQuizEligible(makeWord('t041_03')),isFalse);
     expect(deliArt.length,30);expect(packageArt.length,24);
     expect(vectorQuizEligible(makeWord('t040_01')),isFalse);
     expect(utensilArt.length,30);expect(meatArt.length,25);
@@ -50,7 +54,7 @@ void main(){
     expect(classroomHit(0,0),isNull);expect(classroomHit(double.nan,0),isNull);
   });
   test('Room layouts have reachable non-overlapping native nodes',(){
-    for(final id in ['t028','t030','t031','t032','t029','t033','t026','t027','t045']){
+    for(final id in ['t028','t030','t031','t032','t029','t033','t026','t027','t045','t041']){
       final nodes=sceneNodes(id);
       for(final n in nodes){
         expect(vectorSceneHit(id,n.rect.center.dx/800,n.rect.center.dy/500),n.id);
@@ -139,6 +143,18 @@ void main(){
       expect(t.takeException(),isNull);
     }
   });
+  testWidgets('Market controls open and reset and measurement fills change',(t)async{
+    final action=find.byKey(const ValueKey('market-action'));
+    for(final id in ['t041_03','t041_118','t041_123','t043_0A']){
+      await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox(width:340,
+        child:SingleChildScrollView(child:MarketLab(key:ValueKey(id),word:makeWord(id))))))));
+      expect(find.text('Resting state'),findsOneWidget);
+      await t.ensureVisible(action);await t.tap(action);await t.pumpAndSettle();
+      expect(find.text('Active state'),findsOneWidget);
+      await t.tap(action);await t.pumpAndSettle();
+      expect(find.text('Resting state'),findsOneWidget);expect(t.takeException(),isNull);
+    }
+  });
   testWidgets('Tap native classroom object without a raster image',(t)async{
     String? selected;
     final topic=makeClassroom();
@@ -148,7 +164,7 @@ void main(){
     expect(selected,'t001_06');expect(find.byType(Image),findsNothing);expect(t.takeException(),isNull);
   });
   testWidgets('Every authored illustration paints without a source asset',(t)async{
-    final ids=[...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys,...cleaningArt.keys,...choresArt.keys,...houseArt.keys,...gardenArt.keys,...vegetableArt.keys,...cookingArt.keys,...utensilArt.keys,...meatArt.keys,...deliArt.keys,...packageArt.keys];
+    final ids=[...schoolArt.keys,...colorArt.keys,...fruitArt.keys,...weatherArt.keys,...relationArt.keys,...countArt.keys,...measureArt.keys,...kitchenArt.keys,...livingArt.keys,...bathArt.keys,...bedroomArt.keys,...diningArt.keys,...childrenArt.keys,...cleaningArt.keys,...choresArt.keys,...houseArt.keys,...gardenArt.keys,...vegetableArt.keys,...cookingArt.keys,...utensilArt.keys,...meatArt.keys,...deliArt.keys,...packageArt.keys,...marketArt.keys,...marketMeasureArt.keys];
     for(final id in ids){
       await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox(width:220,height:180,
         child:VectorWordArt(word:makeWord(id),animate:true))))));
