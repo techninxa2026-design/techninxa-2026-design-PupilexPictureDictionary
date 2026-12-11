@@ -184,13 +184,15 @@ class _FeedbackPanel extends StatelessWidget{
     return TweenAnimationBuilder<double>(tween:Tween(begin:reduceMotion(context)?1:0,end:1),
       duration:MotionPrefs.movement(context,MotionPrefs.feedbackSheet),
       builder:(context,v,child){
-        final offset=Curves.easeOutCubic.transform(v);
+        final progress=MotionPrefs.sheetCurve.transform(v);
         final opacity=((v*280-80)/200).clamp(0.0,1.0).toDouble();
-        return Transform.translate(offset:Offset(0,(1-offset)*24),child:Opacity(opacity:opacity,child:child));
+        return FractionalTranslation(key:const ValueKey('feedback:slide'),translation:Offset(0,1-progress),child:Material(
+          color:PxTokens.feedback(b,correct),
+          shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(PxTokens.lg))),
+          child:Opacity(key:const ValueKey('feedback:content'),opacity:opacity,alwaysIncludeSemantics:true,child:IgnorePointer(ignoring:opacity==0,child:child)),
+        ));
       },
-      child:Material(color:PxTokens.feedback(b,correct),
-        shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(32))),
-        child:Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:Column(mainAxisSize:MainAxisSize.min,children:[
+      child:Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:Column(mainAxisSize:MainAxisSize.min,children:[
           Row(children:[
             PipMascot(mood:correct?PipMood.cheer:PipMood.encourage,size:48,animate:false),
             const SizedBox(width:10),Expanded(child:Semantics(liveRegion:true,child:Text(correct?
@@ -203,7 +205,7 @@ class _FeedbackPanel extends StatelessWidget{
           ]),
           if(!correct&&!retry)const Align(alignment:Alignment.centerLeft,child:Text('You will practice this word again at the end.')),
           const SizedBox(height:8),px.PxButton(label:'Continue',color:color,onTap:onContinue)
-        ]))));
+        ])));
   }
 }
 
