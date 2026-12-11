@@ -6,7 +6,8 @@ import 'package:provider/provider.dart';
 import '../core/progress_store.dart';
 import '../theme/tokens.dart';
 import '../theme/px_text.dart';
-import '../widgets/glass_bar.dart';
+import '../core/repository.dart';
+import 'guided_lesson_screen.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'practice_hub_screen.dart';
@@ -55,41 +56,81 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
   void search()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen()));
   void settings()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen()));
   @override Widget build(BuildContext context){
-    final ink=PxTokens.ink(Theme.of(context).brightness);
     final screens=IndexedStack(index:tab,children:[
       TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>unawaited(select(1)),onProgress:()=>unawaited(select(3)))),
       TickerMode(enabled:tab==1,child:const LibraryScreen()),
       TickerMode(enabled:tab==2,child:const PracticeHubScreen()),
       TickerMode(enabled:tab==3,child:ProgressScreen(asOf:DateTime.now())),
     ]);
-    final largeText=MediaQuery.textScalerOf(context).scale(13)>19;
+    final largeText=MediaQuery.textScalerOf(context).scale(12)>18;
+    final bg=Theme.of(context).brightness==Brightness.dark?PxTokens.indigoDeep:PxTokens.indigo;
+    final repo=context.read<Repository>(),store=context.watch<ProgressStore>();
+    final topic=recommendedWorld(repo,store);
     return PopScope(canPop:tab==0,onPopInvokedWithResult:(didPop,result){if(!didPop&&tab!=0)unawaited(select(0));},
       child:Scaffold(
-        appBar:tab==0?null:AppBar(title:Text(labels[tab]),actions:[
-          IconButton(tooltip:'Search',icon:const Icon(Icons.search_rounded),onPressed:search),
-          IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined),onPressed:settings),
-        ]),
-        body:SafeArea(bottom:false,child:FadeTransition(opacity:fade,child:screens)),
-        bottomNavigationBar:SafeArea(top:false,minimum:const EdgeInsets.fromLTRB(16,4,16,8),child:Center(heightFactor:1,
-          child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:PxTokens.column),child:GlassBar(
-            padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),
-            child:LayoutBuilder(builder:(context,c){
-              final w=c.maxWidth/4;
-              return SizedBox(height:largeText?80:PxTokens.navHeight,child:Stack(alignment:Alignment.center,children:[
-                AnimatedPositioned(duration:PxTokens.motion(context,PxTokens.standard),curve:Curves.easeOutCubic,
-                  left:tab*w+4,top:4,width:w-8,height:34,child:DecoratedBox(decoration:BoxDecoration(
-                    color:PxTokens.indigo,borderRadius:BorderRadius.circular(PxTokens.pill)))),
-                Row(children:[for(var i=0;i<4;i++)Expanded(child:Semantics(button:true,selected:tab==i,label:labels[i],
-                  child:Tooltip(message:labels[i],child:InkWell(key:ValueKey('nav:${labels[i]}'),borderRadius:BorderRadius.circular(28),
-                    enableFeedback:false,onTap:()=>unawaited(select(i)),child:Column(mainAxisAlignment:MainAxisAlignment.start,children:[
-                      SizedBox(height:42,child:Icon(tab==i?filled[i]:icons[i],size:26,color:tab==i?Colors.white:ink)),
-                      if(tab==i)Flexible(child:Text(labels[i],textAlign:TextAlign.center,style:PxText.label.copyWith(color:ink),maxLines:2,overflow:TextOverflow.ellipsis)),
-                    ])))))]),
-              ]));
-            }),
-          )),
-        )),
+        appBar:tab==0?null:AppBar(
+          title:Text(labels[tab]),
+          backgroundColor:bg,foregroundColor:Colors.white,
+          titleTextStyle:PxText.titleL.copyWith(color:Colors.white),
+          actions:[
+            IconButton(tooltip:'Search',icon:const Icon(Icons.search_rounded),onPressed:search),
+            IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined),onPressed:settings),
+          ],
+          shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(bottom:Radius.circular(24))),
+        ),
+        body:SafeArea(bottom:false,top:tab!=0,child:FadeTransition(opacity:fade,child:screens)),
+        floatingActionButtonLocation:FloatingActionButtonLocation.centerDocked,
+        floatingActionButton:FloatingActionButton(
+          key:const ValueKey('nav:Learn'),heroTag:'pupilex-learn',tooltip:'Start learning',
+          shape:const CircleBorder(),backgroundColor:PxTokens.mint,foregroundColor:PxTokens.inkLight,
+          elevation:3,onPressed:(){
+            if(store.haptics)unawaited(HapticFeedback.selectionClick());
+            if(topic!=null){openGuidedLesson(context,topic);}else{unawaited(select(1));}
+          },
+          child:const Icon(Icons.play_arrow_rounded,size:32),
+        ),
+        bottomNavigationBar:BottomAppBar(
+          key:const ValueKey('curved-bottom-navigation'),color:bg,elevation:5,
+          surfaceTintColor:Colors.transparent,shape:const _CurvedNavShape(),notchMargin:7,
+          height:largeText?100:78,padding:const EdgeInsets.fromLTRB(4,8,4,4),
+          child:Row(children:[
+            _destination(0),_destination(1),const SizedBox(width:76),_destination(2),_destination(3),
+          ]),
+        ),
       ),
     );
+  }
+  Widget _destination(int i){
+    final selected=tab==i;
+    return Expanded(child:Semantics(button:true,selected:selected,label:labels[i],
+      child:Tooltip(message:labels[i],child:InkWell(
+        key:ValueKey('nav:${labels[i]}'),borderRadius:BorderRadius.circular(22),
+        enableFeedback:false,onTap:()=>unawaited(select(i)),
+        child:ConstrainedBox(constraints:const BoxConstraints(minHeight:48),
+          child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+            AnimatedContainer(duration:PxTokens.motion(context,PxTokens.standard),curve:Curves.easeOutCubic,
+              width:48,height:30,decoration:BoxDecoration(
+                color:selected?Colors.white.withValues(alpha:.20):Colors.transparent,
+                borderRadius:BorderRadius.circular(20)),
+              child:Icon(selected?filled[i]:icons[i],size:24,color:Colors.white)),
+            const SizedBox(height:2),
+            Flexible(child:Text(labels[i],textAlign:TextAlign.center,softWrap:true,maxLines:2,
+              overflow:TextOverflow.ellipsis,style:PxText.label.copyWith(fontSize:12,color:Colors.white,
+              fontWeight:selected?FontWeight.w900:FontWeight.w600))),
+          ])),
+      )),
+    ));
+  }
+}
+
+/// Native circular cradle with softly rounded outer shoulders, instead of a
+/// painted fake cutout. Scaffold supplies the actual floating button geometry.
+class _CurvedNavShape extends NotchedShape{
+  const _CurvedNavShape();
+  @override Path getOuterPath(Rect host,Rect? guest){
+    final cradle=const CircularNotchedRectangle().getOuterPath(host,guest);
+    final rounded=Path()..addRRect(RRect.fromRectAndCorners(host,
+      topLeft:const Radius.circular(26),topRight:const Radius.circular(26)));
+    return Path.combine(PathOperation.intersect,cradle,rounded);
   }
 }
