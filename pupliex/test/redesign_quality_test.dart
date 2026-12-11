@@ -94,7 +94,7 @@ void main() {
       addTearDown(t.view.resetPhysicalSize);
       addTearDown(t.view.resetDevicePixelRatio);
       final handle=t.ensureSemantics();
-      addTearDown(handle.dispose);
+      try {
       SharedPreferences.setMockInitialValues({});
       final store=await ProgressStore.load(),word=makeRepo().word('w0')!;
       store.updateSettings(haptics:false);
@@ -125,6 +125,7 @@ void main() {
       expect(t.widgetList<PxButton>(buttons).where((b)=>b.onTap!=null&&b.variant==PxButtonVariant.filled).length,1);
       expect(t.takeException(),isNull);
       await t.pumpWidget(const SizedBox());await t.pump();await store.flush();store.dispose();
+      } finally { handle.dispose(); }
     });
   }
   test('Semantic keycap foregrounds satisfy normal text contrast',(){
