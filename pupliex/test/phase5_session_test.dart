@@ -74,7 +74,7 @@ void main(){
     await tap(t,find.text('Open practice'));
     await tap(t,find.byTooltip('Play pronunciation'));
     await tap(t,find.text(repo.word('w0')!.display));
-    expect(find.text('Excellent!'),findsOneWidget);
+    expect(find.text('Nice!'),findsOneWidget);
     expect(store.xp,10);
     await tap(t,find.text('Continue'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.byType(ResultScreen),findsOneWidget);expect(store.sessions,1);
@@ -84,6 +84,15 @@ void main(){
     await tap(t,find.text('Leave'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Open practice'),findsOneWidget);
     expect(store.sessions,1);
+    await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
+  });
+  testWidgets('Lightning auto-advances after answer without duplicate XP',(t)async{
+    await setup();await t.pumpWidget(host(()=>make(2),timed:true));
+    await tap(t,find.text('Open practice'));await tap(t,find.byTooltip('Play pronunciation'));
+    await tap(t,find.text(repo.word('w0')!.display));
+    expect(store.xp,10);
+    await t.pump(const Duration(milliseconds:900));await t.pumpAndSettle();
+    expect(find.text('Nice!'),findsNothing);expect(store.xp,10);
     await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
   });
   testWidgets('Timeout ends session without grading unanswered words',(t)async{
