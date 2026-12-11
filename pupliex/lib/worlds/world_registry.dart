@@ -9,6 +9,7 @@ import 'vegetable_meshes.dart';
 import 'meat_meshes.dart';
 import 'deli_meshes.dart';
 import 'package_meshes.dart';
+import 'cleaning_meshes.dart';
 
 const meshWorldTopicIds=[kitchenTopicId,livingRoomTopicId,bedroomTopicId,
  bathroomTopicId,classroomTopicId,diningTopicId];
@@ -28,9 +29,9 @@ bool supportsMeshWorld(Topic topic){
 /// Shared registry keeps discovery and object rendering in sync.
 const meshCollections=<String,Set<String>>{
  't037':fruitMeshIds,'t038':vegetableMeshIds,'t039':meatMeshIds,
- 't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,
+ 't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,'t035':cleaningMeshIds,
 };
-const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045'];
+const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045','t035'];
 bool supportsMeshCollection(Topic topic){
  final ids=meshCollections[topic.id];
  return ids!=null&&topic.words.any((w)=>ids.contains(w.id));
