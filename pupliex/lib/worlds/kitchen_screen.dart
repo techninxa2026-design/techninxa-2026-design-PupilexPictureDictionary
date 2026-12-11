@@ -93,6 +93,46 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
    ])));
    if(mounted&&id!=null)_choose(id);
  }
+ Widget _scene()=>ClipRRect(
+   borderRadius:BorderRadius.circular(20),
+   child:ColoredBox(
+     color:const Color(0xffeaf1f3),
+     child:InteractiveViewer(
+       transformationController:transform,minScale:1,maxScale:4,
+       child:Center(
+         child:AspectRatio(
+           aspectRatio:MeshWorld.canvasSize.width/MeshWorld.canvasSize.height,
+           child:LayoutBuilder(builder:(context,box){
+             return Semantics(
+               label:'Interactive isometric kitchen',
+               child:GestureDetector(
+                 key:const ValueKey('kitchen-mesh'),
+                 behavior:HitTestBehavior.opaque,
+                 onTapUp:(details){
+                   final p=Offset(details.localPosition.dx/box.maxWidth*MeshWorld.canvasSize.width,
+                     details.localPosition.dy/box.maxHeight*MeshWorld.canvasSize.height);
+                   final id=kitchenWorld.pick(p);
+                   if(id!=null)_choose(id);
+                 },
+                 child:TweenAnimationBuilder<double>(
+                   key:ValueKey(selected?.id),
+                   tween:Tween(begin:0.0,end:1.0),
+                   duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:320),
+                   builder:(context,v,_)=>RepaintBoundary(
+                     child:CustomPaint(
+                       painter:WorldMeshPainter(kitchenWorld,selected:selected?.id,pulse:v),
+                       child:const SizedBox.expand(),
+                     ),
+                   ),
+                 ),
+               ),
+             );
+           }),
+         ),
+       ),
+     ),
+   ),
+ );
  @override Widget build(BuildContext context){
    final scheme=Theme.of(context).colorScheme,theme=Theme.of(context);
    final cue=target??selected;
@@ -109,24 +149,17 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
          const SizedBox(height:6),
          Text(finished?'You practiced recognizing objects from their names.':recalling?'Listen, then tap the matching object.':'Tap an object to hear its name. Pinch to look closer.',style:TextStyle(color:context.subtle)),
        ])),
-       Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:10),child:Stack(children:[
-         Positioned.fill(child:ClipRRect(borderRadius:BorderRadius.circular(20),child:ColoredBox(color:const Color(0xffeaf1f3),
-           child:InteractiveViewer(transformationController:transform,minScale:1,maxScale:4,
-             child:Center(child:AspectRatio(aspectRatio:MeshWorld.canvasSize.width/MeshWorld.canvasSize.height,
-               child:LayoutBuilder(builder:(context,box)=>Semantics(label:'Interactive isometric kitchen',
-                 child:GestureDetector(key:const ValueKey('kitchen-mesh'),behavior:HitTestBehavior.opaque,
-                   onTapUp:(details){
-                     final p=Offset(details.localPosition.dx/box.maxWidth*MeshWorld.canvasSize.width,
-                         details.localPosition.dy/box.maxHeight*MeshWorld.canvasSize.height);
-                     final id=kitchenWorld.pick(p);
-                     if(id!=null)_choose(id);
-                   },
-                   child:TweenAnimationBuilder<double>(key:ValueKey(selected?.id),tween:Tween(begin:0.0,end:1.0),
-                     duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:320),
-                     builder:(context,v,_)=>RepaintBoundary(child:CustomPaint(
-                       painter:WorldMeshPainter(kitchenWorld,selected:selected?.id,pulse:v),child:const SizedBox.expand())))))))))),
-         Positioned(right:8,top:8,child:IconButton.filledTonal(tooltip:'Reset zoom',onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.center_focus_strong_rounded))),
-       ]))),
+       Expanded(
+         child: Padding(
+           padding: const EdgeInsets.symmetric(horizontal:10),
+           child: Stack(children:[
+             Positioned.fill(child:_scene()),
+             Positioned(right:8,top:8,child:IconButton.filledTonal(
+               tooltip:'Reset zoom',onPressed:()=>transform.value=Matrix4.identity(),
+               icon:const Icon(Icons.center_focus_strong_rounded))),
+           ]),
+         ),
+       ),
        Padding(padding:const EdgeInsets.fromLTRB(18,10,18,12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
          if(finished)...[
            Text('Sound recall complete',style:theme.textTheme.titleLarge),
