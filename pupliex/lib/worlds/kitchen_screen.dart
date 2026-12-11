@@ -1,12 +1,19 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../theme/motion_prefs.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
-import '../core/theme.dart';
-import '../widgets/common.dart';
-import '../widgets/motion.dart';
+import '../theme/tokens.dart';
+import '../theme/px_text.dart';
+import '../widgets/glass_bar.dart';
+import '../widgets/px_button.dart';
+import '../widgets/px_progress.dart';
+import '../screens/topic_screen.dart';
+import '../screens/word_card.dart';
+import 'world_hotspots.dart';
 import 'kitchen_world.dart';
 import 'mesh_world.dart';
 import 'world_registry.dart';
@@ -24,7 +31,7 @@ class MeshWorldScreen extends StatefulWidget{
 class KitchenWorldScreen extends MeshWorldScreen{
  const KitchenWorldScreen({super.key,required super.topic,super.initialWord});
 }
-class _MeshWorldScreenState extends State<MeshWorldScreen>{
+class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProviderStateMixin{
  late final MeshWorld? mesh;
  bool get collection=>mesh==null;
  late final Set<String> visibleIds;
@@ -32,6 +39,40 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
  late final Map<String,Word> words;
  final discovered=<String>{};
  final transform=TransformationController();
+ final panel=DraggableScrollableController();
+ ScrollController? panelScroll;
+ late final AnimationController focus=AnimationController(vsync:this,duration:const Duration(milliseconds:480));
+ Matrix4Tween? zoom;
+ Size viewport=Size.zero;
+ Rect artRect=Rect.zero;
+ int page=0,section=0;
+ bool get paged=>widget.topic.pages.length>1;
+ List<Word> get pageWords=>words.values.where((w)=>!paged||w.page==page).toList();
+ Map<String,int> get numbers=>{for(var i=0;i<widget.topic.words.length;i++)widget.topic.words[i].id:i+1};
+ void _panelTop(){final scroll=panelScroll;if(scroll!=null&&scroll.hasClients)scroll.jumpTo(0);}
+ void _snap(double size){
+   if(!panel.isAttached)return;
+   if(MediaQuery.disableAnimationsOf(context)){panel.jumpTo(size);}
+   else{unawaited(panel.animateTo(size,duration:MotionPrefs.feedbackSheet,curve:MotionPrefs.sheetCurve));}
+ }
+ void _resetZoom(){focus.stop();zoom=null;transform.value=Matrix4.identity();}
+ @override void didChangeDependencies(){
+   super.didChangeDependencies();
+   if(MotionPrefs.reduced(context)&&focus.isAnimating){focus.stop();final end=zoom?.end;if(end!=null)transform.value=end;}
+ }
+ void _focus(String id){
+   final point=mesh?.visiblePoint(id);
+   if(point==null||viewport.isEmpty||artRect.isEmpty)return;
+   final end=sceneFocusTransform(viewport,artRect,point.dx/MeshWorld.canvasSize.width,point.dy/MeshWorld.canvasSize.height,scale:2.2);
+   focus.stop();
+   if(MediaQuery.disableAnimationsOf(context)){transform.value=end;return;}
+   zoom=Matrix4Tween(begin:Matrix4.copy(transform.value),end:end);
+   focus.forward(from:0);
+ }
+ void _changePage(int value){
+   _resetZoom();
+   setState((){page=value;selected=null;reveal=false;section=0;});
+ }
  Word? selected;
  List<Word> recall=const [];
  int round=0,ticket=0;
@@ -41,14 +82,15 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
  Word? get target=>recalling?recall[round]:null;
  @override void initState(){
    super.initState();speaker=context.read<Speaker>();mesh=meshForTopic(widget.topic.id);
+   focus.addListener((){final tween=zoom;if(tween!=null)transform.value=tween.transform(PxTokens.curveEnter.transform(focus.value));});
    words={for(final w in widget.topic.words)w.id:w};
    visibleIds=mesh?.visibleIds??words.values.where(hasMeshObject).map((w)=>w.id).toSet();
    final initial=widget.initialWord;
    if(initial!=null&&words.containsKey(initial.id)){
-     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)_choose(initial.id);});
+     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){_choose(initial.id,userInitiated:false);setState(()=>reveal=true);}});
    }
  }
- @override void dispose(){ticket++;transform.dispose();unawaited(speaker.stop());super.dispose();}
+ @override void dispose(){ticket++;focus.dispose();panel.dispose();transform.dispose();unawaited(speaker.stop());super.dispose();}
  Future<void> _say(Word w,{bool slow=false})async{
    final current=++ticket;
    if(voiceError)setState(()=>voiceError=false);
@@ -56,29 +98,34 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
    if(!mounted||current!=ticket)return;
    if(!speaker.available)setState(()=>voiceError=true);
  }
- void _choose(String id){
+ void _choose(String id,{bool userInitiated=true}){
    final w=words[id];if(w==null||finished)return;
    if(recalling){
      if(correct)return;
+     _panelTop();
      final hit=target?.id==id;
      setState((){selected=w;correct=hit;feedback=hit?'You found it!':'Try another object.';});
      if(hit){speaker.good();}else{speaker.bad();}
      return;
    }
    // A tap is an explicit pronunciation request. No competing click cue.
-   setState((){selected=w;reveal=false;feedback=null;if(visibleIds.contains(id))discovered.add(id);});
-   context.read<ProgressStore>().markSeen(w);
-   speaker.tap();
+   setState((){selected=w;reveal=false;feedback=null;section=0;page=w.page;if(visibleIds.contains(id))discovered.add(id);});
+   _panelTop();_focus(id);_snap(.42);
+   final store=context.read<ProgressStore>();
+   store.markSeen(w);
+   if(userInitiated&&store.haptics)unawaited(HapticFeedback.lightImpact().catchError((Object _){}));
    unawaited(_say(w));
  }
  void _beginRecall(){
    if(discovered.length<2)return;
+   _panelTop();_resetZoom();_snap(.42);
    final pool=discovered.map((id)=>words[id]!).take(5).toList()..shuffle();
-   setState((){recall=pool;round=0;selected=null;reveal=false;correct=false;finished=false;feedback=null;});
+   setState((){section=0;recall=pool;round=0;selected=null;reveal=false;correct=false;finished=false;feedback=null;});
    unawaited(_say(pool.first));
  }
  void _next(){
    if(!correct)return;
+   _panelTop();
    if(round+1==recall.length){
      setState((){finished=true;selected=null;feedback=null;});
      speaker.celebrate();return;
@@ -87,7 +134,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
    unawaited(_say(recall[round]));
  }
  void _explore(){
-   ticket++;unawaited(speaker.stop());
+   ticket++;_panelTop();_resetZoom();_snap(.42);unawaited(speaker.stop());
    setState((){recall=const [];round=0;selected=null;reveal=false;correct=false;finished=false;feedback=null;voiceError=false;});
  }
  Future<void> _objectList()async{
@@ -101,7 +148,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
    if(mounted&&id!=null)_choose(id);
  }
  Widget _collection(){
-   final items=words.values.where((w)=>visibleIds.contains(w.id)).toList();
+   final items=(recalling?words.values:pageWords).where((w)=>visibleIds.contains(w.id)).toList();
    return GridView.builder(padding:const EdgeInsets.all(8),
      gridDelegate:const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent:150,mainAxisSpacing:8,crossAxisSpacing:8),
      itemCount:items.length,itemBuilder:(context,index){
@@ -109,104 +156,160 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
        return Semantics(button:true,label:recalling?'Object ${index+1}':w.display,
          child:Material(color:scheme.surfaceContainerLow,borderRadius:BorderRadius.circular(16),clipBehavior:Clip.antiAlias,
            child:InkWell(key:ValueKey('model:${w.id}'),onTap:()=>_choose(w.id),enableFeedback:false,
-             child:AnimatedContainer(duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:180),
+             child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:180),
                decoration:BoxDecoration(border:Border.all(color:active?scheme.primary:scheme.outlineVariant,width:active?3:1),borderRadius:BorderRadius.circular(16)),
                child:MeshObjectPreview(word:w)))));
      });
  }
- Widget _scene()=>ClipRRect(
-   borderRadius:BorderRadius.circular(20),
-   child:ColoredBox(
-     color:const Color(0xffeaf1f3),
-     child:InteractiveViewer(
-       transformationController:transform,minScale:1,maxScale:4,
-       child:Center(
-         child:AspectRatio(
-           aspectRatio:MeshWorld.canvasSize.width/MeshWorld.canvasSize.height,
-           child:LayoutBuilder(builder:(context,box){
-             return Semantics(
-               label:'Interactive 3D ${widget.topic.title}',
-               child:GestureDetector(
-                 key:ValueKey(widget.topic.id==kitchenTopicId?'kitchen-mesh':'${widget.topic.id}-mesh'),
-                 behavior:HitTestBehavior.opaque,
-                 onTapUp:(details){
-                   final p=Offset(details.localPosition.dx/box.maxWidth*MeshWorld.canvasSize.width,
-                     details.localPosition.dy/box.maxHeight*MeshWorld.canvasSize.height);
-                   final id=mesh!.pick(p);
-                   if(id!=null)_choose(id);
-                 },
-                 child:TweenAnimationBuilder<double>(
-                   key:ValueKey(selected?.id),
-                   tween:Tween(begin:0.0,end:1.0),
-                   duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:320),
-                   builder:(context,v,_)=>RepaintBoundary(
-                     child:CustomPaint(
-                       painter:WorldMeshPainter(mesh!,selected:selected?.id,pulse:v),
-                       child:const SizedBox.expand(),
-                     ),
-                   ),
-                 ),
-               ),
-             );
-           }),
-         ),
-       ),
-     ),
-   ),
- );
- @override Widget build(BuildContext context){
-   final scheme=Theme.of(context).colorScheme,theme=Theme.of(context);
-   final cue=target??selected;
+ Widget _scene()=>ColoredBox(color:const Color(0xffeaf1f3),child:LayoutBuilder(builder:(context,box){
+   viewport=Size(box.maxWidth,box.maxHeight);
+   final fit=applyBoxFit(BoxFit.contain,MeshWorld.canvasSize,viewport);
+   artRect=Alignment.center.inscribe(fit.destination,Offset.zero&viewport);
+   final markers=<String,Offset>{for(final w in pageWords)
+     if(visibleIds.contains(w.id)&&mesh!.visiblePoint(w.id)!=null)
+       w.id:Offset(mesh!.visiblePoint(w.id)!.dx/MeshWorld.canvasSize.width,mesh!.visiblePoint(w.id)!.dy/MeshWorld.canvasSize.height)};
+   final p=context.watch<ProgressStore>();
+   return Stack(children:[
+     Positioned.fill(child:InteractiveViewer(transformationController:transform,minScale:1,maxScale:4,
+       onInteractionStart:(_)=>focus.stop(),
+       child:Center(child:AspectRatio(aspectRatio:MeshWorld.canvasSize.aspectRatio,child:LayoutBuilder(builder:(context,c){
+         return Semantics(label:'Interactive 3D ${widget.topic.title}',child:GestureDetector(
+           key:ValueKey(widget.topic.id==kitchenTopicId?'kitchen-mesh':'${widget.topic.id}-mesh'),
+           behavior:HitTestBehavior.opaque,onTapUp:(details){
+             final point=Offset(details.localPosition.dx/c.maxWidth*MeshWorld.canvasSize.width,
+               details.localPosition.dy/c.maxHeight*MeshWorld.canvasSize.height);
+             final id=mesh!.pick(point);
+             if(id!=null&&words.containsKey(id)&&(recalling||!paged||words[id]!.page==page)){_choose(id);return;}
+             // A tap just outside a small object may hit the displayed marker.
+             if(!recalling){
+               String? nearest;double distance=24;
+               final screen=MatrixUtils.transformPoint(transform.value,artRect.topLeft+details.localPosition);
+               for(final e in markers.entries){
+                 final at=MatrixUtils.transformPoint(transform.value,Offset(artRect.left+e.value.dx*artRect.width,artRect.top+e.value.dy*artRect.height));
+                 final d=(at-screen).distance;if(d<distance){distance=d;nearest=e.key;}
+               }
+               if(nearest!=null)_choose(nearest);
+             }
+           },
+           child:RepaintBoundary(child:CustomPaint(painter:WorldMeshPainter(mesh!,selected:selected?.id,pulse:1),child:const SizedBox.expand())),
+         ));
+       }))),
+     )),
+     if(!recalling&&!finished)Positioned.fill(child:WorldHotspots(artRect:artRect,points:markers,numbers:numbers,
+       mastered:markers.keys.where((id)=>p.boxOf(id)>=4).toSet(),selected:selected?.id,transform:transform)),
+   ]);
+ }));
+ Widget _toolbar(){
+   final b=Theme.of(context).brightness;
+   return GlassBar(blur:true,padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:Row(children:[
+     IconButton(tooltip:'Back',onPressed:()=>Navigator.maybePop(context),icon:const Icon(Icons.arrow_back_rounded)),
+     Expanded(child:Text(widget.topic.title,maxLines:2,overflow:TextOverflow.ellipsis,textAlign:TextAlign.center,style:PxText.titleM.copyWith(color:PxTokens.ink(b)))),
+     if(paged&&!recalling&&!finished)PopupMenuButton<int>(tooltip:'Vocabulary page',onSelected:_changePage,
+       itemBuilder:(_)=>[for(var i=0;i<widget.topic.pages.length;i++)PopupMenuItem(value:i,child:Text('Vocabulary page ${i+1}'))],
+       child:ConstrainedBox(constraints:const BoxConstraints(minWidth:48,minHeight:48),child:Center(child:Text('${page+1}/${widget.topic.pages.length}',style:PxText.label.copyWith(color:PxTokens.ink(b)))))),
+     if(!recalling&&!finished)IconButton(tooltip:'All vocabulary',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.list_rounded)),
+   ]));
+ }
+ Widget _wordRail(){
+   final entries=pageWords.where((w)=>visibleIds.contains(w.id)).toList();
+   return SizedBox(height:48,child:ListView.separated(scrollDirection:Axis.horizontal,itemCount:entries.length,
+     padding:const EdgeInsets.symmetric(horizontal:2),separatorBuilder:(_,_)=>const SizedBox(width:8),
+     itemBuilder:(context,i){final w=entries[i];final active=selected?.id==w.id;
+       return Semantics(label:w.display,selected:active,button:true,child:InkWell(
+         key:ValueKey('hotspot:${w.id}'),borderRadius:BorderRadius.circular(24),enableFeedback:false,onTap:()=>_choose(w.id),
+         child:Container(width:48,alignment:Alignment.center,decoration:BoxDecoration(shape:BoxShape.circle,
+           color:active?PxTokens.indigo:PxTokens.tonal(Theme.of(context).brightness)),
+           child:Text('${numbers[w.id]}',style:PxText.label.copyWith(color:active?Colors.white:PxTokens.ink(Theme.of(context).brightness))))));
+     }));
+ }
+ Widget _practice(){
+   final approved=context.read<PictureApprovals?>()?.ids??const <String>{};
+   final eligible=widget.topic.words.any((w)=>approved.contains(w.id));
+   return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+     for(final kind in PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily))
+       ListTile(contentPadding:EdgeInsets.zero,leading:Icon(kind.icon),title:Text(kind.title),
+         trailing:const Icon(Icons.chevron_right_rounded),
+         enabled:!kind.needsPictures||eligible,onTap:kind.needsPictures&&!eligible?null:()=>unawaited(launchPractice(context,kind,topic:widget.topic))),
+     if(!eligible)const Text('Visual games require reviewed 3D models.'),
+   ]);
+ }
+ Widget _panel(ScrollController scroll){
+   panelScroll=scroll;
+   final b=Theme.of(context).brightness,ink=PxTokens.ink(b),cue=target??selected;
    final total=words.keys.where(visibleIds.contains).length;
-   return Scaffold(appBar:AppBar(title:Text(widget.topic.title),
-      actions:[if(!recalling&&!finished&&selected!=null&&hasMeshObject(selected!))IconButton(tooltip:'Inspect 3D object',onPressed:()=>unawaited(inspectMeshObject(context,selected!)),icon:const Icon(Icons.threed_rotation_rounded)),if(!recalling&&!finished)IconButton(tooltip:'All vocabulary',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.accessibility_new_rounded))]),
-     body:SafeArea(child:Column(children:[
-       Padding(padding:const EdgeInsets.fromLTRB(18,4,18,8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-         Row(children:[Expanded(child:Text(finished?'Well explored!':recalling?'Find by sound':'Discover by touch',
-           style:theme.textTheme.titleLarge)),Text(recalling?'${round+1}/${recall.length}':'${discovered.length}/${total}',
-           style:TextStyle(color:scheme.primary,fontWeight:FontWeight.w700))]),
-         const SizedBox(height:7),
-         MotionProgress(value:recalling?(round+(correct?1:0))/recall.length:total==0?0:discovered.length/total,minHeight:6),
-         const SizedBox(height:6),
-         Text(finished?'You practiced recognizing objects from their names.':recalling?'Listen, then tap the matching object.':collection?'Tap a model to hear its name.':'Tap an object to hear its name. Pinch to look closer.',style:TextStyle(color:context.subtle)),
-       ])),
-       Expanded(
-         child: Padding(
-           padding: const EdgeInsets.symmetric(horizontal:10),
-           child: Stack(children:[
-             Positioned.fill(child:collection?_collection():_scene()),
-             if(!collection)Positioned(right:8,top:8,child:IconButton.filledTonal(
-               tooltip:'Reset zoom',onPressed:()=>transform.value=Matrix4.identity(),
-               icon:const Icon(Icons.center_focus_strong_rounded))),
+   final progress=recalling?(round+(correct?1:0))/recall.length:total==0?0.0:discovered.length/total;
+   return Material(color:PxTokens.surface(b),elevation:8,clipBehavior:Clip.antiAlias,
+     shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(32))),
+     child:ListView(controller:scroll,key:const ValueKey('world-panel'),padding:const EdgeInsets.fromLTRB(18,10,18,24),children:[
+       Center(child:Container(width:36,height:4,decoration:BoxDecoration(color:PxTokens.secondary(b),borderRadius:BorderRadius.circular(4)))),
+       const SizedBox(height:8),
+       Row(children:[
+         Expanded(child:Text(finished?'Sound recall complete':recalling?'Listen to the clue':'Discover by touch',style:PxText.titleM.copyWith(color:ink))),
+         Text(recalling?'${round+1}/${recall.length}':'${discovered.length}/$total',style:PxText.label.copyWith(color:ink)),
+         IconButton(tooltip:'Expand vocabulary panel',onPressed:()=>_snap(.9),icon:const Icon(Icons.keyboard_arrow_up_rounded)),
+         IconButton(tooltip:'Collapse vocabulary panel',onPressed:()=>_snap(.18),icon:const Icon(Icons.keyboard_arrow_down_rounded)),
+       ]),
+       PxProgressBar(value:progress,color:PxTokens.mint),
+       const SizedBox(height:8),
+       if(finished)...[
+         Text('You recognized ${recall.length} objects. This exploration does not award XP.',style:PxText.bodyM.copyWith(color:ink)),
+         const SizedBox(height:8),PxButton(label:'Explore again',icon:Icons.explore_outlined,onTap:_explore),
+       ]else if(recalling)...[
+         if(feedback!=null)Semantics(liveRegion:true,child:Text(feedback!,style:PxText.titleM.copyWith(color:ink))),
+         if(correct)PxButton(label:'Continue',icon:Icons.arrow_forward_rounded,onTap:_next),
+         if(cue!=null&&!correct)Wrap(spacing:8,children:[
+           OutlinedButton.icon(onPressed:()=>unawaited(_say(cue)),icon:const Icon(Icons.volume_up_rounded),label:const Text('Listen')),
+           OutlinedButton(onPressed:()=>unawaited(_say(cue,slow:true)),child:const Text('Slow')),
+           TextButton(onPressed:()=>setState(()=>reveal=!reveal),child:Text(reveal?'Hide word':'Show word')),
+         ]),
+         if(reveal&&cue!=null)Text(cue.display,style:PxText.titleM),
+         TextButton(onPressed:_explore,child:const Text('Back to exploration')),
+       ]else...[
+         if(cue!=null)...[
+           if(!visibleIds.contains(cue.id))const Text('Audio and text only for this word.'),
+           if(!reveal)Text('What is this object?',style:PxText.titleM.copyWith(color:ink)),
+           Wrap(spacing:8,children:[
+             if(!reveal)OutlinedButton.icon(onPressed:()=>unawaited(_say(cue)),icon:const Icon(Icons.volume_up_rounded),label:const Text('Listen')),
+             if(!reveal)OutlinedButton(onPressed:()=>unawaited(_say(cue,slow:true)),child:const Text('Slow')),
+             TextButton(onPressed:(){setState(()=>reveal=!reveal);if(reveal)_snap(.42);},child:Text(reveal?'Hide word':'Show word')),
+             if(hasMeshObject(cue))IconButton(tooltip:'Inspect 3D object',onPressed:()=>unawaited(inspectMeshObject(context,cue)),icon:const Icon(Icons.threed_rotation_rounded)),
            ]),
-         ),
-       ),
-       Padding(padding:const EdgeInsets.fromLTRB(18,10,18,12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-         if(finished)...[
-           Text('Sound recall complete',style:theme.textTheme.titleLarge),
-           const SizedBox(height:4),Text('You recognized ${recall.length} objects. This exploration does not award XP.',style:TextStyle(color:context.subtle)),
-           const SizedBox(height:10),PxButton(label:'Explore again',icon:Icons.explore_outlined,onTap:_explore),
-         ]else...[
-           if(cue!=null)...[
-             if(!visibleIds.contains(cue.id))const Text('This component is not visible in the current 3D world. Audio and text only.'),
-             Text(reveal?cue.display:recalling?'Listen to the clue':'What is this object?',style:theme.textTheme.titleLarge),
-             const SizedBox(height:4),
-             Wrap(spacing:8,runSpacing:2,children:[
-               FilledButton.tonalIcon(onPressed:()=>unawaited(_say(cue)),style:FilledButton.styleFrom(enableFeedback:false),icon:const Icon(Icons.volume_up_rounded),label:const Text('Listen')),
-               OutlinedButton(onPressed:()=>unawaited(_say(cue,slow:true)),style:OutlinedButton.styleFrom(enableFeedback:false),child:const Text('Slow')),
-               TextButton(onPressed:()=>setState(()=>reveal=!reveal),child:Text(reveal?'Hide word':'Show word')),
-             ]),
-             if(voiceError)Text('Voice unavailable. Show the word or retry listening.',style:TextStyle(color:context.subtle)),
-           ]else Text(collection?'Choose any model to begin.':'Choose any object in the room to begin.'),
-           if(feedback!=null)Semantics(liveRegion:true,child:Text(feedback!,style:TextStyle(fontWeight:FontWeight.w700,color:correct?scheme.primary:scheme.onSurface))),
-           const SizedBox(height:8),
-           if(recalling)...[
-             if(correct)PxButton(label:'Continue',icon:Icons.arrow_forward_rounded,onTap:_next),
-             TextButton(onPressed:_explore,child:const Text('Back to exploration')),
-           ]else PxButton(label:'Find by sound',icon:Icons.hearing_rounded,onTap:discovered.length>=2?_beginRecall:null),
-         ],
-       ])),
-     ])));
+         ]else Text(collection?'Tap a model to hear its name.':'Tap a numbered object. Pinch to look closer.',style:PxText.bodyM.copyWith(color:ink)),
+         const SizedBox(height:4),
+         PxButton(label:'Find by sound',icon:Icons.hearing_rounded,onTap:discovered.length>=2?_beginRecall:null),
+         if(reveal&&cue!=null)WordCard(word:cue,onSpeak:()=>unawaited(_say(cue)),onSlow:()=>unawaited(_say(cue,slow:true))),
+         const SizedBox(height:8),const Divider(height:1),
+         Row(children:[
+           Expanded(child:TextButton(onPressed:(){setState(()=>section=section==1?0:1);if(section==1)_snap(.9);},child:Text(section==1?'Hide words':'Words'))),
+           Expanded(child:TextButton(onPressed:(){setState(()=>section=section==2?0:2);if(section==2)_snap(.9);},child:Text(section==2?'Hide practice':'Practice'))),
+         ]),
+         if(section==1)for(final w in pageWords)VocabularyRow(word:w,topic:widget.topic,onOpen:(){_choose(w.id);setState(()=>reveal=true);}),
+         if(section==2)_practice(),
+       ],
+       if(voiceError)const Text('Voice unavailable. Show the word or retry listening.'),
+     ]));
+ }
+ @override Widget build(BuildContext context){
+   return Scaffold(backgroundColor:const Color(0xffeaf1f3),body:SafeArea(child:LayoutBuilder(builder:(context,c){
+     return Stack(children:[
+       Positioned(top:60,left:0,right:0,height:(c.maxHeight*.58-60).clamp(1.0,c.maxHeight).toDouble(),
+         child:collection?_collection():_scene()),
+       Positioned(top:0,left:8,right:8,child:_toolbar()),
+       if(!collection)Positioned(top:66,right:8,child:IconButton.filledTonal(tooltip:'Reset zoom',
+         onPressed:_resetZoom,icon:const Icon(Icons.center_focus_strong_rounded))),
+       if(!recalling&&!finished)Positioned.fill(key:const ValueKey('collapsed-word-rail'),child:AnimatedBuilder(animation:panel,builder:(context,_){
+         final extent=panel.isAttached?panel.size:.42;
+         if(extent>.24)return const SizedBox.shrink();
+         return Align(alignment:Alignment.topCenter,child:Padding(
+           padding:EdgeInsets.only(top:(c.maxHeight*(1-extent)-52).clamp(0.0,c.maxHeight).toDouble(),left:12,right:12),
+           child:GlassBar(padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:_wordRail()),
+         ));
+       })),
+       Positioned.fill(key:const ValueKey('explorer-panel-host'),child:DraggableScrollableSheet(controller:panel,initialChildSize:.42,minChildSize:.18,maxChildSize:.9,
+         snap:!MediaQuery.disableAnimationsOf(context),snapSizes:const [.42],snapAnimationDuration:MediaQuery.disableAnimationsOf(context)?null:const Duration(milliseconds:280),
+         builder:(context,scroll)=>_panel(scroll))),
+     ]);
+   })));
  }
 }
 

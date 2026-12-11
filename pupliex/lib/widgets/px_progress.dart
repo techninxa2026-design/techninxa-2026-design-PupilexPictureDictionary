@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/tokens.dart';
+import '../theme/motion_prefs.dart';
 
 double _fraction(double v)=>v.isFinite?v.clamp(0.0,1.0).toDouble():0;
 class PxProgressBar extends StatelessWidget{
@@ -41,7 +42,7 @@ class PxProgressBar extends StatelessWidget{
           );
           return TweenAnimationBuilder<double>(
             key:ValueKey(combo),tween:Tween(begin:combo>=3?1.08:1.0,end:1.0),
-            duration:PxTokens.motion(context,const Duration(milliseconds:250)),
+            duration:MotionPrefs.movement(context,MotionPrefs.comboPop),
             builder:(context,bump,child)=>Transform.scale(scaleY:bump,child:child),
             child:track,
           );

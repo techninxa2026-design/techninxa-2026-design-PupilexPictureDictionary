@@ -1,10 +1,18 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../core/quiz.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../theme/tokens.dart';
+import '../theme/motion_prefs.dart';
+import '../theme/px_text.dart';
+import '../widgets/px_button.dart' as px;
+import '../widgets/px_progress.dart';
+import '../widgets/pip_mascot.dart';
 import 'question_views.dart';
 import 'result_screen.dart';
 
@@ -28,10 +36,10 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
   late DateTime started;
   late Speaker speaker;
   final scroll=ScrollController();
-  Timer? timer;
+  Timer? timer,autoAdvance;
   SessionSummary? summary;
   bool? feedback;
-  int lastGain=0,round=0,seconds=0;
+  int lastGain=0,round=0,seconds=0,bestCombo=0,startingLevel=1;
   bool finishing=false,leaving=false,exitDialog=false;
   DateTime get now=>widget.clock?.call()??DateTime.now();
   bool get expired=>widget.timed&&!now.isBefore(started.add(widget.timeLimit));
@@ -42,7 +50,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     _reset();
   }
   void _reset(){
-    timer?.cancel();run=SessionRun(widget.builder.store,widget.builder.repo,widget.questions());
+    timer?.cancel();autoAdvance?.cancel();bestCombo=0;startingLevel=widget.builder.store.level;run=SessionRun(widget.builder.store,widget.builder.repo,widget.questions());
     started=now;seconds=widget.timeLimit.inSeconds.clamp(0,86400).toInt();
     summary=null;feedback=null;lastGain=0;finishing=false;round++;
     if(widget.timed&&!run.done)timer=Timer.periodic(const Duration(milliseconds:200),(_)=>_tick());
@@ -60,7 +68,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     }
   }
   @override void dispose(){
-    WidgetsBinding.instance.removeObserver(this);timer?.cancel();scroll.dispose();
+    WidgetsBinding.instance.removeObserver(this);timer?.cancel();autoAdvance?.cancel();scroll.dispose();
     unawaited(speaker.stop());unawaited(widget.builder.store.flush());super.dispose();
   }
   void _answer(bool correct){
@@ -68,8 +76,10 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     if(expired){unawaited(_finish(timedOut:true));return;}
     final before=run.earnedXp;
     if(!run.answer(correct))return;
-    setState((){feedback=correct;lastGain=run.earnedXp-before;});
+    if(correct&&run.combo>=3&&widget.builder.store.haptics)unawaited(HapticFeedback.selectionClick().catchError((Object _){}));
+    setState((){feedback=correct;lastGain=run.earnedXp-before;bestCombo=math.max(bestCombo,run.combo);});
     if(widget.builder.store.autoSpeak)unawaited(speaker.say(run.current!.word.speech));
+    if(widget.timed){autoAdvance?.cancel();autoAdvance=Timer(const Duration(milliseconds:800),(){if(mounted&&!exitDialog)_continue();});}
   }
   void _skip(){
     if(!accepting)return;
@@ -81,6 +91,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     if(finishing||summary!=null||leaving)return;
     if(expired){unawaited(_finish(timedOut:true));return;}
     if(!run.advance())return;
+    autoAdvance?.cancel();
     unawaited(speaker.stop());_nextView();
   }
   void _nextView(){
@@ -90,16 +101,17 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
   }
   Future<void> _finish({bool timedOut=false})async{
     if(finishing||leaving||summary!=null)return;
-    setState(()=>finishing=true);timer?.cancel();
+    setState(()=>finishing=true);timer?.cancel();autoAdvance?.cancel();
     final badges=run.finish(timed:widget.timed,timedSuccess:widget.timed&&!timedOut);
     final elapsed=now.difference(started).inSeconds.clamp(0,widget.timed?widget.timeLimit.inSeconds.clamp(0,2147483647).toInt():2147483647).toInt();
     await speaker.stop();await widget.builder.store.flush();
     if(!mounted||leaving)return;
     final value=SessionSummary(planned:run.initialCount,attempted:run.attempted,correct:run.correctFirst,
       skipped:run.skippedInitial,recovered:run.retryCorrect,xp:run.earnedXp,elapsedSeconds:elapsed,
-      timedOut:timedOut,saveFailed:widget.builder.store.saveError!=null,badges:badges);
+      bestCombo:bestCombo,timedOut:timedOut,saveFailed:widget.builder.store.saveError!=null,badges:badges,
+      levelBefore:startingLevel,levelAfter:widget.builder.store.level,levelFraction:widget.builder.store.levelFraction);
     setState(()=>summary=value);
-    if(value.perfect&&!reduceMotion(context))speaker.celebrate();
+    if(value.perfect||value.leveledUp||badges.isNotEmpty)speaker.celebrate();
   }
   void _again(){
     if(summary==null||leaving)return;
@@ -110,14 +122,14 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     if(summary==null&&!run.done&&!finishing){
       exitDialog=true;
       final yes=await showDialog<bool>(context:context,builder:(dialogContext)=>AlertDialog(
-        title:const Text('Leave this practice?'),
-        content:const Text('Your recorded answers and earned XP are kept. This session will end.'),
+        title:const Text('Keep going?'),
+        content:const Column(mainAxisSize:MainAxisSize.min,children:[PipMascot(mood:PipMood.encourage,size:72,animate:false),Text('Your recorded answers and earned XP are kept. This session will end.')]),
         actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext,false),child:const Text('Keep learning')),
-          FilledButton(onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('Leave'))]));
+          TextButton(style:TextButton.styleFrom(foregroundColor:Theme.of(dialogContext).colorScheme.error),onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('Leave'))]));
       if(!mounted)return;exitDialog=false;
-      if(yes!=true)return;
+      if(yes!=true){if(widget.timed&&feedback!=null)_continue();return;}
     }
-    setState(()=>leaving=true);timer?.cancel();
+    setState(()=>leaving=true);timer?.cancel();autoAdvance?.cancel();
     await speaker.stop();await widget.builder.store.flush();
     if(!mounted)return;
     // Allow PopScope to rebuild before requesting the route pop.
@@ -127,23 +139,19 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
   @override Widget build(BuildContext context){
     final s=summary;
     final content=s!=null?ResultScreen(key:ValueKey(round),summary:s,onAgain:_again,onDone:()=>unawaited(_leave())):
-      Scaffold(appBar:AppBar(automaticallyImplyLeading:false,
-        leading:IconButton(tooltip:'Close practice',onPressed:()=>unawaited(_leave()),icon:const Icon(Icons.close)),
-        title:Text(widget.title),
-        actions:[if(widget.timed)Padding(padding:const EdgeInsets.only(right:12),child:Center(child:StatPill(
-          emoji:'⏱️',text:'${seconds}s',color:seconds<=10?PX.bad:PX.sun)))]),
-        body:SafeArea(child:Column(children:[
-          Padding(padding:const EdgeInsets.fromLTRB(20,8,20,10),child:Column(children:[
-            Wrap(alignment:WrapAlignment.spaceBetween,spacing:12,runSpacing:6,children:[
-              Text(run.isRetry?'Mistake review':'${run.initialResolved} / ${run.initialCount} questions',
-                style:const TextStyle(fontWeight:FontWeight.w700)),
-              StatPill(emoji:'⚡',text:'${run.earnedXp} XP',color:PX.sun),
-              if(run.combo>=2)StatPill(emoji:'🔥',text:'${run.combo} combo',color:PX.coral)
-            ]),
-            const SizedBox(height:10),
-            TweenAnimationBuilder<double>(tween:Tween(begin:0,end:run.initialCount==0?0:run.initialResolved/run.initialCount),
-              duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:240),
-              builder:(context,v,_)=>LinearProgressIndicator(value:v,minHeight:10,borderRadius:BorderRadius.circular(10)))
+      Scaffold(body:SafeArea(child:Column(children:[
+          Padding(padding:const EdgeInsets.fromLTRB(12,8,20,6),child:Row(children:[
+            IconButton(tooltip:'Close practice',onPressed:()=>unawaited(_leave()),icon:const Icon(Icons.close_rounded)),
+            const SizedBox(width:8),
+            Expanded(child:PxProgressBar(value:run.initialCount==0?0:run.initialResolved/run.initialCount,combo:run.combo)),
+            const SizedBox(width:12),
+            if(widget.timed)Text('${seconds}s',style:PxText.numeral.copyWith(fontSize:20,color:seconds<10?PxTokens.wrong:PxTokens.ink(Theme.of(context).brightness)))
+            else if(run.combo>=3)TweenAnimationBuilder<double>(key:ValueKey(run.combo),tween:Tween<double>(begin:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.comboPop),
+              builder:(context,v,child)=>Transform.scale(scale:1+(reduceMotion(context)?0:.3*math.sin(math.pi*v)),child:child),child:Semantics(label:'${run.combo} correct in a row',child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.local_fire_department_rounded,color:PxTokens.coral),Text('${run.combo}',style:PxText.titleM)]))),
+          ])),
+          Padding(padding:const EdgeInsets.fromLTRB(20,0,20,8),child:Row(children:[
+            Expanded(child:Text(run.isRetry?'Mistake review':'${widget.title} · ${run.initialResolved}/${run.initialCount}',style:PxText.label)),
+            Text('${run.earnedXp} XP',style:PxText.label),
           ])),
           Expanded(child:finishing?const Center(child:CircularProgressIndicator()):
             run.current==null?Center(child:SingleChildScrollView(padding:const EdgeInsets.all(20),child:Column(children:[
@@ -151,8 +159,12 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
               PxButton(label:'Done',onTap:()=>unawaited(_leave()))
             ]))):SingleChildScrollView(controller:scroll,padding:const EdgeInsets.fromLTRB(20,12,20,20),
               keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,
-              child:buildQuestionView(run.current!,_answer,builder:widget.builder,onUnavailable:_skip,
-                attemptKey:(round,run.index),enabled:accepting))),
+              child:TweenAnimationBuilder<double>(key:ValueKey((round,run.index)),tween:Tween(begin:0,end:1),duration:PxTokens.motion(context,PxTokens.standard),curve:PxTokens.curveEnter,
+                builder:(context,v,child)=>Opacity(opacity:v,child:Transform.translate(offset:Offset(20*(1-v),0),child:child)),
+                child:Stack(children:[
+                  buildQuestionView(run.current!,_answer,builder:widget.builder,onUnavailable:_skip,attemptKey:(round,run.index),enabled:accepting),
+                  if(lastGain>0&&!reduceMotion(context))Positioned(top:12,right:8,child:IgnorePointer(child:ExcludeSemantics(child:_FloatingXp(key:ValueKey((round,run.index)),gain:lastGain)))),
+                ])))),
           if(feedback!=null&&!finishing&&run.current!=null)ConstrainedBox(
             constraints:BoxConstraints(maxHeight:MediaQuery.sizeOf(context).height*.48),
             child:SingleChildScrollView(child:_FeedbackPanel(
@@ -167,18 +179,24 @@ class _FeedbackPanel extends StatelessWidget{
   const _FeedbackPanel({required this.correct,required this.word,required this.speech,
     required this.gain,required this.retry,required this.onContinue});
   @override Widget build(BuildContext context){
-    final color=correct?PX.good:PX.bad;
-    final scheme=Theme.of(context).colorScheme;
+    final color=correct?PxTokens.correct:PxTokens.wrong;
+    final b=Theme.of(context).brightness;
     return TweenAnimationBuilder<double>(tween:Tween(begin:reduceMotion(context)?1:0,end:1),
-      duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:260),curve:Curves.easeOutCubic,
-      builder:(context,v,child)=>Transform.translate(offset:Offset(0,(1-v)*24),child:Opacity(opacity:v,child:child)),
-      child:Material(color:Color.alphaBlend(color.withValues(alpha: .16),scheme.surface),
-        shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(24))),
-        child:Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:Column(mainAxisSize:MainAxisSize.min,children:[
+      duration:MotionPrefs.movement(context,MotionPrefs.feedbackSheet),
+      builder:(context,v,child){
+        final progress=MotionPrefs.sheetCurve.transform(v);
+        final opacity=((v*280-80)/200).clamp(0.0,1.0).toDouble();
+        return FractionalTranslation(key:const ValueKey('feedback:slide'),translation:Offset(0,1-progress),child:Material(
+          color:PxTokens.feedback(b,correct),
+          shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(PxTokens.lg))),
+          child:Opacity(key:const ValueKey('feedback:content'),opacity:opacity,alwaysIncludeSemantics:true,child:IgnorePointer(ignoring:opacity==0,child:child)),
+        ));
+      },
+      child:Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:Column(mainAxisSize:MainAxisSize.min,children:[
           Row(children:[
-            Icon(correct?Icons.check_circle_rounded:Icons.info_rounded,color:color,size:28),
+            PipMascot(mood:correct?PipMood.cheer:PipMood.encourage,size:48,animate:false),
             const SizedBox(width:10),Expanded(child:Semantics(liveRegion:true,child:Text(correct?
-              (retry?'Recovered!':'Excellent!'):'Not quite!',style:Theme.of(context).textTheme.titleLarge))),
+              (retry?'Recovered!':'Nice!'):'Not quite',style:Theme.of(context).textTheme.titleLarge))),
             if(gain>0)Text('+$gain XP',style:const TextStyle(fontWeight:FontWeight.w800))
           ]),
           Row(children:[
@@ -186,7 +204,19 @@ class _FeedbackPanel extends StatelessWidget{
             SpeakerButton(text:speech,color:PX.primary)
           ]),
           if(!correct&&!retry)const Align(alignment:Alignment.centerLeft,child:Text('You will practice this word again at the end.')),
-          const SizedBox(height:8),PxButton(label:'Continue',color:correct?PX.good:PX.primary,onTap:onContinue)
-        ]))));
+          const SizedBox(height:PxTokens.s8),SizedBox(width:double.infinity,child:px.PxButton(label:'Continue',color:color,onTap:onContinue))
+        ])));
   }
+}
+
+class _FloatingXp extends StatelessWidget {
+  final int gain;
+  const _FloatingXp({super.key,required this.gain});
+  @override Widget build(BuildContext context)=>TweenAnimationBuilder<double>(
+    tween:Tween(begin:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.xpGain),
+    builder:(context,v,child)=>Opacity(opacity:1-v,child:Transform.translate(offset:Offset(0,-24*v),child:child)),
+    child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.feedback(Theme.of(context).brightness,true),borderRadius:BorderRadius.circular(PxTokens.pill)),
+      child:Padding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s12,vertical:PxTokens.s4),
+        child:Text('+$gain XP',style:PxText.label.copyWith(color:PxTokens.ink(Theme.of(context).brightness))))),
+  );
 }

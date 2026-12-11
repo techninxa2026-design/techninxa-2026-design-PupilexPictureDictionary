@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/scheduler.dart' show TickerCanceled;
 import 'package:provider/provider.dart';
 import '../core/progress_store.dart';
 import '../theme/tokens.dart';
@@ -12,8 +12,6 @@ import 'home_screen.dart';
 import 'library_screen.dart';
 import 'practice_hub_screen.dart';
 import 'progress_screen.dart';
-import 'search_screen.dart';
-import 'settings_screen.dart';
 
 class AppShell extends StatefulWidget{
   const AppShell({super.key});
@@ -53,8 +51,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
   static const labels=['Home','Library','Practice','Progress'];
   static const icons=[Icons.home_outlined,Icons.auto_stories_outlined,Icons.sports_esports_outlined,Icons.insights_outlined];
   static const filled=[Icons.home_rounded,Icons.auto_stories_rounded,Icons.sports_esports_rounded,Icons.insights_rounded];
-  void search()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen()));
-  void settings()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen()));
   @override Widget build(BuildContext context){
     final screens=IndexedStack(index:tab,children:[
       TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>unawaited(select(1)),onProgress:()=>unawaited(select(3)))),
@@ -68,16 +64,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
     final topic=recommendedWorld(repo,store);
     return PopScope(canPop:tab==0,onPopInvokedWithResult:(didPop,result){if(!didPop&&tab!=0)unawaited(select(0));},
       child:Scaffold(
-        appBar:tab==0?null:AppBar(
-          title:Text(labels[tab]),
-          backgroundColor:bg,foregroundColor:Colors.white,
-          titleTextStyle:PxText.titleL.copyWith(color:Colors.white),
-          actions:[
-            IconButton(tooltip:'Search',icon:const Icon(Icons.search_rounded),onPressed:search),
-            IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined),onPressed:settings),
-          ],
-          shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(bottom:Radius.circular(24))),
-        ),
         body:SafeArea(bottom:false,top:tab!=0,child:FadeTransition(opacity:fade,child:screens)),
         floatingActionButtonLocation:FloatingActionButtonLocation.centerDocked,
         floatingActionButton:FloatingActionButton(
@@ -93,9 +79,20 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
           key:const ValueKey('curved-bottom-navigation'),color:bg,elevation:5,
           surfaceTintColor:Colors.transparent,shape:const _CurvedNavShape(),notchMargin:7,
           height:largeText?100:78,padding:const EdgeInsets.fromLTRB(4,8,4,4),
-          child:Row(children:[
-            _destination(0),_destination(1),const SizedBox(width:76),_destination(2),_destination(3),
-          ]),
+          child:LayoutBuilder(builder:(context,c){
+            final cell=(c.maxWidth-76)/4;
+            final left=cell*tab+(tab>=2?76:0)+(cell-48)/2;
+            return Stack(children:[
+              AnimatedPositioned(key:const ValueKey('nav:indicator'),
+                duration:PxTokens.motion(context,PxTokens.standard),curve:const _NavSpring(),
+                left:left,top:4,width:48,height:30,
+                child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(
+                  color:Colors.white.withValues(alpha:.20),borderRadius:BorderRadius.circular(PxTokens.md))))),
+              Positioned.fill(child:Row(children:[
+                _destination(0),_destination(1),const SizedBox(width:76),_destination(2),_destination(3),
+              ])),
+            ]);
+          }),
         ),
       ),
     );
@@ -107,12 +104,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
         key:ValueKey('nav:${labels[i]}'),borderRadius:BorderRadius.circular(22),
         enableFeedback:false,onTap:()=>unawaited(select(i)),
         child:ConstrainedBox(constraints:const BoxConstraints(minHeight:48),
-          child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-            AnimatedContainer(duration:PxTokens.motion(context,PxTokens.standard),curve:Curves.easeOutCubic,
-              width:48,height:30,decoration:BoxDecoration(
-                color:selected?Colors.white.withValues(alpha:.20):Colors.transparent,
-                borderRadius:BorderRadius.circular(20)),
-              child:Icon(selected?filled[i]:icons[i],size:24,color:Colors.white)),
+          child:Column(mainAxisAlignment:MainAxisAlignment.start,children:[
+            const SizedBox(height:4),
+            SizedBox(width:48,height:30,child:Icon(selected?filled[i]:icons[i],size:24,color:Colors.white)),
             const SizedBox(height:2),
             Flexible(child:Text(labels[i],textAlign:TextAlign.center,softWrap:true,maxLines:2,
               overflow:TextOverflow.ellipsis,style:PxText.label.copyWith(fontSize:12,color:Colors.white,
@@ -133,4 +127,12 @@ class _CurvedNavShape extends NotchedShape{
       topLeft:const Radius.circular(26),topRight:const Radius.circular(26)));
     return Path.combine(PathOperation.intersect,cradle,rounded);
   }
+}
+
+/// A duration-bounded, normalized soft spring for the shared indicator.
+class _NavSpring extends Curve {
+  const _NavSpring();
+  static final _simulation=SpringSimulation(PxTokens.springSoft,0,1,0);
+  @override double transformInternal(double t)=>
+      _simulation.x(t*.32)/_simulation.x(.32);
 }

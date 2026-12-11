@@ -37,8 +37,8 @@ void main(){
   }
   Future<void> cleanup()async{await store.flush();store.dispose();}
   List<Question> make(int n)=>[for(var i=0;i<n;i++)engine.make(QType.listenPick,repo.word('w$i')!)!];
-  Widget host(List<Question> Function() factory,{bool timed=false})=>Provider<Speaker>.value(value:speaker,
-    child:MaterialApp(theme:buildTheme(Brightness.dark),builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),home:Builder(builder:(context)=>Scaffold(body:Center(
+  Widget host(List<Question> Function() factory,{bool timed=false,double scale=1,Brightness brightness=Brightness.dark,bool reduced=true})=>Provider<Speaker>.value(value:speaker,
+    child:MaterialApp(theme:buildTheme(brightness),builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:reduced,textScaler:TextScaler.linear(scale)),child:child!),home:Builder(builder:(context)=>Scaffold(body:Center(
       child:FilledButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SessionScreen(
         builder:engine,questions:factory,timed:timed,clock:()=>clock))),child:const Text('Open practice')))))));
   Future<void> tap(WidgetTester t,Finder finder)async{
@@ -74,7 +74,7 @@ void main(){
     await tap(t,find.text('Open practice'));
     await tap(t,find.byTooltip('Play pronunciation'));
     await tap(t,find.text(repo.word('w0')!.display));
-    expect(find.text('Excellent!'),findsOneWidget);
+    expect(find.text('Nice!'),findsOneWidget);
     expect(store.xp,10);
     await tap(t,find.text('Continue'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.byType(ResultScreen),findsOneWidget);expect(store.sessions,1);
@@ -84,6 +84,15 @@ void main(){
     await tap(t,find.text('Leave'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Open practice'),findsOneWidget);
     expect(store.sessions,1);
+    await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
+  });
+  testWidgets('Lightning auto-advances after answer without duplicate XP',(t)async{
+    await setup();await t.pumpWidget(host(()=>make(2),timed:true));
+    await tap(t,find.text('Open practice'));await tap(t,find.byTooltip('Play pronunciation'));
+    await tap(t,find.text(repo.word('w0')!.display));
+    expect(store.xp,10);
+    await t.pump(const Duration(milliseconds:900));await t.pumpAndSettle();
+    expect(find.text('Nice!'),findsNothing);expect(store.xp,10);
     await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
   });
   testWidgets('Timeout ends session without grading unanswered words',(t)async{
@@ -109,4 +118,90 @@ void main(){
     expect(find.text('Open practice'),findsOneWidget);
     await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
   });
+  for(final brightness in Brightness.values){
+    testWidgets('Wrong and correct feedback at 200% text in ${brightness.name}',(t)async{
+      await setup();
+      t.view.physicalSize=const Size(360,640);t.view.devicePixelRatio=1;
+      addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
+      final questions=make(1),q=questions.single;
+      await t.pumpWidget(host(()=>questions,scale:2,brightness:brightness));
+      await tap(t,find.text('Open practice'));
+      await tap(t,find.byTooltip('Play pronunciation'));
+      final wrong=q.options.firstWhere((w)=>w.id!=q.word.id);
+      final wrongFinder=find.text(wrong.display).hitTestable();
+      await t.scrollUntilVisible(wrongFinder,100,scrollable:find.byType(Scrollable).first);
+      await tap(t,wrongFinder);
+      expect(find.text('Not quite'),findsOneWidget);expect(store.xp,0);
+      final next=find.text('Continue');
+      final feedbackScroll=find.ancestor(of:next,matching:find.byType(Scrollable)).first;
+      await t.scrollUntilVisible(next.hitTestable(),80,scrollable:feedbackScroll);
+      await tap(t,next.hitTestable());
+      await tap(t,find.byTooltip('Play pronunciation'));
+      final right=find.text(q.word.display).hitTestable();
+      await t.scrollUntilVisible(right,100,scrollable:find.byType(Scrollable).first);
+      await tap(t,right);
+      expect(find.text('Recovered!'),findsOneWidget);
+      expect(store.xp,0);expect(t.takeException(),isNull);
+      await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
+    });
+  }
+
+  for(final reduced in [false,true]){
+    testWidgets('Spelling flight and immediate undo (reduced=$reduced)',(t)async{
+      await setup();
+      final q=engine.make(QType.spell,repo.word('w0')!)!;
+      await t.pumpWidget(host(()=>[q],reduced:reduced));
+      await tap(t,find.text('Open practice'));
+      await tap(t,find.byTooltip('Play pronunciation'));
+      final tray=find.byKey(const ValueKey('letter:0'));
+      await t.ensureVisible(tray);await t.pumpAndSettle();
+      final letter=t.widget<Text>(find.descendant(of:tray,matching:find.byType(Text))).data!;
+      await t.tap(tray);await t.pump();
+      final slot=find.widgetWithText(OutlinedButton,letter);
+      expect(slot,findsOneWidget);
+      expect(store.xp,0);
+      await t.pump(const Duration(milliseconds:110));
+      expect(t.takeException(),isNull);
+      await t.pump(const Duration(milliseconds:120));
+      await t.ensureVisible(slot);await t.pump();
+      await t.tap(slot);await t.pumpAndSettle();
+      expect(find.widgetWithText(OutlinedButton,letter),findsNothing);
+      expect(t.widget<Text>(find.descendant(of:tray,matching:find.byType(Text))).data,letter);
+      expect(store.xp,0);
+      await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
+    });
+  }
+
+  for(final reduced in [false,true]){
+    testWidgets('Feedback sheet settles and respects motion preference (reduced=$reduced)',(t)async{
+      await setup();
+      final q=make(1).single;
+      await t.pumpWidget(host(()=>[q],reduced:reduced));
+      await tap(t,find.text('Open practice'));
+      await tap(t,find.byTooltip('Play pronunciation'));
+      final choice=find.text(q.word.display);
+      await t.ensureVisible(choice);await t.pumpAndSettle();
+      await t.tap(choice);await t.pump();
+      final slide=find.byKey(const ValueKey('feedback:slide'));
+      final content=find.byKey(const ValueKey('feedback:content'));
+      double y()=>t.widget<FractionalTranslation>(slide).translation.dy;
+      double opacity()=>t.widget<Opacity>(content).opacity;
+      if(reduced){
+        expect(y(),closeTo(0,.001));expect(opacity(),1);
+      }else{
+        expect(y(),greaterThan(.9));expect(opacity(),0);
+        await t.pump(const Duration(milliseconds:60));
+        expect(y(),lessThan(1));expect(opacity(),0);
+        await t.pump(const Duration(milliseconds:100));
+        expect(opacity(),greaterThan(0));expect(opacity(),lessThan(1));
+        await t.pump(const Duration(milliseconds:120));
+        expect(y(),closeTo(0,.001));expect(opacity(),1);
+      }
+      expect(store.xp,10);
+      expect(find.text('Nice!'),findsOneWidget);
+      expect(t.takeException(),isNull);
+      await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
+    });
+  }
+
 }

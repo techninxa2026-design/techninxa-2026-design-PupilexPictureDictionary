@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'motion_prefs.dart';
 
 /// Section 6: the canonical presentation tokens.
 abstract final class PxTokens {
@@ -39,5 +40,5 @@ abstract final class PxTokens {
   };
   static double contrast(Color a,Color b){final x=a.computeLuminance(),y=b.computeLuminance();return x>y?(x+.05)/(y+.05):(y+.05)/(x+.05);}
   static Color readableOn(Color background)=>contrast(inkLight,background)>=contrast(Colors.white,background)?inkLight:Colors.white;
-  static Duration motion(BuildContext context,Duration duration)=>MediaQuery.disableAnimationsOf(context)?Duration.zero:duration;
+  static Duration motion(BuildContext context,Duration duration)=>MotionPrefs.movement(context,duration);
 }

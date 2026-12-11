@@ -52,17 +52,32 @@ void main(){
    await t.pumpAndSettle();
    expect(find.byType(MeshObjectPreview),findsNWidgets(2));
    expect(find.text(apple.display),findsNothing);
+   final sheet=t.widget<DraggableScrollableSheet>(find.byType(DraggableScrollableSheet));
+   sheet.controller!.jumpTo(.18);await t.pumpAndSettle();
+   expect(find.byKey(ValueKey('hotspot:${apple.id}')),findsOneWidget);
+   expect(find.byKey(ValueKey('hotspot:${pear.id}')),findsOneWidget);
+   sheet.controller!.jumpTo(.42);await t.pumpAndSettle();
+   expect(find.byKey(ValueKey('hotspot:${apple.id}')),findsNothing);
    await t.tap(find.byKey(ValueKey('model:${apple.id}')));await t.pumpAndSettle();
    expect(voice.spoken.last,apple.speech);expect(find.text(apple.display),findsNothing);
-   await t.tap(find.text('Show word'));await t.pumpAndSettle();expect(find.text(apple.display),findsOneWidget);
-   await t.tap(find.byKey(ValueKey('model:${pear.id}')));await t.pumpAndSettle();
+   Future<void> reach(Finder control)async{
+     final scroll=find.descendant(of:find.byKey(const ValueKey('world-panel')),matching:find.byType(Scrollable)).first;
+     await t.scrollUntilVisible(control,80,scrollable:scroll);
+     await t.ensureVisible(control);await t.pumpAndSettle();
+   }
+   Future<void> resetPanel()async{
+     final sheet=t.widget<DraggableScrollableSheet>(find.byType(DraggableScrollableSheet));
+     sheet.controller!.jumpTo(.42);await t.pumpAndSettle();
+   }
+   await reach(find.text('Show word'));await t.tap(find.text('Show word'));await t.pumpAndSettle();await reach(find.text(apple.display));expect(find.text(apple.display),findsOneWidget);
+   await resetPanel();await t.tap(find.byKey(ValueKey('model:${pear.id}')));await t.pumpAndSettle();
    expect(voice.spoken.last,pear.speech);
-   await t.tap(find.text('Find by sound').last);await t.pumpAndSettle();
+   await reach(find.text('Find by sound').last);await t.tap(find.text('Find by sound').last);await t.pumpAndSettle();
    for(var i=0;i<2;i++){
      final id=voice.spoken.last==apple.speech?apple.id:pear.id;
-     await t.tap(find.byKey(ValueKey('model:$id')));await t.pumpAndSettle();
+     await resetPanel();await t.tap(find.byKey(ValueKey('model:$id')));await t.pumpAndSettle();
      expect(find.text('You found it!'),findsOneWidget);
-     await t.tap(find.text('Continue'));await t.pumpAndSettle();
+     await reach(find.text('Continue'));await t.tap(find.text('Continue'));await t.pumpAndSettle();
    }
    expect(find.text('Sound recall complete'),findsOneWidget);
    expect(store.xp,0);expect(t.takeException(),isNull);

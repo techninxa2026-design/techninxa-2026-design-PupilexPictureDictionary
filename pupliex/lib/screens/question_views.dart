@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../core/models.dart';
@@ -7,6 +9,8 @@ import '../core/quiz.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../theme/tokens.dart';
+import '../theme/motion_prefs.dart';
 import '../widgets/picture_crop.dart';
 import '../illustrations/vector_art.dart';
 import '../worlds/mesh_world.dart';
@@ -25,20 +29,25 @@ enum OptState {idle,correct,wrong,dim}
 class OptionTile extends StatelessWidget{
   final Widget child;final OptState state;final VoidCallback? onTap;final EdgeInsets padding;
   final String? semanticLabel;
+  final bool correctionPulse;
   const OptionTile({super.key,required this.child,this.state=OptState.idle,this.onTap,
-    this.padding=const EdgeInsets.all(14),this.semanticLabel});
+    this.padding=const EdgeInsets.all(14),this.semanticLabel,this.correctionPulse=false});
   @override Widget build(BuildContext context){
     final color=switch(state){OptState.correct=>PX.good,OptState.wrong=>PX.bad,_=>Theme.of(context).colorScheme.outlineVariant};
-    final fill=state==OptState.correct||state==OptState.wrong?color.withValues(alpha: .16):context.cardColor;
-    return WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
-      child:AnimatedContainer(duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:200),
-        padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(18),
+    final fill=state==OptState.correct||state==OptState.wrong?PxTokens.feedback(Theme.of(context).brightness,state==OptState.correct):context.cardColor;
+    return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:correctionPulse?1:0),
+      duration:MotionPrefs.movement(context,MotionPrefs.wrongShake),
+      builder:(context,v,child)=>Transform.scale(scale:correctionPulse&&!MotionPrefs.reduced(context)?1+.045*math.sin(math.pi*v):1,child:child),
+      child:AnimatedOpacity(opacity:state==OptState.dim ? .45 : 1,duration:PxTokens.motion(context,PxTokens.short),child:WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
+      child:AnimatedContainer(duration:MotionPrefs.fade(context,state==OptState.correct?MotionPrefs.optionCorrect:state==OptState.wrong?MotionPrefs.wrongShake:PxTokens.short),
+        padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(20),
+          boxShadow:state==OptState.idle?[BoxShadow(color:color,offset:const Offset(0,4))]:const [],
           border:Border.all(color:color,width:state==OptState.idle?1.3:2)),
         child:Stack(alignment:Alignment.center,children:[
           Padding(padding:EdgeInsets.only(right:state==OptState.correct||state==OptState.wrong?24:0),child:child),
-          if(state==OptState.correct||state==OptState.wrong)Positioned(right:0,child:Icon(
-            state==OptState.correct?Icons.check_circle:Icons.cancel,color:color,size:20))
-        ]))));
+          if(state==OptState.correct||state==OptState.wrong)Positioned(right:0,child:TweenAnimationBuilder<double>(key:ValueKey(state),tween:Tween(begin:MotionPrefs.reduced(context)?1:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.optionCorrect),curve:Curves.easeOutBack,builder:(context,v,child)=>Transform.scale(scale:v,child:child),child:Icon(
+            state==OptState.correct?Icons.check_circle:Icons.cancel,color:color,size:20)))
+        ]))))));
   }
 }
 class SpeakerButton extends StatelessWidget{
@@ -69,6 +78,8 @@ class _QuestionViewState extends State<QuestionView>{
   final Map<String,bool> images={};
   late final List<String> tiles;
   final List<int> selectedTiles=[];
+  late final List<GlobalKey> _trayKeys,_slotKeys;
+  final Map<int,Offset> _flightOffsets={};
   String? picked;bool? result;Offset? sceneTap;
   bool terminal=false,audioFailed=false,audioPlayed=false;
   Question get q=>widget.q;
@@ -88,6 +99,8 @@ class _QuestionViewState extends State<QuestionView>{
   @override void initState(){
     super.initState();
     tiles=q.type==QType.spell?builder.scramble(q.word.letters):[];
+    _trayKeys=List.generate(tiles.length,(_)=>GlobalKey());
+    _slotKeys=List.generate(tiles.length,(_)=>GlobalKey());
     if(q.type==QType.listenPick||([QType.spell,QType.typeIt].contains(q.type)&&builder.audioAvailable&&!pictured)){
       WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&active&&context.read<Speaker>().store.autoSpeak)unawaited(_speak());});
     }
@@ -169,7 +182,7 @@ class _QuestionViewState extends State<QuestionView>{
   }
   Widget _textChoices()=>Column(children:[for(final o in q.options)
     Padding(padding:const EdgeInsets.only(bottom:10),child:OptionTile(
-      key:ValueKey('option:${o.id}'),state:_option(o.id,o.id==q.word.id),
+      key:ValueKey('option:${o.id}'),state:_option(o.id,o.id==q.word.id),correctionPulse:result==false&&o.id==q.word.id,
       onTap:canAnswer?()=>_submit(o.id==q.word.id,choice:o.id):null,
       child:Center(child:Text(o.display,textAlign:TextAlign.center,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w800)))))
   ]);
@@ -178,13 +191,14 @@ class _QuestionViewState extends State<QuestionView>{
     const SizedBox(height:16),_textChoices()]);
   Widget _wordToPicture()=>Column(children:[
     Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
+    if(builder.audioAvailable)_audio(big:false),
     const SizedBox(height:12),
     LayoutBuilder(builder:(context,c){
       final cols=c.maxWidth>=260?2:1;
       return GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:q.options.length,
         gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:cols,mainAxisSpacing:12,crossAxisSpacing:12,childAspectRatio:1),
         itemBuilder:(context,i){final o=q.options[i];return OptionTile(key:ValueKey('option:${o.id}'),
-          semanticLabel:'Picture option ${i+1}',state:_option(o.id,o.id==q.word.id),padding:const EdgeInsets.all(6),
+          semanticLabel:'Picture option ${i+1}',state:_option(o.id,o.id==q.word.id),correctionPulse:result==false&&o.id==q.word.id,padding:const EdgeInsets.all(6),
           onTap:canAnswer?()=>_submit(o.id==q.word.id,choice:o.id):null,child:_picture(o,aspect:1));});
     })
   ]);
@@ -194,29 +208,62 @@ class _QuestionViewState extends State<QuestionView>{
     const SizedBox(height:12)
   ]);
   String get _assembled=>selectedTiles.map((i)=>tiles[i]).join();
+  Offset? _center(GlobalKey key){
+    final box=key.currentContext?.findRenderObject();
+    return box is RenderBox&&box.attached&&box.hasSize?box.localToGlobal(box.size.center(Offset.zero)):null;
+  }
+  void _selectLetter(int i){
+    if(!active||selectedTiles.contains(i)||selectedTiles.length>=tiles.length)return;
+    final source=_center(_trayKeys[i]),target=_center(_slotKeys[selectedTiles.length]);
+    if(builder.store.haptics)unawaited(HapticFeedback.selectionClick().catchError((Object _){}));
+    setState((){
+      _flightOffsets.remove(i);
+      if(!MotionPrefs.reduced(context)&&source!=null&&target!=null)_flightOffsets[i]=source-target;
+      selectedTiles.add(i);
+    });
+  }
+  void _undoLetter(int slot){
+    if(!active||slot>=selectedTiles.length)return;
+    setState((){selectedTiles.removeAt(slot);_flightOffsets.clear();});
+  }
+  Widget _slotLetter(int slot){
+    if(slot>=selectedTiles.length)return const Text('_',style:TextStyle(fontSize:20,fontWeight:FontWeight.w800));
+    final tile=selectedTiles[slot],offset=_flightOffsets[tile];
+    final text=Text(tiles[tile].toUpperCase(),style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800));
+    if(MotionPrefs.reduced(context)||result==false)return text;
+    if(result==true)return TweenAnimationBuilder<double>(key:ValueKey(('correct',slot)),tween:Tween(begin:0,end:1),duration:MotionPrefs.letterFlight+Duration(milliseconds:slot*30),
+      curve:Interval(slot*30/(220+slot*30),1),builder:(context,v,child)=>Transform.scale(scale:1+.12*math.sin(math.pi*v),child:child),child:text);
+    if(offset==null)return text;
+    return TweenAnimationBuilder<double>(key:ValueKey(('flight',tile,slot)),tween:Tween(begin:0,end:1),duration:MotionPrefs.letterFlight,
+      builder:(context,v,child){
+        final arc=Offset(0,-32*math.sin(math.pi*v));
+        return Transform.translate(offset:offset*(1-v)+arc,transformHitTests:false,child:child);
+      },child:text);
+  }
   Widget _spell()=>Column(children:[
     _spellingPrompt(),
     WrongShake(active:result==false,child:Wrap(alignment:WrapAlignment.center,spacing:6,runSpacing:6,children:[
-      for(var i=0;i<tiles.length;i++)SizedBox(width:48,height:54,child:OutlinedButton(
-        style:OutlinedButton.styleFrom(padding:EdgeInsets.zero),onPressed:active&&i<selectedTiles.length?()=>setState(()=>selectedTiles.removeAt(i)):null,
-        child:Text(i<selectedTiles.length?tiles[selectedTiles[i]].toUpperCase():'_',style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800))))
+      for(var i=0;i<tiles.length;i++)SizedBox(key:_slotKeys[i],width:48,height:54,child:OutlinedButton(
+        style:OutlinedButton.styleFrom(padding:EdgeInsets.zero,backgroundColor:result==null?null:PxTokens.feedback(Theme.of(context).brightness,result!),side:BorderSide(color:result==null?Theme.of(context).colorScheme.outline:result!?PxTokens.correct:PxTokens.wrong)),onPressed:active&&i<selectedTiles.length?()=>_undoLetter(i):null,
+        child:Semantics(label:i<selectedTiles.length?'Slot ${i+1}, ${tiles[selectedTiles[i]].toUpperCase()}, remove letter':'Empty slot ${i+1}',excludeSemantics:true,child:_slotLetter(i))))
     ])),
     const SizedBox(height:16),
     Wrap(alignment:WrapAlignment.center,spacing:8,runSpacing:8,children:[
-      for(var i=0;i<tiles.length;i++)SizedBox(width:48,height:54,child:OptionTile(
+      for(var i=0;i<tiles.length;i++)SizedBox(key:_trayKeys[i],width:48,height:54,child:OptionTile(
         key:ValueKey('letter:$i'),padding:EdgeInsets.zero,
-        onTap:active&&!selectedTiles.contains(i)?()=>setState(()=>selectedTiles.add(i)):null,
+        semanticLabel:selectedTiles.contains(i)?'Letter ${i+1}, used':'Letter ${tiles[i].toUpperCase()}, tile ${i+1}',
+        onTap:active&&!selectedTiles.contains(i)?()=>_selectLetter(i):null,
         child:Center(child:Text(selectedTiles.contains(i)?'':tiles[i].toUpperCase(),style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900)))))
     ]),
     const SizedBox(height:16),PxButton(label:'Check spelling',onTap:canAnswer&&selectedTiles.length==tiles.length?()=>_submit(_assembled==q.word.letters):null),
-    TextButton(onPressed:active&&selectedTiles.isNotEmpty?()=>setState(selectedTiles.clear):null,child:const Text('Clear letters'))
+    TextButton(onPressed:active&&selectedTiles.isNotEmpty?()=>setState((){selectedTiles.clear();_flightOffsets.clear();}):null,child:const Text('Clear letters'))
   ]);
   Widget _typeIt()=>Column(children:[
     _spellingPrompt(),
     WrongShake(active:result==false,child:TextField(controller:input,enabled:active,
       autocorrect:false,enableSuggestions:false,textCapitalization:TextCapitalization.none,
       textInputAction:TextInputAction.done,onChanged:(_)=>setState((){}),
-      onSubmitted:(_)=>_checkTyped(),decoration:const InputDecoration(labelText:'Type your answer'),
+      onSubmitted:(_)=>_checkTyped(),decoration:InputDecoration(labelText:'Type your answer',helperText:'Starts with ${q.word.letters[0].toUpperCase()}'),
       style:const TextStyle(fontSize:22,fontWeight:FontWeight.w700))),
     const SizedBox(height:16),PxButton(label:'Check answer',onTap:canAnswer&&input.text.trim().isNotEmpty?_checkTyped:null)
   ]);
@@ -284,7 +331,7 @@ class _QuestionViewState extends State<QuestionView>{
     Text('This is “${q.shown!.text}”',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
     const SizedBox(height:16),
     Row(children:[for(final v in [false,true])Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),
-      child:OptionTile(state:_option(v.toString(),v==q.statementTrue),onTap:canAnswer?()=>_submit(v==q.statementTrue,choice:v.toString()):null,
+      child:OptionTile(state:_option(v.toString(),v==q.statementTrue),correctionPulse:result==false&&v==q.statementTrue,onTap:canAnswer?()=>_submit(v==q.statementTrue,choice:v.toString()):null,
         child:Center(child:Text(v?'True':'False',style:const TextStyle(fontWeight:FontWeight.w800))))))])
   ]);
 }

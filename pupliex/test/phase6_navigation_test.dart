@@ -6,6 +6,7 @@ import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/main.dart';
 import 'package:pupliex/screens/home_screen.dart';
+import 'package:pupliex/screens/library_screen.dart';
 import 'package:pupliex/screens/topic_screen.dart';
 import 'phase3_engine_test.dart' show makeRepo;
 
@@ -64,8 +65,13 @@ void main(){
     for(final label in ['Home','Library','Practice','Progress']){expect(find.byKey(ValueKey('nav:$label')),findsOneWidget);}
     expect(find.byKey(const ValueKey('nav:Learn')),findsOneWidget);
     expect(find.byType(BottomAppBar),findsOneWidget);
+    final indicator=find.byKey(const ValueKey('nav:indicator'));
+    expect(indicator,findsOneWidget);
+    final initialX=t.getCenter(indicator).dx;
     await t.tap(find.byKey(const ValueKey('nav:Practice')));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Practice studio'),findsOneWidget);
+    expect(t.getCenter(indicator).dx,greaterThan(initialX));
+    expect(t.getCenter(indicator).dx,closeTo(t.getCenter(find.byKey(const ValueKey('nav:Practice'))).dx,1));
     expect(find.textContaining('Visual games require reviewed artwork'),findsOneWidget);
     await t.tap(find.byKey(const ValueKey('nav:Progress')));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Your learning journey'),findsOneWidget);
@@ -90,6 +96,23 @@ void main(){
     expect(store.isStarred('w10'),isTrue);
     await t.scrollUntilVisible(find.text('I know it'),120,scrollable:find.descendant(of:find.byType(TopicScreen),matching:find.byType(Scrollable)).first);await t.ensureVisible(find.text('I know it'));await t.pump();await t.tap(find.text('I know it'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(store.boxOf('w10'),1);expect(store.xp,0);
+    await unmount(t);
+  });
+  testWidgets('Library unit opens unlocked path and list mode, then enters topic',(t)async{
+    await setup();await mount(t);
+    await t.tap(find.byKey(const ValueKey('nav:Library')));await t.pumpAndSettle();
+    expect(find.text('Picture library'),findsOneWidget);
+    final unit=find.byType(UnitTile);await t.ensureVisible(unit);await t.pumpAndSettle();await t.tap(unit);await t.pumpAndSettle();
+    expect(find.byType(UnitScreen),findsOneWidget);
+    expect(find.text('Your learning path'),findsOneWidget);
+    expect(find.text('Up next'),findsOneWidget);
+    await t.tap(find.byTooltip('Switch to list'));await t.pumpAndSettle();
+    expect(find.text('All topics'),findsOneWidget);
+    expect(find.byType(TopicTile),findsOneWidget);
+    await t.tap(find.byTooltip('Switch to learning path'));await t.pumpAndSettle();
+    final node=find.byKey(const ValueKey('path:t'));await t.ensureVisible(node);await t.pumpAndSettle();await t.tap(node);await t.pumpAndSettle();
+    expect(find.byType(TopicScreen),findsOneWidget);
+    expect(store.lastTopicId,'t');expect(store.xp,0);expect(t.takeException(),isNull);
     await unmount(t);
   });
   testWidgets('Small-screen dark home and library navigation', (t)async{

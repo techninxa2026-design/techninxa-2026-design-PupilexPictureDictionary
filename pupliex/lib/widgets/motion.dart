@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/motion_prefs.dart';
+import '../theme/tokens.dart';
 
 /// Shared, finite motion. No repeating controllers or delayed timers.
 /// Keeping the child mounted preserves scroll, text fields and study state.
@@ -35,11 +37,11 @@ class ArtReveal extends StatelessWidget{
   final Widget child;
   const ArtReveal({super.key,required this.child});
   @override Widget build(BuildContext context){
-    final reduced=MediaQuery.disableAnimationsOf(context);
+    final reduced=MotionPrefs.reduced(context);
     return TweenAnimationBuilder<double>(tween:Tween(begin:reduced?1.0:0.0,end:1.0),
-      duration:reduced?Duration.zero:const Duration(milliseconds:420),curve:Curves.easeOutCubic,
-      child:child,builder:(context,v,child)=>ClipRect(child:Opacity(opacity:.85+.15*v,
-        child:Transform.translate(offset:Offset(0,5*(1-v)),child:child))));
+      duration:MotionPrefs.movement(context,PxTokens.short),curve:Curves.easeOutCubic,
+      child:RepaintBoundary(child:child),builder:(context,v,child)=>Opacity(
+        key:const ValueKey('art:opacity'),opacity:reduced?1:v,alwaysIncludeSemantics:true,child:child));
   }
 }
 /// Animate the numeric fill, not the widget identity or progress persistence.

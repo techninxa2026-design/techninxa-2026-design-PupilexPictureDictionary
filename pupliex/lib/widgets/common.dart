@@ -2,8 +2,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../core/ui_feedback.dart';
+import '../theme/motion_prefs.dart';
+import '../theme/tokens.dart';
 
-bool reduceMotion(BuildContext context)=>MediaQuery.disableAnimationsOf(context);
+bool reduceMotion(BuildContext context)=>MotionPrefs.reduced(context);
 
 class BouncyTap extends StatefulWidget {
   final Widget child;
@@ -23,7 +25,7 @@ class _BouncyTapState extends State<BouncyTap>{
     return Semantics(button:true,enabled:widget.onTap!=null,label:widget.semanticLabel,
       child:Material(type:MaterialType.transparency,child:InkWell(
         borderRadius:BorderRadius.circular(16),onTap:UiFeedback.action(context,widget.onTap),enableFeedback:false,onHighlightChanged:_press,
-        child:ConstrainedBox(constraints:const BoxConstraints(minWidth:48,minHeight:48),
+        child:ConstrainedBox(constraints:const BoxConstraints(minWidth:PxTokens.target,minHeight:PxTokens.target),
           child:AnimatedScale(scale:pressed&&!reduceMotion(context)?widget.scale:1,
             duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:120),
             curve:Curves.easeOutBack,child:widget.child)))));
@@ -43,11 +45,11 @@ class PxButton extends StatelessWidget{
       if(icon!=null)...[Icon(icon),const SizedBox(width:8)],
       Flexible(child:Text(label,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w700)))
     ]);
-    final min=Size(48,math.max(48.0,height));
+    final min=Size(PxTokens.target,math.max(PxTokens.target,height));
     return SizedBox(width:double.infinity,child:outlined
       ?OutlinedButton(onPressed:UiFeedback.action(context,onTap),style:OutlinedButton.styleFrom(minimumSize:min,enableFeedback:false),child:child)
       :FilledButton(onPressed:UiFeedback.action(context,onTap),style:FilledButton.styleFrom(enableFeedback:false,backgroundColor:color==PX.primary?Theme.of(context).colorScheme.primary:color,
-        foregroundColor:color==PX.primary?Theme.of(context).colorScheme.onPrimary:(color.computeLuminance()>.35?PX.ink:Colors.white),
+        foregroundColor:color==PX.primary?Theme.of(context).colorScheme.onPrimary:PxTokens.readableOn(color),
         minimumSize:min),child:child));
   }
 }
@@ -85,12 +87,12 @@ class _RingPainter extends CustomPainter{
   @override bool shouldRepaint(covariant _RingPainter old)=>old.v!=v||old.stroke!=stroke||old.color!=color;
 }
 class StatPill extends StatelessWidget{
-  final String emoji,text;final Color color;
-  const StatPill({super.key,required this.emoji,required this.text,this.color=PX.sun});
+  final String? emoji;final String text;final Color color;final IconData? icon;
+  const StatPill({super.key,this.emoji,this.icon,required this.text,this.color=PX.sun}):assert(emoji!=null||icon!=null);
   @override Widget build(BuildContext context)=>Container(
     padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),
     decoration:BoxDecoration(color:color.withValues(alpha: .16),borderRadius:BorderRadius.circular(30)),
-    child:Row(mainAxisSize:MainAxisSize.min,children:[Text(emoji,style:const TextStyle(fontSize:16)),const SizedBox(width:6),
+    child:Row(mainAxisSize:MainAxisSize.min,children:[ExcludeSemantics(child:icon!=null?Icon(icon,size:18,color:context.textColor):Text(emoji!,style:const TextStyle(fontSize:16))),const SizedBox(width:6),
       Flexible(child:Text(text,style:TextStyle(color:context.textColor,fontWeight:FontWeight.w800)))]));
 }
 class SectionTitle extends StatelessWidget{
@@ -106,8 +108,8 @@ class PulseDot extends StatefulWidget{
   @override State<PulseDot> createState()=>_PulseDotState();
 }
 class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin{
-  late final AnimationController _c=AnimationController(vsync:this,duration:const Duration(milliseconds:1400));
-  void _sync(){if(widget.pulse&&!reduceMotion(context)&&TickerMode.valuesOf(context).enabled){if(!_c.isAnimating)_c.repeat();}
+  late final AnimationController _c=AnimationController(vsync:this,duration:MotionPrefs.hotspotPulse);
+  void _sync(){if(widget.pulse&&MotionPrefs.canRepeat(context)){if(!_c.isAnimating)_c.repeat();}
     else{_c.stop();_c.value=0;}}
   @override void didChangeDependencies(){super.didChangeDependencies();_sync();}
   @override void didUpdateWidget(covariant PulseDot oldWidget){super.didUpdateWidget(oldWidget);_sync();}
@@ -115,7 +117,7 @@ class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin
   @override Widget build(BuildContext context)=>SizedBox.square(dimension:widget.size*1.9,child:Stack(alignment:Alignment.center,children:[
     if(widget.pulse&&!reduceMotion(context))AnimatedBuilder(animation:_c,builder:(context,child)=>Container(
       width:widget.size*(1+_c.value*.9),height:widget.size*(1+_c.value*.9),
-      decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color.withValues(alpha: .4*(1-_c.value))))),
+      decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color.withValues(alpha: .45*(1-_c.value))))),
     Container(width:widget.size,height:widget.size,alignment:Alignment.center,
       decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color,border:Border.all(color:Colors.white,width:2)),child:widget.child)
   ]));
@@ -126,14 +128,15 @@ class WrongShake extends StatefulWidget{
   @override State<WrongShake> createState()=>_WrongShakeState();
 }
 class _WrongShakeState extends State<WrongShake> with SingleTickerProviderStateMixin{
-  late final AnimationController _c=AnimationController(vsync:this,duration:const Duration(milliseconds:300));
+  late final AnimationController _c=AnimationController(vsync:this,duration:MotionPrefs.wrongShake);
+  @override void didChangeDependencies(){super.didChangeDependencies();if(reduceMotion(context)){_c.stop();_c.value=1;}}
   @override void didUpdateWidget(covariant WrongShake oldWidget){
     super.didUpdateWidget(oldWidget);
     if(widget.active&&!oldWidget.active&&!reduceMotion(context))_c.forward(from:0);
   }
   @override void dispose(){_c.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:_c,child:widget.child,
-    builder:(context,child)=>Transform.translate(offset:Offset(reduceMotion(context)?0:math.sin(_c.value*math.pi*6)*9*(1-_c.value),0),child:child));
+    builder:(context,child)=>Transform.translate(offset:Offset(reduceMotion(context)?0:math.sin(_c.value*math.pi*6)*8*(1-_c.value),0),child:child));
 }
 class EmptyState extends StatelessWidget{
   final String emoji,title,message;

@@ -29,10 +29,13 @@ void main(){
     expect(daily.map((q)=>normalizedText(q.word.text)).toSet().length,daily.length);
     await store.flush();store.dispose();
   });
-  for(final size in [const Size(360,640),const Size(412,915)]){
+  for(final size in [const Size(360,640),const Size(412,915),const Size(600,900),const Size(640,360)]){
     for(final mode in [ThemeMode.light,ThemeMode.dark]){
-      testWidgets('Main tabs at $size, $mode',(t)async{
+      for(final scale in [1.0,2.0]){
+      testWidgets('Main tabs at $size, $mode, text scale $scale',(t)async{
         t.view.physicalSize=size;t.view.devicePixelRatio=1;
+        t.platformDispatcher.textScaleFactorTestValue=scale;
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
         addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
         SharedPreferences.setMockInitialValues({});
         final store=await ProgressStore.load();
@@ -45,6 +48,7 @@ void main(){
         }
         await t.pumpWidget(const SizedBox());await store.flush();store.dispose();
       });
+      }
     }
   }
 }

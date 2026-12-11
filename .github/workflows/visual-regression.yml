@@ -1,0 +1,71 @@
+name: Pupilex visual regression
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pupilex-visual-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  golden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Verify fixture-only resources
+        run: |
+          test ! -e assets/data/pupilex.json
+          test ! -e assets/data/approved_pictures.json
+          test -z "$(find assets/art -name '*.webp' -print -quit)"
+      - name: Determine whether all reviewed baselines exist
+        id: baseline
+        shell: bash
+        run: |
+          missing=0
+          for theme in light dark; do
+            for screen in home topic correct wrong result progress; do
+              if [ ! -f "visual_tests/goldens/${theme}_${screen}.png" ]; then
+                missing=$((missing+1))
+              fi
+            done
+          done
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+      - name: Compare reviewed goldens (never auto-update)
+        if: steps.baseline.outputs.missing == '0'
+        run: flutter test visual_tests/redesign_golden_test.dart --reporter expanded
+      - name: Render candidates for human review
+        if: steps.baseline.outputs.missing != '0'
+        run: flutter test --update-goldens visual_tests/redesign_golden_test.dart --reporter expanded
+      - name: Upload review candidates
+        if: steps.baseline.outputs.missing != '0' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pupilex-golden-candidates
+          path: pupliex/visual_tests/goldens/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload comparison failures
+        if: failure() && steps.baseline.outputs.missing == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pupilex-golden-differences
+          path: pupliex/visual_tests/failures/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Require explicit baseline review
+        if: steps.baseline.outputs.missing != '0' && success()
+        run: |
+          echo "::error::Golden candidates are not approved baselines. Inspect the artifact and commit the approved PNGs before merging."
+          exit 1

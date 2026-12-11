@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../theme/tokens.dart';
+import '../theme/motion_prefs.dart';
 import '../theme/px_text.dart';
 import '../widgets/pip_mascot.dart';
 import '../widgets/px_button.dart';
@@ -29,10 +31,11 @@ Word? wordOfDay(Repository repo,DateTime date){
 class HomeScreen extends StatelessWidget{
   final VoidCallback onLibrary;
   final VoidCallback? onProgress;
-  const HomeScreen({super.key,required this.onLibrary,this.onProgress});
+  final DateTime? asOf;
+  const HomeScreen({super.key,required this.onLibrary,this.onProgress,this.asOf});
   @override Widget build(BuildContext context){
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>();
-    final now=DateTime.now(),featured=recommendedWorld(repo,p),today=wordOfDay(repo,now);
+    final now=asOf??DateTime.now(),featured=recommendedWorld(repo,p),today=wordOfDay(repo,now);
     final due=p.dueWords(repo).length,b=Theme.of(context).brightness,ink=PxTokens.ink(b);
     final surface=PxTokens.surface(b);
     return ColoredBox(color:surface,child:Center(child:ConstrainedBox(
@@ -67,7 +70,7 @@ class HomeScreen extends StatelessWidget{
                 const _GoalHero(),
                 const SizedBox(height:16),
                 Wrap(spacing:16,runSpacing:8,children:[
-                  _HeaderStat(icon:Icons.local_fire_department_rounded,label:'${p.streak} day streak'),
+                  _StreakStat(streak:p.streak),
                   _HeaderStat(icon:Icons.bolt_rounded,label:'${p.xp} XP'),
                   _HeaderStat(icon:Icons.star_rounded,label:'Level ${p.level} · ${p.levelTitle}'),
                 ]),
@@ -100,10 +103,10 @@ class HomeScreen extends StatelessWidget{
           ],
           Text('Practice today',style:PxText.titleL.copyWith(color:ink)),
           const SizedBox(height:8),
-          _Enter(index:2,child:_ActivityTile(title:'Review vocabulary',value:'$due',subtitle:due==0?'You’re caught up!':'Words due',icon:Icons.refresh_rounded,color:PxTokens.mint,pulse:due>0,
+          _Enter(index:2,child:_ActivityTile(title:'Review vocabulary',value:'$due',subtitle:due==0?'You’re caught up!':'Words due',icon:Icons.refresh_rounded,color:PxTokens.mint,
             onTap:due==0?null:()=>unawaited(launchPractice(context,PracticeKind.review)))),
           const Divider(height:1),
-          _Enter(index:3,child:_ActivityTile(title:'Daily challenge',value:'10',subtitle:'Questions',icon:Icons.bolt_rounded,color:PxTokens.sun,shine:true,
+          _Enter(index:3,child:_ActivityTile(title:'Daily challenge',value:'10',subtitle:'Questions',icon:Icons.bolt_rounded,color:PxTokens.sun,
             onTap:()=>unawaited(launchPractice(context,PracticeKind.daily)))),
           const Divider(height:1),
           if(today!=null)...[
@@ -141,6 +144,45 @@ class _HeaderStat extends StatelessWidget{
     Flexible(child:Text(label,style:PxText.label.copyWith(color:Colors.white))),
   ]);
 }
+/// Animates an actual streak increase, not every visit to Home.
+class _StreakStat extends StatefulWidget{
+  final int streak;
+  const _StreakStat({required this.streak});
+  @override State<_StreakStat> createState()=>_StreakStatState();
+}
+class _StreakStatState extends State<_StreakStat> with SingleTickerProviderStateMixin{
+  late final AnimationController motion=AnimationController(vsync:this,duration:MotionPrefs.streakIncrement,value:1);
+  late int previous=widget.streak;
+  bool pending=false;
+  @override void didUpdateWidget(covariant _StreakStat oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(widget.streak>oldWidget.streak){
+      previous=oldWidget.streak;pending=true;_playIfVisible();
+    }else if(widget.streak<oldWidget.streak){
+      pending=false;previous=widget.streak;motion.stop();motion.value=1;
+    }
+  }
+  @override void didChangeDependencies(){super.didChangeDependencies();_playIfVisible();}
+  void _playIfVisible(){
+    if(MotionPrefs.reduced(context)){motion.stop();motion.value=1;}
+    if(!pending||!TickerMode.valuesOf(context).enabled)return;
+    pending=false;
+    if(!MotionPrefs.reduced(context))motion.forward(from:0);
+    final store=context.read<ProgressStore>();
+    if(store.haptics)unawaited(HapticFeedback.mediumImpact().catchError((Object _){}));
+  }
+  @override void dispose(){motion.dispose();super.dispose();}
+  @override Widget build(BuildContext context)=>Semantics(label:'${widget.streak} day streak',child:ExcludeSemantics(child:AnimatedBuilder(
+    animation:motion,builder:(context,_){
+      final v=MotionPrefs.reduced(context)?1.0:motion.value;
+      final count=(previous+(widget.streak-previous)*Curves.easeOutCubic.transform(v)).round();
+      return Row(mainAxisSize:MainAxisSize.min,children:[
+        Transform.rotate(angle:.22*math.sin(v*math.pi*4)*(1-v),child:const Icon(Icons.local_fire_department_rounded,size:18,color:PxTokens.sun)),
+        const SizedBox(width:6),Flexible(child:Text('$count day streak',style:PxText.label.copyWith(color:Colors.white))),
+      ]);
+    },
+  )));
+}
 class _Enter extends StatelessWidget{
   final int index;final Widget child;
   const _Enter({required this.index,required this.child});
@@ -149,7 +191,7 @@ class _Enter extends StatelessWidget{
     return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),
       duration:PxTokens.motion(context,Duration(milliseconds:320+delay)),
       curve:Interval(delay/(320+delay),1,curve:PxTokens.curveEnter),
-      builder:(context,v,c)=>Opacity(opacity:v.clamp(0.0,1.0).toDouble(),child:Transform.translate(offset:Offset(0,12*(1-v)),child:c)),
+      builder:(context,v,c)=>Opacity(opacity:v.clamp(0.0,1.0).toDouble(),child:Transform.translate(offset:Offset(0,16*(1-v)),child:c)),
       child:child);
   }
 }
@@ -172,46 +214,24 @@ class _GoalHero extends StatelessWidget{
     ]);
   }
 }
-class _ActivityTile extends StatefulWidget{
+class _ActivityTile extends StatelessWidget{
   final String title,value,subtitle;final IconData icon;final Color color;
-  final bool pulse,shine;final VoidCallback? onTap;
-  const _ActivityTile({required this.title,required this.value,required this.subtitle,required this.icon,required this.color,this.pulse=false,this.shine=false,this.onTap});
-  @override State<_ActivityTile> createState()=>_ActivityTileState();
-}
-class _ActivityTileState extends State<_ActivityTile> with SingleTickerProviderStateMixin{
-  late final AnimationController motion=AnimationController(vsync:this,duration:const Duration(milliseconds:700));
-  Timer? timer;
-  void sync(){
-    final enabled=TickerMode.of(context)&&!MediaQuery.disableAnimationsOf(context)&&(widget.pulse||widget.shine);
-    if(!enabled){timer?.cancel();timer=null;motion.stop();motion.value=0;return;}
-    timer??=Timer.periodic(Duration(seconds:widget.shine?6:4),(_){if(mounted)motion.forward(from:0);});
-  }
-  @override void didChangeDependencies(){super.didChangeDependencies();sync();}
-  @override void didUpdateWidget(covariant _ActivityTile oldWidget){super.didUpdateWidget(oldWidget);sync();}
-  @override void dispose(){timer?.cancel();motion.dispose();super.dispose();}
+  final VoidCallback? onTap;
+  const _ActivityTile({required this.title,required this.value,required this.subtitle,required this.icon,required this.color,this.onTap});
   @override Widget build(BuildContext context){
     final text=PxTokens.ink(Theme.of(context).brightness);
-    final tile=InkWell(borderRadius:BorderRadius.circular(18),onTap:widget.onTap,child:Padding(
+    return Semantics(button:true,enabled:onTap!=null,child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:onTap,child:Padding(
       padding:const EdgeInsets.symmetric(vertical:14),child:Row(children:[
-        Container(width:48,height:48,decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color),
-          child:Icon(widget.icon,size:24,color:PxTokens.inkLight)),
+        Container(width:48,height:48,decoration:BoxDecoration(shape:BoxShape.circle,color:color),
+          child:Icon(icon,size:24,color:PxTokens.inkLight)),
         const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(widget.title,style:PxText.titleM.copyWith(color:text)),
-          Text(widget.subtitle,style:PxText.bodyM.copyWith(color:PxTokens.secondary(Theme.of(context).brightness))),
+          Text(title,style:PxText.titleM.copyWith(color:text)),
+          Text(subtitle,style:PxText.bodyM.copyWith(color:PxTokens.secondary(Theme.of(context).brightness))),
         ])),
-        const SizedBox(width:8),Text(widget.value,style:PxText.titleL.copyWith(color:text)),
-        if(widget.onTap!=null)const Icon(Icons.chevron_right_rounded),
+        const SizedBox(width:8),Text(value,style:PxText.titleL.copyWith(color:text)),
+        if(onTap!=null)const Icon(Icons.chevron_right_rounded),
       ]),
-    ));
-    return AnimatedBuilder(animation:motion,child:tile,builder:(context,c){
-      final v=motion.value;
-      if(widget.pulse)return Transform.scale(scale:1+.018*math.sin(v*math.pi),child:c);
-      if(widget.shine&&motion.isAnimating)return ClipRRect(borderRadius:BorderRadius.circular(PxTokens.lg),child:Stack(children:[
-        c!,Positioned.fill(child:IgnorePointer(child:FractionallySizedBox(alignment:Alignment(-1+2*v,0),widthFactor:.30,
-          child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[Colors.transparent,Colors.white.withValues(alpha:.24),Colors.transparent])))))),
-      ]));
-      return c!;
-    });
+    )));
   }
 }
 class _DailyWord extends StatelessWidget{

@@ -34,4 +34,22 @@ void main(){
    await t.pumpAndSettle();
    expect(find.text('art'),findsOneWidget);expect(t.takeException(),isNull);
  });
+ testWidgets('Artwork fades in over 200ms and is immediately visible with reduced motion',(t)async{
+   final key=find.byKey(const ValueKey('art:opacity'));
+   Future<void> mount(bool reduced,Key identity)async{
+     await t.pumpWidget(MaterialApp(home:MediaQuery(data:MediaQueryData(disableAnimations:reduced),
+       child:Scaffold(body:ArtReveal(key:identity,child:const Text('original art'))))));
+   }
+   await mount(false,const ValueKey('normal'));
+   expect(t.widget<Opacity>(key).opacity,0);
+   await t.pump(const Duration(milliseconds:100));
+   expect(t.widget<Opacity>(key).opacity,inExclusiveRange(0,1));
+   await t.pump(const Duration(milliseconds:100));
+   expect(t.widget<Opacity>(key).opacity,1);
+   await mount(true,const ValueKey('reduced'));
+   expect(t.widget<Opacity>(key).opacity,1);
+   await t.pumpAndSettle();
+   expect(t.takeException(),isNull);
+ });
+
 }

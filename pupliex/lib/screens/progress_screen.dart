@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
-import '../core/theme.dart';
-import '../widgets/common.dart';
+import '../theme/tokens.dart';
+import '../theme/px_text.dart';
+import '../widgets/px_progress.dart';
+import '../widgets/px_button.dart';
 import 'topic_screen.dart';
+import 'search_screen.dart';
+import 'settings_screen.dart';
 
 List<DateTime> recentDays(DateTime now,{int count=14})=>[
   for(var i=count-1;i>=0;i--)DateTime(now.year,now.month,now.day-i)
@@ -16,72 +20,99 @@ class ProgressScreen extends StatelessWidget{
   const ProgressScreen({super.key,this.asOf});
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),repo=context.read<Repository>();
-    final weak=p.weakWords(repo,limit:10),days=recentDays(asOf??DateTime.now());
-    return ListView(padding:const EdgeInsets.fromLTRB(20,12,20,24),children:[
-      Text('Your learning journey',style:Theme.of(context).textTheme.headlineLarge),
-      const SizedBox(height:16),
-      PxCard(gradient:PX.hero,child:Row(children:[
-        ProgressRing(value:p.levelFraction,color:PX.sun,size:76,child:Text('${p.level}',style:const TextStyle(fontSize:26,color:Colors.white,fontWeight:FontWeight.w900))),
-        const SizedBox(width:14),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(p.levelTitle,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w800,fontSize:22)),
-          Text('${p.xp} XP • ${p.xpForNext-p.xp} to next level',style:const TextStyle(color:Colors.white))
-        ]))
-      ])),
-      const SizedBox(height:12),
-      LayoutBuilder(builder:(context,c){
-        final cols=MediaQuery.textScalerOf(context).scale(16)>23?1:2,width=(c.maxWidth-10*(cols-1))/cols;
-        final stats=[(Icons.auto_stories_outlined,'${p.wordsSeen}','Words explored'),(Icons.check_circle_outline,'${p.wordsMastered}','Words mastered'),
-          (Icons.local_fire_department_outlined,'${p.streak}','Day streak • best ${p.bestStreak}'),(Icons.flag_outlined,'${p.sessions}','Sessions completed')];
-        return Wrap(spacing:10,runSpacing:10,children:[for(final stat in stats)SizedBox(width:width,child:PxCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Icon(stat.$1,color:Theme.of(context).colorScheme.primary),const SizedBox(height:8),Text(stat.$2,style:Theme.of(context).textTheme.headlineMedium),
-          Text(stat.$3,style:TextStyle(color:context.subtle))
-        ])))]);
-      }),
-      const SizedBox(height:8),Text('${p.wordsSeen} of ${repo.wordCount} entries explored • ${p.dueWords(repo).length} due for review',style:TextStyle(color:context.subtle)),
-      const SectionTitle('Last 14 days'),
-      PxCard(child:LayoutBuilder(builder:(context,c){
-        final width=(c.maxWidth-6*6)/7;
-        return Wrap(spacing:6,runSpacing:10,children:[
-          for(final d in days)SizedBox(width:width,child:Column(children:[
-            Semantics(label:'${dayKey(d)}: ${p.goalDays.contains(dayKey(d))?'goal reached':'goal not reached'}, ${p.xpByDay[dayKey(d)]??0} XP',
-              child:Container(height:36,alignment:Alignment.center,decoration:BoxDecoration(
-                color:p.goalDays.contains(dayKey(d))?PX.good:Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius:BorderRadius.circular(9)),child:Icon(p.goalDays.contains(dayKey(d))?Icons.check:Icons.remove,
-                  color:p.goalDays.contains(dayKey(d))?Colors.white:context.subtle,size:18))),
-            const SizedBox(height:4),Text('${d.day}',style:const TextStyle(fontSize:12))
-          ]))
-        ]);
-      })),
-      const SectionTitle('Achievements'),
-      Text('${badgeDefs.where((b)=>p.badges.contains(b.id)).length} / ${badgeDefs.length} unlocked'),
-      const SizedBox(height:10),
-      LayoutBuilder(builder:(context,c){
-        final cols=c.maxWidth>=520?3:2,width=(c.maxWidth-10*(cols-1))/cols;
-        return Wrap(spacing:10,runSpacing:10,children:[
-          for(final b in badgeDefs)SizedBox(width:width,child:PxCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Row(children:[Text(b.emoji,style:const TextStyle(fontSize:30)),const Spacer(),
-              Icon(p.badges.contains(b.id)?Icons.check_circle:Icons.lock_outline,color:p.badges.contains(b.id)?Theme.of(context).colorScheme.primary:context.subtle,size:18)]),
-            const SizedBox(height:8),Text(b.title,style:const TextStyle(fontWeight:FontWeight.w800)),
-            Text(b.desc,style:TextStyle(color:context.subtle,fontSize:12))
-          ])))
-        ]);
-      }),
-      const SectionTitle('Unit progress'),
-      for(final u in repo.units)Padding(padding:const EdgeInsets.only(bottom:12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Row(children:[Expanded(child:Text(u.title)),Text('${(p.unitFraction(repo,u)*100).round()}%')]),
-        const SizedBox(height:5),MotionProgress(value:p.unitFraction(repo,u),borderRadius:BorderRadius.circular(6))
-      ])),
-      const SectionTitle('Weak vocabulary'),
-      if(weak.isEmpty)const Text('Words you find difficult will appear here.')
-      else ...[
-        for(final w in weak)Card(child:ListTile(title:Text(w.display),subtitle:Text(repo.topicOfWord(w).title),
-          trailing:const Icon(Icons.chevron_right),onTap:()=>openTopic(context,repo.topicOfWord(w),word:w))),
-        const SizedBox(height:8),PxButton(label:'Practice weak words',onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,words:weak)))
-      ],
-      const SectionTitle('Appearance'),
-      Wrap(spacing:8,runSpacing:8,children:[for(final mode in ThemeMode.values)
-        ChoiceChip(label:Text(mode.name),selected:p.themeMode==mode,onSelected:(_)=>p.updateSettings(theme:mode))]),
-      if(p.saveError!=null)const Padding(padding:EdgeInsets.only(top:12),child:Text('Local storage could not be updated.'))
-    ]);
+    final weak=p.weakWords(repo,limit:10),saved=p.starredWords(repo),now=asOf??DateTime.now(),days=recentDays(now);
+    final b=Theme.of(context).brightness,ink=PxTokens.ink(b),surface=PxTokens.surface(b);
+    // "Learned" counts the current vocabulary's entries that entered SRS.
+    final learned=repo.allWords.where((w)=>p.boxOf(w.id)>0).length;
+    final maxXp=days.fold<int>(1,(m,d)=>math.max(m,p.xpByDay[dayKey(d)]??0));
+    final stats=[(p.wordsSeen,'Met'),(learned,'Learned'),(p.wordsMastered,'Mastered')];
+    return ColoredBox(color:surface,child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:PxTokens.column),
+      child:ListView(key:const PageStorageKey('progress-editorial'),padding:EdgeInsets.zero,children:[
+        DecoratedBox(decoration:const BoxDecoration(gradient:PxTokens.indigoGradient),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+          Padding(padding:const EdgeInsets.fromLTRB(20,16,20,22),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Row(children:[Expanded(child:Text('Your learning journey',style:PxText.display.copyWith(color:Colors.white))),
+              IconButton(tooltip:'Search',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen())),icon:const Icon(Icons.search_rounded,color:Colors.white)),
+              IconButton(tooltip:'Settings',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())),icon:const Icon(Icons.settings_outlined,color:Colors.white)),
+            ]),
+            const SizedBox(height:20),
+            Row(children:[
+              PxRing(value:p.levelFraction,color:PxTokens.sun,size:100,child:Padding(padding:const EdgeInsets.all(12),
+                child:FittedBox(child:Text('${p.level}',style:PxText.numeral.copyWith(color:Colors.white))))),
+              const SizedBox(width:16),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                Text(p.levelTitle,style:PxText.titleL.copyWith(color:Colors.white)),
+                Text('${p.xp} XP · ${p.xpForNext-p.xp} to next level',style:PxText.bodyM.copyWith(color:Colors.white)),
+                const SizedBox(height:8),
+                Text('${p.streak} day streak · best ${p.bestStreak}',style:PxText.label.copyWith(color:Colors.white)),
+              ])),
+            ]),
+          ])),
+          Container(height:28,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
+        ])),
+        Padding(padding:const EdgeInsets.fromLTRB(20,0,20,24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+          LayoutBuilder(builder:(context,c){
+            final wide=MediaQuery.textScalerOf(context).scale(15)<=23&&c.maxWidth>=280;
+            final children=[for(final stat in stats)Column(crossAxisAlignment:wide?CrossAxisAlignment.center:CrossAxisAlignment.start,children:[
+              TweenAnimationBuilder<int>(tween:IntTween(begin:0,end:stat.$1),duration:PxTokens.motion(context,const Duration(milliseconds:800)),
+                builder:(context,n,_)=>Text('$n',style:PxText.titleL.copyWith(color:ink))),
+              Text(stat.$2,style:PxText.label.copyWith(color:PxTokens.secondary(b))),
+            ])];
+            return wide?Row(children:[for(final child in children)Expanded(child:child)]):Column(children:[for(final child in children)Padding(padding:const EdgeInsets.symmetric(vertical:8),child:child)]);
+          }),
+          const SizedBox(height:12),
+          Text('${p.wordsSeen} of ${repo.wordCount} entries explored · ${p.dueWords(repo).length} due for review',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
+          const SizedBox(height:24),Text('Last 14 days',style:PxText.titleL.copyWith(color:ink)),
+          const SizedBox(height:12),LayoutBuilder(builder:(context,c){
+            final width=(c.maxWidth-36)/7;
+            return Wrap(spacing:6,runSpacing:12,children:[for(final d in days)SizedBox(width:width,child:Column(children:[
+              Semantics(label:'${dayKey(d)}: ${p.xpByDay[dayKey(d)]??0} XP${dayKey(d)==dayKey(now)?', today':''}${p.goalDays.contains(dayKey(d))?', goal reached':''}',
+                child:Container(height:36,alignment:Alignment.center,decoration:BoxDecoration(
+                  color:Color.lerp(PxTokens.tonal(b),PxTokens.mint,((p.xpByDay[dayKey(d)]??0)/maxXp).clamp(0.0,1.0).toDouble()),
+                  borderRadius:BorderRadius.circular(12),border:Border.all(color:dayKey(d)==dayKey(now)?ink:Colors.transparent,width:2)),
+                  child:Icon(p.goalDays.contains(dayKey(d))?Icons.check_rounded:Icons.remove_rounded,color:PxTokens.readableOn(Color.lerp(PxTokens.tonal(b),PxTokens.mint,((p.xpByDay[dayKey(d)]??0)/maxXp).clamp(0.0,1.0).toDouble())!),size:18))),
+              const SizedBox(height:4),Text('${d.day}',style:PxText.label.copyWith(color:ink)),
+            ]))]);
+          }),
+          const SizedBox(height:24),Text('Unit progress',style:PxText.titleL.copyWith(color:ink)),const SizedBox(height:12),
+          for(final u in repo.units)Padding(padding:const EdgeInsets.only(bottom:14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Row(children:[Icon(Icons.auto_stories_outlined,color:u.color,size:20),const SizedBox(width:8),
+              Expanded(child:Text(u.title,style:PxText.bodyM.copyWith(color:ink))),Text('${(p.unitFraction(repo,u)*100).round()}%',style:PxText.label.copyWith(color:ink))]),
+            const SizedBox(height:6),PxProgressBar(value:p.unitFraction(repo,u),color:u.color),
+          ])),
+          const SizedBox(height:20),Text('Achievements',style:PxText.titleL.copyWith(color:ink)),
+          Text('${badgeDefs.where((a)=>p.badges.contains(a.id)).length} / ${badgeDefs.length} unlocked',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
+          const SizedBox(height:12),LayoutBuilder(builder:(context,c){
+            final cols=MediaQuery.textScalerOf(context).scale(15)>23?1:3,width=(c.maxWidth-8*(cols-1))/cols;
+            return Wrap(spacing:8,runSpacing:16,children:[for(final a in badgeDefs)SizedBox(width:width,child:Column(children:[
+              TweenAnimationBuilder<double>(key:ValueKey((a.id,p.badges.contains(a.id))),tween:Tween(begin:0,end:1),
+                duration:PxTokens.motion(context,const Duration(milliseconds:700)),
+                builder:(context,v,child)=>Container(width:64,height:64,alignment:Alignment.center,decoration:BoxDecoration(
+                  shape:BoxShape.circle,
+                  gradient:p.badges.contains(a.id)?LinearGradient(begin:Alignment(-1+2*v,-1),end:Alignment(2*v,1),colors:[PxTokens.sun,Colors.white,PxTokens.sun]):null,
+                  color:p.badges.contains(a.id)?null:PxTokens.tonal(b)),child:child),
+                child:p.badges.contains(a.id)?Text(a.emoji,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling):Icon(Icons.lock_outline_rounded,color:PxTokens.secondary(b),size:28)),
+              const SizedBox(height:6),Text(a.title,textAlign:TextAlign.center,style:PxText.label.copyWith(color:ink)),
+              Text(a.desc,textAlign:TextAlign.center,style:PxText.label.copyWith(color:PxTokens.secondary(b))),
+            ]))]);
+          }),
+          const SizedBox(height:24),Text('Weak vocabulary',style:PxText.titleL.copyWith(color:ink)),
+          if(weak.isEmpty)const Text('Words you find difficult will appear here.')
+          else...[
+            for(final w in weak)VocabularyRow(word:w,topic:repo.topicOfWord(w),onOpen:()=>openTopic(context,repo.topicOfWord(w),word:w)),
+            const SizedBox(height:8),PxButton(label:'Practice weak words',onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,words:weak))),
+          ],
+          const SizedBox(height:24),Text('Starred words',style:PxText.titleL.copyWith(color:ink)),
+          if(saved.isEmpty)const Text('Save words to create your personal collection.')
+          else...[
+            for(final w in saved.take(20))VocabularyRow(word:w,topic:repo.topicOfWord(w),onOpen:()=>openTopic(context,repo.topicOfWord(w),word:w)),
+            if(saved.length>20)Text('Showing 20 of ${saved.length} saved words.'),
+            const SizedBox(height:8),PxButton(label:'Practice saved words',variant:PxButtonVariant.tonal,onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,words:saved))),
+          ],
+          const SizedBox(height:24),Text('Appearance',style:PxText.titleL.copyWith(color:ink)),
+          Wrap(spacing:8,runSpacing:8,children:[for(final mode in ThemeMode.values)
+            ChoiceChip(label:Text(mode.name),selected:p.themeMode==mode,onSelected:(_)=>p.updateSettings(theme:mode))]),
+          if(p.saveError!=null)const Text('Local storage could not be updated.'),
+        ])),
+      ]),
+    )));
   }
 }
