@@ -38,8 +38,8 @@ MeshBuilder _buildLivingRoom(){
  b.box(.17,2.15,3.60,.09,3,.07,_wood,id:drapes);
  for(var i=0;i<6;i++){
    final y=2.19+i*.065,z=4.76+i*.065;
-   b.box(.17+(i.isEven?.025:0),y,.95,.12,.07,2.63,_teal,id:drapes);
-   b.box(.17+(i.isEven?.025:0),z,.95,.12,.07,2.63,_teal,id:drapes);
+   b.box(.17+(i.isEven ? .025 : 0),y,.95,.12,.07,2.63,_teal,id:drapes);
+   b.box(.17+(i.isEven ? .025 : 0),z,.95,.12,.07,2.63,_teal,id:drapes);
  }
  // Open-backed bookcase, visible individual shelves and decorative books.
  const bookcase='t030_01';
