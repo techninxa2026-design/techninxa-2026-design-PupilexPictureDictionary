@@ -13,12 +13,14 @@ String signature(List<MeshFace> faces)=>faces.map((f)=>'${f.color.toARGB32()}:${
 
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('Four distinct registered hair-care models use finite cached geometry',(){
+  test('Seventeen distinct registered hair-care and hairstyle models use finite cached geometry',(){
     expect(hairToolMeshIds,{'t017_018','t017_019','t017_020','t017_021'});
-    expect(meshCollections['t017'],hairToolMeshIds);
+    expect(hairStyleMeshIds.length,13);
+    expect(hairStudyMeshIds.length,17);
+    expect(meshCollections['t017'],hairStudyMeshIds);
     expect(meshStudyTopicIds,contains('t017'));
     final signatures=<String>{};
-    for(final id in hairToolMeshIds){
+    for(final id in hairStudyMeshIds){
       final w=word(id);
       expect(hasMeshObject(w),isTrue);
       final faces=objectFaces(w);
@@ -32,15 +34,22 @@ void main(){
     expect(hasMeshObject(word('t017_unknown')),isFalse);
     expect(objectFaces(word('t017_unknown')),isEmpty);
   });
+  test('Hair color examples isolate hue and bald model removes scalp geometry',(){
+    final ids=['t017_013','t017_014','t017_015','t017_016','t017_017'];
+    String geometry(String id)=>hairToolFaces(id).map((f)=>f.vertices.map((v)=>'${v.x},${v.y},${v.z}').join(';')).join('|');
+    expect(ids.map(geometry).toSet().length,1);
+    expect(ids.map((id)=>signature(hairToolFaces(id))).toSet().length,5);
+    expect(hairToolFaces('t017_012').length,lessThan(hairToolFaces('t017_04').length));
+  });
   test('Unreviewed hair-care art stays out of graded pictures',() async {
     final repo=Repository.fromJson({'units':[{'id':'u','title':'Unit','emoji':'','color':'abcdef','topics':['t017']}],
       'topics':[{'id':'t017','unit':'u','title':'Hair','emoji':'','pages':[{'image':'p001.webp','w':100,'h':100,'book':1}],
-      'words':[for(final id in hairToolMeshIds){'id':id,'label':'','text':id,'kind':'word','page':0}]}]});
+      'words':[for(final id in hairStudyMeshIds){'id':id,'label':'','text':id,'kind':'word','page':0}]}]});
     final approvals=await PictureApprovals.load(repo);
-    expect(approvals.ids.intersection(hairToolMeshIds),isEmpty);
+    expect(approvals.ids.intersection(hairStudyMeshIds),isEmpty);
   });
-  testWidgets('Every hair-care model paints at study thumbnail size',(t) async {
-    for(final id in hairToolMeshIds){
+  testWidgets('Every hair study model paints at study thumbnail size',(t) async {
+    for(final id in hairStudyMeshIds){
       await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox.square(
         dimension:180,child:MeshObjectPreview(word:word(id)))))));
       expect(t.takeException(),isNull,reason:id);
