@@ -16,7 +16,10 @@ void main(){
   expect(livingExtraIds,{'t030_03','t030_04','t030_05','t030_010','t030_011','t030_013','t030_022','t030_025'});
   expect(bathExtraIds,{'t031_05','t031_07','t031_09','t031_014'});
   expect(bedExtraIds,{'t032_010','t032_013','t032_014','t032_022','t032_024','t032_026','t032_027'});
-  expect(roomExtraIds.length,32);
+  expect(childrenExtraIds,{'t033_01','t033_02','t033_03','t033_04','t033_05','t033_06','t033_07','t033_08','t033_09','t033_010','t033_011','t033_012','t033_013','t033_014','t033_015','t033_016','t033_017','t033_018','t033_019','t033_020','t033_021','t033_022','t033_023','t033_024'});
+  expect(meshCollections['t033'],childrenExtraIds);
+  expect(meshStudyTopicIds,contains('t033'));
+  expect(roomExtraIds.length,56);
   expect(meshCollections['t028'],kitchenExtraIds);
   expect(meshCollections['t029'],diningExtraIds);
   final signatures=<String>{};
@@ -49,8 +52,8 @@ void main(){
  });
  test('Supplemental room models are not automatically approved for grading',()async{
   final repo=Repository.fromJson({
-   'units':[{'id':'u','title':'Unit','emoji':'','color':'abcdef','topics':['t028','t029','t030','t031','t032']}],
-   'topics':[for(final topic in ['t028','t029','t030','t031','t032'])
+   'units':[{'id':'u','title':'Unit','emoji':'','color':'abcdef','topics':['t028','t029','t030','t031','t032','t033']}],
+   'topics':[for(final topic in ['t028','t029','t030','t031','t032','t033'])
     {'id':topic,'unit':'u','title':topic,'emoji':'','pages':[{'image':'p001.webp','w':100,'h':100,'book':1}],
      'words':[for(final id in roomExtraIds.where((id)=>id.startsWith(topic+'_')))
       {'id':id,'label':'','text':id,'kind':'word','page':0,'hx':.5,'hy':.5}]}],
