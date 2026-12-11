@@ -1693,3 +1693,204 @@ String? marketStudyNote(String id)=>switch(id){
  't041_145'||'t041_148'=>'White flour and sugar may look similar; these are example packages, not universal identification marks.',
  _=>null,
 };
+
+
+/// US kitchen-measure examples and original food-preparation demonstrations.
+const kitchenMeasureIds=<String>{'t043_01','t043_02','t043_03','t043_04','t043_05','t043_06','t043_07','t043_08','t043_09','t043_010','t043_011','t043_012','t043_030','t043_0A'};
+const foodPrepIds=<String>{'t044_045','t044_0A','t044_0B','t044_0C','t044_0D','t044_0E','t044_0F','t044_0G','t044_0H','t044_0I','t044_0J','t044_0K'};
+const foodStudyIds=<String>{...kitchenMeasureIds,...foodPrepIds};
+const foodStudyActionIds=<String>{'t043_0A','t044_0A','t044_0B','t044_0C','t044_0D','t044_0E','t044_0F','t044_0G','t044_0H','t044_0I','t044_0J','t044_0K'};
+bool hasFoodStudyAction(String id)=>foodStudyActionIds.contains(id);
+List<MeshFace> foodStudyFaces(String id)=>foodStudyIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_foodStudy(id,.5).faces)):const [];
+List<MeshFace> foodStudyActionFaces(String id,double phase)=>hasFoodStudyAction(id)
+ ?List.unmodifiable(_foodStudy(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _measureCup(MeshBuilder b,String id,double x,double y,double z,double r,double h,Color c,{bool filled=true,double level=.88}){
+ b.vessel(x,y,z,r,h,_steel,_cream,id:id,wall:.035,sides:32);
+ if(filled)b.cylinder(x,y,z+h*level,r-.04,.014,c,id:id,sides:32);
+ _rod(b,id,V3(x+r,y,z+h*.70),V3(x+r+.32,y,z+h*.70),.035,_ink);
+ for(var i=1;i<5;i++)b.box(x-.11,y+r,z+h*i/5,.22,.018,.012,_ink,id:id);
+}
+void _measureSpoon(MeshBuilder b,String id,double x,double y,double z,double s,Color c,{bool filled=true}){
+ b.vessel(x,y,z,.23*s,.10*s,_steel,_cream,id:id,wall:.025*s,sides:24);
+ if(filled)_oval(b,id,x,y,z+.10*s,.18*s,.18*s,.045*s,c);
+ _rod(b,id,V3(x,y-.23*s,z+.07*s),V3(x,y-.84*s,z+.07*s),.048*s,_steel);
+}
+void _measureJug(MeshBuilder b,String id,double h,double r,Color c){
+ b.cylinder(0,0,.05,r,h*.68,c,id:id,sides:32);
+ b.cylinder(0,0,.05+h*.68,r,h*.22,c,id:id,sides:32,topRadius:r*.42);
+ b.cylinder(0,0,.05+h*.90,r*.42,h*.10,_blue,id:id,sides:24);
+ for(var i=0;i<12;i++){
+  V3 p(int j){final a=-math.pi/2+j*math.pi/12;return V3(r+r*.35*math.cos(a),0,h*.64+h*.21*math.sin(a));}
+  _rod(b,id,p(i),p(i+1),.045,_cream);
+ }
+ b.box(-r*.62,r*.93,h*.30,r*1.24,.025,h*.26,_white,id:id);
+}
+void _foodBowl(MeshBuilder b,String id,{Color contents=_gold,double z=.125}){
+ b.vessel(0,0,z,.67,.35,_steel,_cream,id:id,wall:.05,sides:32);
+ b.cylinder(0,0,z+.24,.60,.02,contents,id:id,sides:32);
+}
+void _prepPan(MeshBuilder b,String id,{Color contents=_gold}){
+ b.vessel(0,0,.125,.73,.16,_ink,_steel,id:id,wall:.045,sides:36);
+ b.cylinder(0,0,.19,.66,.025,contents,id:id,sides:32);
+ _rod(b,id,const V3(.73,0,.21),const V3(1.34,0,.27),.085,_ink);
+}
+void _prepEgg(MeshBuilder b,String id,double x,double y,double z){
+ _oval(b,id,x,y,z,.19,.19,.27,_cream);
+}
+void _prepOnion(MeshBuilder b,String id,double x,double y,double z){
+ _oval(b,id,x,y,z,.23,.23,.21,_violet);
+ for(var i=0;i<8;i++){
+  final a=i*math.pi/4;
+  _rod(b,id,V3(x+.22*math.cos(a),y+.22*math.sin(a),z),V3(x,y,z+.20),.009,_cream);
+ }
+}
+void _prepBroccoli(MeshBuilder b,String id,double x,double y,double z){
+ _rod(b,id,V3(x,y,z),V3(x,y,z+.22),.07,_green);
+ for(var i=0;i<5;i++){
+  final a=i*2*math.pi/5;
+  _oval(b,id,x+.10*math.cos(a),y+.10*math.sin(a),z+.26,.12,.12,.11,_green);
+ }
+}
+void _prepWhisk(MeshBuilder b,String id,double x,double y,double z){
+ for(var j=0;j<4;j++)for(var i=0;i<12;i++){
+  V3 p(int k){final a=k*math.pi/6,q=j*math.pi/4;return V3(x+.16*math.sin(a)*math.cos(q),y+.16*math.sin(a)*math.sin(q),z+.29*math.cos(a));}
+  _rod(b,id,p(i),p(i+1),.013,_steel);
+ }
+ _rod(b,id,V3(x,y,z+.29),V3(x,y,z+.75),.055,_ink);
+}
+void _prepSpoon(MeshBuilder b,String id,double x,double y,double z){
+ _oval(b,id,x,y,z,.13,.21,.05,_wood);
+ _rod(b,id,V3(x,y,z),V3(x-.30,y-.32,z+.58),.045,_wood);
+}
+void _prepSteam(MeshBuilder b,String id,double t){
+ for(final x in [-.32,0.0,.32])for(var i=0;i<7;i++){
+  V3 p(int j)=>V3(x+.055*math.sin(j*.75+t*6),0,.75+j*.09);
+  _rod(b,id,p(i),p(i+1),.014,_white);
+ }
+}
+MeshBuilder _foodStudy(String id,double t){
+ final b=MeshBuilder(),w=math.sin(math.pi*t),x=.36*math.cos(t*math.pi*2),y=.36*math.sin(t*math.pi*2);
+ switch(id){
+ case 't043_01':
+  _measureCup(b,id,0,0,.05,.29,.54,_water,level:.33);break;
+ case 't043_02':_measureSpoon(b,id,0,0,.06,1,_white,filled:false);break;
+ case 't043_03':
+  _measureCup(b,id,0,0,.05,.43,.88,_white);break;
+ case 't043_04':_measureJug(b,id,1.24,.40,_white);break;
+ case 't043_05':_measureJug(b,id,1.64,.62,_gold);break;
+ case 't043_06':_measureSpoon(b,id,0,0,.06,1,_white);break;
+ case 't043_07':_measureSpoon(b,id,0,0,.06,1.44,_cream);break;
+ case 't043_08':
+  _measureCup(b,id,0,0,.05,.34,.48,_wood);
+  for(var i=0;i<20;i++){final a=i*2.399,r=.26*math.sqrt(i/20);_oval(b,id,r*math.cos(a),r*math.sin(a),.49,.035,.035,.018,_wood);}
+  break;
+ case 't043_09':
+  _measureCup(b,id,0,0,.05,.41,.61,_ink);
+  for(var i=0;i<18;i++){final a=i*2.399,r=.32*math.sqrt(i/18);_oval(b,id,r*math.cos(a),r*math.sin(a),.62,.069,.046,.042,_wood);}
+  break;
+ case 't043_010':_measureCup(b,id,0,0,.05,.48,.75,_white);break;
+ case 't043_011':
+ case 't043_012':
+  b.box(-.80,-.60,.05,1.60,1.20,.22,_steel,id:id);
+  b.box(-.68,-.48,.27,1.36,.96,.06,_cream,id:id);
+  b.box(-.32,.61,.10,.64,.035,.12,_ink,id:id);
+  if(id=='t043_011'){
+   b.box(-.23,-.20,.33,.46,.40,.22,_gold,id:id);
+   for(var i=0;i<3;i++)b.cylinder(-.13+i*.13,.04,.55,.037,.008,_wood,id:id,sides:12);
+  }else{
+   _oval(b,id,0,0,.67,.57,.45,.34,_wood);
+   for(var i=0;i<3;i++)_oval(b,id,.40+i*.14,.19,.37,.11,.31,.09,_red);
+  }break;
+ case 't043_030':
+  _measureCup(b,id,0,0,.05,.28,1.30,_water,level:.58);
+  for(var i=1;i<10;i++)b.box(-.10,.28,.05+i*.125,i.isEven ? .20 : .12,.018,.010,_ink,id:id);
+  break;
+ case 't043_0A':
+  _base(b,id);_foodBowl(b,id,contents:_cream);
+  _measureSpoon(b,id,-.65+.65*t,.10,.60+.28*w,1,_white);
+  _workHand(b,id,V3(-.65+.65*t,-.73,.67+.28*w));
+  for(var i=0;i<6;i++)_oval(b,id,-.65+.65*t,.10,.60-.27*((t+i/6)%1),.025,.025,.025,_white);
+  break;
+ case 't044_045':
+  b.cylinder(0,0,.05,.77,.17,_steel,id:id,sides:40);
+  b.cylinder(0,0,.22,.70,.035,_white,id:id,sides:40);
+  for(var i=0;i<60;i++){final a=i*math.pi/30;_rod(b,id,V3(.62*math.cos(a),.62*math.sin(a),.26),V3(.69*math.cos(a),.69*math.sin(a),.26),i%5==0 ? .019 : .008,_ink);}
+  _rod(b,id,const V3(0,0,.27),const V3(.35,.35,.27),.028,_blue);
+  _rod(b,id,const V3(0,0,.28),const V3(-.13,.26,.28),.035,_red);break;
+ case 't044_0A':
+  _base(b,id);_foodBowl(b,id,contents:_white);
+  for(var i=0;i<3;i++)if(t<(i+1)/3)_prepEgg(b,id,-1.08+i*.33,-.70,.37);
+  for(var i=0;i<3;i++)if(t>i/3)_oval(b,id,-.27+i*.27,0,.39,.12,.12,.06,_gold);
+  for(final s in [-1.0,1.0]){
+   b.vessel(s*(.17+.20*w),0,.81,.19,.16,_cream,_white,id:id,wall:.03,sides:18);
+  }
+  _workHand(b,id,V3(-.17-.20*w,0,.96));break;
+ case 't044_0B':
+  _base(b,id);_foodBowl(b,id);_prepWhisk(b,id,x*.55,y*.55,.66);
+  _workHand(b,id,V3(x*.55,y*.55,1.35));break;
+ case 't044_0C':
+  _base(b,id);_prepPan(b,id,contents:_steel);
+  for(var i=0;i<9;i++)if(i/9<t)b.box(-.42+(i%3)*.28,-.42+(i~/3)*.28,.217,.24,.24,.008,_gold,id:id);
+  b.box(x-.12,y-.09,.23,.24,.18,.10,_gold,id:id);
+  _workHand(b,id,V3(x,y,.40));break;
+ case 't044_0D':
+  _base(b,id);_prepPan(b,id,contents:_steel);
+  b.vessel(-.65+.22*t,-.25,.64+.14*w,.40,.27,_steel,_gold,id:id,wall:.035);
+  for(var i=0;i<8;i++)_oval(b,id,-.25+.20*((t+i/8)%1),0,.26+.50*((t+i/8)%1),.045,.045,.08,_gold);
+  b.cylinder(0,0,.22,.12+.49*t,.018,_gold,id:id,sides:32);
+  _workHand(b,id,V3(-.90+.22*t,-.25,.82));break;
+ case 't044_0E':
+  _base(b,id);_prepPan(b,id);_prepSpoon(b,id,x,y,.28);
+  _workHand(b,id,V3(x-.30,y-.32,.86));break;
+ case 't044_0F':
+  _base(b,id);_prepPan(b,id);
+  for(var i=0;i<12;i++){final a=i*2.399,r=.48*math.sqrt(i/12);_oval(b,id,r*math.cos(a),r*math.sin(a),.25,.16,.12,.04+.08*t,_gold);}
+  _prepSteam(b,id,t);break;
+ case 't044_0G':
+  _base(b,id);b.box(-.95,-.62,.125,1.90,1.24,.085,_wood,id:id);
+  _prepOnion(b,id,-.48,.10,.43);
+  for(var i=0;i<10;i++)if(i/10<t)b.box(.20+(i%3)*.16,-.27+(i~/3)*.16,.21,.12,.12,.07,_violet,id:id);
+  b.box(-.12,-.36,.28+.36*w,.09,.62,.20,_steel,id:id);
+  _rod(b,id,V3(-.08,-.36,.39+.36*w),V3(-.08,-.80,.49+.36*w),.065,_ink);
+  _workHand(b,id,V3(-.08,-.80,.49+.36*w));break;
+ case 't044_0H':
+  _base(b,id);_prepPan(b,id,contents:_wood);
+  for(var i=0;i<17;i++){final a=i*2.399+t*2,r=.52*math.sqrt(i/17);b.box(r*math.cos(a)-.05,r*math.sin(a)-.05,.23,.10,.10,.06,Color.lerp(_violet,_gold,t)!,id:id);}
+  _prepSpoon(b,id,x,y,.30);_workHand(b,id,V3(x-.30,y-.32,.88));break;
+ case 't044_0I':
+  _base(b,id);b.vessel(0,0,.125,.66,.64,_steel,_water,id:id,wall:.045,sides:32);
+  for(var i=0;i<5;i++){final a=i*2*math.pi/5;_prepBroccoli(b,id,.34*math.cos(a),.34*math.sin(a),.58);}
+  _prepSteam(b,id,t);break;
+ case 't044_0J':
+  _base(b,id);b.box(-.41,-.27,.125,.82,.54,1.22,_steel,id:id);
+  for(var i=0;i<5;i++)for(var j=0;j<7;j++)b.box(-.32+i*.14,.27,.23+j*.15,.075,.025,.055,_ink,id:id);
+  b.box(-.21,.30,.40+.47*w,.42,.29,.25,_gold,id:id);
+  for(var i=0;i<14;i++)if(i/14<t)b.box(-.58+(i%5)*.20,.46+(i~/5)*.15,.125,.15,.035,.035,_gold,id:id);
+  _workHand(b,id,V3(0,.56,.56+.47*w));break;
+ case 't044_0K':
+  _base(b,id);_foodBowl(b,id,contents:_cream);
+  for(var i=0;i<12;i++){final a=i*2.399+6*t,r=.46*math.sqrt(i/12);_oval(b,id,r*math.cos(a),r*math.sin(a),.40,.09,.07,.05,i.isEven?_green:_red);}
+  _prepSpoon(b,id,x,y,.43);_workHand(b,id,V3(x-.30,y-.32,1.01));break;
+ }
+ return b;
+}
+String? foodStudyNote(String id)=>switch(id){
+ 't043_01'=>'A US fluid ounce measures volume, not weight. The model is illustrative.',
+ 't043_02'=>'tsp means teaspoon; it is a volume measure.',
+ 't043_03'=>'A US liquid pint is two US cups.',
+ 't043_04'=>'A US liquid quart is four US cups.',
+ 't043_05'=>'A US liquid gallon is four quarts.',
+ 't043_06'=>'A US teaspoon of salt; the quantity is measured by volume.',
+ 't043_07'=>'A US tablespoon is three teaspoons.',
+ 't043_08'=>'One quarter of a US cup of brown sugar.',
+ 't043_09'=>'One half of a US cup of raisins.',
+ 't043_010'=>'One US cup of flour; weight varies with how it is filled.',
+ 't043_011'=>'One ounce by weight; use a scale rather than estimating from the pictured size.',
+ 't043_012'=>'One pound by weight, or sixteen ounces.',
+ 't043_030'=>'Milliliters measure volume; read the graduation on a measuring vessel.',
+ 't044_045'=>'Each small division on the clock represents one minute.',
+ 't044_0D'=>'The source phrase is incomplete; this scene depicts pouring beaten eggs into a pan as a contextual example.',
+ 't044_0F'=>'A vocabulary demonstration, not a food-safety timing or temperature guide.',
+ _=>null,
+};
