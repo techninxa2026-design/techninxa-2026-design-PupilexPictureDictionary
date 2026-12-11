@@ -78,8 +78,8 @@ MeshBuilder _build(String id){
       // Two open finger loops, crossing tapering blades and raised pivot.
       _ring(b,id,-.81,-.30,.43,.29,.05,.14,_teal);
       _ring(b,id,-.81,.36,.43,.29,.05,.14,_teal);
-      _plate(b,id,[const V3(-.65,-.18,0),const V3(.05,-.04,0),const V3(1.18,.62,0),const V3(.18,.23,0),const V3(-.67,.02,0)],.15,.07,_steel);
-      _plate(b,id,[const V3(-.67,.16,0),const V3(.18,-.23,0),const V3(1.18,-.62,0),const V3(.05,.04,0),const V3(-.65,.32,0)],.24,.07,_steel);
+      _plate(b,id,[const V3(-.65,-.18,0),const V3(1.18,.62,0),const V3(-.67,.02,0)],.15,.07,_steel);
+      _plate(b,id,[const V3(-.67,.16,0),const V3(1.18,-.62,0),const V3(-.65,.32,0)],.24,.07,_steel);
       b.cylinder(0,0,.31,.12,.035,_dark,id:id,sides:20);
       b.box(-.065,-.014,.345,.13,.028,.012,_steel,id:id);
       break;
