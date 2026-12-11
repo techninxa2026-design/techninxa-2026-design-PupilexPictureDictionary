@@ -9,6 +9,8 @@ import '../theme/px_text.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/px_button.dart';
 import 'topic_screen.dart';
+import 'search_screen.dart';
+import 'settings_screen.dart';
 
 List<DateTime> recentDays(DateTime now,{int count=14})=>[
   for(var i=count-1;i>=0;i--)DateTime(now.year,now.month,now.day-i)
@@ -28,7 +30,10 @@ class ProgressScreen extends StatelessWidget{
       child:ListView(key:const PageStorageKey('progress-editorial'),padding:EdgeInsets.zero,children:[
         DecoratedBox(decoration:const BoxDecoration(gradient:PxTokens.indigoGradient),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           Padding(padding:const EdgeInsets.fromLTRB(20,16,20,22),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('Your learning journey',style:PxText.display.copyWith(color:Colors.white)),
+            Row(children:[Expanded(child:Text('Your learning journey',style:PxText.display.copyWith(color:Colors.white))),
+              IconButton(tooltip:'Search',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen())),icon:const Icon(Icons.search_rounded,color:Colors.white)),
+              IconButton(tooltip:'Settings',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())),icon:const Icon(Icons.settings_outlined,color:Colors.white)),
+            ]),
             const SizedBox(height:20),
             Row(children:[
               PxRing(value:p.levelFraction,color:PxTokens.sun,size:100,child:Padding(padding:const EdgeInsets.all(12),
