@@ -12,9 +12,11 @@ import 'package_meshes.dart';
 import 'cleaning_meshes.dart';
 import 'garden_meshes.dart';
 import 'house_meshes.dart';
+import 'concept_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(const ['t009','t010','t011'].contains(word.topicId))return conceptMeshFaces(word.id);
  if(word.topicId=='t026')return houseMeshFaces(word.id);
  if(word.topicId=='t027')return gardenMeshFaces(word.id);
  if(word.topicId=='t035')return cleaningMeshFaces(word.id);
