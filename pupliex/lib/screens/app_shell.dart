@@ -1,6 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../widgets/motion.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/scheduler.dart' show TickerCanceled;
+import 'package:provider/provider.dart';
+import '../core/progress_store.dart';
+import '../theme/tokens.dart';
+import '../theme/px_text.dart';
+import '../core/repository.dart';
+import 'guided_lesson_screen.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'practice_hub_screen.dart';
@@ -12,9 +19,11 @@ class AppShell extends StatefulWidget{
   const AppShell({super.key});
   @override State<AppShell> createState()=>_AppShellState();
 }
-class _AppShellState extends State<AppShell> with WidgetsBindingObserver{
-  int tab=0;
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleTickerProviderStateMixin{
+  int tab=0,requested=0;
+  bool changing=false;
   Timer? refresh;
+  late final AnimationController fade=AnimationController(vsync:this,value:1);
   @override void initState(){
     super.initState();WidgetsBinding.instance.addObserver(this);
     refresh=Timer.periodic(const Duration(minutes:1),(_){if(mounted)setState((){});});
@@ -22,35 +31,106 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver{
   @override void didChangeAppLifecycleState(AppLifecycleState state){
     if(state==AppLifecycleState.resumed&&mounted)setState((){});
   }
-  @override void dispose(){refresh?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
-  void _select(int i){if(i!=tab)setState(()=>tab=i);}
-  static const _labels=['Home','Library','Practice','Progress'];
-  static const _icons=[Icons.home_outlined,Icons.auto_stories_outlined,Icons.sports_esports_outlined,Icons.insights_outlined];
-  static const _selected=[Icons.home_rounded,Icons.auto_stories_rounded,Icons.sports_esports_rounded,Icons.insights_rounded];
+  @override void dispose(){refresh?.cancel();fade.dispose();WidgetsBinding.instance.removeObserver(this);super.dispose();}
+  Future<void> select(int i)async{
+    if(i==requested)return;
+    requested=i;
+    if(context.read<ProgressStore>().haptics)unawaited(HapticFeedback.selectionClick());
+    if(MediaQuery.disableAnimationsOf(context)){fade.stop();fade.value=1;setState(()=>tab=i);return;}
+    if(changing)return;
+    changing=true;
+    try{
+      while(mounted&&tab!=requested){
+        await fade.animateTo(0,duration:const Duration(milliseconds:150),curve:Curves.easeIn).orCancel;
+        if(!mounted)return;
+        setState(()=>tab=requested);
+        await fade.animateTo(1,duration:PxTokens.short,curve:Curves.easeOut).orCancel;
+      }
+    }on TickerCanceled{
+      if(mounted)fade.value=1;
+    }finally{changing=false;}
+  }
+  static const labels=['Home','Library','Practice','Progress'];
+  static const icons=[Icons.home_outlined,Icons.auto_stories_outlined,Icons.sports_esports_outlined,Icons.insights_outlined];
+  static const filled=[Icons.home_rounded,Icons.auto_stories_rounded,Icons.sports_esports_rounded,Icons.insights_rounded];
+  void search()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen()));
+  void settings()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen()));
   @override Widget build(BuildContext context){
-    final content=IndexedStack(index:tab,children:[
-      TickerMode(enabled:tab==0,child:PageArrival(active:tab==0,child:HomeScreen(onLibrary:()=>_select(1)))),
-      TickerMode(enabled:tab==1,child:PageArrival(active:tab==1,child:const LibraryScreen())),
-      TickerMode(enabled:tab==2,child:PageArrival(active:tab==2,child:const PracticeHubScreen())),
-      TickerMode(enabled:tab==3,child:PageArrival(active:tab==3,child:ProgressScreen(asOf:DateTime.now())))
+    final screens=IndexedStack(index:tab,children:[
+      TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>unawaited(select(1)),onProgress:()=>unawaited(select(3)))),
+      TickerMode(enabled:tab==1,child:const LibraryScreen()),
+      TickerMode(enabled:tab==2,child:const PracticeHubScreen()),
+      TickerMode(enabled:tab==3,child:ProgressScreen(asOf:DateTime.now())),
     ]);
-    return Scaffold(
-    appBar:AppBar(title:Row(children:[
-      Icon(Icons.auto_stories_rounded,color:Theme.of(context).colorScheme.primary,size:25),const SizedBox(width:9),
-      Flexible(child:Text(tab==0?'pupilex':switch(tab){1=>'Dictionary',2=>'Activities',_=>'Your progress'},maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700,letterSpacing:-.5)))
-    ]),actions:[IconButton(tooltip:'Search',icon:const Icon(Icons.search),onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen()))),
-      IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined),onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())))]),
-    body:SafeArea(bottom:false,child:content),
-    bottomNavigationBar:SafeArea(top:false,minimum:const EdgeInsets.fromLTRB(14,6,14,10),
-      child:Center(heightFactor:1,child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:560),
-        child:DecoratedBox(decoration:BoxDecoration(
-          color:Theme.of(context).colorScheme.surface,borderRadius:BorderRadius.circular(26),
-          boxShadow:[BoxShadow(color:Theme.of(context).colorScheme.shadow.withValues(alpha:.09),blurRadius:18,offset:const Offset(0,4))]),
-          child:Material(color:Theme.of(context).colorScheme.surface,clipBehavior:Clip.antiAlias,
-            shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(26),side:BorderSide(color:Theme.of(context).colorScheme.outlineVariant)),
-            child:NavigationBar(key:const ValueKey('ocean-bottom-navigation'),selectedIndex:tab,onDestinationSelected:_select,
-              animationDuration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:220),
-              labelBehavior:NavigationDestinationLabelBehavior.alwaysShow,
-              destinations:[for(var i=0;i<_labels.length;i++)NavigationDestination(icon:Icon(_icons[i]),selectedIcon:Icon(_selected[i]),label:_labels[i])])))))));
+    final largeText=MediaQuery.textScalerOf(context).scale(12)>18;
+    final bg=Theme.of(context).brightness==Brightness.dark?PxTokens.indigoDeep:PxTokens.indigo;
+    final repo=context.read<Repository>(),store=context.watch<ProgressStore>();
+    final topic=recommendedWorld(repo,store);
+    return PopScope(canPop:tab==0,onPopInvokedWithResult:(didPop,result){if(!didPop&&tab!=0)unawaited(select(0));},
+      child:Scaffold(
+        appBar:tab==0?null:AppBar(
+          title:Text(labels[tab]),
+          backgroundColor:bg,foregroundColor:Colors.white,
+          titleTextStyle:PxText.titleL.copyWith(color:Colors.white),
+          actions:[
+            IconButton(tooltip:'Search',icon:const Icon(Icons.search_rounded),onPressed:search),
+            IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined),onPressed:settings),
+          ],
+          shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(bottom:Radius.circular(24))),
+        ),
+        body:SafeArea(bottom:false,top:tab!=0,child:FadeTransition(opacity:fade,child:screens)),
+        floatingActionButtonLocation:FloatingActionButtonLocation.centerDocked,
+        floatingActionButton:FloatingActionButton(
+          key:const ValueKey('nav:Learn'),heroTag:'pupilex-learn',tooltip:'Start learning',
+          shape:const CircleBorder(),backgroundColor:PxTokens.mint,foregroundColor:PxTokens.inkLight,
+          elevation:3,onPressed:(){
+            if(store.haptics)unawaited(HapticFeedback.selectionClick());
+            if(topic!=null){openGuidedLesson(context,topic);}else{unawaited(select(1));}
+          },
+          child:const Icon(Icons.play_arrow_rounded,size:32),
+        ),
+        bottomNavigationBar:BottomAppBar(
+          key:const ValueKey('curved-bottom-navigation'),color:bg,elevation:5,
+          surfaceTintColor:Colors.transparent,shape:const _CurvedNavShape(),notchMargin:7,
+          height:largeText?100:78,padding:const EdgeInsets.fromLTRB(4,8,4,4),
+          child:Row(children:[
+            _destination(0),_destination(1),const SizedBox(width:76),_destination(2),_destination(3),
+          ]),
+        ),
+      ),
+    );
+  }
+  Widget _destination(int i){
+    final selected=tab==i;
+    return Expanded(child:Semantics(button:true,selected:selected,label:labels[i],
+      child:Tooltip(message:labels[i],child:InkWell(
+        key:ValueKey('nav:${labels[i]}'),borderRadius:BorderRadius.circular(22),
+        enableFeedback:false,onTap:()=>unawaited(select(i)),
+        child:ConstrainedBox(constraints:const BoxConstraints(minHeight:48),
+          child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+            AnimatedContainer(duration:PxTokens.motion(context,PxTokens.standard),curve:Curves.easeOutCubic,
+              width:48,height:30,decoration:BoxDecoration(
+                color:selected?Colors.white.withValues(alpha:.20):Colors.transparent,
+                borderRadius:BorderRadius.circular(20)),
+              child:Icon(selected?filled[i]:icons[i],size:24,color:Colors.white)),
+            const SizedBox(height:2),
+            Flexible(child:Text(labels[i],textAlign:TextAlign.center,softWrap:true,maxLines:2,
+              overflow:TextOverflow.ellipsis,style:PxText.label.copyWith(fontSize:12,color:Colors.white,
+              fontWeight:selected?FontWeight.w900:FontWeight.w600))),
+          ])),
+      )),
+    ));
+  }
+}
+
+/// Native circular cradle with softly rounded outer shoulders, instead of a
+/// painted fake cutout. Scaffold supplies the actual floating button geometry.
+class _CurvedNavShape extends NotchedShape{
+  const _CurvedNavShape();
+  @override Path getOuterPath(Rect host,Rect? guest){
+    final cradle=const CircularNotchedRectangle().getOuterPath(host,guest);
+    final rounded=Path()..addRRect(RRect.fromRectAndCorners(host,
+      topLeft:const Radius.circular(26),topRight:const Radius.circular(26)));
+    return Path.combine(PathOperation.intersect,cradle,rounded);
   }
 }

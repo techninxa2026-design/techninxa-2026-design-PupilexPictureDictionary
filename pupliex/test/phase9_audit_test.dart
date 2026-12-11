@@ -41,7 +41,7 @@ void main(){
         await t.pumpWidget(Pupilex(repo:makeRepo(),progress:store,speaker:AuditVoice(store)));
         await t.pumpAndSettle();expect(t.takeException(),isNull);
         for(final tab in ['Library','Practice','Progress','Home']){
-          await t.tap(find.text(tab));await t.pumpAndSettle();expect(t.takeException(),isNull);
+          await t.tap(find.byKey(ValueKey('nav:$tab')));await t.pumpAndSettle();expect(t.takeException(),isNull);
         }
         await t.pumpWidget(const SizedBox());await store.flush();store.dispose();
       });

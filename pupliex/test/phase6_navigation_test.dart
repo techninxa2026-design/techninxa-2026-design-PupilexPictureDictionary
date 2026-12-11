@@ -61,18 +61,20 @@ void main(){
   testWidgets('Four tabs and visual approval notice', (t)async{
     await setup();
     await mount(t);
-    expect(find.byType(NavigationDestination),findsNWidgets(4));
-    await t.tap(find.text('Practice'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    for(final label in ['Home','Library','Practice','Progress']){expect(find.byKey(ValueKey('nav:$label')),findsOneWidget);}
+    expect(find.byKey(const ValueKey('nav:Learn')),findsOneWidget);
+    expect(find.byType(BottomAppBar),findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('nav:Practice')));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Practice studio'),findsOneWidget);
     expect(find.textContaining('Visual games require reviewed artwork'),findsOneWidget);
-    await t.tap(find.text('Progress'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    await t.tap(find.byKey(const ValueKey('nav:Progress')));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Your learning journey'),findsOneWidget);
     await unmount(t);
   });
   testWidgets('Search finds vocabulary and opens the word card; save and self-rate', (t)async{
     await setup();
     await mount(t);
-    await t.tap(find.text('Library'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
+    await t.tap(find.byKey(const ValueKey('nav:Library')));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     await t.enterText(find.byType(TextField),'kitten');await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     final row=find.text('Kitten');expect(row,findsOneWidget);
     await t.tap(row);await t.pump();
@@ -96,7 +98,7 @@ void main(){
     addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
     store.updateSettings(theme:ThemeMode.dark);
     await mount(t);expect(t.takeException(),isNull);
-    await t.tap(find.text('Library'));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));expect(t.takeException(),isNull);
+    await t.tap(find.byKey(const ValueKey('nav:Library')));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));expect(t.takeException(),isNull);
     await unmount(t);
   });
 }

@@ -2,12 +2,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/repository.dart';
-import 'core/theme.dart';
+import 'theme/app_theme.dart';
+import 'theme/tokens.dart';
 import 'core/progress_store.dart';
 import 'core/audio.dart';
 import 'screens/app_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/topic_screen.dart';
+import 'screens/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,10 +28,10 @@ Future<void> main() async {
 class ResourceSetup extends StatelessWidget {
   const ResourceSetup({super.key});
   @override Widget build(BuildContext context)=>MaterialApp(
-    debugShowCheckedModeBanner:false,title:'Pupilex',theme:buildTheme(Brightness.light),
+    debugShowCheckedModeBanner:false,title:'Pupilex',theme:pupilexTheme(Brightness.light),
     home:Scaffold(body:SafeArea(child:Center(child:SingleChildScrollView(
       padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[
-        const Icon(Icons.folder_open_rounded,size:64,color:PX.primary),
+        const Icon(Icons.folder_open_rounded,size:64,color:PxTokens.indigo),
         const SizedBox(height:16),
         Text('Set up your picture dictionary',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height:12),
@@ -62,8 +64,8 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
   ],child:Selector<ProgressStore,({ThemeMode theme,bool onboarded})>(
     selector:(_,p)=>(theme:p.themeMode,onboarded:p.onboarded),builder:(context,p,_)=>MaterialApp(
     title:'Pupilex – Picture Dictionary',debugShowCheckedModeBanner:false,
-    theme:buildTheme(Brightness.light),darkTheme:buildTheme(Brightness.dark),
-    themeMode:p.theme,home:p.onboarded?const AppShell():const OnboardingScreen(),
+    theme:pupilexTheme(Brightness.light),darkTheme:pupilexTheme(Brightness.dark),
+    themeMode:p.theme,home:SplashGate(child:p.onboarded?const AppShell():const OnboardingScreen()),
   )));
 }
 
