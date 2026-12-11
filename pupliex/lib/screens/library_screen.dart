@@ -116,5 +116,5 @@ class UnitTile extends StatelessWidget{
 class IllustratedUnitCard extends StatelessWidget{
   final Unit unit;
   const IllustratedUnitCard({super.key,required this.unit});
-  @override Widget build(BuildContext context)=>UnitTile(unit:unit);
+  @override Widget build(BuildContext context)=>SizedBox(height:MediaQuery.textScalerOf(context).scale(15)>23?260:200,child:UnitTile(unit:unit));
 }
