@@ -1,0 +1,59 @@
+# One-time import of the twelve already inspected fixture-only images.
+# No generation, auto-approval, arbitrary artifact selection or force-push.
+name: Import reviewed golden baselines
+on:
+  push:
+    branches: ['feat/final-spec-hardening']
+    paths: ['.github/workflows/promote-reviewed-goldens.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    if: github.ref == 'refs/heads/feat/final-spec-hardening'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Download exact reviewed fixture artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pupilex-golden-candidates
+          run-id: 48749045944
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/reviewed-goldens
+      - name: Verify reviewed image bytes and install baselines
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/reviewed-goldens"
+          sha256sum -c <<'CHECKSUMS'
+          0e355d542ca7be8b8a3943db7b8c6ef5e3a927ee3ea2418ad967d8f9a48776af  dark_correct.png
+          b93f0f507b1d1ff98290f229b992e645185889d63454fe83bdd8710c44e84e41  dark_home.png
+          750cee3de44d35ee2b941dd52ad540a49a90f2c8e8401f562d8b4faaf0734579  dark_progress.png
+          c68aa72d545073264fd2fcde844abcf0553fecc5c097f2df0d45f4b9e3fe54a3  dark_result.png
+          d713fc8f46f81ffa8a9f1342dea063fe1c0b53ebba0bccba6d81b40a9043b49b  dark_topic.png
+          81e9b47dd310f3976309fb26ca6c5f07b6ff31486672968a326df49e7107e426  dark_wrong.png
+          333614523f3840e0be7799fcb78e2642141035cdf51b1eab91a46487b4ffa387  light_correct.png
+          712305da32e9520dbc3c2df587fe0ac520fc7faea3b5ecce8d824ae66197b531  light_home.png
+          4365499bf277fa28b2cd3de8441136a58d1f80771b0e114febc4a185deed3210  light_progress.png
+          d4eb45484b815c08e69aba75d8bbb3c1c7853e0a0bbea5dcebea8f115a6d8ebf  light_result.png
+          ec29b8104f1b511ef0d87b83a83c044ca644a3cd2dde3f35996c4027f753ec76  light_topic.png
+          77555e12db27797a4671586bcda2edb1f5b13448ea48e05b48d2544f0817212f  light_wrong.png
+          CHECKSUMS
+          test "$(find . -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 12
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p pupliex/visual_tests/goldens
+          for theme in light dark; do
+            for screen in home topic correct wrong result progress; do
+              file="${theme}_${screen}.png"
+              test ! -e "pupliex/visual_tests/goldens/$file"
+              cp "$RUNNER_TEMP/reviewed-goldens/$file" "pupliex/visual_tests/goldens/$file"
+            done
+          done
+          git add -f pupliex/visual_tests/goldens/*.png
+          git config user.name "Pupilex golden review"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import 12 checksum-pinned, visually reviewed fixture baselines from run 48749045944"
+          git push origin HEAD:refs/heads/feat/final-spec-hardening
