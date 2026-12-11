@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../core/models.dart';
@@ -8,6 +9,7 @@ import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../theme/tokens.dart';
+import '../theme/motion_prefs.dart';
 import '../widgets/picture_crop.dart';
 import '../illustrations/vector_art.dart';
 import '../worlds/mesh_world.dart';
@@ -32,7 +34,7 @@ class OptionTile extends StatelessWidget{
     final color=switch(state){OptState.correct=>PX.good,OptState.wrong=>PX.bad,_=>Theme.of(context).colorScheme.outlineVariant};
     final fill=state==OptState.correct||state==OptState.wrong?PxTokens.feedback(Theme.of(context).brightness,state==OptState.correct):context.cardColor;
     return AnimatedOpacity(opacity:state==OptState.dim ? .45 : 1,duration:PxTokens.motion(context,PxTokens.short),child:WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
-      child:AnimatedContainer(duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:200),
+      child:AnimatedContainer(duration:MotionPrefs.fade(context,state==OptState.correct?MotionPrefs.optionCorrect:state==OptState.wrong?MotionPrefs.wrongShake:PxTokens.short),
         padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(20),
           boxShadow:state==OptState.idle?[BoxShadow(color:color,offset:const Offset(0,4))]:const [],
           border:Border.all(color:color,width:state==OptState.idle?1.3:2)),
@@ -202,13 +204,13 @@ class _QuestionViewState extends State<QuestionView>{
     WrongShake(active:result==false,child:Wrap(alignment:WrapAlignment.center,spacing:6,runSpacing:6,children:[
       for(var i=0;i<tiles.length;i++)SizedBox(width:48,height:54,child:OutlinedButton(
         style:OutlinedButton.styleFrom(padding:EdgeInsets.zero,backgroundColor:result==null?null:PxTokens.feedback(Theme.of(context).brightness,result!),side:BorderSide(color:result==null?Theme.of(context).colorScheme.outline:result!?PxTokens.correct:PxTokens.wrong)),onPressed:active&&i<selectedTiles.length?()=>setState(()=>selectedTiles.removeAt(i)):null,
-        child:TweenAnimationBuilder<double>(key:ValueKey((i,i<selectedTiles.length?selectedTiles[i]:-1,result)),tween:Tween(begin:0,end:1),duration:PxTokens.motion(context,Duration(milliseconds:220+(result==true?i*30:0))),curve:Curves.easeOutBack,builder:(context,v,c)=>Transform.translate(offset:Offset(0,-12*(1-v)),child:c),child:Text(i<selectedTiles.length?tiles[selectedTiles[i]].toUpperCase():'_',style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800)))))
+        child:TweenAnimationBuilder<double>(key:ValueKey((i,i<selectedTiles.length?selectedTiles[i]:-1,result)),tween:Tween(begin:0,end:1),duration:PxTokens.motion(context,MotionPrefs.letterFlight+Duration(milliseconds:result==true?i*30:0)),curve:Curves.easeOutBack,builder:(context,v,c)=>Transform.translate(offset:Offset(0,-12*(1-v)),child:c),child:Text(i<selectedTiles.length?tiles[selectedTiles[i]].toUpperCase():'_',style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800)))))
     ])),
     const SizedBox(height:16),
     Wrap(alignment:WrapAlignment.center,spacing:8,runSpacing:8,children:[
       for(var i=0;i<tiles.length;i++)SizedBox(width:48,height:54,child:OptionTile(
         key:ValueKey('letter:$i'),padding:EdgeInsets.zero,
-        onTap:active&&!selectedTiles.contains(i)?()=>setState(()=>selectedTiles.add(i)):null,
+        onTap:active&&!selectedTiles.contains(i)?(){if(builder.store.haptics)unawaited(HapticFeedback.selectionClick().catchError((Object _){}));setState(()=>selectedTiles.add(i));}:null,
         child:Center(child:Text(selectedTiles.contains(i)?'':tiles[i].toUpperCase(),style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900)))))
     ]),
     const SizedBox(height:16),PxButton(label:'Check spelling',onTap:canAnswer&&selectedTiles.length==tiles.length?()=>_submit(_assembled==q.word.letters):null),
