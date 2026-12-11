@@ -32,6 +32,16 @@
       "sha1": "35095785d4df1162b955196f4ae5b1614c8a188c",
       "license": "CC0-1.0",
       "review": "source-photo visually inspected; local app review pending"
+    },
+    {
+      "id": "t037_06",
+      "word": "pear",
+      "author": "MartinThoma",
+      "source": "https://commons.wikimedia.org/w/index.php?title=File:Pear-2.jpg&oldid=1305087550",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Pear-2.jpg",
+      "sha1": "2d8a401e02fb624f7c41bdd9311ab307c9315f0e",
+      "license": "CC0-1.0",
+      "review": "source-photo visually inspected; local app review pending"
     }
   ]
 }
