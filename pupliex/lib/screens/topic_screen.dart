@@ -208,7 +208,7 @@ class _TopicScreenState extends State<TopicScreen>{
           return Wrap(spacing:10,runSpacing:10,children:[
             for(final w in available)SizedBox(width:width,child:PxCard(padding:const EdgeInsets.all(10),radius:16,onTap:()=>_choose(w,cards:true),
               child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-                AspectRatio(aspectRatio:1.35,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff4f1e9),child:VectorWordArt(word:w)))),
+                AspectRatio(aspectRatio:1.35,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff4f1e9),child:StudyPhotoArt(word:w)))),
                 const SizedBox(height:4),Text(w.display,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800))
               ])))
           ]);
@@ -258,7 +258,7 @@ class _TopicScreenState extends State<TopicScreen>{
           else if(hasHousingArt(w))HousingLab(key:ValueKey(w.id),word:w)
           else if(hasConceptArt(w))ConceptLab(key:ValueKey(w.id),word:w)
           else...[
-            AspectRatio(aspectRatio:1.4,child:VectorWordArt(key:ValueKey((w.id,motion)),word:w,animate:true)),
+            AspectRatio(aspectRatio:1.4,child:StudyPhotoArt(key:ValueKey((w.id,motion)),word:w,animate:true)),
             OutlinedButton.icon(onPressed:(){setState(()=>motion++);},icon:const Icon(Icons.replay_rounded),label:const Text('Replay animation')),
           ],
         ])),
@@ -294,7 +294,7 @@ class VocabularyRow extends StatelessWidget{
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>();
     return Card(child:ListTile(
-      leading:WordThumb(topic:topic,word:word,size:48),title:Text(word.display),
+      leading:studyPhotoIds.contains(word.id)?SizedBox.square(dimension:48,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:StudyPhotoArt(word:word))):WordThumb(topic:topic,word:word,size:48),title:Text(word.display),
       subtitle:Text(word.kind+' • '+(hasVectorArt(word)?'Illustrated':'Audio and text')+' • Box '+p.boxOf(word.id).toString()),
       onTap:onOpen,trailing:IconButton(tooltip:p.isStarred(word.id)?'Remove saved word':'Save word',
         icon:Icon(p.isStarred(word.id)?Icons.star_rounded:Icons.star_border_rounded),onPressed:()=>p.toggleStar(word))));
