@@ -157,31 +157,31 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
     if(summary!=null)return ResultScreen(key:ValueKey(round),summary:summary!,onAgain:()=>setState(_reset),onDone:()=>Navigator.pop(context));
     if(deck.isEmpty)return Scaffold(appBar:AppBar(title:const Text('Speak it')),body:const Center(child:EmptyState(
       emoji:'🎙️',title:'No eligible words',message:'Choose a different topic.')));
-    return Scaffold(appBar:AppBar(title:const Text('Speak it')),body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
+    return Scaffold(appBar:AppBar(title:const Text('Speak it')),body:SafeArea(child:ListView(padding:const EdgeInsets.all(PxTokens.s20),children:[
       Wrap(spacing:8,children:[StatPill(emoji:'🎙️',text:retry?'Mistake review':'${index+1}/$initial'),StatPill(emoji:'⚡',text:'$xp XP')]),
-      const SizedBox(height:12),const Text('Say the displayed English word. The check compares recognized text, not pronunciation quality.'),
-      const SizedBox(height:12),PxProgressBar(value:initial==0?0:(index/initial).clamp(0.0,1.0).toDouble()),
-      const SizedBox(height:16),Column(children:[
+      const SizedBox(height:PxTokens.s12),const Text('Say the displayed English word. The check compares recognized text, not pronunciation quality.'),
+      const SizedBox(height:PxTokens.s12),PxProgressBar(value:initial==0?0:(index/initial).clamp(0.0,1.0).toDouble()),
+      const SizedBox(height:PxTokens.s16),Column(children:[
         if(hasMeshObject(word))SizedBox(height:148,child:MeshObjectPreview(word:word)),
         Text(word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
         const SizedBox(height:10),
         OutlinedButton.icon(onPressed:busy||listening?null:()=>unawaited(speaker.say(word.speech)),icon:const Icon(Icons.volume_up),label:const Text('Listen to example')),
-        const SizedBox(height:12),
+        const SizedBox(height:PxTokens.s12),
         SizedBox.square(dimension:122,child:Stack(alignment:Alignment.center,children:[
           Positioned.fill(child:RepaintBoundary(child:ValueListenableBuilder<double>(valueListenable:soundLevel,builder:(context,level,_)=>CustomPaint(painter:_MicRing(active:listening,level:reduceMotion(context)?0:level,color:PxTokens.mint))))),
           IconButton.filled(tooltip:listening?'Stop listening':'Start microphone',style:IconButton.styleFrom(minimumSize:const Size.square(96)),
           onPressed:busy||feedback!=null||finishing?null:listening?()=>unawaited(_cancel()):()=>unawaited(_start()),
           icon:Icon(listening?Icons.stop_rounded:Icons.mic_rounded,size:40))])),
-        const SizedBox(height:8),Text(busy?'Preparing microphone…':listening?'Listening on device…':'Tap the microphone'),
-        if(transcript.isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text('Recognized: $transcript',textAlign:TextAlign.center)),
+        const SizedBox(height:PxTokens.s8),Text(busy?'Preparing microphone…':listening?'Listening on device…':'Tap the microphone'),
+        if(transcript.isNotEmpty)Padding(padding:const EdgeInsets.only(top:PxTokens.s12),child:Text('Recognized: $transcript',textAlign:TextAlign.center)),
         if(notice.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(notice,textAlign:TextAlign.center))
       ]),
       if(feedback!=null)...[
-        const SizedBox(height:12),Text(feedback!?'Text match accepted':'Text match below 80%',style:Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height:PxTokens.s12),Text(feedback!?'Text match accepted':'Text match below 80%',style:Theme.of(context).textTheme.titleLarge),
         Text('Similarity: ${(similarity!*100).round()}%',style:PxText.titleM),
         Row(mainAxisAlignment:MainAxisAlignment.center,children:[for(var i=0;i<3;i++)Icon(i<(similarity!>=.9?3:similarity!>=.6?2:1)?Icons.star_rounded:Icons.star_outline_rounded,color:PxTokens.sun,size:32)]),
         _TranscriptComparison(expected:word.text,heard:transcript),
-        const SizedBox(height:12),PxButton(label:'Continue',onTap:finishing?null:()=>unawaited(_advance()))
+        const SizedBox(height:PxTokens.s12),PxButton(label:'Continue',onTap:finishing?null:()=>unawaited(_advance()))
       ]else...[
         if(notice.isNotEmpty&&!busy&&!listening)...[
           const Center(child:PipMascot(mood:PipMood.encourage,size:72,animate:false)),
@@ -191,10 +191,10 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
           PxButton(label:'I repeated it',onTap:(){store.markSeen(word);unawaited(_advance(skip:true));}),
           TextButton(onPressed:()=>unawaited(_start()),child:const Text('Try recognition again')),
         ],
-        const SizedBox(height:16),PxButton(label:'Skip without penalty',outlined:true,onTap:busy||listening||finishing?null:()=>unawaited(_advance(skip:true)))
+        const SizedBox(height:PxTokens.s16),PxButton(label:'Skip without penalty',outlined:true,onTap:busy||listening||finishing?null:()=>unawaited(_advance(skip:true)))
       ],
       if(finishing)const Center(child:CircularProgressIndicator()),
-      const SizedBox(height:12),const Text('Microphone access and installed offline English recognition are required. No recording is stored by Pupilex.',style:TextStyle(fontSize:12))
+      const SizedBox(height:PxTokens.s12),const Text('Microphone access and installed offline English recognition are required. No recording is stored by Pupilex.',style:TextStyle(fontSize:12))
     ])));
   }
 }
@@ -222,12 +222,12 @@ class _TranscriptComparison extends StatelessWidget{
   final b=Theme.of(context).brightness;
   return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     Text('Target: $expected',style:PxText.bodyM),
-    const SizedBox(height:8),
+    const SizedBox(height:PxTokens.s8),
     const Text('Heard:',style:PxText.label),
     Wrap(spacing:6,runSpacing:6,children:[
-      for(var i=0;i<actual.length;i++)Container(padding:const EdgeInsets.all(8),
-       decoration:BoxDecoration(color:PxTokens.feedback(b,i<target.length&&actual[i]==target[i]),borderRadius:BorderRadius.circular(12)),
-       child:Semantics(label:'${actual[i]}, ${i<target.length&&actual[i]==target[i]?'matches':'different'}',child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(i<target.length&&actual[i]==target[i]?Icons.check_rounded:Icons.close_rounded,size:16),const SizedBox(width:4),Flexible(child:Text(actual[i],style:PxText.bodyM.copyWith(color:PxTokens.ink(b))))]))),
+      for(var i=0;i<actual.length;i++)Container(padding:const EdgeInsets.all(PxTokens.s8),
+       decoration:BoxDecoration(color:PxTokens.feedback(b,i<target.length&&actual[i]==target[i]),borderRadius:BorderRadius.circular(PxTokens.sm)),
+       child:Semantics(label:'${actual[i]}, ${i<target.length&&actual[i]==target[i]?'matches':'different'}',child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(i<target.length&&actual[i]==target[i]?Icons.check_rounded:Icons.close_rounded,size:16),const SizedBox(width:PxTokens.s4),Flexible(child:Text(actual[i],style:PxText.bodyM.copyWith(color:PxTokens.ink(b))))]))),
     ]),
   ]);
  }
