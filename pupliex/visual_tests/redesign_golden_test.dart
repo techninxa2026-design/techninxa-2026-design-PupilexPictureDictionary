@@ -48,7 +48,7 @@ void main(){
         // ignore: invalid_use_of_visible_for_testing_member
         SharedPreferences.setMockInitialValues({});
         final store=await ProgressStore.load(clock:()=>fixed);
-        store.completeOnboarding(name:'Alex',avatar:'🦊',goal:60);
+        store.completeOnboarding(name:'Alex',avatar:'A',goal:60);
         store.updateSettings(autoSpeak:false,haptics:false);
         final repo=makeRepo(),voice=_GoldenVoice(store);
         final engine=SessionBuilder(repo,store,rnd:Random(2));
