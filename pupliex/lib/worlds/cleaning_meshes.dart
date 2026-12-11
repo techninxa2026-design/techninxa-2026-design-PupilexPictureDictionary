@@ -62,7 +62,7 @@ void _trigger(MeshBuilder b,String id,Color body,{bool tall=false}){
 void _glove(MeshBuilder b,String id,double x,double y,Color color){
  b.box(x-.27,y-.12,.15,.54,.24,.70,color,id:id);
  for(var i=0;i<4;i++){
-   final fx=x-.21+i*.14,h=.42+(i==1||i==2?.10:0);
+   final fx=x-.21+i*.14,h=.42+(i==1||i==2? .10:0);
    b.cylinder(fx,y,.81,.075,h,color,id:id,sides:10);
    _oval(b,id,fx,y,.81+h-.05,.075,.075,.12,color,sides:10);
  }
@@ -71,8 +71,8 @@ void _glove(MeshBuilder b,String id,double x,double y,Color color){
 }
 void _bottle(MeshBuilder b,String id,Color color,{bool squeeze=false}){
  b.cylinder(0,0,0,.36,.75,color,id:id,sides:20,topRadius:.32);
- b.cylinder(0,0,.75,.32,.26,color,id:id,sides:20,topRadius:squeeze?.12:.28);
- b.cylinder(0,0,1.01,squeeze?.14:.29,.15,_white,id:id,sides:18);
+ b.cylinder(0,0,.75,.32,.26,color,id:id,sides:20,topRadius:squeeze? .12:.28);
+ b.cylinder(0,0,1.01,squeeze? .14:.29,.15,_white,id:id,sides:18);
  b.box(-.20,.29,.25,.40,.055,.38,_cream,id:id);
  if(squeeze)b.cylinder(0,0,1.16,.08,.10,_coral,id:id);
 }
