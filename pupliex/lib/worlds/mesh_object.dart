@@ -13,6 +13,7 @@ import 'cleaning_meshes.dart';
 import 'garden_meshes.dart';
 import 'house_meshes.dart';
 import 'housing_place_meshes.dart';
+import 'room_extra_meshes.dart';
 import 'concept_meshes.dart';
 import 'weather_meshes.dart';
 import 'money_meshes.dart';
@@ -29,6 +30,7 @@ import 'routine_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(roomExtraIds.contains(word.id))return roomExtraFaces(word.id);
  if(apartmentMeshIds.contains(word.id))return apartmentMeshFaces(word.id);
  if(findingHomeIds.contains(word.id))return findingHomeFaces(word.id);
  if(housingPlaceIds.contains(word.id))return housingPlaceFaces(word.id);

@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pupliex/core/models.dart';
+import 'package:pupliex/core/repository.dart';
+import 'package:pupliex/screens/topic_screen.dart';
+import 'package:pupliex/worlds/mesh_object.dart';
+import 'package:pupliex/worlds/room_extra_meshes.dart';
+import 'package:pupliex/worlds/world_registry.dart';
+
+Word _word(String id)=>Word(id:id,label:'',text:id,kind:'word',page:0,topicId:id.split('_').first);
+void main(){
+ TestWidgetsFlutterBinding.ensureInitialized();
+ test('Kitchen and dining supplemental inventories are exact, finite and distinct',(){
+  expect(kitchenExtraIds,{'t028_05','t028_021'});
+  expect(diningExtraIds,{'t029_03','t029_05','t029_06','t029_010','t029_011','t029_012','t029_013','t029_018','t029_019','t029_023','t029_027'});
+  expect(roomExtraIds.length,13);
+  expect(meshCollections['t028'],kitchenExtraIds);
+  expect(meshCollections['t029'],diningExtraIds);
+  final signatures=<String>{};
+  for(final id in roomExtraIds){
+   final word=_word(id);
+   expect(hasMeshObject(word),isTrue,reason:id);
+   final faces=objectFaces(word);
+   expect(faces.length,greaterThan(20),reason:id);
+   expect(faces.every((f)=>f.wordId==id&&f.vertices.length>=3),isTrue,reason:id);
+   expect(faces.expand((f)=>f.vertices).every((v)=>v.x.isFinite&&v.y.isFinite&&v.z.isFinite),isTrue,reason:id);
+   expect(identical(faces,roomExtraFaces(id)),isTrue,reason:id);
+   final signature=faces.map((f)=>f.color.toARGB32().toString()+':'+f.vertices.map((v)=>[v.x,v.y,v.z].join(',')).join(';')).join('|');
+   expect(signatures.add(signature),isTrue,reason:id);
+  }
+  expect(roomExtraFaces('t028_unknown'),isEmpty);
+  expect(roomExtraFaces('t029_unknown'),isEmpty);
+ });
+ test('Existing interactive room assets remain registered and renderable',(){
+  for(final id in ['t028','t029']){
+   final world=meshForTopic(id)!;
+   final extras=meshCollections[id]!;
+   expect(world.ids.intersection(extras),isEmpty);
+   expect(world.ids,isNotEmpty);
+   expect(meshStudyTopicIds,contains(id));
+   for(final wordId in world.ids){
+    expect(hasMeshObject(_word(wordId)),isTrue,reason:wordId);
+    expect(objectFaces(_word(wordId)),isNotEmpty,reason:wordId);
+   }
+  }
+ });
+ test('Supplemental room models are not automatically approved for grading',()async{
+  final repo=Repository.fromJson({
+   'units':[{'id':'u','title':'Unit','emoji':'','color':'abcdef','topics':['t028','t029']}],
+   'topics':[for(final topic in ['t028','t029'])
+    {'id':topic,'unit':'u','title':topic,'emoji':'','pages':[{'image':'p001.webp','w':100,'h':100,'book':1}],
+     'words':[for(final id in roomExtraIds.where((id)=>id.startsWith(topic+'_')))
+      {'id':id,'label':'','text':id,'kind':'word','page':0,'hx':.5,'hy':.5}]}],
+  });
+  final approvals=await PictureApprovals.load(repo);
+  expect(approvals.ids.intersection(roomExtraIds),isEmpty);
+ });
+ testWidgets('All thirteen supplemental models paint in study previews',(t)async{
+  for(final id in roomExtraIds){
+   await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox.square(dimension:180,child:MeshObjectPreview(word:_word(id)))))));
+   expect(t.takeException(),isNull,reason:id);
+  }
+ });
+}
