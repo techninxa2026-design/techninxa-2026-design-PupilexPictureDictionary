@@ -18,7 +18,7 @@ class _PipMascotState extends State<PipMascot> with SingleTickerProviderStateMix
   int tick=0;
   bool wiggle=false;
   void sync(){
-    final enabled=widget.animate&&!MediaQuery.disableAnimationsOf(context)&&TickerMode.of(context);
+    final enabled=widget.animate&&!MediaQuery.disableAnimationsOf(context)&&TickerMode.valuesOf(context).enabled;
     if(!enabled){timer?.cancel();timer=null;controller.stop();controller.value=0;return;}
     timer??=Timer.periodic(const Duration(seconds:4),(_){
       if(!mounted)return;
