@@ -467,7 +467,7 @@ void _gown(MeshBuilder b,String id,double x,double y,double z,double scale){
   }
 }
 void _graduate(MeshBuilder b,String id,double x,double y,double z,{double scale=.8,bool diploma=false}){
-  _person(b,id,x,y,z,scale:scale,shirt:_ink,arm:diploma?.7:0);
+  _person(b,id,x,y,z,scale:scale,shirt:_ink,arm:diploma ? .7 : 0);
   _gown(b,id,x,y,z,scale);
   if(scale>=.7){
     _cap(b,id,x,y,z+1.67*scale);
