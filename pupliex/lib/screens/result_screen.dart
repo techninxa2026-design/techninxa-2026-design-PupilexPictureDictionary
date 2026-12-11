@@ -62,8 +62,8 @@ class _ResultScreenState extends State<ResultScreen>{
     return Scaffold(
       appBar:AppBar(automaticallyImplyLeading:false,title:const Text('Session results')),
       body:SafeArea(child:Stack(children:[
-        ListView(padding:const EdgeInsets.all(20),children:[
-          const SizedBox(height:8),
+        ListView(padding:const EdgeInsets.all(PxTokens.s20),children:[
+          const SizedBox(height:PxTokens.s8),
           Center(child:PipMascot(mood:s.accuracy>=.6?PipMood.cheer:PipMood.encourage,size:100,animate:false)),
           Semantics(label:'${s.stars} out of 3 stars',child:ExcludeSemantics(child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[
             for(var i=0;i<3;i++)Padding(padding:const EdgeInsets.symmetric(horizontal:6),child:TweenAnimationBuilder<double>(
@@ -71,23 +71,23 @@ class _ResultScreenState extends State<ResultScreen>{
               curve:Interval(i*150/(450+i*150),1,curve:Curves.easeOutBack),onEnd:()=>_starHaptic(i),builder:(context,value,child)=>Transform.scale(scale:value,child:child),
               child:Icon(i<s.stars?Icons.star_rounded:Icons.star_outline_rounded,color:i<s.stars?PX.sun:Theme.of(context).colorScheme.outline,size:52)))
           ]))),
-          const SizedBox(height:20),Text(heading,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
-          const SizedBox(height:8),Text(s.attempted==0?'Try a mode with available learning resources.':
+          const SizedBox(height:PxTokens.s20),Text(heading,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
+          const SizedBox(height:PxTokens.s8),Text(s.attempted==0?'Try a mode with available learning resources.':
             s.perfect?'You remembered every word on your first try.':'Every attempt helps build your vocabulary.',
             textAlign:TextAlign.center),
-          const SizedBox(height:20),
-          Container(padding:const EdgeInsets.all(24),decoration:const BoxDecoration(gradient:PxTokens.indigoGradient,borderRadius:BorderRadius.vertical(top:Radius.circular(32),bottom:Radius.circular(32))),child:Column(children:[
+          const SizedBox(height:PxTokens.s20),
+          Container(padding:const EdgeInsets.all(PxTokens.s24),decoration:const BoxDecoration(gradient:PxTokens.indigoGradient,borderRadius:BorderRadius.vertical(top:Radius.circular(32),bottom:Radius.circular(32))),child:Column(children:[
             const Text('EXPERIENCE EARNED',style:TextStyle(color:Colors.white70,fontWeight:FontWeight.w800,letterSpacing:1)),
-            const SizedBox(height:8),
+            const SizedBox(height:PxTokens.s8),
             TweenAnimationBuilder<int>(tween:IntTween(begin:reduce?s.xp:0,end:s.xp),
               duration:reduce?Duration.zero:const Duration(milliseconds:800),
               builder:(context,value,_)=>FittedBox(fit:BoxFit.scaleDown,child:Text('+$value XP',style:PxText.numeral.copyWith(color:Colors.white)))),
             if(s.levelFraction!=null&&s.levelAfter!=null)...[
-              const SizedBox(height:12),PxRing(value:s.levelFraction!,color:PxTokens.sun,size:84,child:Padding(padding:const EdgeInsets.all(10),child:FittedBox(child:Text('${s.levelAfter}',style:PxText.titleL.copyWith(color:Colors.white))))),
-              const SizedBox(height:4),Text('Level ${s.levelAfter}',style:PxText.bodyM.copyWith(color:Colors.white)),
+              const SizedBox(height:PxTokens.s12),PxRing(value:s.levelFraction!,color:PxTokens.sun,size:84,child:Padding(padding:const EdgeInsets.all(10),child:FittedBox(child:Text('${s.levelAfter}',style:PxText.titleL.copyWith(color:Colors.white))))),
+              const SizedBox(height:PxTokens.s4),Text('Level ${s.levelAfter}',style:PxText.bodyM.copyWith(color:Colors.white)),
             ],
           ])),
-          if(s.leveledUp)...[const SizedBox(height:12),_RewardReveal(duration:MotionPrefs.levelUp,child:Container(padding:const EdgeInsets.all(PxTokens.s16),decoration:BoxDecoration(color:PxTokens.tonal(Theme.of(context).brightness),borderRadius:BorderRadius.circular(PxTokens.md)),child:Row(children:[const Icon(Icons.trending_up_rounded,color:PxTokens.mint),const SizedBox(width:8),Expanded(child:Text('Level up! Level ${s.levelAfter}',style:PxText.titleM))])))],
+          if(s.leveledUp)...[const SizedBox(height:PxTokens.s12),_RewardReveal(duration:MotionPrefs.levelUp,child:Container(padding:const EdgeInsets.all(PxTokens.s16),decoration:BoxDecoration(color:PxTokens.tonal(Theme.of(context).brightness),borderRadius:BorderRadius.circular(PxTokens.md)),child:Row(children:[const Icon(Icons.trending_up_rounded,color:PxTokens.mint),const SizedBox(width:PxTokens.s8),Expanded(child:Text('Level up! Level ${s.levelAfter}',style:PxText.titleM))])))],
           const SizedBox(height:14),
           Wrap(spacing:8,runSpacing:8,alignment:WrapAlignment.center,children:[
             StatPill(icon:Icons.track_changes_rounded,text:'${(s.accuracy*100).round()}% accuracy',color:PX.accent),
@@ -104,17 +104,17 @@ class _ResultScreenState extends State<ResultScreen>{
             _line('Words recovered on retry',s.recovered),
             _line('Resource skips (ungraded)',s.skipped),
             _line('Unanswered questions',s.remaining),
-            if(s.timedOut)const Padding(padding:EdgeInsets.only(top:8),child:Text('Time limit reached. Earned progress is kept.'))
+            if(s.timedOut)const Padding(padding:EdgeInsets.only(top:PxTokens.s8),child:Text('Time limit reached. Earned progress is kept.'))
           ]),
           if(s.badges.isNotEmpty)...[
             const SectionTitle('New achievements'),
-            for(final b in s.badges)Padding(padding:const EdgeInsets.only(bottom:8),child:_RewardReveal(duration:MotionPrefs.badgeUnlock,child:PxCard(child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text(b.emoji,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(b.title,style:PxText.titleM),Text(b.desc)]))]))))
+            for(final b in s.badges)Padding(padding:const EdgeInsets.only(bottom:PxTokens.s8),child:_RewardReveal(duration:MotionPrefs.badgeUnlock,child:PxCard(child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(b.emoji,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling),const SizedBox(width:PxTokens.s12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(b.title,style:PxText.titleM),Text(b.desc)]))]))))
           ],
-          if(s.saveFailed)const Padding(padding:EdgeInsets.only(top:12),child:Text('Progress could not be confirmed saved. Check device storage.')),
-          const SizedBox(height:20),
+          if(s.saveFailed)const Padding(padding:EdgeInsets.only(top:PxTokens.s12),child:Text('Progress could not be confirmed saved. Check device storage.')),
+          const SizedBox(height:PxTokens.s20),
           px.PxButton(label:'Practice again',variant:px.PxButtonVariant.tonal,icon:Icons.replay_rounded,onTap:widget.onAgain),
-          const SizedBox(height:8),px.PxButton(label:'Done',onTap:widget.onDone),
+          const SizedBox(height:PxTokens.s8),px.PxButton(label:'Done',onTap:widget.onDone),
         ]),
         if(!reduce)Align(alignment:Alignment.topCenter,child:IgnorePointer(child:ConfettiWidget(
           confettiController:_confetti,blastDirectionality:BlastDirectionality.explosive,
