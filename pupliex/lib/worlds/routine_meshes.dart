@@ -233,3 +233,205 @@ MeshBuilder _build(String id,double t){
   }
   return b;
 }
+
+
+/// Life milestones and fictional document examples. These are educational
+/// illustrations, not official credentials or templates for reproduction.
+const lifeActionIds=<String>{
+  't020_0A','t020_0B','t020_0C','t020_0D','t020_0E','t020_0F',
+  't020_0G','t020_0H','t020_0J','t020_0K','t020_0L',
+};
+const lifeDocumentIds=<String>{
+  't020_11','t020_12','t020_13','t020_14','t020_15','t020_16',
+  't020_17','t020_18','t020_19',
+};
+const lifeMeshIds=<String>{...lifeActionIds,...lifeDocumentIds};
+bool hasLifeAction(String id)=>lifeActionIds.contains(id);
+List<MeshFace> lifeMeshFaces(String id)=>lifeMeshIds.contains(id)
+  ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_lifeScene(id,.55).faces)):const [];
+List<MeshFace> lifeActionFaces(String id,double phase)=>hasLifeAction(id)
+  ?List.unmodifiable(_lifeScene(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+
+void _document(MeshBuilder b,String id,double x,double y,double z,{
+  double w=.65,double d=.84,Color accent=_blue,bool portrait=false,
+  bool seal=false,bool ribbon=false,bool signature=false,
+}){
+  b.box(x-w/2,y-d/2,z,w,d,.035,_white,id:id);
+  b.box(x-w*.43,y+d*.28,z+.035,w*.86,d*.10,.012,accent,id:id);
+  for(var i=0;i<4;i++){
+    b.box(x-w*.40,y+d*.12-i*d*.11,z+.035,w*(i==3 ? .45 : .70),d*.026,.010,_steel,id:id);
+  }
+  if(portrait){
+    b.box(x-w*.40,y-d*.37,z+.046,w*.29,d*.34,.012,_cream,id:id);
+    _oval(b,id,x-w*.255,y-d*.23,z+.071,w*.077,d*.069,.020,_skin);
+    _oval(b,id,x-w*.255,y-d*.30,z+.071,w*.12,d*.064,.020,accent);
+  }
+  if(seal){
+    b.cylinder(x+w*.28,y-d*.28,z+.047,w*.12,.025,_gold,id:id,sides:20);
+    b.cylinder(x+w*.28,y-d*.28,z+.072,w*.076,.012,accent,id:id,sides:12);
+  }
+  if(ribbon){
+    for(final side in [-1.0,1.0]){
+      b.box(x+w*.27+side*w*.04,y-d*.43,z+.045,w*.055,d*.20,.016,_red,id:id);
+    }
+  }
+  if(signature){
+    for(var i=0;i<5;i++){
+      final dx=x-w*.35+i*w*.073;
+      _rod(b,id,V3(dx,y-d*.34,z+.05),
+        V3(dx+w*.068,y-d*.34+(i.isEven ? .065 : -.035),z+.05),.008,accent);
+    }
+  }
+}
+void _cap(MeshBuilder b,String id,double x,double y,double z){
+  b.cylinder(x,y,z,.20,.12,_ink,id:id,sides:16);
+  b.box(x-.32,y-.32,z+.12,.64,.64,.045,_ink,id:id);
+  b.cylinder(x,y,z+.165,.035,.025,_gold,id:id,sides:10);
+  _rod(b,id,V3(x,y,z+.18),V3(x+.29,y+.26,z+.18),.016,_gold);
+  _rod(b,id,V3(x+.29,y+.26,z+.18),V3(x+.29,y+.26,z-.04),.021,_gold);
+}
+void _scroll(MeshBuilder b,String id,double x,double y,double z){
+  _rod(b,id,V3(x-.29,y,z),V3(x+.29,y,z),.085,_cream);
+  _rod(b,id,V3(x-.06,y,z),V3(x+.06,y,z),.091,_red);
+}
+void _suitcase(MeshBuilder b,String id,double x,double y,double z){
+  b.box(x-.27,y-.15,z,.54,.30,.45,_blue,id:id);
+  for(final s in [-1.0,1.0])b.box(x+s*.16-.025,y-.153,z,.05,.306,.45,_wood,id:id);
+  b.box(x-.09,y-.045,z+.45,.18,.09,.055,_ink,id:id);
+}
+void _heart(MeshBuilder b,String id,double x,double y,double z,double size){
+  _oval(b,id,x-size*.23,y,z+size*.15,size*.30,size*.15,size*.30,_red);
+  _oval(b,id,x+size*.23,y,z+size*.15,size*.30,size*.15,size*.30,_red);
+  b.face([V3(x-size*.50,y+.06,z+size*.12),V3(x,y+.06,z-size*.50),
+    V3(x+size*.50,y+.06,z+size*.12)],_red,id:id);
+}
+void _ring(MeshBuilder b,String id,double x,double y,double z){
+  const n=20,r=.16,inner=.105;
+  for(var i=0;i<n;i++){
+    final a=i*2*math.pi/n,c=(i+1)*2*math.pi/n;
+    V3 v(double angle,double radius,double h)=>V3(x+radius*math.cos(angle),y+radius*math.sin(angle),z+h);
+    b.face([v(a,r,.04),v(c,r,.04),v(c,inner,.04),v(a,inner,.04)],_gold,id:id);
+    b.face([v(a,r,0),v(c,r,0),v(c,r,.04),v(a,r,.04)],_gold,id:id);
+    b.face([v(c,inner,0),v(a,inner,0),v(a,inner,.04),v(c,inner,.04)],_gold,id:id);
+  }
+}
+MeshBuilder _lifeScene(String id,double t){
+  final b=MeshBuilder();_base(b,id);
+  final wave=math.sin(t*math.pi);
+  switch(id){
+    case 't020_0A':
+      // Hospital bassinet and swaddled newborn; parent reaches toward infant.
+      b.box(.20,-.38,.125,1.0,.74,.55,_steel,id:id);
+      b.box(.15,-.43,.67,1.10,.84,.16,_white,id:id);
+      _oval(b,id,.69,-.05,.88,.36,.23,.13,_cream);
+      _oval(b,id,.40,-.05,.98,.17,.15,.16,_skin);
+      _oval(b,id,.39+.015*wave,.09,.99,.023,.012,.013,_ink);
+      _person(b,id,-.58,.25,.125,scale:.90,arm:.38+.30*wave);
+      break;
+    case 't020_0B':
+      _school(b,id,.75,-.55);
+      _person(b,id,-.98+1.15*t,.43,.125,scale:.58,step:math.sin(t*math.pi*2),shirt:_violet);
+      b.box(-1.09+1.15*t,.19,.64,.22,.16,.26,_gold,id:id);
+      _book(b,id,.79,.50,.125,lift:.12*wave);break;
+    case 't020_0C':
+      // Moving between two homes, with luggage and a symbolic route.
+      _school(b,id,-1.0,-.70);
+      b.box(.68,-1.0,.125,.82,.65,.85,_white,id:id);
+      b.box(.62,-1.04,.975,.94,.73,.10,_red,id:id);
+      b.box(.97,-.35,.125,.19,.026,.50,_blue,id:id);
+      for(var i=0;i<5;i++)b.box(-.85+i*.40,.38,.125,.18,.035,.02,_gold,id:id);
+      _person(b,id,-.90+1.65*t,.64,.125,scale:.72,step:math.sin(t*math.pi*2));
+      _suitcase(b,id,-.58+1.65*t,.78,.125);
+      break;
+    case 't020_0D':
+      b.box(-1.16,-.62,.125,2.32,1.18,.24,_wood,id:id);
+      _person(b,id,-.47,0,.365,scale:.83,shirt:_ink,arm:wave*.55);
+      _cap(b,id,-.47,-.015,1.79);
+      _person(b,id,.55,0,.365,scale:.83,arm:.35+.27*wave);
+      _scroll(b,id,.28-.55*t,.30,1.22+.12*wave);
+      break;
+    case 't020_0E':
+      b.box(-1.45,.11,.125,2.90,.80,.025,_ink,id:id);
+      _vehicle(b,id,-.76+1.22*t,.39);
+      _person(b,id,.76,-.58,.125,scale:.67,arm:.3+.4*wave);
+      for(var i=0;i<4;i++)b.box(-1.20+i*.70,.46,.151,.35,.03,.009,_white,id:id);
+      _oval(b,id,-.87+1.22*t,.39,.72,.085,.07,.08,_skin);
+      break;
+    case 't020_0F':
+      // Enlistment desk and an unarmed uniformed recruit.
+      _person(b,id,-.52,.18,.125,shirt:_green,arm:.25+.5*wave);
+      b.cylinder(-.52,.18,1.82,.22,.075,_green,id:id,sides:16);
+      b.box(-.68,.33,1.82,.32,.13,.035,_green,id:id);
+      _table(b,id,.70,.33,height:.82,w:.89);
+      _document(b,id,.70,.33,.905,w:.46,d:.58,accent:_green,signature:true);
+      _rod(b,id,V3(.55,.42,.96),V3(.80-.25*t,.42,.96),.014,_ink);
+      break;
+    case 't020_0G':
+      _person(b,id,-.66,-.20,.29,seated:true,arm:.25+.55*wave);
+      _person(b,id,.65,-.20,.29,seated:true,shirt:_violet,arm:.25+.55*wave);
+      _table(b,id,0,.53,height:.76,w:1.22);
+      _document(b,id,0,.53,.845,w:.42,d:.54,signature:true);
+      _suitcase(b,id,-.91,.64,.125);
+      break;
+    case 't020_0H':
+      _person(b,id,-.48,.02,.125,arm:wave*.70);
+      _person(b,id,.59,.02,.125,shirt:_violet,arm:.35+wave*.25);
+      _document(b,id,.38-.70*t,.35,1.16+.10*wave,w:.42,d:.50,seal:true,ribbon:true);
+      b.box(.92,-.62,.125,.055,.055,1.65,_wood,id:id);
+      b.box(.975,-.62,1.40,.45,.035,.29,_blue,id:id);
+      break;
+    case 't020_0J':
+      // College entrance with columns, stairs, student carrying books.
+      for(var i=0;i<3;i++)b.box(.08-i*.05,-.82-i*.14,.125,1.30+i*.10,.42+i*.14,.10*(3-i),_steel,id:id);
+      for(var i=0;i<3;i++)b.cylinder(.24+i*.46,-.60,.43,.085,.94,_white,id:id,sides:14);
+      b.box(.05,-.84,1.37,1.40,.48,.14,_wood,id:id);
+      _person(b,id,-1.05+.78*t,.49,.125,scale:.88,step:math.sin(t*math.pi*2),arm:.5);
+      _book(b,id,-1.05+.78*t,.85,.98,lift:.025);break;
+    case 't020_0K':
+      _person(b,id,-.70+.20*t,.10,.125,scale:.85,arm:wave*.65);
+      _person(b,id,.70-.20*t,.10,.125,scale:.85,arm:wave*.65,shirt:_violet);
+      _heart(b,id,0,.30,1.66+.20*wave,.58);break;
+    case 't020_0L':
+      for(final s in [-1.0,1.0])b.box(s*1.03-.075,-.56,.125,.15,.15,1.90,_wood,id:id);
+      b.box(-1.10,-.56,1.99,2.20,.15,.12,_wood,id:id);
+      for(var i=0;i<7;i++)_oval(b,id,-.90+i*.30,-.43,2.10,.10,.10,.10,i.isEven?_red:_green);
+      _person(b,id,-.53,.12,.125,scale:.9,shirt:_white,arm:.30+.55*wave);
+      _person(b,id,.53,.12,.125,scale:.9,shirt:_ink,arm:.30+.55*wave);
+      _ring(b,id,-.32+.25*t,.61,1.14+.1*wave);_ring(b,id,.32-.25*t,.61,1.14+.1*wave);
+      break;
+    case 't020_11':
+      _document(b,id,0,0,.125,w:1.14,d:1.52,accent:_teal,seal:true,signature:true);
+      _oval(b,id,-.35,.77,.23,.14,.12,.09,_skin);break;
+    case 't020_12':
+      _document(b,id,0,0,.125,w:1.22,d:.91,accent:_ink,seal:true,ribbon:true);
+      _scroll(b,id,.08,-.73,.25);break;
+    case 't020_13':
+      _document(b,id,0,0,.125,w:1.46,d:.85,accent:_green,portrait:true,signature:true);
+      b.box(.43,-.25,.17,.16,.11,.02,_green,id:id);break;
+    case 't020_14':
+      _document(b,id,0,0,.125,w:1.46,d:.85,accent:_blue,portrait:true,signature:true);
+      b.cylinder(.45,-.24,.17,.13,.028,_ink,id:id,sides:16);
+      b.cylinder(.45,-.24,.198,.075,.014,_white,id:id,sides:12);break;
+    case 't020_15':
+      _document(b,id,0,0,.125,w:1.35,d:.82,accent:_violet);
+      b.box(-.44,-.21,.172,.88,.13,.018,_blue,id:id);break;
+    case 't020_16':
+      _document(b,id,0,0,.125,w:1.24,d:1.52,accent:_gold,portrait:true,seal:true,signature:true);
+      break;
+    case 't020_17':
+      _document(b,id,0,0,.125,w:1.32,d:1.00,accent:_violet,seal:true,ribbon:true,signature:true);
+      _cap(b,id,.62,-.75,.15);break;
+    case 't020_18':
+      _document(b,id,0,0,.125,w:1.18,d:1.50,accent:_red,seal:true,signature:true);
+      _ring(b,id,-.24,-.83,.13);_ring(b,id,.24,-.83,.13);break;
+    case 't020_19':
+      b.box(-.59,-.78,.125,1.18,1.56,.15,_ink,id:id);
+      b.box(-.54,-.74,.277,1.08,1.48,.048,_cream,id:id);
+      b.box(-.59,-.78,.325,1.18,1.56,.075,_blue,id:id);
+      b.cylinder(0,.08,.401,.23,.022,_gold,id:id,sides:24);
+      for(var i=0;i<3;i++)b.box(-.13,-.02+i*.10,.424,.26,.018,.008,_blue,id:id);
+      b.box(-.018,-.13,.424,.036,.42,.008,_blue,id:id);
+      break;
+  }
+  return b;
+}
