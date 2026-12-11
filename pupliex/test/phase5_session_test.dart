@@ -37,8 +37,8 @@ void main(){
   }
   Future<void> cleanup()async{await store.flush();store.dispose();}
   List<Question> make(int n)=>[for(var i=0;i<n;i++)engine.make(QType.listenPick,repo.word('w$i')!)!];
-  Widget host(List<Question> Function() factory,{bool timed=false})=>Provider<Speaker>.value(value:speaker,
-    child:MaterialApp(theme:buildTheme(Brightness.dark),builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),home:Builder(builder:(context)=>Scaffold(body:Center(
+  Widget host(List<Question> Function() factory,{bool timed=false,double scale=1,Brightness brightness=Brightness.dark})=>Provider<Speaker>.value(value:speaker,
+    child:MaterialApp(theme:buildTheme(brightness),builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true,textScaler:TextScaler.linear(scale)),child:child!),home:Builder(builder:(context)=>Scaffold(body:Center(
       child:FilledButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SessionScreen(
         builder:engine,questions:factory,timed:timed,clock:()=>clock))),child:const Text('Open practice')))))));
   Future<void> tap(WidgetTester t,Finder finder)async{
@@ -118,4 +118,32 @@ void main(){
     expect(find.text('Open practice'),findsOneWidget);
     await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
   });
+  for(final brightness in Brightness.values){
+    testWidgets('Wrong and correct feedback at 200% text in ${brightness.name}',(t)async{
+      await setup();
+      t.view.physicalSize=const Size(360,640);t.view.devicePixelRatio=1;
+      addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
+      final questions=make(1),q=questions.single;
+      await t.pumpWidget(host(()=>questions,scale:2,brightness:brightness));
+      await tap(t,find.text('Open practice'));
+      await tap(t,find.byTooltip('Play pronunciation'));
+      final wrong=q.options.firstWhere((w)=>w.id!=q.word.id);
+      final wrongFinder=find.text(wrong.display).hitTestable();
+      await t.scrollUntilVisible(wrongFinder,100,scrollable:find.byType(Scrollable).first);
+      await tap(t,wrongFinder);
+      expect(find.text('Not quite'),findsOneWidget);expect(store.xp,0);
+      final next=find.text('Continue');
+      final feedbackScroll=find.ancestor(of:next,matching:find.byType(Scrollable)).first;
+      await t.scrollUntilVisible(next.hitTestable(),80,scrollable:feedbackScroll);
+      await tap(t,next.hitTestable());
+      await tap(t,find.byTooltip('Play pronunciation'));
+      final right=find.text(q.word.display).hitTestable();
+      await t.scrollUntilVisible(right,100,scrollable:find.byType(Scrollable).first);
+      await tap(t,right);
+      expect(find.text('Recovered!'),findsOneWidget);
+      expect(store.xp,0);expect(t.takeException(),isNull);
+      await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
+    });
+  }
+
 }
