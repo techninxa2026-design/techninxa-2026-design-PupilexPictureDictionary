@@ -31,6 +31,7 @@ import 'meal_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(marketMeshIds.contains(word.id))return marketMeshFaces(word.id);
  if(restaurantIds.contains(word.id))return restaurantFaces(word.id);
  if(mealIds.contains(word.id))return mealFaces(word.id);
  if(repairMeshIds.contains(word.id))return repairFaces(word.id);
@@ -227,7 +228,7 @@ class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTi
    return SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(20,0,20,20),child:Column(
     mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      Text('Inspect the 3D object',style:Theme.of(context).textTheme.titleLarge),
-     Text(restaurantStudyNote(widget.word.id) ?? mealStudyNote(widget.word.id) ?? apartmentStudyNote(widget.word.id) ?? housingPlaceNote(widget.word.id) ?? ageContextNote(widget.word.id) ?? (familyMeshIds.contains(widget.word.id)?familyStudyLegend:'Turn the model to look at it from different sides.')),
+     Text(marketStudyNote(widget.word.id) ?? restaurantStudyNote(widget.word.id) ?? mealStudyNote(widget.word.id) ?? apartmentStudyNote(widget.word.id) ?? housingPlaceNote(widget.word.id) ?? ageContextNote(widget.word.id) ?? (familyMeshIds.contains(widget.word.id)?familyStudyLegend:'Turn the model to look at it from different sides.')),
      const SizedBox(height:12),
      SizedBox(height:220,child:ClipRRect(borderRadius:BorderRadius.circular(18),child:ColoredBox(
        color:const Color(0xffeaf1f3),child:AnimatedBuilder(animation:turn,builder:(_,__)=>RepaintBoundary(

@@ -1428,3 +1428,268 @@ String? restaurantStudyNote(String id)=>switch(id){
  't048_115'||'t048_116'||'t048_117'=>'Plate sizes and shapes vary; compare dinner, bread and salad plates in the place setting.',
  _=>null,
 };
+
+
+/// Original supermarket study objects and contextual department dioramas.
+const marketMeshIds=<String>{'t041_01','t041_02','t041_03','t041_04','t041_05','t041_06','t041_07','t041_08','t041_09','t041_010','t041_011','t041_024','t041_025','t041_028','t041_029','t041_032','t041_033','t041_036','t041_037','t041_112','t041_113','t041_114','t041_115','t041_116','t041_117','t041_118','t041_119','t041_120','t041_121','t041_122','t041_123','t041_140','t041_141','t041_144','t041_145','t041_148','t041_149','t041_152','t041_153'};
+List<MeshFace> marketMeshFaces(String id)=>marketMeshIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_marketStudy(id).faces)):const [];
+void _marketCan(MeshBuilder b,String id,double x,double y,double z,Color c,{double s=1,bool tuna=false}){
+ final h=(tuna ? .24 : .56)*s,r=.20*s;
+ b.cylinder(x,y,z,r,h,c,id:id,sides:24);
+ for(final dz in [0.0,h-.035*s])b.cylinder(x,y,z+dz,r+.012*s,.035*s,_steel,id:id,sides:24);
+ b.box(x-r*.67,y+r*.78,z+h*.30,r*1.34,.033*s,h*.39,_cream,id:id);
+ if(tuna){_oval(b,id,x,y,z+h+.012*s,.10*s,.045*s,.012*s,_ink);}
+ else{for(var i=0;i<3;i++)b.box(x-r*.50,y+r*.82,z+h*.36+i*h*.08,r,.018*s,.012*s,_red,id:id);}
+}
+void _marketPack(MeshBuilder b,String id,double x,double y,double z,Color c,{double w=.48,double h=.67,double d=.24}){
+ b.box(x-w/2,y-d/2,z,w,d,h,c,id:id);
+ b.box(x-w*.36,y+d/2,z+h*.27,w*.72,.012,h*.40,_cream,id:id);
+ for(var i=0;i<3;i++)b.box(x-w*.28,y+d/2+.012,z+h*(.34+i*.09),w*.56,.010,.022,_ink,id:id);
+ b.box(x-w/2,y-d/2,z+h,w,d,.025,_white,id:id);
+}
+void _marketBottle(MeshBuilder b,String id,double x,double y,double z,Color c,{double s=1,bool water=false}){
+ b.cylinder(x,y,z,.19*s,.65*s,c,id:id,sides:24,topRadius:.22*s);
+ b.cylinder(x,y,z+.65*s,.22*s,.20*s,c,id:id,sides:24,topRadius:.09*s);
+ b.cylinder(x,y,z+.85*s,.09*s,.13*s,_steel,id:id,sides:20);
+ b.cylinder(x,y,z+.98*s,.12*s,.065*s,water?_blue:_red,id:id,sides:20);
+ if(water){for(var i=0;i<4;i++)b.cylinder(x,y,z+.08*s+i*.12*s,.205*s,.024*s,_water,id:id,sides:24);}
+ b.box(x-.14*s,y+.18*s,z+.25*s,.28*s,.04*s,.22*s,_cream,id:id);
+}
+void _marketLoaf(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ b.box(x-.25*s,y-.42*s,z,.50*s,.84*s,.25*s,_gold,id:id);
+ _oval(b,id,x,y,z+.26*s,.26*s,.43*s,.22*s,_gold);
+ for(var i=0;i<5;i++)_rod(b,id,V3(x-.20*s,y+(-.27+i*.13)*s,z+.36*s),V3(x+.12*s,y+(-.34+i*.13)*s,z+.41*s),.014*s,_wood);
+}
+void _marketShelf(MeshBuilder b,String id,double x,double y,{int type=0,double scale=1}){
+ final s=scale;
+ for(final dx in [-.95,.90])b.box(x+dx*s,y-.30*s,.125,.06*s,.64*s,1.64*s,_steel,id:id);
+ b.box(x-.95*s,y-.30*s,.125,1.90*s,.07*s,1.65*s,_cream,id:id);
+ for(var j=0;j<3;j++){
+  final z=.20+j*.50*s;
+  b.box(x-.95*s,y-.30*s,z,1.90*s,.64*s,.075*s,_steel,id:id);
+  for(var i=0;i<4;i++){
+   final xx=x+(-.70+i*.46)*s,zz=z+.075*s;
+   switch(type){
+    case 0:_marketCan(b,id,xx,y+.02*s,zz,i.isEven?_red:_green,s:.67*s);break;
+    case 1:_marketLoaf(b,id,xx,y+.02*s,zz,s:.48*s);break;
+    case 2:_marketPack(b,id,xx,y+.02*s,zz,i.isEven?_blue:_white,w:.37*s,h:.35*s,d:.35*s);break;
+    case 3:_marketPack(b,id,xx,y+.02*s,zz,i.isEven?_gold:_red,w:.37*s,h:.37*s,d:.23*s);break;
+    case 4:
+     for(var k=0;k<2;k++)b.cylinder(xx,y+.03*s,zz+k*.16*s,.16*s,.16*s,_white,id:id,sides:20);
+     break;
+    case 5:_marketBottle(b,id,xx,y+.02*s,zz,i.isEven?_red:_water,s:.36*s,water:i.isOdd);break;
+    case 6:_marketPack(b,id,xx,y+.02*s,zz,i.isEven?_red:_violet,w:.36*s,h:.32*s,d:.22*s);break;
+   }
+  }
+ }
+}
+void _marketCart(MeshBuilder b,String id,{bool basket=false}){
+ final z=basket ? .12 : .55;
+ final w=basket ? .62 : .82,d=basket ? .42 : .56,h=basket ? .53 : .65;
+ final c=basket?_blue:_steel;
+ b.box(-w,-d,z,w*2,d*2,.07,c,id:id);
+ for(final x in [-w,w]){
+  _rod(b,id,V3(x,-d,z+h),V3(x,d,z+h),.035,c);
+  for(var i=0;i<9;i++)_rod(b,id,V3(x,-d+i*d/4,z),V3(x,-d+i*d/4,z+h),.019,c);
+ }
+ for(final y in [-d,d]){
+  _rod(b,id,V3(-w,y,z+h),V3(w,y,z+h),.035,c);
+  for(var i=0;i<11;i++)_rod(b,id,V3(-w+i*w/5,y,z),V3(-w+i*w/5,y,z+h),.019,c);
+ }
+ for(final dz in [.16,.32,.48]){
+  for(final x in [-w,w])_rod(b,id,V3(x,-d,z+dz),V3(x,d,z+dz),.015,c);
+  for(final y in [-d,d])_rod(b,id,V3(-w,y,z+dz),V3(w,y,z+dz),.015,c);
+ }
+ if(basket){
+  for(final x in [-w,w])for(var i=0;i<12;i++){
+   V3 p(int j){final a=j*math.pi/12;return V3(x,d*math.cos(a),z+h+.43*math.sin(a));}
+   _rod(b,id,p(i),p(i+1),.037,_ink);
+  }
+ }else{
+  for(final x in [-.62,.62])for(final y in [-.42,.42]){
+   _rod(b,id,V3(x,y,z),V3(x,y,.22),.035,_steel);
+   _rod(b,id,V3(x,y-.045,.21),V3(x,y+.045,.21),.13,_ink);
+  }
+  _rod(b,id,const V3(-.82,-.56,1.20),const V3(-.82,-.85,1.45),.038,_steel);
+  _rod(b,id,const V3(.82,-.56,1.20),const V3(.82,-.85,1.45),.038,_steel);
+  _rod(b,id,const V3(-.82,-.85,1.45),const V3(.82,-.85,1.45),.053,_red);
+ }
+}
+void _marketCheckout(MeshBuilder b,String id,{bool register=true}){
+ b.box(-1.20,-.37,.125,2.40,.74,.80,_wood,id:id);
+ b.box(-1.25,-.42,.925,2.50,.84,.09,_steel,id:id);
+ b.box(-1.12,-.32,1.015,1.20,.64,.035,_ink,id:id);
+ for(var i=0;i<8;i++)b.box(-1.10+i*.15,-.31,1.05,.012,.62,.008,_steel,id:id);
+ if(register){
+  b.box(.36,-.25,1.015,.62,.48,.20,_cream,id:id);
+  b.box(.44,-.15,1.215,.44,.16,.32,_ink,id:id);
+  b.box(.48,.012,1.265,.36,.018,.22,_water,id:id);
+  for(var i=0;i<4;i++)for(var j=0;j<2;j++)b.box(.40+i*.13,.08+j*.07,1.215,.08,.045,.018,_steel,id:id);
+ }
+}
+void _marketBag(MeshBuilder b,String id,{bool plastic=false,double x=0,double y=0,double z=.125,double s=1}){
+ final c=plastic?_water:_gold;
+ b.box(x-.39*s,y-.23*s,z,.78*s,.46*s,.07*s,c,id:id);
+ for(final xx in [-.39,.34])b.box(x+xx*s,y-.23*s,z+.07*s,.05*s,.46*s,.74*s,c,id:id);
+ for(final yy in [-.23,.18])b.box(x-.34*s,y+yy*s,z+.07*s,.68*s,.05*s,.74*s,c,id:id);
+ if(plastic){
+  for(final yy in [-.23,.23])for(var i=0;i<12;i++){
+   V3 p(int j){final a=j*math.pi/12;return V3(x+.29*s*math.cos(a),y+yy*s,z+.80*s+.35*s*math.sin(a));}
+   _rod(b,id,p(i),p(i+1),.035*s,c);
+  }
+  for(var i=0;i<5;i++)b.box(x+(-.32+i*.14)*s,y+.23*s,z+.12*s,.022*s,.015*s,.55*s,_white,id:id);
+ }else{for(var i=0;i<5;i++)b.box(x+(-.34+i*.16)*s,y+.23*s,z+.70*s,.045*s,.015*s,.11*s,_wood,id:id);}
+}
+void _marketColdCase(MeshBuilder b,String id,{int type=0}){
+ b.box(-1.15,-.48,.125,2.30,.96,.68,_steel,id:id);
+ b.box(-1.08,-.41,.805,2.16,.82,.07,_cream,id:id);
+ for(var i=0;i<4;i++){
+  final x=-.80+i*.52;
+  if(type==0){
+   b.box(x-.23,-.29,.875,.46,.58,.06,_white,id:id);
+   _oval(b,id,x,0,.99,.19,.22,.10,i.isEven?_red:_gold);
+  }else{
+   _marketPack(b,id,x,0,.875,i.isEven?_blue:_violet,w:.40,h:.26,d:.47);
+  }
+ }
+ for(final x in [-1.15,1.10])b.box(x,-.48,.875,.05,.96,.40,_steel,id:id);
+ b.box(-1.15,-.48,1.275,2.30,.96,.025,_water,id:id);
+ for(var i=0;i<3;i++)b.box(-.95+i*.70,.48,.39,.55,.025,.20,_cream,id:id);
+}
+void _marketTub(MeshBuilder b,String id,Color c,Color content,{bool ice=false}){
+ b.cylinder(0,0,.125,.43,.65,c,id:id,sides:32,topRadius:.55);
+ b.vessel(0,0,.76,.55,.08,c,content,id:id,wall:.035,sides:32);
+ b.cylinder(0,0,.79,.49,.02,content,id:id,sides:32);
+ b.box(-.30,.50,.32,.60,.04,.24,_white,id:id);
+ if(ice){
+  for(var i=0;i<3;i++)_oval(b,id,-.26+i*.26,.04,.88,.24,.24,.20,i.isEven?_cream:_red);
+ }else b.cylinder(.67,0,.125,.48,.055,_white,id:id,sides:32);
+}
+void _marketLoose(MeshBuilder b,String id,Color c,{bool grain=false,bool flour=false}){
+ b.vessel(.35,.15,.125,.50,.20,_white,_cream,id:id,wall:.035,sides:32);
+ for(var i=0;i<38;i++){
+  final a=i*2.399,r=.40*math.sqrt(i/38);
+  _oval(b,id,.35+r*math.cos(a),.15+r*math.sin(a),.34+(i%4)*.018,grain ? .075 : .048,grain ? .025 : .048,.028,c);
+ }
+ _marketPack(b,id,-.50,-.03,.125,flour?_blue:_gold,w:.68,h:1.0,d:.38);
+ if(flour)b.box(-.75,.17,.70,.50,.02,.14,_white,id:id);
+}
+MeshBuilder _marketStudy(String id){
+ final b=MeshBuilder();_base(b,id);
+ switch(id){
+ case 't041_01':
+  b.box(-.80,-.42,.125,1.60,.84,1.64,_steel,id:id);
+  b.box(-.68,.42,1.05,1.36,.04,.53,_ink,id:id);
+  _rod(b,id,const V3(0,.46,1.31),const V3(0,.64,1.31),.24,_steel);
+  b.box(-.68,.46,.35,1.36,.31,.24,_blue,id:id);
+  _marketBottle(b,id,-.46,.70,.59,_water,s:.55,water:true);
+  _marketBottle(b,id,.22,.70,.59,_green,s:.53);break;
+ case 't041_02':_marketColdCase(b,id);break;
+ case 't041_03':_marketCart(b,id);break;
+ case 't041_04':
+  for(var i=0;i<4;i++)_marketCan(b,id,-.54+(i%2)*1.08,-.33+(i~/2)*.66,.125,i.isEven?_red:_green,s:1.1);
+  _marketCan(b,id,-.54,-.33,.76,_blue,s:1.1);break;
+ case 't041_05':
+  _marketShelf(b,id,-.38,-.72,scale:.68);
+  _marketShelf(b,id,-.38,.74,type:3,scale:.68);
+  _person(b,id,1.0,.02,.125,scale:.76,step:.65,shirt:_violet);break;
+ case 't041_06':_marketShelf(b,id,0,0,type:1);break;
+ case 't041_07':_marketCart(b,id,basket:true);break;
+ case 't041_08':
+  _person(b,id,-.48,0,.125,arm:.35,shirt:_violet);
+  b.box(-.62,.17,1.06,.28,.035,.14,_white,id:id);
+  _table(b,id,.67,.19,w:1.25);
+  b.box(.43,-.12,.945,.49,.36,.22,_ink,id:id);
+  _restMenu(b,id,.83,.30,.945,open:true);break;
+ case 't041_09':_marketShelf(b,id,0,0,type:2);break;
+ case 't041_010':
+  _marketPack(b,id,-.54,0,.125,_violet,w:.72,h:1.18,d:.38);
+  b.vessel(.55,.15,.125,.43,.22,_steel,_cream,id:id,wall:.04,sides:28);
+  for(var i=0;i<20;i++){final a=i*2.399,r=.35*math.sqrt(i/20);_oval(b,id,.55+r*math.cos(a),.15+r*math.sin(a),.33,.06,.05,.045,_wood);}
+  _oval(b,id,-.54,.21,.72,.14,.035,.12,_wood);
+  for(final x in [-.68,-.54,-.40])_oval(b,id,x,.21,.87,.05,.028,.05,_wood);break;
+ case 't041_011':
+  for(final x in [-.72,.72]){
+   b.box(x-.63,-.50,.125,1.26,1,.55,_wood,id:id);
+   b.box(x-.63,-.50,.675,1.26,1,.12,_cream,id:id);
+   for(var i=0;i<9;i++){
+    final xx=x-.40+(i%3)*.40,y=-.31+(i~/3)*.30;
+    _oval(b,id,xx,y,.93,.17,.17,.15,x<0?_red:_green);
+   }
+  }break;
+ case 't041_024':
+  _marketCan(b,id,-.50,0,.125,_red,s:1.5);
+  b.vessel(.57,0,.125,.49,.24,_white,_cream,id:id,wall:.04,sides:32);
+  b.cylinder(.57,0,.34,.44,.02,_gold,id:id,sides:28);
+  for(var i=0;i<8;i++)b.box(.34+(i%3)*.17,-.17+(i~/3)*.15,.36,.08,.08,.035,i.isEven?_green:_red,id:id);
+  break;
+ case 't041_025':
+  _marketCan(b,id,-.48,0,.125,_blue,s:1.5,tuna:true);
+  b.vessel(.54,0,.125,.31,.31,_steel,_cream,id:id,wall:.035,sides:28);
+  for(var i=0;i<8;i++)_oval(b,id,.54+(i%3-1)*.14,(i~/3-1)*.13,.38,.10,.08,.055,_red);
+  break;
+ case 't041_028':_marketLoose(b,id,_cream,grain:true);break;
+ case 't041_029':_marketLoaf(b,id,-.30,0,.125,s:1.6);for(var i=0;i<3;i++)b.box(.43+i*.13,-.32,.125,.10,.64,.49,_cream,id:id);break;
+ case 't041_032':
+  for(var i=0;i<3;i++){
+   b.cylinder(0,0,.125+i*.23,.73,.16,_gold,id:id,sides:36);
+   b.cylinder(0,0,.285+i*.23,.73,.07,_red,id:id,sides:36);
+  }
+  for(var i=0;i<8;i++)_oval(b,id,.51*math.cos(i*math.pi/4),.51*math.sin(i*math.pi/4),.91,.11,.11,.10,_cream);break;
+ case 't041_033':_marketTub(b,id,_blue,_white);break;
+ case 't041_036':
+  b.box(-.72,-.38,.125,1.07,.76,.27,_gold,id:id);
+  b.box(-.75,-.41,.395,1.13,.82,.025,_cream,id:id);
+  for(var i=0;i<4;i++)b.box(.45+i*.14,-.32,.125,.10,.64,.24,_gold,id:id);break;
+ case 't041_037':_marketTub(b,id,_green,_cream);b.box(-.25,.56,.39,.50,.03,.11,_green,id:id);break;
+ case 't041_112':_marketColdCase(b,id,type:1);break;
+ case 't041_113':_marketShelf(b,id,0,0,type:3);break;
+ case 't041_114':_marketShelf(b,id,0,0,type:4);break;
+ case 't041_115':_marketShelf(b,id,0,0,type:5);break;
+ case 't041_116':_marketShelf(b,id,0,0,type:6);break;
+ case 't041_117':_marketCheckout(b,id);break;
+ case 't041_118':
+  b.box(-.73,-.50,.125,1.46,1.0,.29,_steel,id:id);
+  b.box(-.66,-.43,.415,1.32,.86,.19,_cream,id:id);
+  b.box(-.43,-.39,.605,.86,.30,.55,_ink,id:id);
+  b.box(-.36,-.075,.69,.72,.035,.35,_water,id:id);
+  for(var i=0;i<5;i++)for(var j=0;j<4;j++)b.box(-.58+i*.24,.03+j*.095,.61,.15,.065,.045,_steel,id:id);
+  b.box(-.53,.50,.22,1.06,.04,.08,_ink,id:id);break;
+ case 't041_119':
+  _marketCheckout(b,id);_person(b,id,.65,-.77,.125,scale:.79,arm:.66,shirt:_blue);
+  _marketCan(b,id,-.48,.01,1.06,_red,s:.6);break;
+ case 't041_120':
+  for(var i=0;i<3;i++)_person(b,id,-.95+i*.88,.27,.125,scale:.82,shirt:[_blue,_teal,_violet][i]);
+  b.box(-1.42,-.56,.125,2.84,.13,.72,_wood,id:id);
+  break;
+ case 't041_121':
+  _marketCheckout(b,id,register:false);_person(b,id,.62,-.77,.125,scale:.82,arm:.72,shirt:_green);
+  _marketBag(b,id,x:.58,y:.02,z:1.015,s:.48);
+  _marketPack(b,id,-.26,.08,1.05,_red,w:.34,h:.39,d:.19);break;
+ case 't041_122':_marketBag(b,id);break;
+ case 't041_123':_marketBag(b,id,plastic:true);break;
+ case 't041_140':
+  _marketPack(b,id,-.45,0,.125,_red,w:.70,h:1.12,d:.27);
+  for(var i=0;i<6;i++)_oval(b,id,.46+(i%2)*.22,-.32+(i~/2)*.23,.20+(i%3)*.04,.24,.18,.045,_gold);
+  break;
+ case 't041_141':
+  b.box(-.72,-.28,.125,1.44,.56,.16,_violet,id:id);
+  b.box(-.44,-.29,.285,.88,.58,.025,_cream,id:id);
+  for(var i=0;i<3;i++)b.box(-.54+i*.36,.42,.125,.32,.34,.15,_wood,id:id);
+  break;
+ case 't041_144':_marketTub(b,id,_violet,_cream,ice:true);break;
+ case 't041_145':_marketLoose(b,id,_white,flour:true);break;
+ case 't041_148':_marketLoose(b,id,_white);break;
+ case 't041_149':_marketBottle(b,id,0,0,.125,_gold,s:1.65);break;
+ case 't041_152':_marketCan(b,id,0,0,.125,_red,s:2.0);b.box(-.20,.41,.68,.40,.025,.18,_white,id:id);break;
+ case 't041_153':_marketBottle(b,id,0,0,.125,_water,s:1.65,water:true);break;
+ }
+ return b;
+}
+String? marketStudyNote(String id)=>switch(id){
+ 't041_08'||'t041_119'||'t041_121'=>'The role is illustrated by the task and workplace, not a person’s appearance.',
+ 't041_033'||'t041_037'=>'Packaging is illustrative; yogurt and sour cream can look alike. Read the product label.',
+ 't041_145'||'t041_148'=>'White flour and sugar may look similar; these are example packages, not universal identification marks.',
+ _=>null,
+};

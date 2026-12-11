@@ -192,3 +192,7 @@ Based on PR42 head 674bd233ebd8760c31f0b3df0c64b114b20245f3. Added 23 original t
 ### Food — Restaurant (stacked candidate)
 
 Based on PR43 head 81d36e299b8908ca30454cd8683b92bd922af463. Reconciled all 37 t048 IDs (28 words and nine actions) with owner inventory; original restaurant figures, contextual dining and kitchen scenes, tableware and animated service actions. Integrated shared cache, study-only exclusion, inspector notes and action dispatcher. Four targeted tests for exact inventory, distinct finite geometry, clamped animated phases, grade exclusion and painting. Candidate 1008/2786 (1778 unmapped), Restaurant 37/37. Main 922/2786 at branch creation. Require exact-head CI and upstream merges. Semantic review, device validation, source extraction corrections and shared-room placement remain pending. No source scans or private dataset committed.
+
+### Food — The Market (stacked candidate)
+
+Based on PR44 head dbb336d1e5da857fe27ab56fbbfae38a9b991b55. PR42 and PR43 passed exact-head Android and visual workflows and merged. PR44 also passed both and retargeted to main. Added 39 original source-reconciled t041 study models: store departments, retail products, carts, checkstand and service roles. Shared cache, registry, contextual notes and study-only exclusion integrated; three targeted regression tests. Candidate 1047/2786 (1739 unmapped); Market 39/39. Require exact-head CI and upstream merge. Semantic/device review and source corrections remain outstanding. No raw corpus or source art committed. Next weights/measures and preparation.
