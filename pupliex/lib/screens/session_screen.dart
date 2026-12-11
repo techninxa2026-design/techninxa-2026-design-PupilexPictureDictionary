@@ -39,7 +39,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
   Timer? timer,autoAdvance;
   SessionSummary? summary;
   bool? feedback;
-  int lastGain=0,round=0,seconds=0,bestCombo=0;
+  int lastGain=0,round=0,seconds=0,bestCombo=0,startingLevel=1;
   bool finishing=false,leaving=false,exitDialog=false;
   DateTime get now=>widget.clock?.call()??DateTime.now();
   bool get expired=>widget.timed&&!now.isBefore(started.add(widget.timeLimit));
@@ -50,7 +50,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     _reset();
   }
   void _reset(){
-    timer?.cancel();autoAdvance?.cancel();bestCombo=0;run=SessionRun(widget.builder.store,widget.builder.repo,widget.questions());
+    timer?.cancel();autoAdvance?.cancel();bestCombo=0;startingLevel=widget.builder.store.level;run=SessionRun(widget.builder.store,widget.builder.repo,widget.questions());
     started=now;seconds=widget.timeLimit.inSeconds.clamp(0,86400).toInt();
     summary=null;feedback=null;lastGain=0;finishing=false;round++;
     if(widget.timed&&!run.done)timer=Timer.periodic(const Duration(milliseconds:200),(_)=>_tick());
@@ -108,9 +108,10 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     if(!mounted||leaving)return;
     final value=SessionSummary(planned:run.initialCount,attempted:run.attempted,correct:run.correctFirst,
       skipped:run.skippedInitial,recovered:run.retryCorrect,xp:run.earnedXp,elapsedSeconds:elapsed,
-      bestCombo:bestCombo,timedOut:timedOut,saveFailed:widget.builder.store.saveError!=null,badges:badges);
+      bestCombo:bestCombo,timedOut:timedOut,saveFailed:widget.builder.store.saveError!=null,badges:badges,
+      levelBefore:startingLevel,levelAfter:widget.builder.store.level,levelFraction:widget.builder.store.levelFraction);
     setState(()=>summary=value);
-    if(value.perfect&&!reduceMotion(context))speaker.celebrate();
+    if(value.perfect||value.leveledUp||badges.isNotEmpty)speaker.celebrate();
   }
   void _again(){
     if(summary==null||leaving)return;
