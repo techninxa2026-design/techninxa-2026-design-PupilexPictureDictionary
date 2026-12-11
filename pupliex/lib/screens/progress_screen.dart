@@ -104,8 +104,13 @@ class ProgressScreen extends StatelessWidget{
           if(saved.isEmpty)const Text('Save words to create your personal collection.')
           else...[
             for(final w in saved.take(20))VocabularyRow(word:w,topic:repo.topicOfWord(w),onOpen:()=>openTopic(context,repo.topicOfWord(w),word:w)),
-            if(saved.length>20)Text('Showing 20 of ${saved.length} saved words.'),
-            const SizedBox(height:8),PxButton(label:'Practice saved words',variant:PxButtonVariant.tonal,onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,words:saved))),
+            if(saved.length>20)...[
+              Text('Showing 20 of ${saved.length} saved words.',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
+              const SizedBox(height:PxTokens.s8),
+              PxButton(label:'View all ${saved.length} saved words',variant:PxButtonVariant.tonal,icon:Icons.star_outline_rounded,
+                onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen(initialSaved:true)))),
+            ],
+            const SizedBox(height:8),PxButton(label:'Practice saved words',variant:weak.isEmpty?PxButtonVariant.filled:PxButtonVariant.tonal,onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,words:saved))),
           ],
           const SizedBox(height:24),Text('Appearance',style:PxText.titleL.copyWith(color:ink)),
           Wrap(spacing:8,runSpacing:8,children:[for(final mode in ThemeMode.values)
