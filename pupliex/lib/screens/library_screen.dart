@@ -27,63 +27,62 @@ class _LibraryScreenState extends State<LibraryScreen>{
     final matchingUnits=q.isEmpty?repo.units:repo.units.where((u)=>normalizedText(u.title).contains(q)).toList();
     final matchingTopics=q.isEmpty?<Topic>[]:repo.topics.where((t)=>normalizedText(t.title).contains(q)).toList();
     final matchingWords=savedOnly?p.starredWords(repo).where((w)=>q.isEmpty||normalizedText(w.text).contains(q)).toList():
-      q.isEmpty?<Word>[]:repo.search(q,limit:150);
+      q.isEmpty?<Word>[]:repo.search(q,limit:repo.wordCount);
     final empty=(savedOnly&&matchingWords.isEmpty)||(!savedOnly&&matchingUnits.isEmpty&&matchingTopics.isEmpty&&matchingWords.isEmpty);
     final large=MediaQuery.textScalerOf(context).scale(15)>23;
     return ColoredBox(color:surface,child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:PxTokens.column),
       child:CustomScrollView(key:const PageStorageKey('library'),keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,slivers:[
         SliverToBoxAdapter(child:DecoratedBox(decoration:const BoxDecoration(gradient:PxTokens.indigoGradient),child:Column(
           crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-            Padding(padding:const EdgeInsets.fromLTRB(20,16,20,18),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s16,PxTokens.s20,18),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
               Row(children:[
                 Expanded(child:Text('Picture library',style:PxText.display.copyWith(color:Colors.white))),
                 IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined,color:Colors.white),
                   onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen()))),
               ]),
-              const SizedBox(height:4),
+              const SizedBox(height:PxTokens.s4),
               Text('${repo.units.length} worlds · ${repo.allWords.length} words',style:PxText.bodyM.copyWith(color:Colors.white)),
-              const SizedBox(height:16),
+              const SizedBox(height:PxTokens.s16),
               TextField(controller:search,onChanged:(v)=>setState(()=>query=v),
                 style:PxText.bodyM.copyWith(color:PxTokens.inkLight),
                 decoration:InputDecoration(filled:true,fillColor:Colors.white,
                   hintText:'Search words, topics or units',hintStyle:PxText.bodyM.copyWith(color:PxTokens.secondaryLight),
                   prefixIcon:const Icon(Icons.search_rounded,color:PxTokens.indigo),
                   suffixIcon:query.isEmpty?null:IconButton(tooltip:'Clear search',onPressed:(){search.clear();setState(()=>query='');},icon:const Icon(Icons.close,color:PxTokens.inkLight)),
-                  border:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(28)),
-                  enabledBorder:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(28)),
-                  focusedBorder:OutlineInputBorder(borderSide:const BorderSide(color:PxTokens.mint,width:2),borderRadius:BorderRadius.circular(28)))),
+                  border:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
+                  enabledBorder:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
+                  focusedBorder:OutlineInputBorder(borderSide:const BorderSide(color:PxTokens.mint,width:2),borderRadius:BorderRadius.circular(PxTokens.lg)))),
             ])),
             Container(height:26,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
           ],
         ))),
-        SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(20,0,20,16),child:Wrap(spacing:8,runSpacing:8,children:[
+        SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s16),child:Wrap(spacing:8,runSpacing:8,children:[
           PxChip(label:'All vocabulary',selected:!savedOnly,onSelected:(_)=>setState(()=>savedOnly=false)),
           PxChip(label:'Saved words',icon:Icons.star_border_rounded,selected:savedOnly,onSelected:(_)=>setState(()=>savedOnly=true)),
         ]))),
         if(!savedOnly&&matchingUnits.isNotEmpty)...[
-          SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(20,0,20,12),child:Text(q.isEmpty?'Explore by topic':'Units',style:PxText.titleL.copyWith(color:ink)))),
-          SliverPadding(padding:const EdgeInsets.fromLTRB(20,0,20,16),
+          SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s12),child:Text(q.isEmpty?'Explore by topic':'Units',style:PxText.titleL.copyWith(color:ink)))),
+          SliverPadding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s16),
             sliver:SliverGrid(delegate:SliverChildBuilderDelegate((context,i)=>UnitTile(unit:matchingUnits[i]),childCount:matchingUnits.length),
               gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:large?1:2,mainAxisExtent:large?260:200,crossAxisSpacing:16,mainAxisSpacing:16))),
         ],
         if(!savedOnly&&matchingTopics.isNotEmpty)...[
-          SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(20,12,20,8),child:Text('Topics',style:PxText.titleL.copyWith(color:ink)))),
-          SliverPadding(padding:const EdgeInsets.symmetric(horizontal:20),sliver:SliverList.separated(
+          SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s12,PxTokens.s20,PxTokens.s8),child:Text('Topics',style:PxText.titleL.copyWith(color:ink)))),
+          SliverPadding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s20),sliver:SliverList.separated(
             itemBuilder:(context,i)=>TopicTile(topic:matchingTopics[i]),separatorBuilder:(_,_)=>const Divider(height:1),itemCount:matchingTopics.length)),
         ],
         if(matchingWords.isNotEmpty)...[
-          SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(20,12,20,8),child:Text(savedOnly?'Saved collection':'Vocabulary matches',style:PxText.titleL.copyWith(color:ink)))),
-          SliverPadding(padding:const EdgeInsets.symmetric(horizontal:20),sliver:SliverList.separated(
+          SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s12,PxTokens.s20,PxTokens.s8),child:Text(savedOnly?'Saved collection':'Vocabulary matches',style:PxText.titleL.copyWith(color:ink)))),
+          SliverPadding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s20),sliver:SliverList.separated(
             itemBuilder:(context,i){final w=matchingWords[i],t=repo.topicOfWord(w);return VocabularyRow(word:w,topic:t,onOpen:()=>openTopic(context,t,word:w));},
             separatorBuilder:(_,_)=>const Divider(height:1),itemCount:matchingWords.length)),
-          if(!savedOnly&&matchingWords.length==150)const SliverToBoxAdapter(child:Padding(padding:EdgeInsets.all(20),child:Text('Showing the first 150 matches. Refine your search for more precise results.'))),
         ],
-        if(empty)SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.all(24),child:Column(children:[
+        if(empty)SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.all(PxTokens.s24),child:Column(children:[
           Icon(savedOnly?Icons.star_border_rounded:Icons.search_off_rounded,size:48,color:PxTokens.secondary(b)),
-          const SizedBox(height:12),Text(savedOnly?'No saved matches':'No matches',style:PxText.titleL.copyWith(color:ink),textAlign:TextAlign.center),
+          const SizedBox(height:PxTokens.s12),Text(savedOnly?'No saved matches':'No matches',style:PxText.titleL.copyWith(color:ink),textAlign:TextAlign.center),
           Text(savedOnly?'Save words in the library or change your search.':'Try a different word or topic.',textAlign:TextAlign.center),
         ]))),
-        const SliverToBoxAdapter(child:SizedBox(height:24)),
+        const SliverToBoxAdapter(child:SizedBox(height:PxTokens.s24)),
       ]),
     )));
   }
@@ -105,12 +104,12 @@ class UnitTile extends StatelessWidget{
         child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Expanded(child:Container(width:double.infinity,decoration:BoxDecoration(
             gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[light,Color.lerp(unit.color,Colors.white,.43)!]),
-            borderRadius:BorderRadius.circular(28)),child:Stack(children:[
+            borderRadius:BorderRadius.circular(PxTokens.lg)),child:Stack(children:[
               Center(child:Text(unit.emoji,style:const TextStyle(fontSize:54),textScaler:TextScaler.noScaling)),
               Positioned(right:10,top:10,child:Container(padding:const EdgeInsets.all(3),decoration:const BoxDecoration(color:Colors.white,shape:BoxShape.circle),
                 child:PxRing(value:fraction,size:42,color:PxTokens.indigo,child:Text('${(fraction*100).round()}%',style:const TextStyle(fontSize:10,fontWeight:FontWeight.w800,color:PxTokens.inkLight),textScaler:TextScaler.noScaling)))),
             ]))),
-          const SizedBox(height:8),
+          const SizedBox(height:PxTokens.s8),
           Text(unit.title,style:PxText.titleM.copyWith(color:PxTokens.ink(b)),maxLines:2,overflow:TextOverflow.ellipsis),
           Text('$completed of ${topics.length} topics mastered',style:PxText.label.copyWith(color:PxTokens.secondary(b)),maxLines:2,overflow:TextOverflow.ellipsis),
         ]),
