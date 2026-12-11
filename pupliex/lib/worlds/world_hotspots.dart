@@ -77,7 +77,7 @@ class _HotspotPainter extends CustomPainter{
       canvas.drawCircle(at,radius,Paint()..color=fill.withValues(alpha:opacity));
       canvas.drawCircle(at,radius-1.25,Paint()..style=PaintingStyle.stroke..strokeWidth=2.5..color=Colors.white.withValues(alpha:opacity));
       final text=labels.putIfAbsent(id,()=>TextPainter(text:TextSpan(text:mastered.contains(id)?'✓':'${numbers[id]??1}',
-        style:TextStyle(fontSize:12,fontWeight:FontWeight.w900,color:(mastered.contains(id)?PxTokens.inkLight:Colors.white).withValues(alpha:opacity))),
+        style:TextStyle(fontFamily:'Nunito',fontSize:12,fontWeight:FontWeight.w900,color:(mastered.contains(id)?PxTokens.inkLight:Colors.white).withValues(alpha:opacity))),
         textDirection:TextDirection.ltr)..layout());
       text.paint(canvas,at-Offset(text.width/2,text.height/2));
     }
