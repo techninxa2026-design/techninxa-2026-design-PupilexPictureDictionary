@@ -230,7 +230,7 @@ void _portrait(MeshBuilder b,String id){
     default:
       // A single swept lock is shared for the five color comparison models;
       // those concepts intentionally vary hue and not the style.
-      _ellipsoid(b,id,-.13,.13,2.12,.39,.33,short?.10:.16,hair,sides:16,bands:8);
+      _ellipsoid(b,id,-.13,.13,2.12,.39,.33,short ? .10 : .16,hair,sides:16,bands:8);
       break;
   }
 }
