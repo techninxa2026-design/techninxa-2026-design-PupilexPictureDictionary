@@ -27,9 +27,11 @@ import 'age_description_meshes.dart';
 import 'family_meshes.dart';
 import 'feeling_meshes.dart';
 import 'routine_meshes.dart';
+import 'meal_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(fastFoodIds.contains(word.id))return mealFaces(word.id);
  if(repairMeshIds.contains(word.id))return repairFaces(word.id);
  if(houseworkIds.contains(word.id))return houseworkFaces(word.id);
  if(roomExtraIds.contains(word.id))return roomExtraFaces(word.id);
