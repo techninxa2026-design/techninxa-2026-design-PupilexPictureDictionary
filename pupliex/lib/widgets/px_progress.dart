@@ -10,14 +10,44 @@ class PxProgressBar extends StatelessWidget{
   const PxProgressBar({super.key,required this.value,this.combo=0,this.color=PxTokens.indigo});
   @override Widget build(BuildContext context){
     final b=Theme.of(context).brightness;
-    return Semantics(value:'${(_fraction(value)*100).round()} percent',child:TweenAnimationBuilder<double>(
-      tween:Tween(begin:0,end:_fraction(value)),duration:PxTokens.motion(context,const Duration(milliseconds:400)),
-      curve:Curves.easeOutCubic,builder:(context,v,_)=>TweenAnimationBuilder<double>(key:ValueKey(combo),tween:Tween(begin:combo>=3?1.08:1.0,end:1.0),
-        duration:PxTokens.motion(context,const Duration(milliseconds:250)),builder:(context,bump,child)=>Transform.scale(scaleY:bump,child:child),
-        child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.pill),child:SizedBox(height:14,child:ColoredBox(color:PxTokens.tonal(b),
-          child:Align(alignment:AlignmentDirectional.centerStart,child:FractionallySizedBox(widthFactor:v,heightFactor:1,
-            child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[color,Color.lerp(color,Colors.white,.20)!]),borderRadius:BorderRadius.circular(PxTokens.pill)),
-              child:Align(alignment:Alignment.topCenter,child:FractionallySizedBox(widthFactor:.88,child:Container(height:3,margin:const EdgeInsets.only(top:2),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.28),borderRadius:BorderRadius.circular(PxTokens.pill)))))))))))));
+    return Semantics(
+      value:'${(_fraction(value)*100).round()} percent',
+      child:TweenAnimationBuilder<double>(
+        tween:Tween(begin:0,end:_fraction(value)),
+        duration:PxTokens.motion(context,const Duration(milliseconds:400)),
+        curve:Curves.easeOutCubic,
+        builder:(context,v,_) {
+          final track=ClipRRect(
+            borderRadius:BorderRadius.circular(PxTokens.pill),
+            child:SizedBox(height:14,child:ColoredBox(
+              color:PxTokens.tonal(b),
+              child:Align(alignment:AlignmentDirectional.centerStart,
+                child:FractionallySizedBox(widthFactor:v,heightFactor:1,
+                  child:DecoratedBox(
+                    decoration:BoxDecoration(
+                      gradient:LinearGradient(colors:[color,Color.lerp(color,Colors.white,.20)!]),
+                      borderRadius:BorderRadius.circular(PxTokens.pill),
+                    ),
+                    child:Align(alignment:Alignment.topCenter,
+                      child:FractionallySizedBox(widthFactor:.88,child:Container(
+                        height:3,margin:const EdgeInsets.only(top:2),
+                        decoration:BoxDecoration(color:Colors.white.withValues(alpha:.28),borderRadius:BorderRadius.circular(PxTokens.pill)),
+                      )),
+                    ),
+                  ),
+                ),
+              ),
+            )),
+          );
+          return TweenAnimationBuilder<double>(
+            key:ValueKey(combo),tween:Tween(begin:combo>=3?1.08:1.0,end:1.0),
+            duration:PxTokens.motion(context,const Duration(milliseconds:250)),
+            builder:(context,bump,child)=>Transform.scale(scaleY:bump,child:child),
+            child:track,
+          );
+        },
+      ),
+    );
   }
 }
 class PxRing extends StatelessWidget{
