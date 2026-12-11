@@ -100,7 +100,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
  Future<void> _objectList()async{
    // Accessible alternative is opt-in and only available in discovery.
    final id=await showModalBottomSheet<String>(context:context,builder:(sheet)=>SafeArea(child:Column(children:[
-     const Padding(padding:EdgeInsets.all(16),child:Text('All kitchen vocabulary')),
+     Padding(padding:const EdgeInsets.all(16),child:Text('All vocabulary · ${widget.topic.title}')),
      Expanded(child:ListView(children:[for(final w in words.values)
        ListTile(title:Text(w.display),subtitle:mesh.visibleIds.contains(w.id)?null:const Text('Audio and text · model not ready'),leading:const Icon(Icons.volume_up_outlined),
          onTap:()=>Navigator.pop(sheet,w.id))])),
