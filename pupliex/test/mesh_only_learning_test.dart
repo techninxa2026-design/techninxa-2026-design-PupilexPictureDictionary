@@ -60,16 +60,17 @@ void main(){
    await store.flush();store.dispose();
  });
  testWidgets('3D-only crop never silently substitutes old flat art',(t)async{
-   final desk=_word('t001_06'),student=_word('t001_03');
-   final topic=Topic(id:'t001',unitId:'u',title:'Classroom',emoji:'',pages:const [],words:[desk,student]);
-   bool? good,bad;
+   final desk=_word('t001_06'),student=_word('t001_03'),missing=_word('t001_unknown');
+   final topic=Topic(id:'t001',unitId:'u',title:'Classroom',emoji:'',pages:const [],words:[desk,student,missing]);
+   bool? good,studyOnly,bad;
    await t.pumpWidget(MaterialApp(home:Scaffold(body:Row(children:[
      SizedBox(width:120,child:PictureCrop(topic:topic,word:desk,meshOnly:true,onReady:(v)=>good=v)),
-     SizedBox(width:120,child:PictureCrop(topic:topic,word:student,meshOnly:true,onReady:(v)=>bad=v)),
+     SizedBox(width:120,child:PictureCrop(topic:topic,word:student,meshOnly:true,onReady:(v)=>studyOnly=v)),
+     SizedBox(width:120,child:PictureCrop(topic:topic,word:missing,meshOnly:true,onReady:(v)=>bad=v)),
    ]))));
    await t.pump();
-   expect(good,isTrue);expect(bad,isFalse);
-   expect(find.byType(MeshObjectPreview),findsOneWidget);
+   expect(good,isTrue);expect(studyOnly,isTrue);expect(bad,isFalse);
+   expect(find.byType(MeshObjectPreview),findsNWidgets(2));
    expect(find.byType(VectorWordArt),findsNothing);
  });
 }
