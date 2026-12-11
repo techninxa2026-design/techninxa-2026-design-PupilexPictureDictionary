@@ -87,12 +87,12 @@ class _RingPainter extends CustomPainter{
   @override bool shouldRepaint(covariant _RingPainter old)=>old.v!=v||old.stroke!=stroke||old.color!=color;
 }
 class StatPill extends StatelessWidget{
-  final String emoji,text;final Color color;
-  const StatPill({super.key,required this.emoji,required this.text,this.color=PX.sun});
+  final String? emoji;final String text;final Color color;final IconData? icon;
+  const StatPill({super.key,this.emoji,this.icon,required this.text,this.color=PX.sun}):assert(emoji!=null||icon!=null);
   @override Widget build(BuildContext context)=>Container(
     padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),
     decoration:BoxDecoration(color:color.withValues(alpha: .16),borderRadius:BorderRadius.circular(30)),
-    child:Row(mainAxisSize:MainAxisSize.min,children:[Text(emoji,style:const TextStyle(fontSize:16)),const SizedBox(width:6),
+    child:Row(mainAxisSize:MainAxisSize.min,children:[ExcludeSemantics(child:icon!=null?Icon(icon,size:18,color:context.textColor):Text(emoji!,style:const TextStyle(fontSize:16))),const SizedBox(width:6),
       Flexible(child:Text(text,style:TextStyle(color:context.textColor,fontWeight:FontWeight.w800)))]));
 }
 class SectionTitle extends StatelessWidget{
