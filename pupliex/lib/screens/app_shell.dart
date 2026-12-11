@@ -68,7 +68,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
     final topic=recommendedWorld(repo,store);
     return PopScope(canPop:tab==0,onPopInvokedWithResult:(didPop,result){if(!didPop&&tab!=0)unawaited(select(0));},
       child:Scaffold(
-        appBar:tab==0?null:AppBar(
+        appBar:tab<=1?null:AppBar(
           title:Text(labels[tab]),
           backgroundColor:bg,foregroundColor:Colors.white,
           titleTextStyle:PxText.titleL.copyWith(color:Colors.white),
