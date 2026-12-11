@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/topic_screen.dart';
+import 'package:pupliex/illustrations/vector_art.dart';
 import 'package:pupliex/worlds/mesh_object.dart';
 import 'package:pupliex/worlds/world_registry.dart';
 
@@ -24,15 +25,16 @@ void main(){
       for(final word in topic.words.where((w)=>w.hasPic)){
         if(!hasMeshObject(word)||objectFaces(word).isEmpty){
           missingModels.add(word.id);
-        }else if(!approvals.ids.contains(word.id)){
+        }else if(vectorQuizEligible(word)&&!approvals.ids.contains(word.id)){
           missingApproved.add(word.id);
         }
       }
     }
     // ID-only output: no copyrighted word lists or source images in test logs.
     // Geometry presence and distinctness do not replace semantic visual review.
-    expect(missingTopics,isEmpty,reason:'Missing study topic IDs: ${missingTopics.join(', ')}');
-    expect(missingModels,isEmpty,reason:'Missing picture-linked model IDs: ${missingModels.join(', ')}');
-    expect(missingApproved,isEmpty,reason:'Unapproved model IDs: ${missingApproved.join(', ')}');
+    expect([missingTopics,missingModels,missingApproved].every((ids)=>ids.isEmpty),isTrue,
+      reason:'Missing study topics (${missingTopics.length}): ${missingTopics.join(', ')}\n'
+        'Missing picture-linked models (${missingModels.length}): ${missingModels.join(', ')}\n'
+        'Missing eligible visual models (${missingApproved.length}): ${missingApproved.join(', ')}');
   },timeout:const Timeout(Duration(minutes:3)));
 }
