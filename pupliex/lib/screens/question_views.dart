@@ -9,6 +9,8 @@ import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
 import '../illustrations/vector_art.dart';
+import '../worlds/mesh_world.dart';
+import '../worlds/world_registry.dart';
 
 typedef AnswerCallback=void Function(bool correct);
 
@@ -76,7 +78,7 @@ class _QuestionViewState extends State<QuestionView>{
   bool get visualRequired=>[QType.pictureQuiz,QType.wordToPicture,QType.sceneHunt,QType.trueFalse].contains(q.type)||
     ([QType.spell,QType.typeIt].contains(q.type)&&pictured&&!builder.audioAvailable);
   Set<String> get requiredImages{
-    if(builder.nativeArt&&q.type==QType.sceneHunt)return {};
+    if((builder.nativeArt||builder.meshArt)&&q.type==QType.sceneHunt)return {};
     if(q.type==QType.wordToPicture)return q.options.map((w)=>w.id).toSet();
     if(visualRequired)return {q.word.id};
     return {};
@@ -117,7 +119,7 @@ class _QuestionViewState extends State<QuestionView>{
   Widget _picture(Word w,{double aspect=1.5,double zoom=.36,bool ring=false}){
     if(!builder.visual(w))return const Text('Illustration not approved');
     return PictureCrop(key:ValueKey('crop:${w.id}'),topic:builder.repo.topicOfWord(w),word:w,
-      aspect:aspect,zoom:zoom,ring:ring,onReady:(ok)=>_image(w.id,ok));
+      aspect:aspect,zoom:zoom,ring:ring,meshOnly:builder.meshArt,onReady:(ok)=>_image(w.id,ok));
   }
   Widget _audio({bool big=true})=>Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
     IconButton.filled(tooltip:'Play pronunciation',style:IconButton.styleFrom(minimumSize:Size.square(big?76:48)),
@@ -220,6 +222,7 @@ class _QuestionViewState extends State<QuestionView>{
   ]);
   void _checkTyped(){if(canAnswer&&input.text.trim().isNotEmpty)_submit(normalizedText(input.text)==normalizedText(q.word.text));}
   Widget _scene(){
+    if(builder.meshArt)return _meshScene();
     if(builder.nativeArt)return _nativeScene();
     final page=builder.repo.topicOfWord(q.word).pages[q.word.page];
     return Column(children:[
@@ -241,6 +244,30 @@ class _QuestionViewState extends State<QuestionView>{
       }))),
       TextButton.icon(onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset zoom')),
       if(!broken)TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty'))
+    ]);
+  }
+  Widget _meshScene(){
+    final mesh=meshForTopic(q.word.topicId);
+    if(mesh==null)return TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty'));
+    return Column(children:[
+      Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
+      const SizedBox(height:8),const Text('Tap the matching 3D object. Pinch to zoom.',textAlign:TextAlign.center),
+      const SizedBox(height:12),
+      ClipRRect(borderRadius:BorderRadius.circular(20),child:ColoredBox(color:const Color(0xffeaf1f3),
+        child:AspectRatio(aspectRatio:MeshWorld.canvasSize.aspectRatio,child:InteractiveViewer(
+          transformationController:transform,maxScale:4,
+          child:LayoutBuilder(builder:(context,c)=>GestureDetector(
+            behavior:HitTestBehavior.opaque,
+            onTapUp:canAnswer?(d){
+              final id=mesh.pick(Offset(d.localPosition.dx/c.maxWidth*MeshWorld.canvasSize.width,
+                d.localPosition.dy/c.maxHeight*MeshWorld.canvasSize.height));
+              if(id!=null&&builder.repo.word(id)!=null)_submit(id==q.word.id,choice:id);
+            }:null,
+            child:CustomPaint(painter:WorldMeshPainter(mesh,selected:result==null?null:q.word.id),child:const SizedBox.expand()),
+          )),
+        )))),
+      TextButton.icon(onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset zoom')),
+      TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty')),
     ]);
   }
   Widget _nativeScene()=>Column(children:[
