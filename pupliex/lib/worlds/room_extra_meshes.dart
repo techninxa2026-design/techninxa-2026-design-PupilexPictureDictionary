@@ -269,7 +269,7 @@ MeshBuilder _build(String id){
   b.box(-.83,-1.13,.48,1.66,2.26,.025,_blue,id:id);
   for(final x in [-.83,.83])for(var i=0;i<12;i++){
    final y=-1.13+i*.188;
-   b.face([V3(x,y,.50),V3(x,y+.188,.50),V3(x*1.06,y+.188,.16),V3(x*1.06,y,.16+(i.isEven?.04:0))],_blue,id:id);
+   b.face([V3(x,y,.50),V3(x,y+.188,.50),V3(x*1.06,y+.188,.16),V3(x*1.06,y,.16+(i.isEven ? .04 : 0))],_blue,id:id);
   }
   b.box(-.83,-1.13,.15,1.66,.025,.35,_blue,id:id);break;
  case 't032_014':
