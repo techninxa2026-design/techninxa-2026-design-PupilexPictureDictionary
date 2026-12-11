@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/tokens.dart';
 import '../theme/px_text.dart';
 import '../widgets/px_sheet.dart';
+import '../widgets/px_tile.dart';
 import '../widgets/pip_mascot.dart';
 import '../core/models.dart';
 import 'package:provider/provider.dart';
@@ -63,6 +64,47 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
     PracticeKind.typing=>'Type from a cue',
     PracticeKind.scene=>'Find an object in a scene',
     PracticeKind.lightning=>'A 60-second true/false challenge'};
+  Color _accent(PracticeKind k)=>switch(k){
+    PracticeKind.flashcards=>PxTokens.indigo,PracticeKind.picture=>PxTokens.mint,
+    PracticeKind.find=>PxTokens.sky,PracticeKind.scene=>PxTokens.coral,
+    PracticeKind.listen=>PxTokens.sky,PracticeKind.speak=>PxTokens.mint,
+    PracticeKind.tiles=>PxTokens.sun,PracticeKind.typing=>PxTokens.indigo,
+    PracticeKind.memory=>PxTokens.coral,PracticeKind.lightning=>PxTokens.sun,
+    _=>PxTokens.indigo,
+  };
+  int _difficulty(PracticeKind k)=>switch(k){
+    PracticeKind.flashcards||PracticeKind.listen=>1,
+    PracticeKind.picture||PracticeKind.find||PracticeKind.tiles||PracticeKind.memory=>2,
+    _=>3,
+  };
+  Widget _modeTile(PracticeKind k,PictureApprovals approvals){
+    final b=Theme.of(context).brightness,ink=PxTokens.ink(b),accent=_accent(k);
+    final locked=k.needsPictures&&approvals.ids.isEmpty,enabled=!opening&&!locked;
+    final difficulty=_difficulty(k);
+    return Semantics(enabled:enabled,child:PxTile(key:ValueKey('practice:mode:${k.name}'),
+      semanticLabel:'${k.title}, ${locked?'requires original illustrations':'difficulty $difficulty of 3'}',
+      gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[
+        Color.alphaBlend(accent.withValues(alpha:.20),PxTokens.surface(b)),PxTokens.tonal(b)]),
+      onTap:enabled?()=>_open(k):null,
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Row(children:[
+          Icon(k.icon,color:ink,size:24),const Spacer(),
+          Icon(locked?Icons.lock_outline:Icons.arrow_outward_rounded,color:ink,size:20),
+        ]),
+        const SizedBox(height:PxTokens.s8),
+        ClipRRect(borderRadius:BorderRadius.circular(PxTokens.sm),child:AspectRatio(aspectRatio:2,
+          child:ExcludeSemantics(child:ActivityCover(activity:k.name)))),
+        const SizedBox(height:PxTokens.s8),
+        Text(k.title,style:PxText.titleM.copyWith(color:ink)),
+        const SizedBox(height:PxTokens.s4),
+        Text(locked?'Requires original illustrations':_description(k),style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
+        const SizedBox(height:PxTokens.s8),
+        ExcludeSemantics(child:Row(children:[
+          for(var i=0;i<3;i++)Padding(padding:const EdgeInsets.only(right:PxTokens.s4),
+            child:Icon(i<difficulty?Icons.circle:Icons.circle_outlined,color:ink,size:10)),
+        ])),
+      ])));
+  }
   @override Widget build(BuildContext context){
     final approvals=context.read<PictureApprovals>(),repo=context.read<Repository>(),p=context.watch<ProgressStore>();
     final due=p.dueWords(repo).length;
@@ -77,7 +119,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
       ColoredBox(color:PxTokens.indigo,child:Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(20,16,20,24),child:Row(children:[
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('Practice studio',style:PxText.display.copyWith(color:Colors.white)),
+            Text('Practice studio',style:PxText.titleL.copyWith(color:Colors.white)),
             Text('See it, say it, remember it.',style:PxText.bodyM.copyWith(color:Colors.white)),
           ])),const PipMascot(mood:PipMood.happy,size:52,animate:false),
           PopupMenuButton<String>(tooltip:'More practice options',icon:const Icon(Icons.more_vert_rounded,color:Colors.white),
@@ -90,8 +132,8 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
       const SizedBox(height:16),
       Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(gradient:PxTokens.indigoGradient,borderRadius:BorderRadius.circular(28)),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          const Text('TODAY’S MISSION',style:TextStyle(color:Colors.white70,fontSize:11,fontWeight:FontWeight.w800,letterSpacing:1)),
-          const SizedBox(height:6),const Text('Daily challenge',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.w800)),
+          Text('TODAY’S MISSION',style:PxText.label.copyWith(color:Colors.white)),
+          const SizedBox(height:6),Text('Daily challenge',style:PxText.titleL.copyWith(color:Colors.white)),
           const SizedBox(height:5),const Text('A short personalized session.',style:TextStyle(color:Colors.white))
         ])),const SizedBox(width:12),const SizedBox(width:104,height:94,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(12)),child:ActivityCover(activity:'daily')))]),
         const SizedBox(height:12),PxButton(label:'Start challenge',icon:Icons.bolt_rounded,color:Colors.white,onTap:opening?null:()=>_open(PracticeKind.daily))
@@ -107,17 +149,14 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
         'Visual games require reviewed artwork. Listening and spelling are available with an English voice.',style:TextStyle(color:context.subtle,fontSize:12))),
       for(final group in groups.entries)...[
         SectionTitle(group.key),
-        for(final k in group.value)...[
-          ListTile(contentPadding:const EdgeInsets.symmetric(horizontal:0,vertical:7),
-            enabled:!opening&&(!k.needsPictures||approvals.ids.isNotEmpty),
-            onTap:opening||(k.needsPictures&&approvals.ids.isEmpty)?null:()=>_open(k),
-            leading:SizedBox(width:68,height:52,child:ClipRRect(borderRadius:BorderRadius.circular(10),child:ActivityCover(activity:k.name))),
-            title:Text(k.title,style:const TextStyle(fontWeight:FontWeight.w700)),
-            subtitle:Text(k.needsPictures&&approvals.ids.isEmpty?'Requires original illustrations':_description(k)),
-            trailing:Icon(k.needsPictures&&approvals.ids.isEmpty?Icons.lock_outline:Icons.chevron_right_rounded,color:context.subtle)),
-          const Divider(height:1),
-        ],
-
+        LayoutBuilder(builder:(context,constraints){
+          final single=MediaQuery.textScalerOf(context).scale(15)>23||constraints.maxWidth<300;
+          final width=single?constraints.maxWidth:(constraints.maxWidth-PxTokens.s12)/2;
+          return Wrap(spacing:PxTokens.s12,runSpacing:PxTokens.s12,children:[
+            for(final k in group.value)SizedBox(width:width,child:_modeTile(k,approvals)),
+          ]);
+        }),
+        const SizedBox(height:PxTokens.s12),
       ],
       const SizedBox(height:16),const Text('Microphone practice requires an installed offline English speech recognizer.',style:TextStyle(fontSize:12))
       ])),
