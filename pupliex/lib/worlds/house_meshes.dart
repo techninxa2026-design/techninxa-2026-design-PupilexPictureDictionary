@@ -8,9 +8,9 @@ const houseMeshIds=<String>{
  't026_08','t026_09','t026_010','t026_011','t026_012','t026_013','t026_014',
  't026_015','t026_016','t026_017','t026_018','t026_019','t026_020','t026_021','t026_022',
 };
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> houseMeshFaces(String id)=>houseMeshIds.contains(id)
- ?_cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 const _wood=Color(0xffa98256),_cream=Color(0xffeee0c3),_roof=Color(0xffa95543),
  _stone=Color(0xffa9b4b7),_glass=Color(0xff80b4c9),_dark=Color(0xff3a4b55),
  _grass=Color(0xff6b9a56),_soil=Color(0xff926a4d),_teal=Color(0xff3a8b87),
