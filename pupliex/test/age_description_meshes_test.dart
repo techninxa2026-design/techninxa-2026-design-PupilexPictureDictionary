@@ -13,8 +13,8 @@ String _signature(List<MeshFace> faces)=>faces.map((f)=>'${f.color.toARGB32()}:$
 
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('22 age and physical-description IDs have distinct registered finite geometry',(){
-    expect(ageDescriptionMeshIds,{for(var i=1;i<=22;i++)'t016_0$i'});
+  test('26 age and physical-description IDs have distinct registered finite geometry',(){
+    expect(ageDescriptionMeshIds,{for(var i=1;i<=25;i++)'t016_0$i','t016_027'});
     expect(meshCollections['t016'],ageDescriptionMeshIds);
     expect(meshStudyTopicIds,contains('t016'));
     final signatures=<String>{};
@@ -28,7 +28,7 @@ void main(){
       expect(identical(faces,ageDescriptionFaces(id)),isTrue);
       expect(signatures.add(_signature(faces)),isTrue,reason:id);
     }
-    for(final id in ['t016_023','t016_024','t016_025','t016_026','t016_027']){
+    for(final id in ['t016_026','t016_028']){
       expect(ageDescriptionFaces(id),isEmpty);
       expect(hasMeshObject(_word(id)),isFalse);
     }
@@ -48,7 +48,26 @@ void main(){
     final approvals=await PictureApprovals.load(repo);
     expect(approvals.ids.intersection(ageDescriptionMeshIds),isEmpty);
   });
-  testWidgets('All 22 study scenes paint without exceptions',(t)async{
+  test('Subjective and accessibility examples supply explicit context, not diagnostic or grading labels',(){
+    for(final id in ['t016_023','t016_024','t016_025','t016_027']){
+      expect(ageContextNote(id),isNotNull,reason:id);
+      expect(ageDescriptionFaces(id),isNotEmpty,reason:id);
+    }
+    expect(ageContextNote('t016_023'),contains('opinion'));
+    expect(ageContextNote('t016_024'),contains('opinion'));
+    expect(ageContextNote('t016_025'),contains('not every disability'));
+    expect(ageContextNote('t016_027'),contains('not universal'));
+    expect(ageContextNote('t016_026'),isNull);
+    expect(ageDescriptionFaces('t016_026'),isEmpty);
+    // The mobility scene includes hollow side wheels and a separate ramp.
+    final mobility=ageDescriptionFaces('t016_025');
+    expect(mobility.any((f)=>f.vertices.length==4 &&
+      f.vertices.every((v)=>v.x>.70) &&
+      f.vertices.map((v)=>v.z).toSet().length>1 &&
+      f.vertices.map((v)=>v.y).toSet().length>1),isTrue);
+    expect(_signature(mobility),isNot(_signature(ageDescriptionFaces('t016_027'))));
+  });
+  testWidgets('All 26 study scenes paint without exceptions',(t)async{
     for(final id in ageDescriptionMeshIds){
       await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox.square(
         dimension:180,child:MeshObjectPreview(word:_word(id)))))));
