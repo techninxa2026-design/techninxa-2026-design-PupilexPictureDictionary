@@ -9,19 +9,33 @@ import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import 'kitchen_world.dart';
 import 'mesh_world.dart';
+import 'living_room_world.dart';
 
-bool supportsKitchenWorld(Topic topic)=>topic.id==kitchenTopicId&&
- topic.words.any((w)=>kitchenWorld.visibleIds.contains(w.id));
+const meshWorldTopicIds=[kitchenTopicId,livingRoomTopicId];
+MeshWorld? meshForTopic(String id)=>switch(id){
+ kitchenTopicId=>kitchenWorld,
+ livingRoomTopicId=>livingRoomWorld,
+ _=>null,
+};
+bool supportsMeshWorld(Topic topic){
+ final mesh=meshForTopic(topic.id);
+ return mesh!=null&&topic.words.any((w)=>mesh.visibleIds.contains(w.id));
+}
+bool supportsKitchenWorld(Topic topic)=>topic.id==kitchenTopicId&&supportsMeshWorld(topic);
 
 /// The new world route is independent of legacy flat art and graded quizzes.
 /// All discovery and sound-based recall here are deliberately unscored.
-class KitchenWorldScreen extends StatefulWidget{
+class MeshWorldScreen extends StatefulWidget{
  final Topic topic;
  final Word? initialWord;
- const KitchenWorldScreen({super.key,required this.topic,this.initialWord});
- @override State<KitchenWorldScreen> createState()=>_KitchenWorldScreenState();
+ const MeshWorldScreen({super.key,required this.topic,this.initialWord});
+ @override State<MeshWorldScreen> createState()=>_MeshWorldScreenState();
 }
-class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
+class KitchenWorldScreen extends MeshWorldScreen{
+ const KitchenWorldScreen({super.key,required super.topic,super.initialWord});
+}
+class _MeshWorldScreenState extends State<MeshWorldScreen>{
+ late final MeshWorld mesh;
  late final Speaker speaker;
  late final Map<String,Word> words;
  final discovered=<String>{};
@@ -34,7 +48,7 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
  bool get recalling=>recall.isNotEmpty&&!finished;
  Word? get target=>recalling?recall[round]:null;
  @override void initState(){
-   super.initState();speaker=context.read<Speaker>();
+   super.initState();speaker=context.read<Speaker>();mesh=meshForTopic(widget.topic.id)!;
    words={for(final w in widget.topic.words)w.id:w};
    final initial=widget.initialWord;
    if(initial!=null&&words.containsKey(initial.id)){
@@ -59,7 +73,7 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
      return;
    }
    // A tap is an explicit pronunciation request. No competing click cue.
-   setState((){selected=w;reveal=false;feedback=null;if(kitchenWorld.visibleIds.contains(id))discovered.add(id);});
+   setState((){selected=w;reveal=false;feedback=null;if(mesh.visibleIds.contains(id))discovered.add(id);});
    context.read<ProgressStore>().markSeen(w);
    speaker.tap();
    unawaited(_say(w));
@@ -88,7 +102,7 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
    final id=await showModalBottomSheet<String>(context:context,builder:(sheet)=>SafeArea(child:Column(children:[
      const Padding(padding:EdgeInsets.all(16),child:Text('All kitchen vocabulary')),
      Expanded(child:ListView(children:[for(final w in words.values)
-       ListTile(title:Text(w.display),subtitle:kitchenWorld.visibleIds.contains(w.id)?null:const Text('Audio and text · model not ready'),leading:const Icon(Icons.volume_up_outlined),
+       ListTile(title:Text(w.display),subtitle:mesh.visibleIds.contains(w.id)?null:const Text('Audio and text · model not ready'),leading:const Icon(Icons.volume_up_outlined),
          onTap:()=>Navigator.pop(sheet,w.id))])),
    ])));
    if(mounted&&id!=null)_choose(id);
@@ -104,14 +118,14 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
            aspectRatio:MeshWorld.canvasSize.width/MeshWorld.canvasSize.height,
            child:LayoutBuilder(builder:(context,box){
              return Semantics(
-               label:'Interactive isometric kitchen',
+               label:'Interactive 3D ${widget.topic.title}',
                child:GestureDetector(
-                 key:const ValueKey('kitchen-mesh'),
+                 key:ValueKey(widget.topic.id==kitchenTopicId?'kitchen-mesh':'${widget.topic.id}-mesh'),
                  behavior:HitTestBehavior.opaque,
                  onTapUp:(details){
                    final p=Offset(details.localPosition.dx/box.maxWidth*MeshWorld.canvasSize.width,
                      details.localPosition.dy/box.maxHeight*MeshWorld.canvasSize.height);
-                   final id=kitchenWorld.pick(p);
+                   final id=mesh.pick(p);
                    if(id!=null)_choose(id);
                  },
                  child:TweenAnimationBuilder<double>(
@@ -120,7 +134,7 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
                    duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:320),
                    builder:(context,v,_)=>RepaintBoundary(
                      child:CustomPaint(
-                       painter:WorldMeshPainter(kitchenWorld,selected:selected?.id,pulse:v),
+                       painter:WorldMeshPainter(mesh,selected:selected?.id,pulse:v),
                        child:const SizedBox.expand(),
                      ),
                    ),
@@ -136,9 +150,9 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
  @override Widget build(BuildContext context){
    final scheme=Theme.of(context).colorScheme,theme=Theme.of(context);
    final cue=target??selected;
-   final total=words.keys.where(kitchenWorld.visibleIds.contains).length;
+   final total=words.keys.where(mesh.visibleIds.contains).length;
    return Scaffold(appBar:AppBar(title:Text(widget.topic.title),
-      actions:[if(!recalling&&!finished)IconButton(tooltip:'All kitchen vocabulary',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.accessibility_new_rounded))]),
+      actions:[if(!recalling&&!finished)IconButton(tooltip:'All vocabulary',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.accessibility_new_rounded))]),
      body:SafeArea(child:Column(children:[
        Padding(padding:const EdgeInsets.fromLTRB(18,4,18,8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
          Row(children:[Expanded(child:Text(finished?'Well explored!':recalling?'Find by sound':'Discover by touch',
@@ -167,7 +181,7 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
            const SizedBox(height:10),PxButton(label:'Explore again',icon:Icons.explore_outlined,onTap:_explore),
          ]else...[
            if(cue!=null)...[
-             if(!kitchenWorld.visibleIds.contains(cue.id))const Text('This component is not visible in the current 3D world. Audio and text only.'),
+             if(!mesh.visibleIds.contains(cue.id))const Text('This component is not visible in the current 3D world. Audio and text only.'),
              Text(reveal?cue.display:recalling?'Listen to the clue':'What is this object?',style:theme.textTheme.titleLarge),
              const SizedBox(height:4),
              Wrap(spacing:8,runSpacing:2,children:[
@@ -176,7 +190,7 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
                TextButton(onPressed:()=>setState(()=>reveal=!reveal),child:Text(reveal?'Hide word':'Show word')),
              ]),
              if(voiceError)Text('Voice unavailable. Show the word or retry listening.',style:TextStyle(color:context.subtle)),
-           ]else const Text('Choose any object in the kitchen to begin.'),
+           ]else const Text('Choose any object in the room to begin.'),
            if(feedback!=null)Semantics(liveRegion:true,child:Text(feedback!,style:TextStyle(fontWeight:FontWeight.w700,color:correct?scheme.primary:scheme.onSurface))),
            const SizedBox(height:8),
            if(recalling)...[
@@ -190,9 +204,14 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
 }
 
 /// A quiet thumbnail reuses the exact same 3D geometry, never the old drawing.
-class KitchenWorldPreview extends StatelessWidget{
- const KitchenWorldPreview({super.key});
+class MeshWorldPreview extends StatelessWidget{
+ final MeshWorld mesh;
+ const MeshWorldPreview({super.key,required this.mesh});
  @override Widget build(BuildContext context)=>ColoredBox(color:const Color(0xffeaf1f3),child:Center(
    child:AspectRatio(aspectRatio:MeshWorld.canvasSize.width/MeshWorld.canvasSize.height,
-     child:RepaintBoundary(child:CustomPaint(painter:WorldMeshPainter(kitchenWorld),child:const SizedBox.expand())))));
+     child:RepaintBoundary(child:CustomPaint(painter:WorldMeshPainter(mesh),child:const SizedBox.expand())))));
+}
+
+class KitchenWorldPreview extends MeshWorldPreview{
+ KitchenWorldPreview({super.key}):super(mesh:kitchenWorld);
 }
