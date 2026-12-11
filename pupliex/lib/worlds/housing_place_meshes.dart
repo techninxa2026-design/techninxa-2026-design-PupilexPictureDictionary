@@ -20,7 +20,7 @@ String? housingPlaceNote(String id)=>switch(id){
 const _grass=Color(0xff78a36b),_soil=Color(0xff9b7551),_stone=Color(0xffaebcc0),
  _ink=Color(0xff435563),_roof=Color(0xffa95749),_cream=Color(0xffeee2cb),
  _window=Color(0xff82b8cd),_white=Color(0xfff8f4eb),_wood=Color(0xffa77b50),
- _blue=Color(0xff6489a8),_teal=Color(0xff488d85),_gold=Color(0xffddb45f);
+ _blue=Color(0xff6489a8),_teal=Color(0xff488d85);
 void _ground(MeshBuilder b,String id,{Color color=_grass,double w=3.2,double d=2.6}){
   b.box(-w/2,-d/2,0,w,d,.09,_soil,id:id);
   b.box(-w/2,-d/2,.09,w,d,.035,color,id:id);
