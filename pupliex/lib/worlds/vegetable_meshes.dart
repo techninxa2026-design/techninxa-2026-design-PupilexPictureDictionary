@@ -51,7 +51,7 @@ void _leaf(MeshBuilder b,String id,double x,double y,double z,double angle,doubl
  }
 }
 void _greens(MeshBuilder b,String id,double x,double y,double z,{int n=6,double scale=1}){
- for(var i=0;i<n;i++)_leaf(b,id,x,y,z,i*math.pi*2/n,.48*scale,.12*scale,i.isEven?_green:_light,rise:.69*scale,fold:true);
+ for(var i=0;i<n;i++){_leaf(b,id,x,y,z,i*math.pi*2/n,.48*scale,.12*scale,i.isEven?_green:_light,rise:.69*scale,fold:true);}
 }
 void _root(MeshBuilder b,String id,double x,double y,Color color,{bool long=false,bool whiteTip=false}){
  if(long){
@@ -84,11 +84,11 @@ void _florets(MeshBuilder b,String id,{bool cauliflower=false}){
      final a=i*math.pi*2/n+j*.3,r=j==2?0.0:.43-j*.11;
      final x=r*math.cos(a),y=r*math.sin(a),z=.61+j*.17;
      _oval(b,id,x,y,z,.30,.28,.25,col,sides:12,rows:6);
-     for(var k=0;k<3;k++)_oval(b,id,x+.14*math.cos(k*2.1),y+.14*math.sin(k*2.1),z+.23,
-       .13,.13,.12,Color.lerp(col,_light,cauliflower?0:.25)!,sides:8,rows:5);
+     for(var k=0;k<3;k++){_oval(b,id,x+.14*math.cos(k*2.1),y+.14*math.sin(k*2.1),z+.23,
+       .13,.13,.12,Color.lerp(col,_light,cauliflower?0:.25)!,sides:8,rows:5);}
    }
  }
- if(cauliflower)for(var i=0;i<6;i++)_leaf(b,id,0,0,.12,i*math.pi/3,.63,.22,_green,rise:.65);
+ if(cauliflower)for(var i=0;i<6;i++){_leaf(b,id,0,0,.12,i*math.pi/3,.63,.22,_green,rise:.65);}
 }
 void _pod(MeshBuilder b,String id,double y,{bool peas=false}){
  final col=peas?_light:_green;
@@ -104,7 +104,7 @@ MeshBuilder _build(String id){
  case 't038_01':_head(b,id,lettuce:true);break;
  case 't038_02':_head(b,id,lettuce:false);break;
  case 't038_03':
-   for(final x in [-.48,.28])_root(b,id,x,0,_orange,long:true);
+   for(final x in [-.48,.28]){_root(b,id,x,0,_orange,long:true);}
    break;
  case 't038_04':case 't038_012':
    final zucchini=id=='t038_04',color=zucchini?_dark:_green;
@@ -121,7 +121,7 @@ MeshBuilder _build(String id){
      final x=i*.94-.47,col=i==0?_green:_red;
      _profile(b,id,x,0,0,.42,.39,[(h:0,r:.28),(h:.14,r:.84),(h:.54,r:1),(h:.91,r:.89),(h:1.00,r:.38)],col,
        sides:24,tint:(k,j)=>Color.lerp(col,_orange,j%6==0 ? .12:0)!);
-     for(var j=0;j<3;j++)_oval(b,id,x+.19*math.cos(j*2.1),.18*math.sin(j*2.1),.09,.24,.23,.41,col,sides:12,rows:7);
+     for(var j=0;j<3;j++){_oval(b,id,x+.19*math.cos(j*2.1),.18*math.sin(j*2.1),.09,.24,.23,.41,col,sides:12,rows:7);}
      b.cylinder(x,0,.99,.085,.23,_dark,id:id,topRadius:.055);
    }break;
  case 't038_08':
@@ -141,10 +141,10 @@ MeshBuilder _build(String id){
    for(var i=0;i<9;i++){
      final a=i*2.4,x=.21*math.cos(a),y=.21*math.sin(a);
      b.cylinder(x,y,0,.025,.80+i%3*.10,_green,id:id,sides:8);
-     for(var j=0;j<5;j++)_leaf(b,id,x,y,.65+i%3*.10,a+j*1.25,.26,.095,_dark,rise:.32);
+     for(var j=0;j<5;j++){_leaf(b,id,x,y,.65+i%3*.10,a+j*1.25,.26,.095,_dark,rise:.32);}
    }break;
  case 't038_011':
-   for(var i=0;i<9;i++)_leaf(b,id,0,0,.06,i*2.4,.82-(i%3)*.12,.23,_green,rise:.55+(i%2)*.13,fold:true);
+   for(var i=0;i<9;i++){_leaf(b,id,0,0,.06,i*2.4,.82-(i%3)*.12,.23,_green,rise:.55+(i%2)*.13,fold:true);}
    break;
  case 't038_013':
    _profile(b,id,0,0,0,.60,.55,[(h:0,r:.25),(h:.14,r:.82),(h:.45,r:1),(h:.76,r:.79),(h:1.12,r:.53),(h:1.28,r:.36),(h:1.34,r:.12)],
@@ -162,7 +162,7 @@ MeshBuilder _build(String id){
    }break;
  case 't038_018':
    _profile(b,id,0,0,0,.53,.48,[(h:0,r:.17),(h:.15,r:.82),(h:.49,r:1),(h:.84,r:.76),(h:1.23,r:.43),(h:1.36,r:.20)],_purple);
-   for(var i=0;i<5;i++)_leaf(b,id,0,0,1.20,i*1.26,.32,.075,_green,rise:.12);
+   for(var i=0;i<5;i++){_leaf(b,id,0,0,1.20,i*1.26,.32,.075,_green,rise:.12);}
    b.cylinder(0,0,1.32,.09,.24,_dark,id:id);break;
  case 't038_019':_pod(b,id,-.25,peas:true);_pod(b,id,.27,peas:true);break;
  case 't038_020':
@@ -176,15 +176,15 @@ MeshBuilder _build(String id){
      }
    }break;
  case 't038_021':
-   for(var i=0;i<3;i++)_oval(b,id,(i-1)*.66,i%2*.33,0,.43,.34,.30,const Color(0xffb4996d),
-     tint:(k,j)=>(k*7+j*3)%17==0?_brown:const Color(0xffb4996d));break;
+   for(var i=0;i<3;i++){_oval(b,id,(i-1)*.66,i%2*.33,0,.43,.34,.30,const Color(0xffb4996d),
+     tint:(k,j)=>(k*7+j*3)%17==0?_brown:const Color(0xffb4996d));}break;
  case 't038_022':
-   for(final x in [-.37,.37])_profile(b,id,x,0,0,.34,.31,[(h:0,r:.06),(h:.22,r:.68),(h:.65,r:1),(h:1.05,r:.66),(h:1.23,r:.08)],
-     const Color(0xffaf6e54),tint:(k,i)=>i%6==0?_brown:const Color(0xffaf6e54));break;
+   for(final x in [-.37,.37]){_profile(b,id,x,0,0,.34,.31,[(h:0,r:.06),(h:.22,r:.68),(h:.65,r:1),(h:1.05,r:.66),(h:1.23,r:.08)],
+     const Color(0xffaf6e54),tint:(k,i)=>i%6==0?_brown:const Color(0xffaf6e54));}break;
  case 't038_023':
    for(final x in [-.45,.45]){
      _oval(b,id,x,0,0,.44,.42,.36,_red);
-     for(var i=0;i<5;i++)_leaf(b,id,x,0,.68,i*1.26,.22,.055,_dark,rise:.045);
+     for(var i=0;i<5;i++){_leaf(b,id,x,0,.68,i*1.26,.22,.055,_dark,rise:.045);}
      b.cylinder(x,0,.70,.038,.09,_green,id:id);
    }break;
  case 't038_024':
@@ -192,7 +192,7 @@ MeshBuilder _build(String id){
      final x=(i-2)*.22,y=i%2*.17,h=1.15+i%3*.16;
      b.cylinder(x,y,0,.09,h,_green,id:id,topRadius:.075);
      _profile(b,id,x,y,h,.105,.105,[(h:0,r:1),(h:.13,r:.86),(h:.24,r:.51),(h:.32,r:.04)],_dark);
-     for(var j=0;j<4;j++)_leaf(b,id,x,y,h+j*.045,j*1.57,.095,.045,_light,rise:.09);
+     for(var j=0;j<4;j++){_leaf(b,id,x,y,h+j*.045,j*1.57,.095,.045,_light,rise:.09);}
    }break;
  case 't038_025':_pod(b,id,-.28);_pod(b,id,.07);_pod(b,id,.42);break;
  case 't038_026':
@@ -200,7 +200,7 @@ MeshBuilder _build(String id){
      final x=(i-1)*.62,y=i%2*.22;
      b.cylinder(x,y,0,.14,.44,_white,id:id,topRadius:.10);
      _profile(b,id,x,y,.39,.39,.37,[(h:0,r:.76),(h:.06,r:1),(h:.20,r:.87),(h:.31,r:.48),(h:.34,r:.03)],_brown);
-     for(var j=0;j<12;j++)b.face([V3(x,y,.40),V3(x+.30*math.cos(j*.524),y+.30*math.sin(j*.524),.40),V3(x+.30*math.cos((j+1)*.524),y+.30*math.sin((j+1)*.524),.42)],_white,id:id);
+     for(var j=0;j<12;j++){b.face([V3(x,y,.40),V3(x+.30*math.cos(j*.524),y+.30*math.sin(j*.524),.40),V3(x+.30*math.cos((j+1)*.524),y+.30*math.sin((j+1)*.524),.42)],_white,id:id);}
    }break;
  case 't038_027':
    b.cylinder(0,0,.11,.25,1.24,_orange,id:id,topRadius:.17);
@@ -209,7 +209,7 @@ MeshBuilder _build(String id){
      _oval(b,id,r*math.cos(a),r*math.sin(a),.16+row*.12,.075,.075,.07,
        const Color(0xffebc44c),sides:8,rows:5);
    }
-   for(var i=0;i<4;i++)_leaf(b,id,0,0,.04,i*math.pi/2,.42,.16,_green,rise:.96,fold:true);
+   for(var i=0;i<4;i++){_leaf(b,id,0,0,.04,i*math.pi/2,.42,.16,_green,rise:.96,fold:true);}
    break;
  case 't038_028':
    for(final x in [-.45,.45]){
