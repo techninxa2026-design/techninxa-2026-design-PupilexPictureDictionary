@@ -63,3 +63,8 @@ app.*.map.json
 /branding/generated/
 *.p12
 *.pfx
+
+
+# Locally installed CC0 study photo derivatives; never accidentally commit local resources.
+/assets/data/photo_t*.jpg
+/assets/data/.photo-*
