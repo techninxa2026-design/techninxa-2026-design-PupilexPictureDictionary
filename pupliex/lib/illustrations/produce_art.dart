@@ -33,10 +33,10 @@ extension _ProduceDraw on _D{
  }
  void roots(double x,double y,Color col,{bool tapered=false,bool whiteTop=false,double angle=0}){
   c.save();c.translate(x,y);c.rotate(angle);
-  for(var i=0;i<3;i++)vegLeaf(0,-24,-.65+i*.65,i==1?green:_vegDark,size:.55);
+  for(var i=0;i<3;i++){vegLeaf(0,-24,-.65+i*.65,i==1?green:_vegDark,size:.55);}
   if(tapered){
    path(Path()..moveTo(-15,-22)..quadraticBezierTo(-21,8,0,46)..quadraticBezierTo(18,8,15,-22)..close(),col,ink);
-   for(var i=0;i<4;i++)line(-10+i, -12+i*10,5,-9+i*10,wood,1.3);
+   for(var i=0;i<4;i++){line(-10+i, -12+i*10,5,-9+i*10,wood,1.3);}
   }else{
    oval(-22,-28,44,54,col,ink);line(0,26,2,35,col,2);
    if(whiteTop)oval(-17,-26,34,20,_porcelain);
@@ -47,7 +47,7 @@ extension _ProduceDraw on _D{
  void head(String kind,double p){
   final pale=kind=='cauliflower',lettuce=kind=='lettuce';
   if(pale){
-   for(var i=0;i<5;i++)vegLeaf(70,106,-1.05+i*.52,_vegDark,size:.9);
+   for(var i=0;i<5;i++){vegLeaf(70,106,-1.05+i*.52,_vegDark,size:.9);}
    for(var i=0;i<13;i++){final a=i*2.4,r=8+4*(i%5);dot(70+r*math.cos(a),57+r*math.sin(a),17,_porcelain,_steel);}
    return;
   }
@@ -59,8 +59,8 @@ extension _ProduceDraw on _D{
  void longVeg(double x,double y,double angle,Color col,{bool cucumber=false}){
   c.save();c.translate(x,y);c.rotate(angle);
   box(-13,-44,26,88,col,13,ink);box(-7,-49,14,8,leafGreen,3,ink);
-  if(cucumber){for(var i=0;i<12;i++)dot(-8+i%3*8,-34+i~/3*19,1.2,_vegPale);}
-  else line(-6,-32,-6,34,_vegLight,2);
+  if(cucumber){for(var i=0;i<12;i++){dot(-8+i%3*8,-34+i~/3*19,1.2,_vegPale);}}
+  else {line(-6,-32,-6,34,_vegLight,2);}
   shine(-7,-33,5,24);c.restore();
  }
  void bulbVeg(double x,double y,{bool garlic=false,double angle=0}){
@@ -70,14 +70,14 @@ extension _ProduceDraw on _D{
     ..quadraticBezierTo(0,39,-17,31)..quadraticBezierTo(-43,18,-22,-14)..quadraticBezierTo(-6,-27,0,-36)..close(),col,ink);
   line(0,-36,0,-46,wood,3);
   for(var i=0;i<5;i++){final dx=-18.0+i*9;c.drawPath(Path()..moveTo(0,-28)..quadraticBezierTo(dx*1.6,1,dx*.45,30),stroke(garlic?_steel:wood,1.3));}
-  for(var i=0;i<4;i++)line(-7+i*4,33,-9+i*6,38,wood,1);
+  for(var i=0;i<4;i++){line(-7+i*4,33,-9+i*6,38,wood,1);}
   c.restore();
  }
  void broccoliHead(double x,double y,double scale){
   c.save();c.translate(x,y);c.scale(scale);
   poly([-11,42,-8,6,7,6,16,42],_vegLight,ink);
   for(var i=0;i<7;i++){final a=math.pi+i*math.pi/6;dot(23*math.cos(a),-4+18*math.sin(a),13,i.isEven?_vegDark:green,ink);}
-  dot(0,-11,17,green,ink);for(var i=0;i<11;i++)dot(-19+i*17%38,-19+i*13%26,2,_vegLight);
+  dot(0,-11,17,green,ink);for(var i=0;i<11;i++){dot(-19+i*17%38,-19+i*13%26,2,_vegLight);}
   c.restore();
  }
  void vegetables(String k,double motion){
@@ -112,7 +112,7 @@ extension _ProduceDraw on _D{
      for(var j=0;j<5;j++){final b=j*math.pi*2/5;dot(x+8*math.cos(b),y+8*math.sin(b),7,green,_vegDark);}}
     break;
    case 'spinach':
-    for(var i=0;i<6;i++)vegLeaf(70,106,-1.2+i*.48,i.isEven?_vegDark:green,size:1.38);break;
+    for(var i=0;i<6;i++){vegLeaf(70,106,-1.2+i*.48,i.isEven?_vegDark:green,size:1.38);}break;
    case 'squash':
     path(Path()..moveTo(69,21)..cubicTo(90,20,83,55,103,70)..cubicTo(125,103,84,114,62,106)
       ..cubicTo(16,105,30,72,50,63)..cubicTo(62,51,48,23,69,21)..close(),gold,ink);
@@ -129,8 +129,8 @@ extension _ProduceDraw on _D{
      poly([-17,-29,0,-40,17,-29,12,-17,0,-26,-12,-16],leafGreen,ink);line(0,-37,3,-45,wood,3);shine(-16,-4,8,22);c.restore();}break;
    case 'peas':
     path(Path()..moveTo(14,44)..quadraticBezierTo(65,13,124,44)..quadraticBezierTo(86,98,14,44)..close(),green,ink);
-    for(var i=0;i<5;i++)dot(34+i*17,45+i%2*6,9,_vegLight,leafGreen);
-    if(p>.1){for(var i=0;i<3;i++)dot(42+i*28,91,8,_vegLight,leafGreen);}break;
+    for(var i=0;i<5;i++){dot(34+i*17,45+i%2*6,9,_vegLight,leafGreen);}
+    if(p>.1){for(var i=0;i<3;i++){dot(42+i*28,91,8,_vegLight,leafGreen);}}break;
    case 'artichokes':
     for(var row=0;row<4;row++){final n=3+row%2;for(var i=0;i<n;i++){final x=70.0+(i-(n-1)/2)*19,y=25.0+row*18;
      path(Path()..moveTo(x,y-12)..quadraticBezierTo(x+20,y+8,x,y+22)..quadraticBezierTo(x-20,y+8,x,y-12)..close(),row.isEven?_vegLight:green,ink);}}
@@ -138,7 +138,7 @@ extension _ProduceDraw on _D{
    case 'potatoes':case 'yams':
     for(var i=0;i<3;i++){final x=19.0+i*30,y=31.0+(i%2)*26,col=k=='yams'?_copper:wood;
      c.save();c.translate(x+24,y+22);c.rotate(-.45+i*.22);
-     oval(-24,-21,48,k=='yams'?64:48,col,ink);for(var j=0;j<4;j++)dot(-15+j*9,-11+j%2*17,1.8,_cream);c.restore();}
+     oval(-24,-21,48,k=='yams'?64:48,col,ink);for(var j=0;j<4;j++){dot(-15+j*9,-11+j%2*17,1.8,_cream);}c.restore();}
     break;
    case 'tomatoes':
     for(var i=0;i<3;i++){final x=35.0+i*35,y=56.0+i%2*22;oval(x-24,y-24,48,46,red,ink);
@@ -146,7 +146,7 @@ extension _ProduceDraw on _D{
     break;
    case 'asparagus':
     for(var i=0;i<5;i++){final x=30.0+i*19;c.save();c.translate(x,106);c.rotate(-.14+i*.07);
-     box(-5,-72,10,72,green,4,ink);poly([-7,-69,0,-91,7,-69],_vegDark,ink);for(var j=0;j<3;j++)line(-4,-70-j*5,4,-74-j*5,_vegLight,1);c.restore();}break;
+     box(-5,-72,10,72,green,4,ink);poly([-7,-69,0,-91,7,-69],_vegDark,ink);for(var j=0;j<3;j++){line(-4,-70-j*5,4,-74-j*5,_vegLight,1);}c.restore();}break;
    case 'beans':
     for(var i=0;i<5;i++){c.save();c.translate(27.0+i*21,61);c.rotate(-.5+i*.22);
      path(Path()..moveTo(-5,-43)..quadraticBezierTo(16,-4,6,44)..quadraticBezierTo(-5,51,-4,36)
@@ -160,7 +160,7 @@ extension _ProduceDraw on _D{
     break;
    case 'corn':
     oval(42,12,56,96,gold,ink);
-    for(var row=0;row<10;row++){for(var col=0;col<4;col++)box(49+col*11,22+row*7,9,6,_cream,2,wood);}
+    for(var row=0;row<10;row++){for(var col=0;col<4;col++){box(49+col*11,22+row*7,9,6,_cream,2,wood);}}
     poly([42,103,20,44,45,58,70,112],green,ink);
     poly([70,112,120,35,99,86,86,110],_vegDark,ink);
     if(p>.1)poly([47,99,17,58,29,100,68,113],_vegLight,ink);break;
@@ -174,8 +174,8 @@ extension _ProduceDraw on _D{
  }
  void prepBowl(double p,{bool salad=false}){
   oval(19,47,102,48,_metal,ink);oval(24,49,92,34,salad?_vegPale:gold,ink);
-  if(salad){for(var i=0;i<15;i++)dot(34+i*19%72,56+i*11%22,5,[green,red,_cream][i%3]);}
-  else{for(var i=0;i<3;i++)arc(Rect.fromLTWH(36.0+i*6,54.0+i*3,60.0-i*12,23.0-i*5),p*math.pi*2,4.5,_cream,2);}
+  if(salad){for(var i=0;i<15;i++){dot(34+i*19%72,56+i*11%22,5,[green,red,_cream][i%3]);}}
+  else{for(var i=0;i<3;i++){arc(Rect.fromLTWH(36.0+i*6,54.0+i*3,60.0-i*12,23.0-i*5),p*math.pi*2,4.5,_cream,2);}}
   path(Path()..moveTo(19,68)..quadraticBezierTo(23,112,70,112)..quadraticBezierTo(117,112,121,68)..quadraticBezierTo(70,98,19,68)..close(),blue,ink);
  }
  void prepPan(double p,{bool onions=false,bool eggs=false}){
@@ -190,37 +190,37 @@ extension _ProduceDraw on _D{
   switch(k){
    case 'breakEggs':
     prepBowl(p);egg(28,23);egg(49,20);
-    if(p<.08)egg(96,22);else{egg(86-10*p,21,cracked:true);egg(107+7*p,23,cracked:true);dot(96,38+20*p,8,gold);}
+    if(p<.08){egg(96,22);}else{egg(86-10*p,21,cracked:true);egg(107+7*p,23,cracked:true);dot(96,38+20*p,8,gold);}
     break;
    case 'beatEggs':case 'stirEggs':case 'mixIngredients':
     final salad=k=='mixIngredients';
-    if(k=='stirEggs')prepPan(p,eggs:true);else prepBowl(p,salad:salad);
+    if(k=='stirEggs'){prepPan(p,eggs:true);}else {prepBowl(p,salad:salad);}
     c.save();c.translate(70+14*math.sin(p*math.pi*2),54);c.rotate(-.45+.45*p);
     line(0,-48,0,-5,wood,6);
-    if(k=='beatEggs'){for(var i=0;i<3;i++)arc(Rect.fromLTWH(-12.0+i*4,-9,24.0-i*8,39),0,6.2,_steel,1.5);}
-    else oval(-8,-5,16,30,wood,ink);
+    if(k=='beatEggs'){for(var i=0;i<3;i++){arc(Rect.fromLTWH(-12.0+i*4,-9,24.0-i*8,39),0,6.2,_steel,1.5);}}
+    else {oval(-8,-5,16,30,wood,ink);}
     c.restore();break;
    case 'greasePan':prepPan(p);box(46+20*p,59,19,13,gold,3,wood);line(55+20*p,65,119,14,_steel,6);break;
    case 'cookEggs':prepPan(p,eggs:true);steam(43,37,p);break;
    case 'chopOnions':
-    box(15,40,110,64,_cream,6,wood);bulbVeg(43,64);for(var i=0;i<6;i++)box(68+i%3*12,75+i~/3*11,9,8,_porcelain,2,_steel);
+    box(15,40,110,64,_cream,6,wood);bulbVeg(43,64);for(var i=0;i<6;i++){box(68+i%3*12,75+i~/3*11,9,8,_porcelain,2,_steel);}
     c.save();c.translate(86,48-16*p);c.rotate(-.3);poly([-37,0,15,-6,19,14,-37,18],_metal,ink);box(14,0,28,11,ink,3);c.restore();break;
    case 'sauteOnions':prepPan(p,onions:true);steam(40,36,p);line(65,77,117,18,wood,5);break;
    case 'steamBroccoli':
     box(27,56,86,47,_metal,7,ink);oval(27,46,86,23,_steel,ink);broccoliHead(53,52,.5);broccoliHead(87,53,.5);
-    for(var i=0;i<5;i++)dot(42+i*14,70,2,ink);steam(48,18,p);break;
+    for(var i=0;i<5;i++){dot(42+i*14,70,2,ink);}steam(48,18,p);break;
    case 'grateCheese':
     poly([42,15,95,15,111,93,27,93],_metal,ink);box(58,7,22,12,ink,3);
-    for(var i=0;i<6;i++){for(var j=0;j<4;j++)oval(47+j*10,24+i*10,6,4,_darkGlass);}
+    for(var i=0;i<6;i++){for(var j=0;j<4;j++){oval(47+j*10,24+i*10,6,4,_darkGlass);}}
     poly([63,25+32*p,100,20+32*p,115,45+32*p,78,50+32*p],gold,wood);
-    for(var i=0;i<10;i++)line(30+i*9,98+i%2*5,34+i*9,104+i%2*5,gold,3);break;
+    for(var i=0;i<10;i++){line(30+i*9,98+i%2*5,34+i*9,104+i%2*5,gold,3);}break;
   }
  }
 }
 void paintProduce(_D d,Word w,double motion){
  final k=vegetableArt[w.id],prep=cookingArt[w.id];
- if(k!=null)d.vegetables(k,motion);
- else if(prep!=null)d.cooking(prep,motion.clamp(0.0,1.0).toDouble());
+ if(k!=null){d.vegetables(k,motion);}
+ else if(prep!=null){d.cooking(prep,motion.clamp(0.0,1.0).toDouble());}
 }
 
 /// A study-only action, with bounded animation and reset. No XP changes.
