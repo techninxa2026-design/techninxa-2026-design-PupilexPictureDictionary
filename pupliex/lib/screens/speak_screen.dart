@@ -57,7 +57,8 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
   bool? feedback;
   String transcript='',notice='';
   double? similarity;
-  double soundLevel=0;
+  final soundLevel=ValueNotifier<double>(0);
+  int startingLevel=1;
   SessionSummary? summary;
   Word get word=>deck[index];
   bool get retry=>index>=initial;
@@ -65,6 +66,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
     super.initState();store=context.read<ProgressStore>();repo=context.read<Repository>();speaker=context.read<Speaker>();WidgetsBinding.instance.addObserver(this);_SpeechBridge.error=_error;_reset();
   }
   void _reset(){
+    startingLevel=store.level;
     deck=distinctPracticeWords(widget.words.where((w)=>RegExp(r"^[a-zA-Z]+(?:[ '-][a-zA-Z]+)*$").hasMatch(w.text.trim())),limit:10);
     initial=deck.length;index=0;attempted=0;correct=0;recovered=0;skipped=0;xp=0;combo=0;missed.clear();
     round++;feedback=null;similarity=null;transcript='';notice='';busy=false;listening=false;finishing=false;summary=null;
@@ -90,12 +92,13 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
       final english=locales.where((l)=>l.localeId.toLowerCase().startsWith('en')).toList();
       if(english.isEmpty){_error('English unavailable');return;}
       final locale=english.firstWhere((l)=>l.localeId.replaceAll('-','_').toLowerCase()=='en_us',orElse:()=>english.first);
-      setState((){busy=false;listening=true;soundLevel=0;});
+      soundLevel.value=0;
+      setState((){busy=false;listening=true;});
       timeout=Timer(const Duration(seconds:12),(){if(mounted&&ticket==t)_error('timeout');});
       await _SpeechBridge.speech.listen(listenOptions:stt.SpeechListenOptions(
         localeId:locale.localeId,listenFor:const Duration(seconds:8),pauseFor:const Duration(seconds:3),
         onDevice:true,partialResults:true,cancelOnError:true),
-        onSoundLevelChange:(level){if(mounted&&ticket==t&&listening)setState(()=>soundLevel=level.isFinite?level:0);},
+        onSoundLevelChange:(level){if(mounted&&ticket==t&&listening)soundLevel.value=level.isFinite?level:0;},
         onResult:(res){
           if(!mounted||ticket!=t||!listening)return;
           setState(()=>transcript=res.recognizedWords);
@@ -112,6 +115,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
     if(feedback!=null||finishing)return;
     final score=speechSimilarity(word.text,text),ok=score>=.8;
     setState((){similarity=score;feedback=ok;});
+    if(ok){speaker.good();}else{speaker.bad();}
     if(!retry){
       attempted++;
       if(ok){correct++;combo++;final gain=10+(combo%3==0?5:0);xp+=gain;store.recordAnswer(word,true,mode:'speak',earnedXp:gain);}
@@ -136,7 +140,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
       final badges=store.checkBadges(repo:repo);
       await store.flush();if(!mounted)return;
       setState(()=>summary=SessionSummary(planned:initial,attempted:attempted,correct:correct,skipped:skipped,
-        recovered:recovered,xp:xp,elapsedSeconds:watch.elapsed.inSeconds,badges:badges,saveFailed:store.saveError!=null));
+        recovered:recovered,xp:xp,elapsedSeconds:watch.elapsed.inSeconds,badges:badges,saveFailed:store.saveError!=null,levelBefore:startingLevel,levelAfter:store.level,levelFraction:store.levelFraction));
       return;
     }
     setState((){index++;feedback=null;similarity=null;transcript='';notice='';});
@@ -147,7 +151,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
   @override void dispose(){
     WidgetsBinding.instance.removeObserver(this);timeout?.cancel();ticket++;watch.stop();_SpeechBridge.error=null;
     unawaited(_SpeechBridge.speech.cancel().then<void>((_){}).catchError((Object _){}));
-    unawaited(speaker.stop());unawaited(store.flush());super.dispose();
+    soundLevel.dispose();unawaited(speaker.stop());unawaited(store.flush());super.dispose();
   }
   @override Widget build(BuildContext context){
     if(summary!=null)return ResultScreen(key:ValueKey(round),summary:summary!,onAgain:()=>setState(_reset),onDone:()=>Navigator.pop(context));
@@ -163,9 +167,11 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
         const SizedBox(height:10),
         OutlinedButton.icon(onPressed:busy||listening?null:()=>unawaited(speaker.say(word.speech)),icon:const Icon(Icons.volume_up),label:const Text('Listen to example')),
         const SizedBox(height:12),
-        SizedBox.square(dimension:122,child:CustomPaint(painter:_MicRing(active:listening,level:soundLevel,color:PxTokens.mint),child:Center(child:IconButton.filled(tooltip:listening?'Stop listening':'Start microphone',style:IconButton.styleFrom(minimumSize:const Size.square(96)),
+        SizedBox.square(dimension:122,child:Stack(alignment:Alignment.center,children:[
+          Positioned.fill(child:RepaintBoundary(child:ValueListenableBuilder<double>(valueListenable:soundLevel,builder:(context,level,_)=>CustomPaint(painter:_MicRing(active:listening,level:reduceMotion(context)?0:level,color:PxTokens.mint))))),
+          IconButton.filled(tooltip:listening?'Stop listening':'Start microphone',style:IconButton.styleFrom(minimumSize:const Size.square(96)),
           onPressed:busy||feedback!=null||finishing?null:listening?()=>unawaited(_cancel()):()=>unawaited(_start()),
-          icon:Icon(listening?Icons.stop_rounded:Icons.mic_rounded,size:40))))),
+          icon:Icon(listening?Icons.stop_rounded:Icons.mic_rounded,size:40))])),
         const SizedBox(height:8),Text(busy?'Preparing microphone…':listening?'Listening on device…':'Tap the microphone'),
         if(transcript.isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text('Recognized: $transcript',textAlign:TextAlign.center)),
         if(notice.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(notice,textAlign:TextAlign.center))
@@ -221,7 +227,7 @@ class _TranscriptComparison extends StatelessWidget{
     Wrap(spacing:6,runSpacing:6,children:[
       for(var i=0;i<actual.length;i++)Container(padding:const EdgeInsets.all(8),
        decoration:BoxDecoration(color:PxTokens.feedback(b,i<target.length&&actual[i]==target[i]),borderRadius:BorderRadius.circular(12)),
-       child:Text(actual[i],style:PxText.bodyM.copyWith(color:PxTokens.ink(b)))),
+       child:Semantics(label:'${actual[i]}, ${i<target.length&&actual[i]==target[i]?'matches':'different'}',child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(i<target.length&&actual[i]==target[i]?Icons.check_rounded:Icons.close_rounded,size:16),const SizedBox(width:4),Flexible(child:Text(actual[i],style:PxText.bodyM.copyWith(color:PxTokens.ink(b))))]))),
     ]),
   ]);
  }
