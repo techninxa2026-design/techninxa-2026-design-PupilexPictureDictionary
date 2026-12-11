@@ -140,24 +140,24 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     final s=summary;
     final content=s!=null?ResultScreen(key:ValueKey(round),summary:s,onAgain:_again,onDone:()=>unawaited(_leave())):
       Scaffold(body:SafeArea(child:Column(children:[
-          Padding(padding:const EdgeInsets.fromLTRB(12,8,20,6),child:Row(children:[
+          Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s12,PxTokens.s8,PxTokens.s20,6),child:Row(children:[
             IconButton(tooltip:'Close practice',onPressed:()=>unawaited(_leave()),icon:const Icon(Icons.close_rounded)),
-            const SizedBox(width:8),
+            const SizedBox(width:PxTokens.s8),
             Expanded(child:PxProgressBar(value:run.initialCount==0?0:run.initialResolved/run.initialCount,combo:run.combo)),
-            const SizedBox(width:12),
+            const SizedBox(width:PxTokens.s12),
             if(widget.timed)Text('${seconds}s',style:PxText.numeral.copyWith(fontSize:20,color:seconds<10?PxTokens.wrong:PxTokens.ink(Theme.of(context).brightness)))
             else if(run.combo>=3)TweenAnimationBuilder<double>(key:ValueKey(run.combo),tween:Tween<double>(begin:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.comboPop),
               builder:(context,v,child)=>Transform.scale(scale:1+(reduceMotion(context)?0:.3*math.sin(math.pi*v)),child:child),child:Semantics(label:'${run.combo} correct in a row',child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.local_fire_department_rounded,color:PxTokens.coral),Text('${run.combo}',style:PxText.titleM)]))),
           ])),
-          Padding(padding:const EdgeInsets.fromLTRB(20,0,20,8),child:Row(children:[
+          Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s8),child:Row(children:[
             Expanded(child:Text(run.isRetry?'Mistake review':'${widget.title} · ${run.initialResolved}/${run.initialCount}',style:PxText.label)),
             Text('${run.earnedXp} XP',style:PxText.label),
           ])),
           Expanded(child:finishing?const Center(child:CircularProgressIndicator()):
-            run.current==null?Center(child:SingleChildScrollView(padding:const EdgeInsets.all(20),child:Column(children:[
+            run.current==null?Center(child:SingleChildScrollView(padding:const EdgeInsets.all(PxTokens.s20),child:Column(children:[
               const EmptyState(emoji:'📘',title:'No questions available',message:'Choose a different topic or enable the required learning resources.'),
               PxButton(label:'Done',onTap:()=>unawaited(_leave()))
-            ]))):SingleChildScrollView(controller:scroll,padding:const EdgeInsets.fromLTRB(20,12,20,20),
+            ]))):SingleChildScrollView(controller:scroll,padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s12,PxTokens.s20,PxTokens.s20),
               keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,
               child:TweenAnimationBuilder<double>(key:ValueKey((round,run.index)),tween:Tween(begin:0,end:1),duration:PxTokens.motion(context,PxTokens.standard),curve:PxTokens.curveEnter,
                 builder:(context,v,child)=>Opacity(opacity:v,child:Transform.translate(offset:Offset(20*(1-v),0),child:child)),
@@ -192,7 +192,7 @@ class _FeedbackPanel extends StatelessWidget{
           child:Opacity(key:const ValueKey('feedback:content'),opacity:opacity,alwaysIncludeSemantics:true,child:IgnorePointer(ignoring:opacity==0,child:child)),
         ));
       },
-      child:Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:Column(mainAxisSize:MainAxisSize.min,children:[
+      child:Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s12,PxTokens.s20,PxTokens.s16),child:Column(mainAxisSize:MainAxisSize.min,children:[
           Row(children:[
             PipMascot(mood:correct?PipMood.cheer:PipMood.encourage,size:48,animate:false),
             const SizedBox(width:10),Expanded(child:Semantics(liveRegion:true,child:Text(correct?
