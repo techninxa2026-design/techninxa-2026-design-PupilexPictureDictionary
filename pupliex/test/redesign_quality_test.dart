@@ -11,6 +11,8 @@ import 'package:pupliex/screens/home_screen.dart';
 import 'package:pupliex/screens/progress_screen.dart';
 import 'package:pupliex/screens/result_screen.dart';
 import 'package:pupliex/screens/topic_screen.dart';
+import 'package:pupliex/screens/word_card.dart';
+import 'package:pupliex/widgets/px_button.dart';
 import 'package:pupliex/theme/app_theme.dart';
 import 'package:pupliex/theme/tokens.dart';
 import 'phase3_engine_test.dart' show makeRepo;
@@ -85,4 +87,50 @@ void main() {
       }
     }
   });
+  for(final brightness in Brightness.values){
+    testWidgets('Word card has one enabled primary action and accessible targets in ${brightness.name}',(t)async{
+      t.view.physicalSize=const Size(360,640);
+      t.view.devicePixelRatio=1;
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      final handle=t.ensureSemantics();
+      addTearDown(handle.dispose);
+      SharedPreferences.setMockInitialValues({});
+      final store=await ProgressStore.load(),word=makeRepo().word('w0')!;
+      store.updateSettings(haptics:false);
+      await t.pumpWidget(ChangeNotifierProvider.value(value:store,child:MaterialApp(
+        theme:pupilexTheme(brightness),
+        builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(
+          textScaler:TextScaler.linear(2),disableAnimations:true),child:child!),
+        home:Scaffold(body:SingleChildScrollView(padding:const EdgeInsets.all(PxTokens.s20),
+          child:WordCard(word:word,onSpeak:(){},onSlow:(){}))),
+      )));
+      await t.pumpAndSettle();
+      final buttons=find.byType(PxButton);
+      expect(buttons,findsNWidgets(4));
+      expect(t.widgetList<PxButton>(buttons).where((b)=>b.onTap!=null&&b.variant==PxButtonVariant.filled).length,1);
+      for(final element in buttons.evaluate()){
+        final size=t.getSize(find.byWidget(element.widget));
+        expect(size.width,greaterThanOrEqualTo(PxTokens.target));
+        expect(size.height,greaterThanOrEqualTo(PxTokens.target));
+      }
+      await expectLater(t,meetsGuideline(androidTapTargetGuideline));
+      await expectLater(t,meetsGuideline(labeledTapTargetGuideline));
+      await t.ensureVisible(find.text('Save'));await t.pumpAndSettle();
+      await t.tap(find.text('Save'));await t.pumpAndSettle();
+      expect(store.isStarred(word.id),isTrue);
+      await t.ensureVisible(find.text('I know it'));await t.pumpAndSettle();
+      await t.tap(find.text('I know it'));await t.pumpAndSettle();
+      expect(store.boxOf(word.id),1);expect(store.xp,0);
+      expect(t.widgetList<PxButton>(buttons).where((b)=>b.onTap!=null&&b.variant==PxButtonVariant.filled).length,1);
+      expect(t.takeException(),isNull);
+      await t.pumpWidget(const SizedBox());await t.pump();await store.flush();store.dispose();
+    });
+  }
+  test('Semantic keycap foregrounds satisfy normal text contrast',(){
+    for(final color in [PxTokens.indigo,PxTokens.mint,PxTokens.sun,PxTokens.correct,PxTokens.wrong,PxTokens.coral,PxTokens.sky]){
+      expect(PxTokens.contrast(color,PxTokens.readableOn(color)),greaterThanOrEqualTo(4.5));
+    }
+  });
+
 }
