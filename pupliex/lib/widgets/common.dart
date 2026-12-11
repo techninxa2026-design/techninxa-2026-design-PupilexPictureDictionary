@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../core/ui_feedback.dart';
 import '../theme/motion_prefs.dart';
+import '../theme/tokens.dart';
 
 bool reduceMotion(BuildContext context)=>MotionPrefs.reduced(context);
 
@@ -24,7 +25,7 @@ class _BouncyTapState extends State<BouncyTap>{
     return Semantics(button:true,enabled:widget.onTap!=null,label:widget.semanticLabel,
       child:Material(type:MaterialType.transparency,child:InkWell(
         borderRadius:BorderRadius.circular(16),onTap:UiFeedback.action(context,widget.onTap),enableFeedback:false,onHighlightChanged:_press,
-        child:ConstrainedBox(constraints:const BoxConstraints(minWidth:48,minHeight:48),
+        child:ConstrainedBox(constraints:const BoxConstraints(minWidth:PxTokens.target,minHeight:PxTokens.target),
           child:AnimatedScale(scale:pressed&&!reduceMotion(context)?widget.scale:1,
             duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:120),
             curve:Curves.easeOutBack,child:widget.child)))));
@@ -44,11 +45,11 @@ class PxButton extends StatelessWidget{
       if(icon!=null)...[Icon(icon),const SizedBox(width:8)],
       Flexible(child:Text(label,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w700)))
     ]);
-    final min=Size(48,math.max(48.0,height));
+    final min=Size(PxTokens.target,math.max(PxTokens.target,height));
     return SizedBox(width:double.infinity,child:outlined
       ?OutlinedButton(onPressed:UiFeedback.action(context,onTap),style:OutlinedButton.styleFrom(minimumSize:min,enableFeedback:false),child:child)
       :FilledButton(onPressed:UiFeedback.action(context,onTap),style:FilledButton.styleFrom(enableFeedback:false,backgroundColor:color==PX.primary?Theme.of(context).colorScheme.primary:color,
-        foregroundColor:color==PX.primary?Theme.of(context).colorScheme.onPrimary:(color.computeLuminance()>.35?PX.ink:Colors.white),
+        foregroundColor:color==PX.primary?Theme.of(context).colorScheme.onPrimary:PxTokens.readableOn(color),
         minimumSize:min),child:child));
   }
 }
