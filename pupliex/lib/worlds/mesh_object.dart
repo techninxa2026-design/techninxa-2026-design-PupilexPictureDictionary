@@ -26,6 +26,8 @@ String? meshActionLabel(String id)=>switch(id){
  't001_110'=>'Move clock hands',
  't045_018'=>'Turn timer dial',
  't045_030'=>'Roll rolling pin',
+ 't038_027'=>'Peel husk',
+ 't038_019'=>'Lift peas',
  _=>null,
 };
 
@@ -67,6 +69,15 @@ V3 animatedMeshVertex(MeshFace face,V3 v,String? action,double phase){
  if(action=='t045_030'){
    final a=phase*math.pi*2;
    return V3(v.x,v.y*math.cos(a)-(v.z-.27)*math.sin(a),.27+v.y*math.sin(a)+(v.z-.27)*math.cos(a));
+ }
+ if(action=='t038_027'&&face.color==const Color(0xff4b8247)){
+   // Bend the husk outward while retaining its attachment at the base.
+   final t=((v.z-.04)/.96).clamp(0.0,1.0);
+   final amount=.72*math.sin(phase*math.pi)*t;
+   return V3(v.x*(1+amount),v.y*(1+amount),.04+(v.z-.04)*(1-.45*amount));
+ }
+ if(action=='t038_019'&&face.color==const Color(0xff4b8247)){
+   return V3(v.x,v.y,v.z+.38*math.sin(phase*math.pi));
  }
  return v;
 }
