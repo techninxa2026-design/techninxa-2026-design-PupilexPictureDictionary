@@ -23,9 +23,11 @@ import 'everyday_contrast_meshes.dart';
 import 'hair_tool_meshes.dart';
 import 'age_description_meshes.dart';
 import 'family_meshes.dart';
+import 'feeling_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(feelingMeshIds.contains(word.id))return feelingMeshFaces(word.id);
  if(familyMeshIds.contains(word.id))return familyMeshFaces(word.id);
  if(ageDescriptionMeshIds.contains(word.id))return ageDescriptionFaces(word.id);
  if(hairStudyMeshIds.contains(word.id))return hairToolFaces(word.id);
