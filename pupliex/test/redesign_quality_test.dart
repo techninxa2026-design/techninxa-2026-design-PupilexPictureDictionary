@@ -12,6 +12,8 @@ import 'package:pupliex/screens/progress_screen.dart';
 import 'package:pupliex/screens/result_screen.dart';
 import 'package:pupliex/screens/topic_screen.dart';
 import 'package:pupliex/screens/word_card.dart';
+import 'package:pupliex/screens/settings_screen.dart';
+import 'package:pupliex/screens/practice_hub_screen.dart';
 import 'package:pupliex/widgets/px_button.dart';
 import 'package:pupliex/theme/app_theme.dart';
 import 'package:pupliex/theme/tokens.dart';
@@ -65,6 +67,21 @@ void main() {
           ]);
         await mount(MeshWorldScreen(topic:fruit));
         expect(find.byTooltip('Expand vocabulary panel'),findsOneWidget);
+        await mount(const Scaffold(body:PracticeHubScreen()));
+        expect(find.text('Practice studio'),findsOneWidget);
+        final practiceScroll=find.descendant(of:find.byType(PracticeHubScreen),matching:find.byType(Scrollable)).first;
+        await t.scrollUntilVisible(find.byKey(const ValueKey('practice:mode:speak')),180,scrollable:practiceScroll,maxScrolls:60);
+        expect(t.takeException(),isNull);
+        await mount(const SettingsScreen());
+        final settingsScroll=find.descendant(of:find.byType(SettingsScreen),matching:find.byType(Scrollable)).first;
+        final reset=find.text('Reset learning progress');
+        await t.scrollUntilVisible(reset,180,scrollable:settingsScroll,maxScrolls:60);
+        await t.ensureVisible(reset);await t.pumpAndSettle();
+        await t.tap(reset);await t.pumpAndSettle();
+        expect(find.text('Reset all learning progress?'),findsOneWidget);
+        expect(t.takeException(),isNull);
+        await t.tap(find.text('Cancel'));await t.pumpAndSettle();
+        expect(store.name,'A vocabulary explorer');
         await mount(ResultScreen(summary:SessionSummary(planned:10,attempted:10,
           correct:9,skipped:0,recovered:1,xp:105,elapsedSeconds:60,
           levelBefore:1,levelAfter:2,levelFraction:.02),onAgain:(){},onDone:(){}));
