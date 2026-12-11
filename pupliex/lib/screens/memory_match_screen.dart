@@ -118,7 +118,11 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
   }
   Widget _tile(int i){
     final t=deck[i],face=first==i||second==i||matched.contains(i),generation=round;
-    return BouncyTap(onTap:ready&&!failed&&!finishing&&!matched.contains(i)&&second==null?()=>_pick(i):null,
+    return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:matched.contains(i)?1:0),duration:MotionPrefs.movement(context,MotionPrefs.memoryMatch),
+      builder:(context,v,child){
+        final pulse=reduceMotion(context)?0.0:sin(pi*v)*.32;
+        return Stack(fit:StackFit.expand,children:[child!,if(pulse>0)Positioned.fill(child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.correct.withValues(alpha:pulse),borderRadius:BorderRadius.circular(PxTokens.md),border:Border.all(color:PxTokens.correct,width:3*pulse/.32)))))]);
+      },child:BouncyTap(onTap:ready&&!failed&&!finishing&&!matched.contains(i)&&second==null?()=>_pick(i):null,
       semanticLabel:face?(t.picture?'Revealed picture':'Word ${t.word.text}'):'Hidden card ${i+1}',
       child:TweenAnimationBuilder<double>(key:ValueKey((round,i)),tween:Tween(begin:0,end:face?1:0),
         duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:360),builder:(context,v,_){
@@ -135,6 +139,6 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
                 if(show&&matched.contains(i))Align(alignment:Alignment.topRight,child:Container(
                   padding:const EdgeInsets.all(3),decoration:const BoxDecoration(color:PX.good,shape:BoxShape.circle),child:const Icon(Icons.check,color:Colors.white,size:18)))
               ])))));
-        }));
+        })));
   }
 }
