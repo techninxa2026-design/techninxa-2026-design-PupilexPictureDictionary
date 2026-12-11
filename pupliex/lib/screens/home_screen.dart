@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../theme/tokens.dart';
+import '../theme/motion_prefs.dart';
 import '../theme/px_text.dart';
 import '../widgets/pip_mascot.dart';
 import '../widgets/px_button.dart';
@@ -67,7 +69,7 @@ class HomeScreen extends StatelessWidget{
                 const _GoalHero(),
                 const SizedBox(height:16),
                 Wrap(spacing:16,runSpacing:8,children:[
-                  _HeaderStat(icon:Icons.local_fire_department_rounded,label:'${p.streak} day streak'),
+                  _StreakStat(streak:p.streak),
                   _HeaderStat(icon:Icons.bolt_rounded,label:'${p.xp} XP'),
                   _HeaderStat(icon:Icons.star_rounded,label:'Level ${p.level} · ${p.levelTitle}'),
                 ]),
@@ -140,6 +142,45 @@ class _HeaderStat extends StatelessWidget{
     Icon(icon,size:18,color:PxTokens.sun),const SizedBox(width:6),
     Flexible(child:Text(label,style:PxText.label.copyWith(color:Colors.white))),
   ]);
+}
+/// Animates an actual streak increase, not every visit to Home.
+class _StreakStat extends StatefulWidget{
+  final int streak;
+  const _StreakStat({required this.streak});
+  @override State<_StreakStat> createState()=>_StreakStatState();
+}
+class _StreakStatState extends State<_StreakStat> with SingleTickerProviderStateMixin{
+  late final AnimationController motion=AnimationController(vsync:this,duration:MotionPrefs.streakIncrement,value:1);
+  late int previous=widget.streak;
+  bool pending=false;
+  @override void didUpdateWidget(covariant _StreakStat oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(widget.streak>oldWidget.streak){
+      previous=oldWidget.streak;pending=true;_playIfVisible();
+    }else if(widget.streak<oldWidget.streak){
+      pending=false;previous=widget.streak;motion.stop();motion.value=1;
+    }
+  }
+  @override void didChangeDependencies(){super.didChangeDependencies();_playIfVisible();}
+  void _playIfVisible(){
+    if(MotionPrefs.reduced(context)){motion.stop();motion.value=1;}
+    if(!pending||!TickerMode.of(context))return;
+    pending=false;
+    if(!MotionPrefs.reduced(context))motion.forward(from:0);
+    final store=context.read<ProgressStore>();
+    if(store.haptics)unawaited(HapticFeedback.mediumImpact().catchError((Object _){}));
+  }
+  @override void dispose(){motion.dispose();super.dispose();}
+  @override Widget build(BuildContext context)=>Semantics(label:'${widget.streak} day streak',child:ExcludeSemantics(child:AnimatedBuilder(
+    animation:motion,builder:(context,_){
+      final v=MotionPrefs.reduced(context)?1.0:motion.value;
+      final count=(previous+(widget.streak-previous)*Curves.easeOutCubic.transform(v)).round();
+      return Row(mainAxisSize:MainAxisSize.min,children:[
+        Transform.rotate(angle:.22*math.sin(v*math.pi*4)*(1-v),child:const Icon(Icons.local_fire_department_rounded,size:18,color:PxTokens.sun)),
+        const SizedBox(width:6),Flexible(child:Text('$count day streak',style:PxText.label.copyWith(color:Colors.white))),
+      ]);
+    },
+  )));
 }
 class _Enter extends StatelessWidget{
   final int index;final Widget child;
