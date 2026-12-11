@@ -208,7 +208,15 @@ void _dog(MeshBuilder b,String id,bool good){
 }
 void _ring(MeshBuilder b,String id,bool costly){
  final color=costly?_gold:_steel;
- b.vessel(0,0,.06,.59,.24,color,_paper,id:id,wall:.10,sides:32);
+ // Open-center band, not a bowl with a closed base.
+ for(var i=0;i<32;i++){
+   final a=i*math.pi*2/32,d=(i+1)*math.pi*2/32;
+   V3 p(double radius,double angle,double z)=>V3(radius*math.cos(angle),radius*math.sin(angle),z);
+   final a0=p(.59,a,.06),a1=p(.59,d,.06),a2=p(.59,d,.30),a3=p(.59,a,.30);
+   final i0=p(.48,a,.06),i1=p(.48,d,.06),i2=p(.48,d,.30),i3=p(.48,a,.30);
+   b.face([a0,a1,a2,a3],color,id:id);b.face([i1,i0,i3,i2],color,id:id);
+   b.face([a3,a2,i2,i3],color,id:id);b.face([a1,a0,i0,i1],color,id:id);
+ }
  if(costly){
    b.cylinder(0,-.52,.30,.23,.19,_steel,id:id,sides:8,topRadius:.15);
    b.cylinder(0,-.52,.49,.15,.13,_glass,id:id,sides:8,topRadius:.025);
