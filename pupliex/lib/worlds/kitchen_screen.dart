@@ -36,7 +36,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  bool showCollection=false;
  bool get collection=>mesh==null||showCollection;
  late final Set<String> collectionIds;
- bool get hasSupplement=>mesh!=null&&collectionIds.any((id)=>!mesh!.visibleIds.contains(id));
+ bool get hasSupplement=>mesh!=null&&meshCollections.containsKey(widget.topic.id)&&collectionIds.any((id)=>!mesh!.visibleIds.contains(id));
  Set<String> get visibleIds=>collection?collectionIds:mesh!.visibleIds;
  List<String> get recallIds=>discovered.where(visibleIds.contains).toList();
  late final Speaker speaker;
@@ -113,7 +113,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
      return;
    }
    // A tap is an explicit pronunciation request. No competing click cue.
-   if(!collection&&collectionIds.contains(id)&&!visibleIds.contains(id)){
+   if(hasSupplement&&!collection&&collectionIds.contains(id)&&!visibleIds.contains(id)){
      _resetZoom();
      setState(()=>showCollection=true);
    }
