@@ -15,13 +15,14 @@ import 'topic_screen.dart';
 import 'word_card.dart';
 
 class SearchScreen extends StatefulWidget{
-  const SearchScreen({super.key});
+  final bool initialSaved;
+  const SearchScreen({super.key,this.initialSaved=false});
   @override State<SearchScreen> createState()=>_SearchScreenState();
 }
 class _SearchScreenState extends State<SearchScreen>{
   final field=TextEditingController();
   String query='';
-  bool saved=false;
+  late bool saved=widget.initialSaved;
   @override void dispose(){field.dispose();super.dispose();}
   Future<void> _details(Word w)async{
     FocusManager.instance.primaryFocus?.unfocus();
@@ -33,7 +34,7 @@ class _SearchScreenState extends State<SearchScreen>{
         Text(repo.topicOfWord(w).title,style:PxText.label,textAlign:TextAlign.center),
         WordCard(word:w,onSpeak:()=>unawaited(speaker.say(w.speech)),onSlow:()=>unawaited(speaker.say(w.speech,slow:true))),
         const SizedBox(height:12),
-        PxButton(label:'Explore in topic',onTap:()=>Navigator.pop(sheet,true)),
+        PxButton(label:'Explore in topic',variant:PxButtonVariant.tonal,onTap:()=>Navigator.pop(sheet,true)),
       ],
     ));
     if(mounted&&open==true)openTopic(context,repo.topicOfWord(w),word:w);
@@ -41,12 +42,12 @@ class _SearchScreenState extends State<SearchScreen>{
   @override Widget build(BuildContext context){
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>(),b=Theme.of(context).brightness;
     final q=normalizedText(query),surface=PxTokens.surface(b),ink=PxTokens.ink(b);
-    final results=saved?p.starredWords(repo).where((w)=>normalizedText(w.text).contains(q)).toList():q.isEmpty?<Word>[]:repo.search(q,limit:150);
+    final results=saved?p.starredWords(repo).where((w)=>normalizedText(w.text).contains(q)).toList():q.isEmpty?<Word>[]:repo.search(q,limit:repo.wordCount);
     return Scaffold(backgroundColor:surface,body:SafeArea(child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:PxTokens.column),child:Column(children:[
       ColoredBox(color:PxTokens.indigo,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Padding(padding:const EdgeInsets.fromLTRB(8,8,20,12),child:Row(children:[
           IconButton(tooltip:'Back',onPressed:()=>Navigator.maybePop(context),icon:const Icon(Icons.arrow_back_rounded,color:Colors.white)),
-          Expanded(child:Text('Search dictionary',style:PxText.titleL.copyWith(color:Colors.white))),
+          Expanded(child:Text(saved?'Saved vocabulary':'Search dictionary',style:PxText.titleL.copyWith(color:Colors.white))),
         ])),
         Padding(padding:const EdgeInsets.fromLTRB(20,0,20,12),child:TextField(controller:field,onChanged:(v)=>setState(()=>query=v),
           textInputAction:TextInputAction.search,style:PxText.bodyM.copyWith(color:PxTokens.inkLight),
