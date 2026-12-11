@@ -10,9 +10,11 @@ import 'meat_meshes.dart';
 import 'deli_meshes.dart';
 import 'package_meshes.dart';
 import 'cleaning_meshes.dart';
+import 'garden_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(word.topicId=='t027')return gardenMeshFaces(word.id);
  if(word.topicId=='t035')return cleaningMeshFaces(word.id);
  if(word.topicId=='t037')return fruitMeshFaces(word.id);
  if(word.topicId=='t045')return utensilMeshFaces(word.id);
