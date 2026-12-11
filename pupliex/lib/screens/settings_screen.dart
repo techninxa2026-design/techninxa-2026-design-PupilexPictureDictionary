@@ -55,13 +55,13 @@ class _SettingsScreenState extends State<SettingsScreen>{
     return Scaffold(backgroundColor:surface,appBar:AppBar(title:const Text('Settings'),backgroundColor:PxTokens.indigo,foregroundColor:Colors.white),body:SafeArea(top:false,child:ListView(
       padding:EdgeInsets.zero,children:[
         ColoredBox(color:PxTokens.indigo,child:Column(children:[
-          Padding(padding:const EdgeInsets.all(20),child:Row(children:[
+          Padding(padding:const EdgeInsets.all(PxTokens.s20),child:Row(children:[
             Semantics(label:'Current avatar: ${avatars[p.avatar]??p.avatar}',child:ExcludeSemantics(child:Text(p.avatar,style:const TextStyle(fontSize:40),textScaler:TextScaler.noScaling))),const SizedBox(width:14),
             Expanded(child:Text(p.name.isEmpty?'Explorer':p.name,style:PxText.titleL.copyWith(color:Colors.white))),
           ])),
           Container(height:28,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
         ])),
-        Padding(padding:const EdgeInsets.fromLTRB(20,0,20,24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         const SectionTitle('Your profile'),TextField(controller:name,maxLength:40,decoration:const InputDecoration(labelText:'Name')),
         Wrap(spacing:8,runSpacing:8,children:[for(final a in avatars.entries)
           Semantics(label:'${a.value} avatar',selected:p.avatar==a.key,child:ChoiceChip(
@@ -86,10 +86,10 @@ class _SettingsScreenState extends State<SettingsScreen>{
         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Automatic pronunciation'),value:p.autoSpeak,onChanged:(v)=>p.updateSettings(autoSpeak:v)),
         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Learning sound effects'),subtitle:const Text('Gentle taps and answer sounds. Android touch sounds are controlled by your device.'),value:p.soundEffects,onChanged:(v)=>p.updateSettings(soundEffects:v)),
         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Haptic feedback'),value:p.haptics,onChanged:(v)=>p.updateSettings(haptics:v)),
-        const SizedBox(height:12),PxButton(label:saving?'Saving…':'Save settings',onTap:saving?null:()=>unawaited(_save())),
+        const SizedBox(height:PxTokens.s12),PxButton(label:saving?'Saving…':'Save settings',onTap:saving?null:()=>unawaited(_save())),
         const SectionTitle('Local data'),
         const Text('Vocabulary resources and learning progress are stored locally. Android supplies speech recognition and text-to-speech.'),
-        const SizedBox(height:12),OutlinedButton.icon(onPressed:resetting?null:()=>unawaited(_reset()),
+        const SizedBox(height:PxTokens.s12),OutlinedButton.icon(onPressed:resetting?null:()=>unawaited(_reset()),
           icon:const Icon(Icons.delete_outline,color:PX.bad),label:const Text('Reset learning progress')),
         ])),
       ])));
