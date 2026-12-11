@@ -10,6 +10,8 @@ import '../widgets/px_sheet.dart';
 import '../widgets/px_tile.dart';
 import '../widgets/skeleton.dart';
 
+void main()=>runApp(const MaterialApp(debugShowCheckedModeBanner:false,home:DevGallery()));
+
 /// Developer-only component gallery; no progress or learning data is changed.
 class DevGallery extends StatefulWidget{
   const DevGallery({super.key});
