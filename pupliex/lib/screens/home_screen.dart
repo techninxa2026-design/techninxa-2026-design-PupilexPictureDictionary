@@ -31,10 +31,11 @@ Word? wordOfDay(Repository repo,DateTime date){
 class HomeScreen extends StatelessWidget{
   final VoidCallback onLibrary;
   final VoidCallback? onProgress;
-  const HomeScreen({super.key,required this.onLibrary,this.onProgress});
+  final DateTime? asOf;
+  const HomeScreen({super.key,required this.onLibrary,this.onProgress,this.asOf});
   @override Widget build(BuildContext context){
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>();
-    final now=DateTime.now(),featured=recommendedWorld(repo,p),today=wordOfDay(repo,now);
+    final now=asOf??DateTime.now(),featured=recommendedWorld(repo,p),today=wordOfDay(repo,now);
     final due=p.dueWords(repo).length,b=Theme.of(context).brightness,ink=PxTokens.ink(b);
     final surface=PxTokens.surface(b);
     return ColoredBox(color:surface,child:Center(child:ConstrainedBox(
