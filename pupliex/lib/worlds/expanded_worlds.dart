@@ -183,7 +183,7 @@ MeshBuilder _classroom(){
  b.box(5.62,1.07,1.31,.53,.025,.36,_glass,id:'t001_115');
  b.box(5.77,.95,1.24,.24,.36,.055,_dark,id:'t001_115');
  for(final x in [1.37,3.35,5.40]){
-   for(final y in [2.55,4.43]){
+   for(final y in [2.55,4.10]){
      _table(b,x,y,1.42,.91,.96,'t001_06');
      _chair(b,x+.28,y+.99,'t001_07',backAtFront:true);
      b.box(x+.13,y+.16,1.09,.54,.43,.075,_teal,id:'t001_122');
