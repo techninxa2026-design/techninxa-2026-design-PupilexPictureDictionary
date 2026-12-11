@@ -193,7 +193,8 @@ void _receipt(MeshBuilder b,String id,int focus){
  _text(b,id,'SAMPLE',-.62,.72,.09,.05,_ink);
  final rows=[('ITEM','20.00'),('TAX','2.00'),('TOTAL','22.00'),('PAID','30.00'),('CHANGE','8.00')];
  for(var i=0;i<rows.length;i++){
-   final (k,v)=rows[i],y=.38-i*.27;
+   final (k,v)=rows[i];
+   final y=.38-i*.27;
    if(i==focus){b.box(-.76,y-.03,.086,1.52,.24,.009,_gold,id:id);}
    _text(b,id,k,-.70,y,.10,.032,_ink);
    _text(b,id,v,.10,y,.10,.032,_ink);
