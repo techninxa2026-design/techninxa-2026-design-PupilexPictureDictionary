@@ -46,7 +46,7 @@ void main(){
  test('Contextual models do not automatically become approved quiz answers',()async{
    final topicIds=['t002','t008','t015'];
    final repo=Repository.fromJson({'units':[{'id':'u','title':'Unit','emoji':'','color':'abcdef','topics':topicIds}],
-     'topics':[for(final topic in topicIds){'id':topic,'unit':'u','title':topic,'emoji':'','pages':[],
+     'topics':[for(final topic in topicIds){'id':topic,'unit':'u','title':topic,'emoji':'','pages':[{'image':'p001.webp','w':100,'h':100,'book':1}],
        'words':[for(final id in ids.where((i)=>i.startsWith(topic))) {'id':id,'label':'','text':id,'kind':'word','page':0}]}]});
    final approvals=await PictureApprovals.load(repo);
    expect(approvals.ids.intersection(ids),isEmpty);
