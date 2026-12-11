@@ -11,6 +11,8 @@ import '../widgets/cover_art.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import 'topic_screen.dart';
+import 'settings_screen.dart';
+import 'search_screen.dart';
 
 class PracticeHubScreen extends StatefulWidget{
   const PracticeHubScreen({super.key});
@@ -77,7 +79,10 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('Practice studio',style:PxText.display.copyWith(color:Colors.white)),
             Text('See it, say it, remember it.',style:PxText.bodyM.copyWith(color:Colors.white)),
-          ])),const PipMascot(mood:PipMood.happy,size:70,animate:false),
+          ])),const PipMascot(mood:PipMood.happy,size:52,animate:false),
+          PopupMenuButton<String>(tooltip:'More practice options',icon:const Icon(Icons.more_vert_rounded,color:Colors.white),
+            onSelected:(v)=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>v=='search'?const SearchScreen():const SettingsScreen())),
+            itemBuilder:(_)=>const [PopupMenuItem(value:'search',child:Text('Search')),PopupMenuItem(value:'settings',child:Text('Settings'))]),
         ])),
         Container(height:28,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
       ])),
