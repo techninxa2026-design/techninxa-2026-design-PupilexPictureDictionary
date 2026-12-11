@@ -212,6 +212,7 @@ class MeshWorldPreview extends StatelessWidget{
      child:RepaintBoundary(child:CustomPaint(painter:WorldMeshPainter(mesh),child:const SizedBox.expand())))));
 }
 
-class KitchenWorldPreview extends MeshWorldPreview{
- KitchenWorldPreview({super.key}):super(mesh:kitchenWorld);
+class KitchenWorldPreview extends StatelessWidget{
+ const KitchenWorldPreview({super.key});
+ @override Widget build(BuildContext context)=>MeshWorldPreview(mesh:kitchenWorld);
 }
