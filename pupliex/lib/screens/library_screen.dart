@@ -9,6 +9,7 @@ import '../widgets/px_progress.dart';
 import '../widgets/px_tile.dart';
 import 'topic_screen.dart';
 import 'unit_screen.dart';
+import 'settings_screen.dart';
 export 'unit_screen.dart' show UnitScreen,TopicTile;
 
 class LibraryScreen extends StatefulWidget{
@@ -34,7 +35,11 @@ class _LibraryScreenState extends State<LibraryScreen>{
         SliverToBoxAdapter(child:DecoratedBox(decoration:const BoxDecoration(gradient:PxTokens.indigoGradient),child:Column(
           crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             Padding(padding:const EdgeInsets.fromLTRB(20,16,20,18),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-              Text('Picture library',style:PxText.display.copyWith(color:Colors.white)),
+              Row(children:[
+                Expanded(child:Text('Picture library',style:PxText.display.copyWith(color:Colors.white))),
+                IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined,color:Colors.white),
+                  onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen()))),
+              ]),
               const SizedBox(height:4),
               Text('${repo.units.length} worlds · ${repo.allWords.length} words',style:PxText.bodyM.copyWith(color:Colors.white)),
               const SizedBox(height:16),
