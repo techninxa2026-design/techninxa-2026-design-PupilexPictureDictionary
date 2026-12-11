@@ -50,20 +50,29 @@ void main(){
    await t.pumpAndSettle();
    expect(find.text(a.display),findsNothing);expect(find.text(b.display),findsNothing);expect(voice.spoken,isEmpty);
    Future<void> pick(Word w)async{
+     final sheet=t.widget<DraggableScrollableSheet>(find.byType(DraggableScrollableSheet));
+     sheet.controller!.jumpTo(.42);await t.pumpAndSettle();
+     await t.tap(find.byTooltip('Reset zoom'));await t.pumpAndSettle();
      final rect=t.getRect(find.byKey(const ValueKey('kitchen-mesh')));
      final p=kitchenWorld.visiblePoint(w.id)!;
      await t.tapAt(Offset(rect.left+p.dx/MeshWorld.canvasSize.width*rect.width,rect.top+p.dy/MeshWorld.canvasSize.height*rect.height));
      await t.pumpAndSettle();
    }
    await pick(a);expect(voice.spoken.last,a.speech);expect(find.text(a.display),findsNothing);
-   await t.tap(find.text('Show word'));await t.pumpAndSettle();expect(find.text(a.display),findsOneWidget);
+   expect(t.widget<InteractiveViewer>(find.byType(InteractiveViewer)).transformationController!.value.getMaxScaleOnAxis(),closeTo(2.2,.01));
+   Future<void> showControl(Finder finder)async{
+     final scroll=find.descendant(of:find.byKey(const ValueKey('world-panel')),matching:find.byType(Scrollable)).first;
+     await t.scrollUntilVisible(finder,80,scrollable:scroll);await t.ensureVisible(finder);await t.pumpAndSettle();
+   }
+   await showControl(find.text('Show word'));await t.tap(find.text('Show word'));await t.pumpAndSettle();
+   await showControl(find.text(a.display));expect(find.text(a.display),findsOneWidget);
    await pick(b);expect(voice.spoken.last,b.speech);expect(find.text(b.display),findsNothing);
-   await t.tap(find.text('Find by sound').last);await t.pumpAndSettle();
+   await showControl(find.text('Find by sound').last);await t.tap(find.text('Find by sound').last);await t.pumpAndSettle();
    expect(find.text('Listen to the clue'),findsOneWidget);
    for(var i=0;i<2;i++){
      final target=voice.spoken.last==a.speech?a:b;
-     await pick(target);expect(find.text('You found it!'),findsOneWidget);
-     await t.tap(find.text('Continue'));await t.pumpAndSettle();
+     await pick(target);await showControl(find.text('You found it!'));expect(find.text('You found it!'),findsOneWidget);
+     await showControl(find.text('Continue'));await t.tap(find.text('Continue'));await t.pumpAndSettle();
    }
    expect(find.text('Sound recall complete'),findsOneWidget);
    expect(store.xp,0);expect(store.boxOf(a.id),0);expect(t.takeException(),isNull);
