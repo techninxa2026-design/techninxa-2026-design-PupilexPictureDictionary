@@ -9,9 +9,9 @@ const gardenMeshIds=<String>{
  't027_08','t027_09','t027_010','t027_011','t027_012','t027_013','t027_014',
  't027_015','t027_016','t027_017','t027_018','t027_019','t027_020','t027_021',
 };
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> gardenMeshFaces(String id)=>gardenMeshIds.contains(id)
-  ?_cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+  ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 const _leaf=Color(0xff4b854e),_lightLeaf=Color(0xff83aa58),_soil=Color(0xff8d6349),
  _wood=Color(0xffbc986e),_steel=Color(0xffb5c5ca),_dark=Color(0xff3b4b53),
  _red=Color(0xffd16a50),_blue=Color(0xff659bbb),_cream=Color(0xfff1e5ca),
