@@ -49,26 +49,26 @@ class HomeScreen extends StatelessWidget{
                   Semantics(label:'Your avatar',child:Container(width:44,height:44,alignment:Alignment.center,
                     decoration:BoxDecoration(color:Colors.white.withValues(alpha:.16),shape:BoxShape.circle),
                     child:Text(p.avatar,style:const TextStyle(fontSize:24),textScaler:TextScaler.noScaling))),
-                  const SizedBox(width:12),
+                  const SizedBox(width:PxTokens.s12),
                   Expanded(child:Text(p.name.isEmpty?'Hi, Explorer':'Hi, ${p.name}',style:PxText.titleM.copyWith(color:Colors.white))),
                   IconButton(tooltip:'Settings',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())),
                     icon:const Icon(Icons.settings_outlined,color:Colors.white)),
                 ])),
-                const SizedBox(height:16),
+                const SizedBox(height:PxTokens.s16),
                 Text('Discover words.',style:PxText.display.copyWith(color:Colors.white)),
-                const SizedBox(height:4),
+                const SizedBox(height:PxTokens.s4),
                 Text('A little learning every day.',style:PxText.bodyM.copyWith(color:Colors.white)),
-                const SizedBox(height:16),
-                Material(color:Colors.white,borderRadius:BorderRadius.circular(28),child:InkWell(
-                  borderRadius:BorderRadius.circular(28),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen())),
-                  child:Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:14),child:Row(children:[
-                    const Icon(Icons.search_rounded,color:PxTokens.indigo),const SizedBox(width:12),
+                const SizedBox(height:PxTokens.s16),
+                Material(color:Colors.white,borderRadius:BorderRadius.circular(PxTokens.lg),child:InkWell(
+                  borderRadius:BorderRadius.circular(PxTokens.lg),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen())),
+                  child:Padding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s16,vertical:14),child:Row(children:[
+                    const Icon(Icons.search_rounded,color:PxTokens.indigo),const SizedBox(width:PxTokens.s12),
                     Expanded(child:Text('Search vocabulary',style:PxText.bodyM.copyWith(color:PxTokens.secondaryLight))),
                     const Icon(Icons.arrow_forward_rounded,color:PxTokens.indigo,size:20),
                   ])))),
-                const SizedBox(height:16),
+                const SizedBox(height:PxTokens.s16),
                 const _GoalHero(),
-                const SizedBox(height:16),
+                const SizedBox(height:PxTokens.s16),
                 Wrap(spacing:16,runSpacing:8,children:[
                   _StreakStat(streak:p.streak),
                   _HeaderStat(icon:Icons.bolt_rounded,label:'${p.xp} XP'),
@@ -79,21 +79,21 @@ class HomeScreen extends StatelessWidget{
             Container(height:28,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
           ],
         ))),
-        SliverPadding(padding:const EdgeInsets.fromLTRB(20,0,20,30),sliver:SliverList(delegate:SliverChildListDelegate([
+        SliverPadding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,30),sliver:SliverList(delegate:SliverChildListDelegate([
           if(featured!=null)...[
             _Enter(index:1,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
               Text(p.lastTopicId==featured.id?'CONTINUE LEARNING':'YOUR NEXT LESSON',style:PxText.label.copyWith(color:PxTokens.secondary(b))),
-              const SizedBox(height:8),
-              Material(color:PxTokens.tonal(b),borderRadius:BorderRadius.circular(28),clipBehavior:Clip.antiAlias,
+              const SizedBox(height:PxTokens.s8),
+              Material(color:PxTokens.tonal(b),borderRadius:BorderRadius.circular(PxTokens.lg),clipBehavior:Clip.antiAlias,
                 child:InkWell(onTap:()=>openGuidedLesson(context,featured),child:AspectRatio(aspectRatio:16/9,child:TopicCover(topic:featured)))),
-              const SizedBox(height:12),
+              const SizedBox(height:PxTokens.s12),
               Row(children:[
                 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                   Text(featured.title,style:PxText.titleL.copyWith(color:ink)),
                   Text('${p.topicStats(featured).mastered} of ${featured.words.length} mastered',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
-                  const SizedBox(height:8),PxProgressBar(value:p.topicFraction(featured)),
+                  const SizedBox(height:PxTokens.s8),PxProgressBar(value:p.topicFraction(featured)),
                 ])),
-                const SizedBox(width:16),
+                const SizedBox(width:PxTokens.s16),
                 IconButton.filled(tooltip:'Open lesson',onPressed:()=>openGuidedLesson(context,featured),icon:const Icon(Icons.play_arrow_rounded,size:28)),
               ]),
               const SizedBox(height:10),
@@ -102,7 +102,7 @@ class HomeScreen extends StatelessWidget{
             const SizedBox(height:22),
           ],
           Text('Practice today',style:PxText.titleL.copyWith(color:ink)),
-          const SizedBox(height:8),
+          const SizedBox(height:PxTokens.s8),
           _Enter(index:2,child:_ActivityTile(title:'Review vocabulary',value:'$due',subtitle:due==0?'You’re caught up!':'Words due',icon:Icons.refresh_rounded,color:PxTokens.mint,
             onTap:due==0?null:()=>unawaited(launchPractice(context,PracticeKind.review)))),
           const Divider(height:1),
@@ -110,26 +110,26 @@ class HomeScreen extends StatelessWidget{
             onTap:()=>unawaited(launchPractice(context,PracticeKind.daily)))),
           const Divider(height:1),
           if(today!=null)...[
-            const SizedBox(height:24),
+            const SizedBox(height:PxTokens.s24),
             _Enter(index:4,child:_DailyWord(word:today,topic:repo.topicOfWord(today))),
           ],
-          const SizedBox(height:24),
-          _Enter(index:5,child:InkWell(borderRadius:BorderRadius.circular(20),onTap:onProgress,child:Padding(
-            padding:const EdgeInsets.symmetric(vertical:8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          const SizedBox(height:PxTokens.s24),
+          _Enter(index:5,child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:onProgress,child:Padding(
+            padding:const EdgeInsets.symmetric(vertical:PxTokens.s8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Row(children:[Expanded(child:Text('This week',style:PxText.titleL.copyWith(color:ink))),const Icon(Icons.chevron_right_rounded)]),
-              const SizedBox(height:16),_WeekStrip(now:now),
+              const SizedBox(height:PxTokens.s16),_WeekStrip(now:now),
             ])))),
-          const SizedBox(height:24),
+          const SizedBox(height:PxTokens.s24),
           _Enter(index:6,child:Row(children:[
             Expanded(child:Text('Browse the dictionary',style:PxText.titleL.copyWith(color:ink))),
             TextButton(onPressed:onLibrary,child:const Text('See all')),
           ])),
-          const SizedBox(height:12),
+          const SizedBox(height:PxTokens.s12),
           SizedBox(height:MediaQuery.textScalerOf(context).scale(15)>23?244:170,child:ListView.separated(
             key:const PageStorageKey('home-units'),scrollDirection:Axis.horizontal,itemCount:repo.units.length,
-            separatorBuilder:(_,_)=>const SizedBox(width:16),itemBuilder:(context,i)=>_UnitCard(unit:repo.units[i]),
+            separatorBuilder:(_,_)=>const SizedBox(width:PxTokens.s16),itemBuilder:(context,i)=>_UnitCard(unit:repo.units[i]),
           )),
-          const SizedBox(height:12),
+          const SizedBox(height:PxTokens.s12),
           PxButton(label:'All learning worlds',variant:PxButtonVariant.tonal,icon:Icons.grid_view_rounded,onTap:onLibrary),
         ]))),
       ]),
@@ -202,7 +202,7 @@ class _GoalHero extends StatelessWidget{
     final fraction=(p.todayXp/p.dailyGoal).clamp(0.0,1.0).toDouble();
     final mood=p.goalReached?PipMood.cheer:p.todayXp==0?PipMood.sleepy:PipMood.happy;
     return Row(children:[
-      PxRing(value:fraction,size:84,color:PxTokens.mint,child:Padding(padding:const EdgeInsets.all(12),child:FittedBox(
+      PxRing(value:fraction,size:84,color:PxTokens.mint,child:Padding(padding:const EdgeInsets.all(PxTokens.s12),child:FittedBox(
         fit:BoxFit.scaleDown,child:Text('${(fraction*100).round()}%',style:PxText.titleL.copyWith(color:Colors.white))))),
       const SizedBox(width:14),
       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -210,7 +210,7 @@ class _GoalHero extends StatelessWidget{
         Text('${p.todayXp} / ${p.dailyGoal} XP',style:PxText.titleM.copyWith(color:Colors.white)),
         Text(p.goalReached?'Goal reached!':'Keep going',style:PxText.bodyM.copyWith(color:Colors.white)),
       ])),
-      const SizedBox(width:4),PipMascot(mood:mood,size:60),
+      const SizedBox(width:PxTokens.s4),PipMascot(mood:mood,size:60),
     ]);
   }
 }
@@ -224,11 +224,11 @@ class _ActivityTile extends StatelessWidget{
       padding:const EdgeInsets.symmetric(vertical:14),child:Row(children:[
         Container(width:48,height:48,decoration:BoxDecoration(shape:BoxShape.circle,color:color),
           child:Icon(icon,size:24,color:PxTokens.inkLight)),
-        const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        const SizedBox(width:PxTokens.s12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(title,style:PxText.titleM.copyWith(color:text)),
           Text(subtitle,style:PxText.bodyM.copyWith(color:PxTokens.secondary(Theme.of(context).brightness))),
         ])),
-        const SizedBox(width:8),Text(value,style:PxText.titleL.copyWith(color:text)),
+        const SizedBox(width:PxTokens.s8),Text(value,style:PxText.titleL.copyWith(color:text)),
         if(onTap!=null)const Icon(Icons.chevron_right_rounded),
       ]),
     )));
@@ -240,12 +240,12 @@ class _DailyWord extends StatelessWidget{
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),b=Theme.of(context).brightness,ink=PxTokens.ink(b);
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Text('Word of the day',style:PxText.titleM.copyWith(color:ink)),const SizedBox(height:12),
+      Text('Word of the day',style:PxText.titleM.copyWith(color:ink)),const SizedBox(height:PxTokens.s12),
       InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:()=>openTopic(context,topic,word:word),
         child:PictureCrop(topic:topic,word:word,aspect:16/9,ring:true,meshOnly:true)),
-      const SizedBox(height:8),
+      const SizedBox(height:PxTokens.s8),
       Row(children:[
-        Expanded(child:InkWell(onTap:()=>openTopic(context,topic,word:word),child:Padding(padding:const EdgeInsets.symmetric(vertical:8),
+        Expanded(child:InkWell(onTap:()=>openTopic(context,topic,word:word),child:Padding(padding:const EdgeInsets.symmetric(vertical:PxTokens.s8),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(word.display,style:PxText.titleL.copyWith(color:ink)),
             Text(topic.title+(hasMeshObject(word)?'':' · Audio and text'),style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
@@ -284,16 +284,16 @@ class _UnitCard extends StatelessWidget{
   @override Widget build(BuildContext context){
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>();
     final color=Color.lerp(unit.color,Colors.white,.74)!;
-    return SizedBox(width:140,child:InkWell(borderRadius:BorderRadius.circular(20),
+    return SizedBox(width:140,child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),
       onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>UnitScreen(unit:unit))),
       child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Container(height:68,width:140,alignment:Alignment.center,
           decoration:BoxDecoration(gradient:LinearGradient(colors:[color,Color.lerp(unit.color,Colors.white,.48)!]),
-            borderRadius:BorderRadius.circular(20)),
+            borderRadius:BorderRadius.circular(PxTokens.md)),
           child:Text(unit.emoji,style:const TextStyle(fontSize:34),textScaler:TextScaler.noScaling)),
-        const SizedBox(height:8),
+        const SizedBox(height:PxTokens.s8),
         Text(unit.title,style:PxText.bodyM.copyWith(color:PxTokens.ink(Theme.of(context).brightness)),maxLines:3,overflow:TextOverflow.ellipsis),
-        const SizedBox(height:8),PxProgressBar(value:p.unitFraction(repo,unit)),
+        const SizedBox(height:PxTokens.s8),PxProgressBar(value:p.unitFraction(repo,unit)),
       ])));
   }
 }
