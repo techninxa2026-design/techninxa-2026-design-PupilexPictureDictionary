@@ -14,6 +14,11 @@ import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
+import '../theme/tokens.dart';
+import '../theme/px_text.dart';
+import '../widgets/px_progress.dart';
+import '../widgets/cover_art.dart';
+import 'word_card.dart';
 import 'session_screen.dart';
 import 'flashcards_screen.dart';
 import 'memory_match_screen.dart';
@@ -172,26 +177,45 @@ class _TopicScreenState extends State<TopicScreen>{
   }
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),stats=p.topicStats(topic),count=widget.meshOnly?topic.words.where(hasMeshObject).length:vectorWords(topic).length;
-    return Scaffold(appBar:AppBar(title:Text(topic.title)),body:SafeArea(child:Column(children:[
-      Padding(padding:const EdgeInsets.fromLTRB(16,4,16,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(stats.seen.toString()+'/'+stats.total.toString()+' explored • '+count.toString()+' illustrated',style:TextStyle(color:context.subtle)),
-        const SizedBox(height:8),MotionProgress(value:p.topicFraction(topic),minHeight:6,borderRadius:BorderRadius.circular(8)),
-        const SizedBox(height:12),SizedBox(width:double.infinity,child:SegmentedButton<int>(
-          showSelectedIcon:false,segments:const [
-            ButtonSegment(value:0,icon:Icon(Icons.image_outlined),label:Text('Scene')),
-            ButtonSegment(value:1,icon:Icon(Icons.list_rounded),label:Text('Words')),
-            ButtonSegment(value:2,icon:Icon(Icons.style_outlined),label:Text('Cards'))],
-          selected:{tab},onSelectionChanged:(v)=>_setTab(v.first)))
-      ])),
-      Expanded(child:tab==0?_sceneContent():tab==1?_wordList():_cards()),
-      if(topic.words.isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(16,6,16,10),child:PxButton(
-        label:'Practice this topic',icon:Icons.play_arrow_rounded,onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,topic:topic))))
-    ])));
+    final b=Theme.of(context).brightness,ink=PxTokens.ink(b),surface=PxTokens.surface(b);
+    return Scaffold(backgroundColor:surface,appBar:AppBar(title:Text(topic.title),backgroundColor:PxTokens.indigo,
+      foregroundColor:Colors.white,titleTextStyle:PxText.titleM.copyWith(color:Colors.white),surfaceTintColor:Colors.transparent),
+      body:SafeArea(top:false,child:Column(children:[
+        ColoredBox(color:PxTokens.indigo,child:Column(children:[
+          Padding(padding:const EdgeInsets.fromLTRB(20,8,20,16),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            Text('${stats.seen}/${stats.total} explored · $count illustrated',style:PxText.bodyM.copyWith(color:Colors.white)),
+            const SizedBox(height:10),PxProgressBar(value:p.topicFraction(topic),color:PxTokens.mint),
+          ])),
+          Container(height:22,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(28)))),
+        ])),
+        SingleChildScrollView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:16),
+          child:Row(children:[for(final entry in [(0,'Scene',Icons.image_outlined),(1,'Words',Icons.list_rounded),(2,'Cards',Icons.style_outlined),(3,'Practice',Icons.play_arrow_rounded)])
+            Padding(padding:const EdgeInsets.only(right:8),child:Semantics(selected:tab==entry.$1,button:true,
+              child:TextButton.icon(onPressed:()=>_setTab(entry.$1),icon:Icon(entry.$3),label:Text(entry.$2),
+                style:TextButton.styleFrom(foregroundColor:tab==entry.$1?Colors.white:ink,
+                  backgroundColor:tab==entry.$1?PxTokens.indigo:Colors.transparent,
+                  minimumSize:const Size(48,48),shape:const StadiumBorder())))),
+          ])),
+        const Divider(height:12),
+        Expanded(child:switch(tab){
+          0=>_sceneContent(),1=>_wordList(),2=>_cards(),
+          _=>ListView(padding:const EdgeInsets.fromLTRB(20,12,20,24),children:[
+            Text('Practice your vocabulary',style:PxText.titleL.copyWith(color:ink)),const SizedBox(height:12),_activities(),
+          ]),
+        }),
+        if(topic.words.isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(16,6,16,10),child:PxButton(
+          label:'Practice this topic',icon:Icons.play_arrow_rounded,onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,topic:topic))))
+      ])));
   }
   Widget _sceneContent(){
     final available=(widget.meshOnly?topic.words.where(hasMeshObject):vectorWords(topic)).toList(),room=!widget.meshOnly&&available.any(vectorSceneContains);
     return ListView(padding:const EdgeInsets.fromLTRB(16,4,16,24),children:[
-      if(available.isEmpty)EmptyState(emoji:'🎨',title:'New illustration not available yet',
+      if(topic.words.isEmpty)...[
+        AspectRatio(aspectRatio:16/9,child:ClipRRect(borderRadius:BorderRadius.circular(28),child:TopicCover(topic:topic))),
+        const SizedBox(height:12),
+        const Text('Reference preview',style:PxText.titleM),
+        const Text('No extracted vocabulary or authorized source pages are available for this topic. The image above is a contextual preview, not the original dictionary page.'),
+      ]else if(available.isEmpty)EmptyState(emoji:'🎨',title:'New illustration not available yet',
         message:'This topic remains available for vocabulary, listening and spelling. No scanned picture is used.')
       else...[
         Text(room?'Look around':'Illustrated vocabulary',style:Theme.of(context).textTheme.titleLarge),
@@ -228,21 +252,7 @@ class _TopicScreenState extends State<TopicScreen>{
       if(topic.words.isNotEmpty)...[const SectionTitle('More activities'),_activities()]
     ]);
   }
-  Widget _wordCard(Word w){
-    final p=context.watch<ProgressStore>(),known=p.boxOf(w.id)>0;
-    return PxCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Text(w.display,style:Theme.of(context).textTheme.headlineMedium),
-      Text(w.kind+' • Memory box '+p.boxOf(w.id).toString()+'/5',style:TextStyle(color:context.subtle)),
-      const SizedBox(height:8),
-      Wrap(spacing:8,runSpacing:8,children:[
-        OutlinedButton.icon(onPressed:()=>unawaited(_speak(w)),icon:const Icon(Icons.volume_up_rounded),label:const Text('Speak')),
-        OutlinedButton.icon(onPressed:()=>unawaited(_speak(w,slow:true)),icon:const Icon(Icons.slow_motion_video_rounded),label:const Text('Slow')),
-        OutlinedButton.icon(onPressed:()=>p.toggleStar(w),icon:Icon(p.isStarred(w.id)?Icons.star_rounded:Icons.star_border_rounded),label:Text(p.isStarred(w.id)?'Saved':'Save'))
-      ]),
-      const SizedBox(height:8),PxButton(label:known?'Already familiar':'I know it',icon:Icons.check_rounded,onTap:known?null:(){if(p.boxOf(w.id)==0)p.recordAnswer(w,true,mode:'selfRecall');}),
-      const SizedBox(height:4),const Text('Self-assessment starts the review schedule; no XP is awarded.',style:TextStyle(fontSize:12))
-    ]));
-  }
+  Widget _wordCard(Word w)=>WordCard(word:w,onSpeak:()=>unawaited(_speak(w)),onSlow:()=>unawaited(_speak(w,slow:true)));
   Widget _cards(){
     if(topic.words.isEmpty)return const Center(child:EmptyState(emoji:'📖',title:'Reference topic',message:'No extracted vocabulary is available for this topic.'));
     final w=selected??topic.words.first,index=topic.words.indexWhere((e)=>e.id==w.id);
@@ -301,11 +311,20 @@ class VocabularyRow extends StatelessWidget{
   final Word word;final Topic topic;final VoidCallback onOpen;
   const VocabularyRow({super.key,required this.word,required this.topic,required this.onOpen});
   @override Widget build(BuildContext context){
-    final p=context.watch<ProgressStore>();
-    return Card(child:ListTile(
-      leading:WordThumb(topic:topic,word:word,size:48),title:Text(word.display),
-      subtitle:Text(word.kind+' • '+(hasMeshObject(word)?'3D model':'Audio and text')+' • Box '+p.boxOf(word.id).toString()),
-      onTap:onOpen,trailing:IconButton(tooltip:p.isStarred(word.id)?'Remove saved word':'Save word',
-        icon:Icon(p.isStarred(word.id)?Icons.star_rounded:Icons.star_border_rounded),onPressed:()=>p.toggleStar(word))));
+    final p=context.watch<ProgressStore>(),b=Theme.of(context).brightness;
+    return Material(color:Colors.transparent,child:InkWell(borderRadius:BorderRadius.circular(20),onTap:onOpen,
+      child:Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Row(children:[
+        WordThumb(topic:topic,word:word,size:56),
+        const SizedBox(width:12),
+        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(word.display,style:PxText.titleM.copyWith(color:PxTokens.ink(b))),
+          Text(word.kind+' · '+(hasMeshObject(word)?'3D model':'Audio and text'),
+            style:PxText.label.copyWith(color:PxTokens.secondary(b))),
+          const SizedBox(height:5),MasteryPips(box:p.boxOf(word.id)),
+        ])),
+        IconButton(tooltip:p.isStarred(word.id)?'Remove saved word':'Save word',
+          icon:Icon(p.isStarred(word.id)?Icons.star_rounded:Icons.star_border_rounded),onPressed:()=>p.toggleStar(word)),
+      ])),
+    ));
   }
 }
