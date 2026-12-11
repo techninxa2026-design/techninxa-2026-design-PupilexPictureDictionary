@@ -10,6 +10,7 @@ import '../widgets/motion.dart';
 import 'kitchen_world.dart';
 import 'mesh_world.dart';
 import 'world_registry.dart';
+import 'mesh_object.dart';
 export 'world_registry.dart';
 
 /// The new world route is independent of legacy flat art and graded quizzes.
@@ -141,7 +142,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
    final cue=target??selected;
    final total=words.keys.where(mesh.visibleIds.contains).length;
    return Scaffold(appBar:AppBar(title:Text(widget.topic.title),
-      actions:[if(!recalling&&!finished)IconButton(tooltip:'All vocabulary',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.accessibility_new_rounded))]),
+      actions:[if(!recalling&&!finished&&selected!=null&&hasMeshObject(selected!))IconButton(tooltip:'Inspect 3D object',onPressed:()=>unawaited(inspectMeshObject(context,selected!)),icon:const Icon(Icons.threed_rotation_rounded)),if(!recalling&&!finished)IconButton(tooltip:'All vocabulary',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.accessibility_new_rounded))]),
      body:SafeArea(child:Column(children:[
        Padding(padding:const EdgeInsets.fromLTRB(18,4,18,8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
          Row(children:[Expanded(child:Text(finished?'Well explored!':recalling?'Find by sound':'Discover by touch',
