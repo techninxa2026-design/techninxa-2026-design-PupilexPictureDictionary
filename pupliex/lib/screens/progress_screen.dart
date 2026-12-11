@@ -74,7 +74,7 @@ class ProgressScreen extends StatelessWidget{
           }),
           const SizedBox(height:24),Text('Unit progress',style:PxText.titleL.copyWith(color:ink)),const SizedBox(height:12),
           for(final u in repo.units)Padding(padding:const EdgeInsets.only(bottom:14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Row(children:[Text(u.emoji,textScaler:TextScaler.noScaling),const SizedBox(width:8),
+            Row(children:[Icon(Icons.auto_stories_outlined,color:u.color,size:20),const SizedBox(width:8),
               Expanded(child:Text(u.title,style:PxText.bodyM.copyWith(color:ink))),Text('${(p.unitFraction(repo,u)*100).round()}%',style:PxText.label.copyWith(color:ink))]),
             const SizedBox(height:6),PxProgressBar(value:p.unitFraction(repo,u),color:u.color),
           ])),
