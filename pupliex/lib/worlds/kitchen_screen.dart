@@ -9,19 +9,8 @@ import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import 'kitchen_world.dart';
 import 'mesh_world.dart';
-import 'living_room_world.dart';
-
-const meshWorldTopicIds=[kitchenTopicId,livingRoomTopicId];
-MeshWorld? meshForTopic(String id)=>switch(id){
- kitchenTopicId=>kitchenWorld,
- livingRoomTopicId=>livingRoomWorld,
- _=>null,
-};
-bool supportsMeshWorld(Topic topic){
- final mesh=meshForTopic(topic.id);
- return mesh!=null&&topic.words.any((w)=>mesh.visibleIds.contains(w.id));
-}
-bool supportsKitchenWorld(Topic topic)=>topic.id==kitchenTopicId&&supportsMeshWorld(topic);
+import 'world_registry.dart';
+export 'world_registry.dart';
 
 /// The new world route is independent of legacy flat art and graded quizzes.
 /// All discovery and sound-based recall here are deliberately unscored.
