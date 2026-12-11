@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupliex/core/audio.dart';
+import 'package:pupliex/core/models.dart';
+import 'package:pupliex/worlds/kitchen_screen.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/home_screen.dart';
@@ -52,6 +54,15 @@ void main() {
         expect(find.text('Discover words.'),findsOneWidget);
         await mount(Scaffold(body:ProgressScreen(asOf:DateTime(2026,12,11))));
         expect(find.text('Your learning journey'),findsOneWidget);
+        await mount(TopicScreen(topic:repo.topicOfWord(repo.word('w0')!),meshOnly:true));
+        expect(find.byType(TopicScreen),findsOneWidget);
+        final fruit=Topic(id:'t037',unitId:'food',title:'Fruit',emoji:'',
+          pages:const [],words:[
+            Word(id:'t037_04',label:'',text:'apple',kind:'word',page:0,topicId:'t037'),
+            Word(id:'t037_06',label:'',text:'pear',kind:'word',page:0,topicId:'t037'),
+          ]);
+        await mount(MeshWorldScreen(topic:fruit));
+        expect(find.byTooltip('Expand vocabulary panel'),findsOneWidget);
         await mount(ResultScreen(summary:SessionSummary(planned:10,attempted:10,
           correct:9,skipped:0,recovered:1,xp:105,elapsedSeconds:60,
           levelBefore:1,levelAfter:2,levelFraction:.02),onAgain:(){},onDone:(){}));
