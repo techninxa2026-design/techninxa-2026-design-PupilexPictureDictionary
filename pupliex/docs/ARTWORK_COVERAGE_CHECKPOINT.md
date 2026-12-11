@@ -4,11 +4,11 @@ Source inventory: owner's local authorized JSON, 12 units, 128 topics, 2,786 uni
 
 Method: compare actual corpus IDs against quoted vocabulary IDs in authored world and collection source, **excluding comments**. Source references are a preliminary coverage inventory, not proof that all faces render or that the artwork is semantically accurate. The explicit local corpus gate in quality_tests/full_corpus_acceptance_test.dart checks actual model availability. Keep study rendering separate from visual-grading eligibility.
 
-## Unit-level source mapping after Time, Calendar and Measurement additions
+## Unit-level source mapping after Describing Things, Personal Information and Shopping additions
 
 | Unit | Entries | Source-mapped IDs | Unmapped IDs |
 |---|---:|---:|---:|
-| Everyday Language | 281 | 226 | 55 |
+| Everyday Language | 281 | 278 | 3 |
 | People | 160 | 0 | 160 |
 | Housing | 322 | 162 | 160 |
 | Food | 318 | 165 | 153 |
@@ -20,23 +20,41 @@ Method: compare actual corpus IDs against quoted vocabulary IDs in authored worl
 | Plants and Animals | 142 | 0 | 142 |
 | Work | 298 | 0 | 298 |
 | Recreation | 274 | 0 | 274 |
-| Total | 2786 | 553 | 2233 |
+| Total | 2786 | 605 | 2181 |
 
-Previous source inventory: 490 quoted code IDs (comments excluded). This batch adds 21 Time, 31 Calendar and 11 Measurement entries. All 63 use known IDs from the supplied vocabulary. Calendar and clock values are illustrative, not current-time data. Study models with explanatory labels remain excluded from visual grading.
+Previous source inventory: 553 quoted code IDs (comments excluded). This batch adds 23 Describing Things, 19 Personal Information and 10 Shopping entries. All 52 new IDs match the supplied corpus; no unknown IDs. Five contextual action demonstrations use distinct motion rather than generic animation. Original fictional forms and explanatory labels are study-only; no personal data or source document images are embedded.
 
-17 nonempty topics have complete source mappings: Classroom, School, Studying, Everyday Conversation, Telephone, Colors, Numbers and Measurements, Time, Calendar, Money, House, Cleaning Supplies, Fruit, Vegetables, Meat and Poultry, Deli and Seafood, Containers and Packaged Foods. 26 study topics registered. Source mapping counts: 521/2508 words, 21/243 actions, 11/35 phrases. Source mapping is not visual certification. The weather extraction t007_04, incomplete preposition t010_010 and utensil extraction t045_03 require editorial review; do not infer missing source text. The two empty reference topics t086 and t093 still require gallery work.
+19 nonempty topics have complete source mappings: Classroom, School, Studying, Everyday Conversation, Telephone, Describing Things, Colors, Numbers and Measurements, Time, Calendar, Money, Shopping, House, Cleaning Supplies, Fruit, Vegetables, Meat and Poultry, Deli and Seafood, Containers and Packaged Foods. 29 study topics registered. Source mapping counts: 568/2508 words, 26/243 actions, 11/35 phrases. Source mapping is not visual certification.
+
+Everyday Language has 278/281 entries mapped (98.9%); three unresolved source meanings remain. Other units and two empty reference galleries (t086 and t093) are not complete.
+
+### J05 — editorial review queue
+
+Do not modify the private corpus, immutable IDs, or progress data without owner-authorized source corrections.
+
+| ID | Reason | Status |
+|---|---|---|
+| t002_0B | Isolated surname rather than an identifiable action instruction | Unmapped |
+| t007_04 | Truncated weather term | Unmapped |
+| t010_010 | Missing second comparison object and its color | Unmapped |
+| t045_03 | Incomplete storage-object term | Unmapped |
+| t002_013 | Extraneous numeric prefix; understandable core meaning | Model present, text review |
+| t006_01 | Repeated/truncated alternative spelling | Model present, text review |
+| t015_0G | Extraneous trailing numeral; understandable core meaning | Model present, text review |
+
+This is a targeted editorial queue, not a complete language-quality audit of every source entry. Semantic and visual review of mapped entries is still required.
 
 ## Acceptance checklist
 
 - J01: corrected source-ID inventory reconciled; repeat on every change; runtime corpus test still required.
-- J02/J06: partial; 553/2786 source IDs referenced; 26 registered study topics.
-- J03/J04: 21 of 243 action entries and 11 of 35 phrase entries mapped. 24 new contextual demonstrations have sampled pose animation; semantic accuracy pending.
+- J02/J06: partial; 605/2786 source IDs referenced; 29 registered study topics.
+- J03/J04: 26 of 243 action entries and 11 of 35 phrase entries mapped. 29 contextual demonstrations have sampled pose animation; semantic accuracy pending.
 - J05: source ambiguities need authorized editorial review; preserve immutable IDs and stored progress.
 - J07: full interactive world coverage outstanding. School models are individual contextual dioramas, not a shared navigable campus.
 - J08: geometry and render tests for new collections added; semantic visual review pending.
-- J09: shared LRU cache implemented across all 15 collection sources, capped at 128 entries and 90,000 faces. Active references survive eviction. Unit tests added; device profiling and scene/animation budgets remain outstanding.
+- J09: shared LRU cache implemented across all 17 collection sources, capped at 128 entries and 90,000 faces. Active references survive eviction. Unit tests added; device profiling and scene/animation budgets remain outstanding.
 - J10: new collections routed through the existing study registry; no changes to core grading or eligibility rules.
 
-Next batch: Personal Information (20), Describing Things (23), Shopping (10), and unresolved Weather (1) and Prepositions (1). Finish the 55 remaining Everyday Language entries before completing other units. Do not invent generic objects for unsupported text. Do not count source comments, test fixtures, references or auto-approval as verified learning assets.
+Next batch: start People unit while the three unresolved Everyday Language entries await authorized editorial review. Do not mark Everyday Language complete. Do not invent generic objects for unsupported text. Do not count source comments, test fixtures, references or auto-approval as verified learning assets.
 
-Previous revision c3af689: 146 tests passed, one skipped; 12 golden comparisons passed; debug APK built (Android run 48760870613, visual run 48760870690). 296 analyzer findings remain. School and Telephone revision ed69d27 passed analysis, regression tests and 12 golden comparisons; its APK build was cancelled when the subsequent revision superseded it. Classroom revision f5d88a3 passed all 12 golden comparisons, but one outdated crop regression expected the new student study mesh to be missing. The assertion has been updated to test both real study geometry and an unsupported ID, without relaxing grading eligibility. New revision requires fresh CI. No core learning logic or storage schema changes.
+Previous revision c3af689: 146 tests passed, one skipped; 12 golden comparisons passed; debug APK built (Android run 48760870613, visual run 48760870690). 296 analyzer findings remain. School and Telephone revision ed69d27 passed analysis, regression tests and 12 golden comparisons; its APK build was cancelled when the subsequent revision superseded it. Classroom revision f5d88a3 passed all 12 golden comparisons, but one outdated crop regression expected the new student study mesh to be missing. The assertion has been updated to test both real study geometry and an unsupported ID, without relaxing grading eligibility. Merged checkpoint a26b7e4 (PR #22) passed 156 regression tests (one skipped), 12 golden comparisons and Android debug APK compilation in run 48764637848. Strict analysis still has 304 informational findings. New branch requires fresh CI. No core learning logic or storage schema changes.
