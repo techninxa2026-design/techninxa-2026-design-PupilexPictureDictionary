@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../worlds/kitchen_screen.dart';
+import '../worlds/mesh_object.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
@@ -33,7 +34,7 @@ Topic? recommendedWorld(Repository repo,ProgressStore store){
   return last!=null&&last.words.isNotEmpty?last:topics.first;
 }
 void openGuidedLesson(BuildContext context,Topic topic){
-  if(supportsKitchenWorld(topic)){openTopic(context,topic);return;}
+  if(supports3DTopic(topic)){openTopic(context,topic);return;}
   final store=context.read<ProgressStore>(),words=planGuidedWords(topic,context.read<ProgressStore>());
   if(words.isEmpty){showSnack(context,'There are no vocabulary entries in this world.');return;}
   store.openTopic(topic.id);
@@ -101,7 +102,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen>{
               child:SlideTransition(position:Tween(begin:const Offset(.035,0),end:Offset.zero).animate(animation),child:child)),
             child:Column(key:ValueKey(word.id),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
               ClipRRect(borderRadius:BorderRadius.circular(22),child:ColoredBox(color:const Color(0xffe7f2f8),
-                child:AspectRatio(aspectRatio:1.4,child:illustrated?VectorWordArt(word:word,animate:true):
+                child:AspectRatio(aspectRatio:1.4,child:hasMeshObject(word)?MeshObjectPreview(word:word):illustrated?VectorWordArt(word:word,animate:true):
                   const Center(child:Icon(Icons.graphic_eq_rounded,color:Color(0xff086b9b),size:72))))),
               const SizedBox(height:18),
               Text(word.display,textAlign:TextAlign.center,style:theme.textTheme.headlineLarge),

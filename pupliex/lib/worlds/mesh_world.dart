@@ -68,12 +68,13 @@ class MeshWorld {
   static const rasterWidth=800,rasterHeight=780;
   static const canvasSize=Size(800,780);
   final Set<String> ids,visibleIds;
+  final List<MeshFace> sourceFaces;
   final List<String> _names;
   final Int32List _owner;
   final ui.Picture _picture;
   final Map<String,Path> _selectionPaths;
   final Map<String,Offset> _visiblePoints;
-  MeshWorld._(this.ids,this.visibleIds,this._names,this._owner,this._picture,this._selectionPaths,this._visiblePoints);
+  MeshWorld._(this.ids,this.visibleIds,this.sourceFaces,this._names,this._owner,this._picture,this._selectionPaths,this._visiblePoints);
   factory MeshWorld(List<MeshFace> mesh){
     const camera=V3(1,1,1),light=V3(-.4,.65,1.8);
     Offset raw(V3 v)=>Offset((v.x-v.y)*.8660254,(v.x+v.y)*.5-v.z);
@@ -149,7 +150,7 @@ class MeshWorld {
     final recorder=ui.PictureRecorder(),canvas=Canvas(recorder);
     final paint=Paint()..isAntiAlias=false;
     for(final e in colored.entries){paint.color=Color(e.key);canvas.drawPath(e.value,paint);}
-    return MeshWorld._(Set.unmodifiable(names),Set.unmodifiable(visible),List.unmodifiable(names),owner,
+    return MeshWorld._(Set.unmodifiable(names),Set.unmodifiable(visible),List.unmodifiable(mesh),List.unmodifiable(names),owner,
       recorder.endRecording(),Map.unmodifiable(selection),Map.unmodifiable(pointsById));
   }
   String? pick(Offset p){

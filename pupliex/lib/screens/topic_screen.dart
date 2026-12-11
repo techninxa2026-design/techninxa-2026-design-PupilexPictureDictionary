@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import '../worlds/kitchen_screen.dart';
+import '../worlds/mesh_object.dart';
 import 'package:flutter/services.dart';
 import '../illustrations/vector_art.dart';
 import 'package:provider/provider.dart';
@@ -110,8 +111,8 @@ Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic
 void openTopic(BuildContext context,Topic topic,{Word? word}){
   final p=context.read<ProgressStore>();p.openTopic(topic.id);
   if(word!=null)p.markSeen(word);
-  if(supportsKitchenWorld(topic)){
-    Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>KitchenWorldScreen(topic:topic,initialWord:word)));return;
+  if(supports3DTopic(topic)){
+    Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>MeshWorldScreen(topic:topic,initialWord:word)));return;
   }
   Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>TopicScreen(topic:topic,initialWord:word)));
 }
@@ -212,8 +213,9 @@ class _TopicScreenState extends State<TopicScreen>{
           return Wrap(spacing:10,runSpacing:10,children:[
             for(final w in available)SizedBox(width:width,child:PxCard(padding:const EdgeInsets.all(10),radius:16,onTap:()=>_choose(w,cards:true),
               child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-                AspectRatio(aspectRatio:1.35,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff4f1e9),child:VectorWordArt(word:w)))),
-                const SizedBox(height:4),Text(w.display,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800))
+                AspectRatio(aspectRatio:1.35,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff4f1e9),child:hasMeshObject(w)?MeshObjectPreview(word:w):VectorWordArt(word:w)))),
+                const SizedBox(height:4),if(!hasMeshObject(w))Text(w.display,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800))
+                else const Icon(Icons.volume_up_outlined,size:18)
               ])))
           ]);
         }),
@@ -252,7 +254,10 @@ class _TopicScreenState extends State<TopicScreen>{
       ]),
       if(hasVectorArt(w))...[
         PxCard(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          if(hasMarketArt(w))MarketLab(key:ValueKey(w.id),word:w)
+          if(hasMeshObject(w))...[
+            AspectRatio(aspectRatio:1.4,child:MeshObjectPreview(word:w)),
+            OutlinedButton.icon(onPressed:()=>unawaited(inspectMeshObject(context,w)),icon:const Icon(Icons.threed_rotation_rounded),label:const Text('Inspect 3D object')),
+          ]else if(hasMarketArt(w))MarketLab(key:ValueKey(w.id),word:w)
           else if(hasDeliPackArt(w))DeliPackLab(key:ValueKey(w.id),word:w)
           else if(hasKitchenToolsArt(w))KitchenToolsLab(key:ValueKey(w.id),word:w)
           else if(hasProduceArt(w))ProduceLab(key:ValueKey(w.id),word:w)

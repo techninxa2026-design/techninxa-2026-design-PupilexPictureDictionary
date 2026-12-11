@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/models.dart';
 import '../worlds/kitchen_screen.dart';
+import '../worlds/mesh_object.dart';
 import '../illustrations/vector_art.dart';
 import 'title_cover.dart';
 import 'motion.dart';
@@ -25,7 +26,10 @@ class TopicCover extends StatelessWidget{
   final Topic topic;
   const TopicCover({super.key,required this.topic});
   @override Widget build(BuildContext context){
-    if(supportsKitchenWorld(topic))return const KitchenWorldPreview();
+    if(supportsMeshWorld(topic))return MeshWorldPreview(mesh:meshForTopic(topic.id)!);
+    if(topic.id=='t037'&&topic.words.any(hasMeshObject))return ColoredBox(color:const Color(0xffedf4f8),
+      child:Row(children:[for(final w in topic.words.where(hasMeshObject).take(3))
+        Expanded(child:MeshObjectPreview(word:w))]));
     if(topic.words.any(hasVectorArt))return ArtReveal(key:ValueKey(topic.id),child:ColoredBox(color:const Color(0xffedf4f8),child:VectorTopicPreview(topic:topic)));
     final motifs=topicMotifs(topic.title);
     if(motifs!=null)return ArtReveal(key:ValueKey(topic.id),child:TitleCover(key:ValueKey('topic-cover:${topic.id}'),motifs:motifs,title:topic.title));

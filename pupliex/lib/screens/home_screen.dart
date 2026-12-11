@@ -28,6 +28,7 @@ class HomeScreen extends StatelessWidget{
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>(),theme=Theme.of(context);
     final featured=recommendedWorld(repo,p),today=wordOfDay(repo,DateTime.now());
     final due=p.dueWords(repo).length,scheme=theme.colorScheme;
+    final worlds=meshStudyTopicIds.where((id)=>id!=featured?.id).map(repo.topicOrNull).whereType<Topic>().where((t)=>t.words.isNotEmpty).toList();
     final goal=(p.todayXp/p.dailyGoal).clamp(0.0,1.0).toDouble();
     return CustomScrollView(key:const PageStorageKey('home'),slivers:[
       SliverPadding(padding:const EdgeInsets.fromLTRB(20,10,20,28),sliver:SliverList(delegate:SliverChildListDelegate([
@@ -47,13 +48,21 @@ class HomeScreen extends StatelessWidget{
           const SizedBox(height:8),
           TextButton.icon(onPressed:()=>openTopic(context,featured),icon:const Icon(Icons.explore_outlined),label:const Text('Explore this world freely')),
         ],
-        if(featured?.id!='t028'&&repo.topicOrNull('t028')!=null&&supportsKitchenWorld(repo.topicOrNull('t028')!))...[
-          const SectionTitle('New 3D world'),
-          PxCard(onTap:()=>openTopic(context,repo.topicOrNull('t028')!),padding:const EdgeInsets.all(10),child:Row(children:[
-            const SizedBox(width:104,height:100,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(12)),child:KitchenWorldPreview())),
-            const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Explore the kitchen',style:theme.textTheme.titleMedium),const Text('Tap real objects and learn by listening.')])),
-            const Icon(Icons.chevron_right_rounded)
-          ])),
+        if(worlds.isNotEmpty)...[
+          const SectionTitle('Explore 3D worlds'),
+          SizedBox(height:170,child:ListView.separated(
+            scrollDirection:Axis.horizontal,itemCount:worlds.length,
+            separatorBuilder:(_,__)=>const SizedBox(width:10),
+            itemBuilder:(context,index){
+              final world=worlds[index];
+              return SizedBox(width:150,child:PxCard(
+                onTap:()=>openTopic(context,world),padding:const EdgeInsets.all(8),
+                child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                  Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(12),child:TopicCover(topic:world))),
+                  const SizedBox(height:8),Text(world.title,maxLines:2,overflow:TextOverflow.ellipsis,style:theme.textTheme.titleSmall),
+                ]),
+              ));
+            })),
         ],
         const SectionTitle('Keep it fresh'),
         _HomeAction(art:'review',title:'Smart review',detail:due==0?'You’re caught up!':'$due words ready to revisit',onTap:due==0?null:()=>unawaited(launchPractice(context,PracticeKind.review))),
@@ -96,10 +105,10 @@ class _WorldMission extends StatelessWidget{
     final n=words.length,illustrated=topic.words.any(hasVectorArt);
     return ClipRRect(borderRadius:BorderRadius.circular(24),child:ColoredBox(color:scheme.primaryContainer,
       child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        SizedBox(height:supportsKitchenWorld(topic)?220:124,child:TopicCover(topic:topic)),
+        SizedBox(height:supports3DTopic(topic)?220:124,child:TopicCover(topic:topic)),
         Padding(padding:const EdgeInsets.fromLTRB(16,14,16,16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(topic.title,style:theme.textTheme.headlineMedium?.copyWith(color:scheme.onPrimaryContainer)),
-          const SizedBox(height:5),Text(supportsKitchenWorld(topic)?'3D discovery · Tap, listen and find':'$n words · Look, listen and remember',style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13)),
+          const SizedBox(height:5),Text(supports3DTopic(topic)?'3D discovery · Tap, listen and find':'$n words · Look, listen and remember',style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13)),
           if(!illustrated)Text('Topic preview · audio and text lesson',style:TextStyle(color:scheme.onPrimaryContainer,fontSize:12)),
           const SizedBox(height:12),
           Row(children:[
