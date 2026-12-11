@@ -11,7 +11,8 @@ const diningExtraIds=<String>{
 const livingExtraIds=<String>{'t030_03','t030_04','t030_05','t030_010','t030_011','t030_013','t030_022','t030_025'};
 const bathExtraIds=<String>{'t031_05','t031_07','t031_09','t031_014'};
 const bedExtraIds=<String>{'t032_010','t032_013','t032_014','t032_022','t032_024','t032_026','t032_027'};
-const roomExtraIds=<String>{...kitchenExtraIds,...diningExtraIds,...livingExtraIds,...bathExtraIds,...bedExtraIds};
+const childrenExtraIds=<String>{'t033_01','t033_02','t033_03','t033_04','t033_05','t033_06','t033_07','t033_08','t033_09','t033_010','t033_011','t033_012','t033_013','t033_014','t033_015','t033_016','t033_017','t033_018','t033_019','t033_020','t033_021','t033_022','t033_023','t033_024'};
+const roomExtraIds=<String>{...kitchenExtraIds,...diningExtraIds,...livingExtraIds,...bathExtraIds,...bedExtraIds,...childrenExtraIds};
 List<MeshFace> roomExtraFaces(String id)=>roomExtraIds.contains(id)
  ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 const _steel=Color(0xffa9bfc6),_ink=Color(0xff40535d),_cream=Color(0xfff2e8d7),
@@ -60,6 +61,50 @@ void _table(MeshBuilder b,String id){
  for(final x in [-.82,.82])for(final y in [-.58,.58])b.box(x-.045,y-.045,0,.09,.09,.83,_wood,id:id);
  b.box(-1,-.76,.83,2,1.52,.11,_wood,id:id);
 }
+
+void _orb(MeshBuilder b,String id,double x,double y,double z,double rx,double ry,double rz,Color color){
+ const n=16,m=8;
+ V3 p(int i,int j){final a=i*2*math.pi/n,t=j*math.pi/m;return V3(x+rx*math.cos(a)*math.sin(t),y+ry*math.sin(a)*math.sin(t),z-rz*math.cos(t));}
+ for(var j=0;j<m;j++)for(var i=0;i<n;i++){
+  final k=(i+1)%n;
+  if(j==0){b.face([p(i,j),p(k,j+1),p(i,j+1)],color,id:id);}
+  else if(j==m-1){b.face([p(i,j),p(k,j),p(i,j+1)],color,id:id);}
+  else{b.face([p(i,j),p(k,j),p(k,j+1),p(i,j+1)],color,id:id);}
+ }
+}
+void _bear(MeshBuilder b,String id,double x,double y,double z,double s,Color c){
+ _orb(b,id,x,y,z+.48*s,.34*s,.25*s,.42*s,c);
+ _orb(b,id,x,y,z+.99*s,.33*s,.28*s,.31*s,c);
+ for(final d in [-1.0,1.0]){
+  _orb(b,id,x+d*.25*s,y,z+1.23*s,.13*s,.10*s,.15*s,c);
+  _orb(b,id,x+d*.36*s,y,z+.57*s,.16*s,.16*s,.23*s,c);
+  _orb(b,id,x+d*.23*s,y+.15*s,z+.17*s,.20*s,.23*s,.17*s,c);
+  _orb(b,id,x+d*.12*s,y+.25*s,z+1.05*s,.035*s,.025*s,.035*s,_ink);
+ }
+ _orb(b,id,x,y+.26*s,z+.93*s,.15*s,.10*s,.12*s,_cream);
+ _orb(b,id,x,y+.35*s,z+.97*s,.06*s,.035*s,.043*s,_ink);
+}
+void _crib(MeshBuilder b,String id){
+ for(final x in [-.66,.66])for(final y in [-.97,.97])b.box(x-.05,y-.05,0,.10,.10,1.18,_wood,id:id);
+ b.box(-.64,-.96,.30,1.28,1.92,.12,_wood,id:id);
+ b.box(-.59,-.91,.42,1.18,1.82,.14,_cream,id:id);
+ for(final x in [-.65,.59]){
+  b.box(x,-.97,1.10,.06,1.94,.07,_wood,id:id);
+  for(var i=0;i<11;i++)b.box(x,-.90+i*.18,.56,.055,.045,.54,_wood,id:id);
+ }
+ for(final y in [-.97,.91]){
+  b.box(-.65,y,1.10,1.30,.06,.07,_wood,id:id);
+  for(var i=0;i<7;i++)b.box(-.60+i*.19,y,.56,.05,.055,.54,_wood,id:id);
+ }
+}
+void _book(MeshBuilder b,String id,Color cover){
+ b.box(-.80,-.61,.06,1.60,1.22,.06,cover,id:id);
+ b.box(-.75,-.56,.12,1.50,1.12,.10,_cream,id:id);
+ b.box(-.80,-.61,.22,1.60,1.22,.045,cover,id:id);
+ b.box(-.80,-.61,.06,.065,1.22,.20,cover,id:id);
+ for(var i=0;i<5;i++)b.box(-.71,-.567,.13+i*.015,1.40,.012,.004,_white,id:id);
+}
+
 MeshBuilder _build(String id){
  final b=MeshBuilder();
  switch(id){
@@ -313,6 +358,196 @@ MeshBuilder _build(String id){
   for(final y in [-1.08,.96])b.box(-.69,y,.38,1.38,.12,.18,_wood,id:id);
   for(var i=0;i<11;i++)b.box(-.69,-.90+i*.175,.47,1.38,.10,.06,_gold,id:id);
   b.box(-.80,-1.08,.56,1.60,.12,.68,_wood,id:id);break;
+
+ case 't033_01':
+  for(final x in [-.70,.70])for(final y in [-1.02,1.02])b.box(x-.06,y-.06,0,.12,.12,2.12,_wood,id:id);
+  for(final z in [.37,1.40]){
+   b.box(-.70,-1.02,z,1.40,2.04,.12,_wood,id:id);
+   b.box(-.64,-.96,z+.12,1.28,1.92,.17,_cream,id:id);
+   b.box(-.62,-.94,z+.29,1.24,1.16,.055,_teal,id:id);
+   b.box(-.45,.52,z+.29,.90,.40,.13,_white,id:id);
+  }
+  for(final x in [-.70,.62])b.box(x,-1.02,1.94,.08,2.04,.09,_wood,id:id);
+  for(final y in [-.64,-.24])b.box(.76,y,.10,.07,.07,1.93,_wood,id:id);
+  for(var i=0;i<6;i++)b.box(.76,-.64,.24+i*.29,.08,.47,.055,_gold,id:id);break;
+ case 't033_02':
+  // Puffy quilt with individual raised stitched panels.
+  b.box(-.86,-1.04,.06,1.72,2.08,.06,_teal,id:id);
+  for(var i=0;i<4;i++)for(var j=0;j<5;j++)
+   _orb(b,id,-.64+i*.43,-.83+j*.416,.15,.215,.208,.13,(i+j).isEven?_blue:_teal);
+  break;
+ case 't033_03':
+  b.box(-.65,-.20,.04,1.30,.30,1.62,_cream,id:id);
+  b.box(-.38,.10,.32,.76,.20,.75,_white,id:id);
+  b.box(-.26,.30,.22,.52,.16,.19,_steel,id:id);
+  _orb(b,id,0,.34,.75,.43,.28,.44,_gold);
+  b.box(-.08,.50,.38,.16,.07,.11,_ink,id:id);break;
+ case 't033_04':
+  b.box(-.68,-.15,0,1.36,.30,.10,_wood,id:id);
+  _rod(b,id,const V3(0,0,.10),const V3(0,0,1.96),.045,_steel);
+  for(final s in [-1.0,1.0]){
+   _rod(b,id,const V3(0,0,1.96),V3(s*.74,0,1.96),.035,_wood);
+   _rod(b,id,V3(s*.74,0,1.96),V3(s*.74,0,1.26),.012,_steel);
+   _orb(b,id,s*.74,0,1.10,.19,.19,.19,s>0?_red:_gold);
+  }
+  _rod(b,id,const V3(0,0,1.96),const V3(0,.62,1.96),.035,_wood);
+  _rod(b,id,const V3(0,.62,1.96),const V3(0,.62,1.03),.012,_steel);
+  _orb(b,id,0,.62,.90,.22,.17,.14,_blue);break;
+ case 't033_05':
+  b.box(-.94,-.10,.06,1.88,.12,1.88,_cream,id:id);
+  for(var i=0;i<4;i++)for(var j=0;j<4;j++){
+   final x=-.70+i*.46,z=.28+j*.46;
+   _orb(b,id,x,.032,z,.09,.025,.09,_gold);
+   for(var k=0;k<5;k++){
+    final a=k*2*math.pi/5;
+    _orb(b,id,x+.12*math.cos(a),.035,z+.12*math.sin(a),.06,.02,.06,_blue);
+   }
+  }break;
+ case 't033_06':
+  _crib(b,id);break;
+ case 't033_07':
+  // Isolated padded liner, not an infant sleep setup or safety recommendation.
+  for(final x in [-.73,.64])for(var j=0;j<7;j++)
+   _orb(b,id,x,-.85+j*.28,.30,.095,.16,.28,_blue);
+  for(final y in [-.85,.83])for(var i=0;i<5;i++)
+   _orb(b,id,-.58+i*.29,y,.30,.16,.095,.28,_teal);
+  for(final x in [-.73,.64])for(final y in [-.85,.83])
+   b.box(x-.025,y-.025,.49,.05,.05,.21,_cream,id:id);break;
+ case 't033_08':
+  b.box(-.75,-.48,.10,1.50,.96,1.54,_wood,id:id);
+  for(var i=0;i<4;i++){
+   final z=.15+i*.365;
+   b.box(-.68,.48,z,1.36,.065,.32,_cream,id:id);
+   b.box(-.15,.55,z+.13,.30,.07,.05,_steel,id:id);
+  }
+  b.box(-.80,-.52,1.64,1.60,1.04,.09,_wood,id:id);
+  for(final x in [-.65,.65])for(final y in [-.37,.37])b.box(x-.045,y-.045,0,.09,.09,.10,_wood,id:id);break;
+ case 't033_09':
+  for(final x in [-.60,.60]){
+   b.box(x-.34,-.20,.05,.68,.40,1.10,_cream,id:id);
+   b.cylinder(x+.22,0,1.15,.035,.34,_ink,id:id,sides:12);
+   b.box(x-.24,.20,.70,.48,.035,.29,_blue,id:id);
+   for(var i=0;i<5;i++)b.box(x-.20,.23,.29+i*.055,.40,.015,.018,_ink,id:id);
+   b.cylinder(x,.26,.12,.06,.05,_gold,id:id,sides:16);
+  }break;
+ case 't033_010':
+  _bear(b,id,0,0,.04,1.35,_wood);break;
+ case 't033_011':
+  b.cylinder(0,0,.10,.72,.13,_cream,id:id,sides:40);
+  b.cylinder(0,0,.23,.64,.22,_white,id:id,sides:40,topRadius:.58);
+  for(var i=0;i<20;i++){
+   final a=i*math.pi/10;
+   b.cylinder(.46*math.cos(a),.46*math.sin(a),.45,.024,.012,_ink,id:id,sides:8);
+  }
+  b.cylinder(0,0,.45,.15,.055,_cream,id:id,sides:24);
+  b.cylinder(.21,0,.46,.04,.025,_red,id:id,sides:12);break;
+ case 't033_012':
+  for(final x in [-.60,.60])for(final y in [-.91,.91])b.box(x-.05,y-.05,0,.10,.10,1.32,_wood,id:id);
+  for(final z in [.28,.70,1.30])b.box(-.64,-.95,z,1.28,1.90,.08,_wood,id:id);
+  b.box(-.56,-.87,1.38,1.12,1.74,.11,_blue,id:id);
+  for(final x in [-.64,.53])b.box(x,-.95,1.38,.11,1.90,.22,_cream,id:id);
+  for(final y in [-.95,.84])b.box(-.53,y,1.38,1.06,.11,.16,_cream,id:id);
+  b.box(-.48,-.70,.78,.46,.65,.30,_teal,id:id);break;
+ case 't033_013':
+  b.vessel(0,0,.08,.48,1.16,_cream,_ink,id:id,sides:32);
+  b.cylinder(0,0,1.24,.51,.12,_teal,id:id,sides:32,topRadius:.43);
+  b.box(-.13,-.16,1.36,.26,.32,.07,_steel,id:id);
+  b.box(-.19,.36,.08,.38,.28,.07,_steel,id:id);break;
+ case 't033_014':
+  b.box(-.95,-.38,.05,1.90,.76,.12,_wood,id:id);
+  b.box(-.95,-.38,.17,1.90,.08,1.40,_cream,id:id);
+  for(final x in [-.95,-.04,.87])b.box(x,-.30,.17,.08,.68,1.40,_cream,id:id);
+  b.box(-.95,-.30,.83,1.90,.68,.08,_wood,id:id);
+  b.face([const V3(-1.02,-.43,1.57),const V3(0,-.43,2.15),const V3(0,.44,2.15),const V3(-1.02,.44,1.57)],_red,id:id);
+  b.face([const V3(0,-.43,2.15),const V3(1.02,-.43,1.57),const V3(1.02,.44,1.57),const V3(0,.44,2.15)],_red,id:id);
+  for(final x in [-.75,.18]){
+   b.box(x,-.18,.19,.55,.34,.17,_teal,id:id);
+   b.box(x,-.18,.93,.50,.34,.12,_blue,id:id);
+  }break;
+ case 't033_015':
+  b.box(-.79,-.51,.08,.62,.62,.62,_red,id:id);
+  b.box(-.13,-.51,.08,.62,.62,.62,_gold,id:id);
+  b.box(-.46,-.51,.70,.62,.62,.62,_blue,id:id);
+  b.cylinder(.71,.43,.08,.27,.61,_teal,id:id,sides:24);
+  b.box(-.65,.22,.08,.57,.57,.32,_wood,id:id);break;
+ case 't033_016':
+  // Alternating spherical panels distinguish a toy ball from a plain globe.
+  for(var j=0;j<10;j++)for(var i=0;i<24;i++){
+   V3 p(int k,int l){final a=k*math.pi/12,t=l*math.pi/10;return V3(.70*math.cos(a)*math.sin(t),.70*math.sin(a)*math.sin(t),.72-.70*math.cos(t));}
+   final c=(i~/4).isEven?_red:_gold;
+   if(j==0)b.face([p(i,j),p(i+1,j+1),p(i,j+1)],c,id:id);
+   else if(j==9)b.face([p(i,j),p(i+1,j),p(i,j+1)],c,id:id);
+   else b.face([p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)],c,id:id);
+  }break;
+ case 't033_017':
+  _book(b,id,_blue);
+  b.box(-.58,-.40,.265,1.16,.80,.012,_cream,id:id);
+  b.cylinder(.33,.22,.277,.13,.015,_gold,id:id,sides:24);
+  b.face([const V3(-.55,-.35,.29),const V3(-.15,.25,.29),const V3(.20,-.35,.29)],_teal,id:id);
+  b.face([const V3(-.12,-.35,.30),const V3(.27,.09,.30),const V3(.55,-.35,.30)],_blue,id:id);
+  break;
+ case 't033_018':
+  _orb(b,id,0,0,1.28,.28,.23,.28,_gold);
+  _orb(b,id,0,-.07,1.36,.29,.19,.26,_wood);
+  b.cylinder(0,0,.48,.38,.51,_red,id:id,sides:24,topRadius:.19);
+  for(final d in [-1.0,1.0]){
+   _rod(b,id,V3(d*.19,0,.95),V3(d*.42,0,.67),.065,_gold);
+   _rod(b,id,V3(d*.14,0,.49),V3(d*.14,0,.12),.075,_gold);
+   _orb(b,id,d*.14,.06,.09,.12,.18,.07,_ink);
+   _orb(b,id,d*.10,.21,1.33,.028,.02,.029,_ink);
+  }break;
+ case 't033_019':
+  // Rocking cradle with two curved rocker rails and open basket.
+  for(final y in [-.65,.65])for(var i=0;i<16;i++){
+   V3 p(int k){final a=-.80+k*.10;return V3(.88*math.sin(a),y,.10+.88*(1-math.cos(a)));}
+   _rod(b,id,p(i),p(i+1),.06,_wood);
+  }
+  for(final x in [-.40,.40])for(final y in [-.65,.65])b.box(x-.045,y-.045,.16,.09,.09,.45,_wood,id:id);
+  b.box(-.51,-.76,.61,1.02,1.52,.10,_wood,id:id);
+  for(final x in [-.51,.44])b.box(x,-.76,.71,.07,1.52,.32,_cream,id:id);
+  for(final y in [-.76,.69])b.box(-.44,y,.71,.88,.07,.42,_wood,id:id);break;
+ case 't033_020':
+  _book(b,id,_gold);
+  b.box(-.69,-.51,.265,1.39,1.02,.012,_white,id:id);
+  for(var i=0;i<16;i++){
+   V3 p(int k){final a=k*math.pi/8;return V3(.28*math.cos(a),.28*math.sin(a),.30);}
+   _rod(b,id,p(i),p(i+1),.012,_ink);
+  }
+  for(var i=0;i<5;i++)b.box(-.53+i*.14,-.38,.29,.10,.035,.009,_teal,id:id);break;
+ case 't033_021':
+  for(var i=0;i<6;i++){
+   final x=-.65+i*.26,c=[_red,_gold,_blue,_teal,_wood,_ink][i];
+   b.cylinder(x,0,.09,.105,.95,c,id:id,sides:20);
+   b.cylinder(x,0,1.04,.105,.26,c,id:id,sides:20,topRadius:.016);
+   b.cylinder(x,0,.24,.11,.58,_cream,id:id,sides:20);
+  }break;
+ case 't033_022':
+  b.box(-.92,-.72,.06,1.84,1.44,.10,_wood,id:id);
+  for(var i=0;i<4;i++)for(var j=0;j<3;j++){
+   if(i==3&&j==2)continue;
+   final x=-.87+i*.44,y=-.67+j*.44,c=(i+j).isEven?_blue:_gold;
+   b.box(x,y,.16,.41,.41,.06,c,id:id);
+   b.cylinder(x+.41,y+.205,.16,.085,.06,c,id:id,sides:16);
+  }
+  b.box(.67,.78,.27,.41,.41,.06,_teal,id:id);
+  b.cylinder(.67,.985,.27,.085,.06,_teal,id:id,sides:16);break;
+ case 't033_023':
+  _bear(b,id,-.58,0,.04,.83,_wood);
+  _orb(b,id,.52,0,.39,.30,.24,.33,_blue);
+  _orb(b,id,.52,0,.80,.25,.23,.23,_blue);
+  for(final d in [-1.0,1.0]){
+   _orb(b,id,.52+d*.13,0,1.10,.085,.09,.26,_blue);
+   _orb(b,id,.52+d*.13,.20,.84,.025,.022,.029,_ink);
+   _orb(b,id,.52+d*.17,.15,.15,.15,.18,.11,_cream);
+  }break;
+ case 't033_024':
+  b.box(-.81,-.54,.08,1.62,1.08,.11,_wood,id:id);
+  for(final x in [-.81,.71])b.box(x,-.54,.19,.10,1.08,.70,_wood,id:id);
+  for(final y in [-.54,.44])b.box(-.71,y,.19,1.42,.10,.70,_wood,id:id);
+  b.box(-.81,-.59,.89,1.62,.12,.92,_teal,id:id);
+  b.box(-.25,.54,.57,.50,.065,.09,_steel,id:id);
+  b.box(-.55,-.28,.20,.45,.45,.45,_red,id:id);
+  _orb(b,id,.32,0,.42,.29,.29,.29,_gold);break;
  }
  return b;
 }
