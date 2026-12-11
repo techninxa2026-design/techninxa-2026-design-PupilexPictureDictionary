@@ -2,16 +2,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'mesh_world.dart';
 
-/// Authored study geometry for garden objects. Action vocabulary remains
-/// separate until its own accurate animated models have been reviewed.
+/// Authored garden objects and contextual study-only action geometry.
 const gardenMeshIds=<String>{
  't027_01','t027_02','t027_03','t027_04','t027_05','t027_06','t027_07',
  't027_08','t027_09','t027_010','t027_011','t027_012','t027_013','t027_014',
  't027_015','t027_016','t027_017','t027_018','t027_019','t027_020','t027_021',
+ ...gardenActionIds,
 };
 
 List<MeshFace> gardenMeshFaces(String id)=>gardenMeshIds.contains(id)
-  ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+  ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable((hasGardenAction(id)?_gardenAction(id,.5):_build(id)).faces)):const [];
 const _leaf=Color(0xff4b854e),_lightLeaf=Color(0xff83aa58),_soil=Color(0xff8d6349),
  _wood=Color(0xffbc986e),_steel=Color(0xffb5c5ca),_dark=Color(0xff3b4b53),
  _red=Color(0xffd16a50),_blue=Color(0xff659bbb),_cream=Color(0xfff1e5ca),
@@ -255,6 +255,139 @@ MeshBuilder _build(String id){
      b.face(p,i.isEven?_leaf:_lightLeaf,id:id);
      b.face(p.reversed.toList(),i.isEven?_leaf:_lightLeaf,id:id);
    }
+   break;
+ }
+ return b;
+}
+
+
+const gardenActionIds=<String>{'t027_0A','t027_0B','t027_0C','t027_0D','t027_0E','t027_0F'};
+bool hasGardenAction(String id)=>gardenActionIds.contains(id);
+List<MeshFace> gardenActionFaces(String id,double phase)=>hasGardenAction(id)
+  ?List.unmodifiable(_gardenAction(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+const _skin=Color(0xffc78f6c);
+void _patch(MeshBuilder b,String id,{bool turf=true}){
+ b.box(-1.5,-1.05,0,3,2.1,.12,_soil,id:id);
+ if(turf)b.box(-1.5,-1.05,.12,3,2.1,.04,_leaf,id:id);
+}
+void _arm(MeshBuilder b,String id,V3 hand,{double x=-.75,double y=-.65}){
+ // Cropped, articulated arm makes the tool's purpose visible without a tiny figure.
+ final elbow=V3(x,y,.92);
+ _rod(b,id,V3(x-.25,y,1.28),elbow,.105,_blue);
+ _rod(b,id,elbow,hand,.073,_skin);
+ _ball(b,id,hand.x,hand.y,hand.z-.065,.087,.08,.13,_skin);
+}
+void _sprout(MeshBuilder b,String id,double x,double y,double z,double h){
+ _rod(b,id,V3(x,y,z),V3(x,y,z+h),.026,_leaf);
+ for(final side in [-1.0,1.0]){
+  final p=V3(x+side*h*.38,y,z+h*.72);
+  b.face([V3(x,y,z+h*.36),V3(p.x,p.y-.065,p.z),V3(p.x+side*.09,p.y,p.z+.05),V3(p.x,p.y+.065,p.z)],_lightLeaf,id:id);
+ }
+}
+void _fallenLeaf(MeshBuilder b,String id,double x,double y,double z,double angle,Color color){
+ V3 p(double u,double v)=>V3(x+u*math.cos(angle)-v*math.sin(angle),y+u*math.sin(angle)+v*math.cos(angle),z+.015*(1-u.abs()));
+ b.face([p(-.12,0),p(0,-.075),p(.13,0),p(0,.075)],color,id:id);
+}
+MeshBuilder _gardenAction(String id,double t){
+ final b=MeshBuilder();
+ final wave=math.sin(t*math.pi);
+ switch(id){
+ case 't027_0A':
+   _patch(b,id,turf:false);
+   for(final x in [-1.05,1.05])_flower(b,id,x,-.37,.12,height:.65);
+   for(final x in [-.55,.55])_sprout(b,id,x,.39,.12,.27);
+   final z=.12+.63*t;
+   _sprout(b,id,0,.08,z,.38);
+   for(var i=0;i<4;i++){
+    final a=i*math.pi/2;
+    _rod(b,id,V3(0,.08,z),V3(.12*math.cos(a),.08+.12*math.sin(a),z-.13),.016,_wood);
+   }
+   _arm(b,id,V3(0,.08,z+.22));
+   if(t>.2)b.cylinder(0,.08,.121,.16,.017,_dark,id:id,sides:12);
+   break;
+ case 't027_0B':
+   _patch(b,id,turf:false);
+   for(final x in [-.55,.48]){
+    _pot(b,id,x,.45,.12,radius:.28,height:.28);
+    _sprout(b,id,x,.45,.40,.48);
+   }
+   final x=-.74+.98*t;
+   b.vessel(x,-.44,.66,.28,.42,_teal,_steel,id:id,wall:.045);
+   _arc(b,id,x-.23,-.44,.89,.22,_teal,thickness:.033);
+   final nozzle=V3(x+.34,.10,.93-.13*wave);
+   _rod(b,id,V3(x+.22,-.44,.82),nozzle,.057,_teal);
+   _rod(b,id,nozzle,V3(nozzle.x,.15,nozzle.z-.025),.09,_steel);
+   _arm(b,id,V3(x-.23,-.44,1.12));
+   for(var i=0;i<7;i++){
+    final q=(t*2+i/7)%1;
+    _ball(b,id,nozzle.x+(i%3-1)*.065*q,.16+.40*q,nozzle.z-.54*q,.027,.027,.075,_blue);
+   }
+   break;
+ case 't027_0C':
+   _patch(b,id);
+   final x=-1.05+2.1*t;
+   for(var i=0;i<12;i++)for(var j=0;j<8;j++){
+    final gx=-1.38+i*.25,gy=-.91+j*.25,h=gx<x ? .045 : .18;
+    b.face([V3(gx-.018,gy,.16),V3(gx+.018,gy,.16),V3(gx+.035,gy+.02,.16+h)],_lightLeaf,id:id);
+   }
+   b.box(x-.33,-.32,.25,.66,.64,.18,_red,id:id);
+   b.cylinder(x,0,.43,.20,.16,_dark,id:id,sides:16);
+   for(final dx in [-.27,.27])for(final dy in [-.34,.34]){
+    _rod(b,id,V3(x+dx,dy-.05,.27),V3(x+dx,dy+.05,.27),.125,_dark,sides:18);
+   }
+   for(final dx in [-.24,.24])_rod(b,id,V3(x+dx,-.28,.40),V3(x+dx,-.84,1.12),.035,_steel);
+   _rod(b,id,V3(x-.24,-.84,1.12),V3(x+.24,-.84,1.12),.043,_dark);
+   _arm(b,id,V3(x,-.84,1.12),x:x-.28,y:-1.05);
+   break;
+ case 't027_0D':
+   _patch(b,id,turf:false);
+   b.cylinder(0,.25,.121,.34,.018,_dark,id:id,sides:24);
+   final z=.12+.65*(1-t);
+   _ball(b,id,0,.25,z,.24,.23,.28,_soil);
+   _rod(b,id,V3(0,.25,z+.22),V3(0,.25,z+1.0),.047,_wood);
+   for(final side in [-1.0,1.0]){
+    _rod(b,id,V3(0,.25,z+.65),V3(side*.27,.25,z+.94),.028,_wood);
+    _ball(b,id,side*.24,.25,z+.77,.26,.22,.42,_leaf);
+   }
+   _ball(b,id,0,.25,z+.90,.28,.25,.42,_lightLeaf);
+   _arm(b,id,V3(-.15,.25,z+.40));
+   for(var i=0;i<5;i++){
+    final a=i*math.pi*2/5;
+    _ball(b,id,.43*math.cos(a),.25+.43*math.sin(a),.12,.18,.13,.10+.10*t,_soil);
+   }
+   break;
+ case 't027_0E':
+   _patch(b,id,turf:false);
+   for(var i=0;i<7;i++){
+    final x=-1.16+i*.37;
+    _ball(b,id,x,.30,.12,.27,.39,x<(-1.15+2.30*t) ? .69 : .91,_leaf);
+   }
+   final x=-1.15+2.30*t;
+   final pivot=V3(x,-.20,.90);
+   final spread=.12+.22*wave;
+   for(final s in [-1.0,1.0]){
+    _rod(b,id,V3(x+s*spread,-.92,.76),pivot,.048,_wood);
+    _rod(b,id,pivot,V3(x+s*spread,.45,.90),.045,_steel);
+   }
+   _ball(b,id,x,-.20,.855,.09,.09,.09,_dark);
+   _arm(b,id,V3(x-spread,-.92,.76),x:x-.28,y:-1.10);
+   for(var i=0;i<5;i++)_fallenLeaf(b,id,x+(i-2)*.09,.45+i*.04,.85-.63*t,i*.9,_lightLeaf);
+   break;
+ case 't027_0F':
+   _patch(b,id);
+   final y=-.56+.94*t;
+   for(var i=0;i<24;i++){
+    final x=-1.2+(i%6)*.43,original=-.81+(i~/6)*.49;
+    _fallenLeaf(b,id,x*(1-.52*t),original*(1-t)+.78*t,.18+(i%3)*.023,i*.9,i.isEven?_yellow:_red);
+   }
+   final join=V3(0,y,.46);
+   _rod(b,id,join,V3(-.32,y-.66,1.27),.045,_wood);
+   for(var i=0;i<11;i++){
+    final x=-.55+i*.11;
+    _rod(b,id,join,V3(x,y+.29,.20),.018,_steel,sides:6);
+    _rod(b,id,V3(x,y+.29,.20),V3(x,y+.35,.16),.018,_steel,sides:6);
+   }
+   _arm(b,id,V3(-.32,y-.66,1.27),x:-.70,y:y-.74);
    break;
  }
  return b;
