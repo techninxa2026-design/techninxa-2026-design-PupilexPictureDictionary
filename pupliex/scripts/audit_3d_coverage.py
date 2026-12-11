@@ -7,7 +7,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-MESH_FILES = ("kitchen_world.dart", "living_room_world.dart", "expanded_worlds.dart", "fruit_meshes.dart", "utensil_meshes.dart")
+MESH_FILES = ("kitchen_world.dart", "living_room_world.dart", "expanded_worlds.dart", "fruit_meshes.dart", "utensil_meshes.dart", "vegetable_meshes.dart")
 ID = re.compile(r"'(t\d{3}_[A-Z0-9]+)'")
 
 def main():
