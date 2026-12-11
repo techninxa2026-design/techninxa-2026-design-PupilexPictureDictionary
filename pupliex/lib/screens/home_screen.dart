@@ -10,7 +10,7 @@ import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
-import '../illustrations/vector_art.dart';
+import '../worlds/mesh_object.dart';
 import '../widgets/common.dart';
 import 'guided_lesson_screen.dart';
 import 'library_screen.dart';
@@ -76,7 +76,7 @@ class HomeScreen extends StatelessWidget{
             Expanded(child:InkWell(borderRadius:BorderRadius.circular(12),onTap:()=>openTopic(context,repo.topicOfWord(today),word:today),
               child:Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text(today.display,style:theme.textTheme.titleLarge),
-                const SizedBox(height:4),Text(repo.topicOfWord(today).title+(hasVectorArt(today)?'':' · Audio and text'),style:TextStyle(color:context.subtle)),
+                const SizedBox(height:4),Text(repo.topicOfWord(today).title+(hasMeshObject(today)?'':' · Audio and text'),style:TextStyle(color:context.subtle)),
               ])))),
             IconButton.filledTonal(tooltip:'Hear word of the day',icon:const Icon(Icons.volume_up_rounded),
               onPressed:()async{final speaker=context.read<Speaker>();p.markSeen(today);await speaker.say(today.speech);
@@ -102,7 +102,7 @@ class _WorldMission extends StatelessWidget{
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),theme=Theme.of(context),scheme=theme.colorScheme;
     final words=planGuidedWords(topic,p),stats=p.topicStats(topic);
-    final n=words.length,illustrated=topic.words.any(hasVectorArt);
+    final n=words.length,illustrated=topic.words.any(hasMeshObject);
     return ClipRRect(borderRadius:BorderRadius.circular(24),child:ColoredBox(color:scheme.primaryContainer,
       child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         SizedBox(height:supports3DTopic(topic)?220:124,child:TopicCover(topic:topic)),

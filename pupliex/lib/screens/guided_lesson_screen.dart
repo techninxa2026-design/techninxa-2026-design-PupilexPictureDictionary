@@ -8,7 +8,6 @@ import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
-import '../illustrations/vector_art.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import 'topic_screen.dart';
@@ -84,7 +83,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen>{
   @override void dispose(){++_ticket;unawaited(speaker.stop());super.dispose();}
   @override Widget build(BuildContext context){
     if(widget.words.isEmpty)return Scaffold(appBar:AppBar(title:Text(widget.topic.title)),body:const Center(child:Text('No words available.')));
-    final theme=Theme.of(context),scheme=theme.colorScheme,illustrated=hasVectorArt(word);
+    final theme=Theme.of(context),scheme=theme.colorScheme,illustrated=hasMeshObject(word);
     final last=index==widget.words.length-1;
     final reduce=reduceMotion(context);
     return Scaffold(appBar:AppBar(title:Text(widget.topic.title,maxLines:1,overflow:TextOverflow.ellipsis)),
@@ -102,7 +101,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen>{
               child:SlideTransition(position:Tween(begin:const Offset(.035,0),end:Offset.zero).animate(animation),child:child)),
             child:Column(key:ValueKey(word.id),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
               ClipRRect(borderRadius:BorderRadius.circular(22),child:ColoredBox(color:const Color(0xffe7f2f8),
-                child:AspectRatio(aspectRatio:1.4,child:hasMeshObject(word)?MeshObjectPreview(word:word):illustrated?VectorWordArt(word:word,animate:true):
+                child:AspectRatio(aspectRatio:1.4,child:illustrated?MeshObjectPreview(word:word):
                   const Center(child:Icon(Icons.graphic_eq_rounded,color:Color(0xff086b9b),size:72))))),
               const SizedBox(height:18),
               Text(word.display,textAlign:TextAlign.center,style:theme.textTheme.headlineLarge),

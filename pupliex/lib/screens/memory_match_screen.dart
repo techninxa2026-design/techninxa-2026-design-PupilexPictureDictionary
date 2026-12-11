@@ -9,6 +9,7 @@ import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
 import '../illustrations/vector_art.dart';
+import '../worlds/mesh_object.dart';
 import 'flashcards_screen.dart';
 import 'result_screen.dart';
 
@@ -17,15 +18,15 @@ class MatchTile{
   const MatchTile(this.word,this.picture);
   bool matches(MatchTile other)=>word.id==other.word.id&&picture!=other.picture;
 }
-List<MatchTile> memoryDeck(Iterable<Word> words,Set<String> approved,{Random? random}){
+List<MatchTile> memoryDeck(Iterable<Word> words,Set<String> approved,{Random? random,bool meshOnly=false}){
   final rng=random??Random();
-  final chosen=distinctPracticeWords(words.where((w)=>(w.hasPic||hasVectorArt(w))&&approved.contains(w.id)),limit:6,random:rng);
+  final chosen=distinctPracticeWords(words.where((w)=>(meshOnly?hasMeshObject(w):w.hasPic||hasVectorArt(w))&&approved.contains(w.id)),limit:6,random:rng);
   if(chosen.length!=6)return [];
   return [for(final w in chosen)...[MatchTile(w,true),MatchTile(w,false)]]..shuffle(rng);
 }
 class MemoryMatchScreen extends StatefulWidget{
-  final List<Word> words;final Set<String> approved;
-  const MemoryMatchScreen({super.key,required this.words,required this.approved});
+  final List<Word> words;final Set<String> approved;final bool meshOnly;
+  const MemoryMatchScreen({super.key,required this.words,required this.approved,this.meshOnly=false});
   @override State<MemoryMatchScreen> createState()=>_MemoryMatchScreenState();
 }
 class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
@@ -42,7 +43,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
   @override void initState(){super.initState();store=context.read<ProgressStore>();repo=context.read<Repository>();_reset();}
   void _reset(){
     flipTimer?.cancel();tick?.cancel();watch..stop()..reset();
-    deck=memoryDeck(widget.words,widget.approved);matched.clear();loaded.clear();first=null;second=null;
+    deck=memoryDeck(widget.words,widget.approved,meshOnly:widget.meshOnly);matched.clear();loaded.clear();first=null;second=null;
     moves=0;xp=0;round++;finishing=false;summary=null;
     if(deck.isNotEmpty)tick=Timer.periodic(const Duration(seconds:1),(_){if(mounted&&!finishing&&watch.isRunning)setState((){});});
   }
@@ -120,7 +121,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
             child:Transform(alignment:Alignment.center,transform:Matrix4.identity()..rotateY(show?pi:0),
               child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[
                 // Keep the image mounted and decode it even while hidden.
-                if(t.picture)PictureCrop(key:ValueKey((round,i,'picture')),topic:repo.topicOfWord(t.word),word:t.word,aspect: .8,radius:14,
+                if(t.picture)PictureCrop(key:ValueKey((round,i,'picture')),topic:repo.topicOfWord(t.word),word:t.word,aspect: .8,radius:14,meshOnly:widget.meshOnly,
                   onReady:(ok)=>_decoded(i,ok,generation))
                 else ExcludeSemantics(excluding:!show,child:ColoredBox(color:context.cardColor,child:Center(child:Padding(padding:const EdgeInsets.all(6),
                   child:Text(t.word.display,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800)))))),

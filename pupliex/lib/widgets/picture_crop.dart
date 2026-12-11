@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../core/models.dart';
 import '../illustrations/vector_art.dart';
 import '../worlds/mesh_object.dart';
-import '../worlds/world_registry.dart';
 
 /// Returns the normalized source rectangle, preserving the original page ratio.
 Rect cropBounds(TopicPage page,Word word,{double zoom=.36,double aspect=1}){
@@ -27,13 +26,13 @@ class ReadyArtwork extends StatelessWidget{
 }
 class PictureCrop extends StatelessWidget{
   final Topic topic;final Word word;final double zoom,aspect,radius;
-  final bool ring;final ValueChanged<bool>? onReady;
-  const PictureCrop({super.key,required this.topic,required this.word,this.zoom=.36,this.aspect=1,this.radius=20,this.ring=false,this.onReady});
+  final bool ring,meshOnly;final ValueChanged<bool>? onReady;
+  const PictureCrop({super.key,required this.topic,required this.word,this.zoom=.36,this.aspect=1,this.radius=20,this.ring=false,this.meshOnly=false,this.onReady});
   @override Widget build(BuildContext context){
-    final available=hasVectorArt(word);
+    final available=meshOnly?hasMeshObject(word):hasVectorArt(word);
     WidgetsBinding.instance.addPostFrameCallback((_){if(context.mounted)onReady?.call(available);});
     return AspectRatio(aspectRatio:aspect,child:ClipRRect(borderRadius:BorderRadius.circular(radius),
-      child:ColoredBox(color:const Color(0xfff4f1e9),child:available?VectorWordArt(word:word):
+      child:ColoredBox(color:const Color(0xfff4f1e9),child:available?(meshOnly?MeshObjectPreview(word:word):VectorWordArt(word:word)):
         const Center(child:Padding(padding:EdgeInsets.all(12),child:Text('Illustration not available yet',textAlign:TextAlign.center,style:TextStyle(color:Color(0xff535d54))))))));
   }
 }
@@ -41,7 +40,7 @@ class WordThumb extends StatelessWidget{
   final Topic topic;final Word word;final double size;
   const WordThumb({super.key,required this.topic,required this.word,this.size=56});
   @override Widget build(BuildContext context)=>SizedBox.square(dimension:size,child:ClipRRect(
-    borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff7f2e8),child:hasMeshObject(word)?MeshObjectPreview(word:word):!meshWorldTopicIds.contains(word.topicId)&&hasVectorArt(word)?VectorWordArt(word:word):const Tooltip(message:'Audio and text only',child:Icon(Icons.volume_up_outlined,color:Color(0xff486277))))));
+    borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff7f2e8),child:hasMeshObject(word)?MeshObjectPreview(word:word):const Tooltip(message:'Audio and text only',child:Icon(Icons.volume_up_outlined,color:Color(0xff486277))))));
 }
 class ScenePreview extends StatelessWidget{
   final Topic topic;final int page;final Color? tint;final int maxDecodeWidth;

@@ -40,7 +40,7 @@ class PictureApprovals{
   /// The old crop approval manifest is intentionally ignored. This registry
   /// describes independently drawn art, never coordinates from the book.
   static Future<PictureApprovals> load(Repository repo,{AssetBundle? bundle})async=>
-    PictureApprovals._(repo.allWords.where(vectorQuizEligible).map((w)=>w.id).toSet());
+    PictureApprovals._(repo.allWords.where((w)=>vectorQuizEligible(w)&&hasMeshObject(w)).map((w)=>w.id).toSet());
 
 }
 
@@ -79,14 +79,14 @@ Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic
   if(!speaker.available)await speaker.init();
   await speaker.stop();
   if(!context.mounted)return;
-  final engine=SessionBuilder(repo,store,approvedPictures:approvals.ids,audioAvailable:speaker.available,nativeArt:true);
+  final engine=SessionBuilder(repo,store,approvedPictures:approvals.ids,audioAvailable:speaker.available,nativeArt:true,meshArt:true);
   final pool=List<Word>.unmodifiable(words??topic?.words??repo.allWords);
   if(kind==PracticeKind.flashcards||kind==PracticeKind.memory||kind==PracticeKind.speak){
     if(pool.isEmpty){showSnack(context,'No words available in this topic.');return;}
-    if(kind==PracticeKind.memory&&memoryDeck(pool,approvals.ids).isEmpty){showSnack(context,'Memory match needs six distinct native illustrations.');return;}
+    if(kind==PracticeKind.memory&&memoryDeck(pool,approvals.ids,meshOnly:true).isEmpty){showSnack(context,'Memory match needs six distinct native illustrations.');return;}
     final screen=switch(kind){
-      PracticeKind.flashcards=>FlashcardsScreen(words:pool,approved:approvals.ids),
-      PracticeKind.memory=>MemoryMatchScreen(words:pool,approved:approvals.ids),
+      PracticeKind.flashcards=>FlashcardsScreen(words:pool,approved:approvals.ids,meshOnly:true),
+      PracticeKind.memory=>MemoryMatchScreen(words:pool,approved:approvals.ids,meshOnly:true),
       _=>SpeakScreen(words:pool)
     };
     await nav.push(MaterialPageRoute<void>(builder:(_)=>screen));return;
@@ -94,7 +94,7 @@ Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic
   final initial=kind.questions(engine,pool);
   if(initial.isEmpty){
     showSnack(context,kind==PracticeKind.review?'No words are due for review right now.':
-      kind.needsPictures?'No eligible native illustrations for this activity yet.':
+      kind.needsPictures?'No eligible 3D models for this activity yet.':
       'No eligible questions. Try a different activity or check the English voice settings.');
     return;
   }
@@ -114,7 +114,7 @@ void openTopic(BuildContext context,Topic topic,{Word? word}){
   if(supports3DTopic(topic)){
     Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>MeshWorldScreen(topic:topic,initialWord:word)));return;
   }
-  Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>TopicScreen(topic:topic,initialWord:word)));
+  Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>TopicScreen(topic:topic,initialWord:word,meshOnly:true)));
 }
 /// Matrix for a hotspot in viewport coordinates, constrained to the scene bounds.
 Matrix4 sceneFocusTransform(Size viewport,Rect artRect,double hx,double hy,{double scale=2.5}){
@@ -126,8 +126,8 @@ Matrix4 sceneFocusTransform(Size viewport,Rect artRect,double hx,double hy,{doub
   return Matrix4.identity()..setEntry(0,0,s)..setEntry(1,1,s)..setEntry(0,3,dx)..setEntry(1,3,dy);
 }
 class TopicScreen extends StatefulWidget{
-  final Topic topic;final Word? initialWord;
-  const TopicScreen({super.key,required this.topic,this.initialWord});
+  final Topic topic;final Word? initialWord;final bool meshOnly;
+  const TopicScreen({super.key,required this.topic,this.initialWord,this.meshOnly=false});
   @override State<TopicScreen> createState()=>_TopicScreenState();
 }
 class _TopicScreenState extends State<TopicScreen>{
@@ -171,7 +171,7 @@ class _TopicScreenState extends State<TopicScreen>{
     }
   }
   @override Widget build(BuildContext context){
-    final p=context.watch<ProgressStore>(),stats=p.topicStats(topic),count=vectorWords(topic).length;
+    final p=context.watch<ProgressStore>(),stats=p.topicStats(topic),count=widget.meshOnly?topic.words.where(hasMeshObject).length:vectorWords(topic).length;
     return Scaffold(appBar:AppBar(title:Text(topic.title)),body:SafeArea(child:Column(children:[
       Padding(padding:const EdgeInsets.fromLTRB(16,4,16,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(stats.seen.toString()+'/'+stats.total.toString()+' explored • '+count.toString()+' illustrated',style:TextStyle(color:context.subtle)),
@@ -189,7 +189,7 @@ class _TopicScreenState extends State<TopicScreen>{
     ])));
   }
   Widget _sceneContent(){
-    final available=vectorWords(topic).toList(),room=available.any(vectorSceneContains);
+    final available=(widget.meshOnly?topic.words.where(hasMeshObject):vectorWords(topic)).toList(),room=!widget.meshOnly&&available.any(vectorSceneContains);
     return ListView(padding:const EdgeInsets.fromLTRB(16,4,16,24),children:[
       if(available.isEmpty)EmptyState(emoji:'🎨',title:'New illustration not available yet',
         message:'This topic remains available for vocabulary, listening and spelling. No scanned picture is used.')
@@ -252,7 +252,7 @@ class _TopicScreenState extends State<TopicScreen>{
         Expanded(child:Text('Word '+(index+1).toString()+' of '+topic.words.length.toString(),textAlign:TextAlign.center)),
         IconButton(tooltip:'Next word',onPressed:index+1<topic.words.length?()=>_choose(topic.words[index+1]):null,icon:const Icon(Icons.chevron_right_rounded))
       ]),
-      if(hasVectorArt(w))...[
+      if(widget.meshOnly?hasMeshObject(w):hasVectorArt(w))...[
         PxCard(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           if(hasMeshObject(w))...[
             AspectRatio(aspectRatio:1.4,child:MeshObjectPreview(word:w)),
@@ -274,7 +274,7 @@ class _TopicScreenState extends State<TopicScreen>{
         const SizedBox(height:10)
       ]else const Padding(padding:EdgeInsets.all(8),child:Text('Original drawing is not yet available for this word.')),
       _wordCard(w),
-      if(vectorSceneContains(w))Padding(padding:const EdgeInsets.only(top:8),child:OutlinedButton.icon(
+      if(!widget.meshOnly&&vectorSceneContains(w))Padding(padding:const EdgeInsets.only(top:8),child:OutlinedButton.icon(
         onPressed:()=>_setTab(0),icon:const Icon(Icons.open_in_full_rounded),label:const Text('Find in scene')))
     ]);
   }
@@ -304,7 +304,7 @@ class VocabularyRow extends StatelessWidget{
     final p=context.watch<ProgressStore>();
     return Card(child:ListTile(
       leading:WordThumb(topic:topic,word:word,size:48),title:Text(word.display),
-      subtitle:Text(word.kind+' • '+(hasVectorArt(word)?'Illustrated':'Audio and text')+' • Box '+p.boxOf(word.id).toString()),
+      subtitle:Text(word.kind+' • '+(hasMeshObject(word)?'3D model':'Audio and text')+' • Box '+p.boxOf(word.id).toString()),
       onTap:onOpen,trailing:IconButton(tooltip:p.isStarred(word.id)?'Remove saved word':'Save word',
         icon:Icon(p.isStarred(word.id)?Icons.star_rounded:Icons.star_border_rounded),onPressed:()=>p.toggleStar(word))));
   }
