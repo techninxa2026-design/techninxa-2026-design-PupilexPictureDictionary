@@ -12,7 +12,6 @@ import '../widgets/px_progress.dart';
 import '../screens/topic_screen.dart';
 import '../screens/word_card.dart';
 import 'world_hotspots.dart';
-import '../widgets/motion.dart';
 import 'kitchen_world.dart';
 import 'mesh_world.dart';
 import 'world_registry.dart';
@@ -51,7 +50,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  void _panelTop(){final scroll=panelScroll;if(scroll!=null&&scroll.hasClients)scroll.jumpTo(0);}
  void _snap(double size){
    if(!panel.isAttached)return;
-   if(reduceMotion(context)){panel.jumpTo(size);}
+   if(MediaQuery.disableAnimationsOf(context)){panel.jumpTo(size);}
    else{unawaited(panel.animateTo(size,duration:const Duration(milliseconds:280),curve:Curves.easeOutCubic));}
  }
  void _resetZoom(){focus.stop();transform.value=Matrix4.identity();}
@@ -60,7 +59,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    if(point==null||viewport.isEmpty||artRect.isEmpty)return;
    final end=sceneFocusTransform(viewport,artRect,point.dx/MeshWorld.canvasSize.width,point.dy/MeshWorld.canvasSize.height,scale:2.2);
    focus.stop();
-   if(reduceMotion(context)){transform.value=end;return;}
+   if(MediaQuery.disableAnimationsOf(context)){transform.value=end;return;}
    zoom=Matrix4Tween(begin:Matrix4.copy(transform.value),end:end);
    focus.forward(from:0);
  }
@@ -148,7 +147,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
        return Semantics(button:true,label:recalling?'Object ${index+1}':w.display,
          child:Material(color:scheme.surfaceContainerLow,borderRadius:BorderRadius.circular(16),clipBehavior:Clip.antiAlias,
            child:InkWell(key:ValueKey('model:${w.id}'),onTap:()=>_choose(w.id),enableFeedback:false,
-             child:AnimatedContainer(duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:180),
+             child:AnimatedContainer(duration:MediaQuery.disableAnimationsOf(context)?Duration.zero:const Duration(milliseconds:180),
                decoration:BoxDecoration(border:Border.all(color:active?scheme.primary:scheme.outlineVariant,width:active?3:1),borderRadius:BorderRadius.circular(16)),
                child:MeshObjectPreview(word:w)))));
      });
@@ -291,7 +290,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
        if(!collection)Positioned(top:66,right:8,child:IconButton.filledTonal(tooltip:'Reset zoom',
          onPressed:_resetZoom,icon:const Icon(Icons.center_focus_strong_rounded))),
        Positioned.fill(child:DraggableScrollableSheet(controller:panel,initialChildSize:.42,minChildSize:.18,maxChildSize:.9,
-         snap:!reduceMotion(context),snapSizes:const [.42],snapAnimationDuration:reduceMotion(context)?null:const Duration(milliseconds:280),
+         snap:!MediaQuery.disableAnimationsOf(context),snapSizes:const [.42],snapAnimationDuration:MediaQuery.disableAnimationsOf(context)?null:const Duration(milliseconds:280),
          builder:(context,scroll)=>_panel(scroll))),
      ]);
    })));
