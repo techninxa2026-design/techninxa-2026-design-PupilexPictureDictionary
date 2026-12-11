@@ -9,6 +9,7 @@ import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../theme/tokens.dart';
+import '../theme/motion_prefs.dart';
 import '../theme/px_text.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/picture_crop.dart';
@@ -61,7 +62,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
     setState(()=>audioReady=speaker.available);
     if(!speaker.available)showSnack(context,'English voice unavailable. Reveal the card to study it.');
   }
-  void _flip(){if(busy||finishing)return;setState((){if(!flipped)cueBeforeReveal=cueBeforeReveal||ready||audioReady;flipped=!flipped;});}
+  void _flip(){if(busy||finishing)return;speaker.tap();setState((){if(!flipped)cueBeforeReveal=cueBeforeReveal||ready||audioReady;flipped=!flipped;});}
   Future<void> _rate(bool known,{bool ungraded=false})async{
     if(busy||!flipped||finishing)return;
     setState(()=>busy=true);
@@ -103,7 +104,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
           for(var depth=2;depth>=1;depth--)if(index+depth<deck.length)Positioned(top:depth*11.0,left:depth*10.0,right:depth*10.0,bottom:0,child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.tonal(Theme.of(context).brightness),border:Border.all(color:PxTokens.outline(Theme.of(context).brightness)),borderRadius:BorderRadius.circular(28)))),
           Padding(padding:EdgeInsets.only(bottom:math.min(2,deck.length-index-1)*11.0),child:BouncyTap(onTap:busy?null:_flip,semanticLabel:flipped?'Hide answer':'Reveal answer',child:TweenAnimationBuilder<double>(
           key:ValueKey((round,index)),tween:Tween(begin:0,end:flipped?math.pi:0),
-          duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:480),
+          duration:MotionPrefs.movement(context,MotionPrefs.cardFlip),
           builder:(context,angle,_){
             final back=angle>=math.pi/2;
             return Transform(alignment:Alignment.center,transform:Matrix4.identity()..setEntry(3,2,.0012)..rotateY(angle),
