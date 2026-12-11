@@ -352,7 +352,7 @@ MeshBuilder _build(String id,double t){
    final asks=id=='t004_0G',answers=id=='t004_0H',speaks=id=='t004_0C'||id=='t004_0D';
    final writing=id=='t004_0F'||id=='t004_18';
    _person(b,id,paired?-.49:0,-.42,seated:1,shirt:_blue,
-     rightRaise:asks? .25+.75*t:0,reach:writing? .7+.2*pulse:.55,headTilt:id=='t004_0B'? .8:0);
+     rightRaise:asks? .25+.75*t:0,reach:writing? .7+.2*pulse:.55,headTilt:id=='t004_0B'? .35+.45*pulse:0);
    if(paired){
      _chair(b,id,.49,-.42);
      _person(b,id,.49,-.42,seated:1,shirt:_teal,skin:_skin2,reach:.55,gesture:.40*pulse);
@@ -368,11 +368,12 @@ MeshBuilder _build(String id,double t){
    }
    if(id=='t004_0A'){
      _book(b,id,-.41,.52,.92,w:.44,d:.36,c:_violet,detail:1);
-     b.vessel(.27,.21,.99,.14,.05,_steel,_glass,id:id,wall:.025,sides:16);
-     _rod(b,id,const V3(.37,.12,1.02),const V3(.57,-.04,1.02),.032,_dark);
+     final searchX=.27+.12*wave;
+     b.vessel(searchX,.21,.99,.14,.05,_steel,_glass,id:id,wall:.025,sides:16);
+     _rod(b,id,V3(searchX+.10,.12,1.02),V3(searchX+.30,-.04,1.02),.032,_dark);
    }
    if(id=='t004_0E'){
-     for(var i=0;i<3;i++){
+     for(var i=0;i<(1+2*t).floor();i++){
        _glyph(b,id,_alphabet[i],-.43+i*.31,.36,.99,.07,_red);
      }
    }
