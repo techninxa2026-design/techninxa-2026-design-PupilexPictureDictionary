@@ -65,8 +65,13 @@ void main(){
     for(final label in ['Home','Library','Practice','Progress']){expect(find.byKey(ValueKey('nav:$label')),findsOneWidget);}
     expect(find.byKey(const ValueKey('nav:Learn')),findsOneWidget);
     expect(find.byType(BottomAppBar),findsOneWidget);
+    final indicator=find.byKey(const ValueKey('nav:indicator'));
+    expect(indicator,findsOneWidget);
+    final initialX=t.getCenter(indicator).dx;
     await t.tap(find.byKey(const ValueKey('nav:Practice')));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Practice studio'),findsOneWidget);
+    expect(t.getCenter(indicator).dx,greaterThan(initialX));
+    expect(t.getCenter(indicator).dx,closeTo(t.getCenter(find.byKey(const ValueKey('nav:Practice'))).dx,1));
     expect(find.textContaining('Visual games require reviewed artwork'),findsOneWidget);
     await t.tap(find.byKey(const ValueKey('nav:Progress')));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));
     expect(find.text('Your learning journey'),findsOneWidget);
