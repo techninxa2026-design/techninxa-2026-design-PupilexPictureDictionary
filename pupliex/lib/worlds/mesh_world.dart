@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 /// A small, offline orthographic mesh renderer. Geometry is authored in world
@@ -59,22 +61,19 @@ class MeshBuilder {
     }
   }
 }
-class ProjectedFace{
-  final Path path;
-  final Color color;
-  final String? wordId;
-  final double depth;
-  late final Rect bounds=path.getBounds();
-  final int layer;
-  ProjectedFace(this.path,this.color,this.wordId,this.depth,this.layer);
-}
-/// Immutable projected geometry; cached once per world rather than rebuilt
-/// during selection, animation or pan/zoom.
+/// Fixed camera, genuine per-pixel depth testing. The image and picking
+/// buffer are constructed together from the original geometry once.
+/// Cached vector runs avoid asynchronous asset decode and repeated mesh work.
 class MeshWorld {
+  static const rasterWidth=800,rasterHeight=780;
   static const canvasSize=Size(800,780);
-  final List<ProjectedFace> faces;
-  final Set<String> ids;
-  MeshWorld._(this.faces,this.ids);
+  final Set<String> ids,visibleIds;
+  final List<String> _names;
+  final Int32List _owner;
+  final ui.Picture _picture;
+  final Map<String,Path> _selectionPaths;
+  final Map<String,Offset> _visiblePoints;
+  MeshWorld._(this.ids,this.visibleIds,this._names,this._owner,this._picture,this._selectionPaths,this._visiblePoints);
   factory MeshWorld(List<MeshFace> mesh){
     const camera=V3(1,1,1),light=V3(-.4,.65,1.8);
     Offset raw(V3 v)=>Offset((v.x-v.y)*.8660254,(v.x+v.y)*.5-v.z);
@@ -83,41 +82,87 @@ class MeshWorld {
     for(final p in points){bounds=bounds.expandToInclude(Rect.fromPoints(p,p));}
     final scale=math.min(724/bounds.width,704/bounds.height);
     Offset screen(V3 v){final p=raw(v);return Offset(400+(p.dx-bounds.center.dx)*scale,382+(p.dy-bounds.center.dy)*scale);}
-    final rendered=<ProjectedFace>[];
+    final names=mesh.map((f)=>f.wordId).whereType<String>().toSet().toList(growable:false);
+    final indexes={for(var i=0;i<names.length;i++)names[i]:i+1};
+    final length=rasterWidth*rasterHeight;
+    final depth=Float32List(length)..fillRange(0,length,-double.infinity);
+    final owner=Int32List(length),pixels=Uint32List(length);
+    // All authored faces are convex. Triangulation uses a fan; interpolate
+    // camera depth inside the projected triangle, including the floor/walls.
+    void triangle(Offset a,Offset b,Offset c,double za,double zb,double zc,int color,int id){
+      final denominator=(b.dy-c.dy)*(a.dx-c.dx)+(c.dx-b.dx)*(a.dy-c.dy);
+      if(denominator.abs()<.00001)return;
+      final l=math.max(0,math.min(a.dx,math.min(b.dx,c.dx)).floor());
+      final r=math.min(rasterWidth-1,math.max(a.dx,math.max(b.dx,c.dx)).ceil());
+      final t=math.max(0,math.min(a.dy,math.min(b.dy,c.dy)).floor());
+      final bottom=math.min(rasterHeight-1,math.max(a.dy,math.max(b.dy,c.dy)).ceil());
+      for(var y=t;y<=bottom;y++){
+        final py=y+.5,row=y*rasterWidth;
+        for(var x=l;x<=r;x++){
+          final px=x+.5;
+          final u=((b.dy-c.dy)*(px-c.dx)+(c.dx-b.dx)*(py-c.dy))/denominator;
+          final v=((c.dy-a.dy)*(px-c.dx)+(a.dx-c.dx)*(py-c.dy))/denominator;
+          final w=1-u-v;
+          if(u<-.00001||v<-.00001||w<-.00001)continue;
+          final z=u*za+v*zb+w*zc,i=row+x;
+          if(z>=depth[i]){depth[i]=z;pixels[i]=color;owner[i]=id;}
+        }
+      }
+    }
     for(final f in mesh){
       final n=(f.vertices[1]-f.vertices[0]).cross(f.vertices[2]-f.vertices[0]).normal;
       if(n.dot(camera)<=.0001)continue;
-      final p=Path()..addPolygon(f.vertices.map(screen).toList(growable:false),true);
-      final illumination=.74+.26*math.max(0.0,n.dot(light.normal));
-      final col=Color.lerp(const Color(0xff29434e),f.color,illumination)!;
-      final depth=f.vertices.map((v)=>v.dot(camera)).reduce((a,b)=>a+b)/f.vertices.length;
-      rendered.add(ProjectedFace(p,col,f.wordId,depth,f.layer));
+      final illumination=.68+.32*math.max(0.0,n.dot(light.normal));
+      final color=Color.lerp(const Color(0xff29434e),f.color,illumination)!.toARGB32();
+      final p=f.vertices.map(screen).toList(growable:false);
+      final z=f.vertices.map((v)=>v.dot(camera)).toList(growable:false);
+      final id=indexes[f.wordId]??0;
+      for(var i=1;i<p.length-1;i++)triangle(p[0],p[i],p[i+1],z[0],z[i],z[i+1],color,id);
     }
-    rendered.sort((a,b){final layer=a.layer.compareTo(b.layer);return layer==0?a.depth.compareTo(b.depth):layer;});
-    return MeshWorld._(List.unmodifiable(rendered),Set.unmodifiable(rendered.map((f)=>f.wordId).whereType<String>()));
+    // Build a compact cached drawing and a precise visible silhouette for
+    // each selectable object. Group scanline runs by color rather than draw
+    // one rectangle per pixel.
+    final colored=<int,Path>{},selection=<String,Path>{};
+    final visible=<String>{},pointsById=<String,Offset>{},longest=<String,int>{};
+    for(var y=0;y<rasterHeight;y++){
+      final row=y*rasterWidth;
+      var x=0;
+      while(x<rasterWidth){
+        final color=pixels[row+x];var end=x+1;
+        while(end<rasterWidth&&pixels[row+end]==color)end++;
+        if(color!=0)(colored[color]??=Path()).addRect(Rect.fromLTRB(x.toDouble(),y.toDouble(),end.toDouble(),y+1.0));
+        x=end;
+      }
+      x=0;
+      while(x<rasterWidth){
+        final id=owner[row+x];var end=x+1;
+        while(end<rasterWidth&&owner[row+end]==id)end++;
+        if(id>0){
+          final name=names[id-1];
+          visible.add(name);
+          (selection[name]??=Path()).addRect(Rect.fromLTRB(x.toDouble(),y.toDouble(),end.toDouble(),y+1.0));
+          if(end-x>(longest[name]??0)){longest[name]=end-x;pointsById[name]=Offset((x+end)/2,y+.5);}
+        }
+        x=end;
+      }
+    }
+    final recorder=ui.PictureRecorder(),canvas=Canvas(recorder);
+    final paint=Paint()..isAntiAlias=false;
+    for(final e in colored.entries){paint.color=Color(e.key);canvas.drawPath(e.value,paint);}
+    return MeshWorld._(Set.unmodifiable(names),Set.unmodifiable(visible),List.unmodifiable(names),owner,
+      recorder.endRecording(),Map.unmodifiable(selection),Map.unmodifiable(pointsById));
   }
-  /// Pick the foremost painted face. Noninteractive geometry occludes
-  /// objects behind it, matching the visible image exactly.
   String? pick(Offset p){
-    for(final f in faces.reversed){if(f.bounds.contains(p)&&f.path.contains(p))return f.wordId;}
-    return null;
+    if(!p.dx.isFinite||!p.dy.isFinite||!(Offset.zero&canvasSize).contains(p))return null;
+    final id=_owner[p.dy.floor()*rasterWidth+p.dx.floor()];
+    return id==0?null:_names[id-1];
   }
-  /// Find a verified visible point for accessibility, recall eligibility and tests.
-  Offset? visiblePoint(String id){
-    for(final f in faces.reversed.where((f)=>f.wordId==id)){
-      final b=f.bounds;
-      for(final fx in [.5,.25,.75]){for(final fy in [.5,.25,.75]){
-        final p=Offset(b.left+b.width*fx,b.top+b.height*fy);
-        if(f.path.contains(p)&&pick(p)==id)return p;
-      }}
-    }
-    return null;
-  }
-  late final Set<String> visibleIds=Set.unmodifiable(ids.where((id)=>visiblePoint(id)!=null));
-  Rect? boundsOf(String id){
-    Rect? result;
-    for(final f in faces.where((f)=>f.wordId==id)){result=result?.expandToInclude(f.path.getBounds())??f.path.getBounds();}
-    return result;
+  Offset? visiblePoint(String id)=>_visiblePoints[id];
+  Rect? boundsOf(String id)=>_selectionPaths[id]?.getBounds();
+  void paint(Canvas canvas,{String? selected,double pulse=0}){
+    canvas.drawPicture(_picture);
+    final shape=_selectionPaths[selected];
+    if(shape!=null)canvas.drawPath(shape,Paint()..isAntiAlias=false..color=const Color(0xffffd880).withValues(alpha:.24+.14*pulse));
   }
 }
 class WorldMeshPainter extends CustomPainter{
@@ -127,18 +172,9 @@ class WorldMeshPainter extends CustomPainter{
   const WorldMeshPainter(this.world,{this.selected,this.pulse=0});
   @override void paint(Canvas canvas,Size size){
     canvas.save();canvas.scale(size.width/MeshWorld.canvasSize.width,size.height/MeshWorld.canvasSize.height);
-    final fill=Paint()..isAntiAlias=true;
-    final seam=Paint()..style=PaintingStyle.stroke..strokeWidth=.55..color=const Color(0x2331474b)..strokeJoin=StrokeJoin.round;
-    // Soft contact shadow below the entire diorama.
     final shadow=Rect.fromLTWH(66,594,667,138);
     canvas.drawOval(shadow,Paint()..shader=const RadialGradient(colors:[Color(0x35415b69),Color(0x00415b69)]).createShader(shadow));
-    for(final f in world.faces){
-      final active=f.wordId!=null&&f.wordId==selected;
-      fill.color=active?Color.lerp(f.color,const Color(0xffffda86),.23+.13*pulse)!:f.color;
-      canvas.drawPath(f.path,fill);
-      canvas.drawPath(f.path,seam);
-      if(active){canvas.drawPath(f.path,Paint()..color=const Color(0xb0ffda86)..style=PaintingStyle.stroke..strokeWidth=1.3);}
-    }
+    world.paint(canvas,selected:selected,pulse:pulse);
     canvas.restore();
   }
   @override bool shouldRepaint(covariant WorldMeshPainter old)=>old.world!=world||old.selected!=selected||old.pulse!=pulse;
