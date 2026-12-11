@@ -204,7 +204,7 @@ class _FeedbackPanel extends StatelessWidget{
             SpeakerButton(text:speech,color:PX.primary)
           ]),
           if(!correct&&!retry)const Align(alignment:Alignment.centerLeft,child:Text('You will practice this word again at the end.')),
-          const SizedBox(height:8),px.PxButton(label:'Continue',color:color,onTap:onContinue)
+          const SizedBox(height:PxTokens.s8),SizedBox(width:double.infinity,child:px.PxButton(label:'Continue',color:color,onTap:onContinue))
         ])));
   }
 }
