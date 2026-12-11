@@ -290,7 +290,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
        Positioned(top:0,left:8,right:8,child:_toolbar()),
        if(!collection)Positioned(top:66,right:8,child:IconButton.filledTonal(tooltip:'Reset zoom',
          onPressed:_resetZoom,icon:const Icon(Icons.center_focus_strong_rounded))),
-       if(!recalling&&!finished)Positioned.fill(child:AnimatedBuilder(animation:panel,builder:(context,_){
+       if(!recalling&&!finished)Positioned.fill(key:const ValueKey('collapsed-word-rail'),child:AnimatedBuilder(animation:panel,builder:(context,_){
          final extent=panel.isAttached?panel.size:.42;
          if(extent>.24)return const SizedBox.shrink();
          return Align(alignment:Alignment.topCenter,child:Padding(
@@ -298,7 +298,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
            child:GlassBar(padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:_wordRail()),
          ));
        })),
-       Positioned.fill(child:DraggableScrollableSheet(controller:panel,initialChildSize:.42,minChildSize:.18,maxChildSize:.9,
+       Positioned.fill(key:const ValueKey('explorer-panel-host'),child:DraggableScrollableSheet(controller:panel,initialChildSize:.42,minChildSize:.18,maxChildSize:.9,
          snap:!MediaQuery.disableAnimationsOf(context),snapSizes:const [.42],snapAnimationDuration:MediaQuery.disableAnimationsOf(context)?null:const Duration(milliseconds:280),
          builder:(context,scroll)=>_panel(scroll))),
      ]);
