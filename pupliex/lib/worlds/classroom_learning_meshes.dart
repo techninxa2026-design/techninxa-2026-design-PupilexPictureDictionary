@@ -22,7 +22,7 @@ const _skin=Color(0xffc38c65),_skin2=Color(0xff986747),_hair=Color(0xff45352e),
  _wood=Color(0xffb88a5b),_dark=Color(0xff364655),_steel=Color(0xffb4c4ca),
  _paper=Color(0xfffaf5e8),_cream=Color(0xffeee3cd),_white=Color(0xfff4f7f3),
  _glass=Color(0xffa4d1dc);
-final _cache=<String,List<MeshFace>>{};
+
 
 bool isClassroomStudyOnly(String id)=>classroomExtraIds.contains(id)||studyingMeshIds.contains(id)||conversationMeshIds.contains(id);
 bool hasClassroomAction(String id)=>const {
@@ -33,7 +33,7 @@ bool hasClassroomAction(String id)=>const {
 List<MeshFace> classroomLearningFaces(String id,{double? phase}){
  if(!isClassroomStudyOnly(id)){return const [];}
  if(phase!=null&&hasClassroomAction(id)){return _build(id,phase.clamp(0.0,1.0).toDouble()).faces;}
- return _cache.putIfAbsent(id,()=>List.unmodifiable(_build(id,1).faces));
+ return studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id,1).faces));
 }
 void _rod(MeshBuilder b,String id,V3 a,V3 z,double radius,Color c,{int sides=8}){
  final axis=(z-a).normal;
