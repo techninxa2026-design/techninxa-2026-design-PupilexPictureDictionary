@@ -18,12 +18,12 @@ const _wood=Color(0xffb68c60),_cream=Color(0xffeee2ce),_paper=Color(0xfffaf5e8),
  _steel=Color(0xffaabcc6),_green=Color(0xff568f61),_coral=Color(0xffd47560),
  _gold=Color(0xffe9bb54),_glass=Color(0xff9ed1db),_skin=Color(0xffb98260),
  _hair=Color(0xff4b3831),_white=Color(0xfff4f4ee),_violet=Color(0xff8069a8);
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> schoolPhoneFaces(String id){
  if(!schoolMeshIds.contains(id)&&!phoneMeshIds.contains(id)) {
    return const [];
  }
- return _cache.putIfAbsent(id,()=>List.unmodifiable(
+ return studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(
    (schoolMeshIds.contains(id)?_school(id):_phone(id)).faces));
 }
 void _rod(MeshBuilder b,String id,V3 a,V3 z,double radius,Color c,{int sides=8}){
