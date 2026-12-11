@@ -172,7 +172,7 @@ MeshBuilder _classroom(){
  b.box(5.05,.025,1.68,1.99,.055,1.59,_wood,id:'t001_114');
  b.box(5.14,.085,1.77,1.81,.02,1.41,_oak,id:'t001_114');
  for(var i=0;i<3;i++)b.box(5.30+i*.47,.11,2.15,.34,.018,.62,[_white,_glass,_cream][i],id:'t001_114');
- // Analog wall clock has a real cylinder dial facing the classroom.
+ // Wall clock has an inset face and separate hands facing the classroom.
  b.box(3.07,.025,3.49,.66,.095,.60,_navy,id:'t001_110');
  b.box(3.14,.125,3.55,.52,.025,.48,_white,id:'t001_110');
  b.box(3.38,.155,3.78,.035,.02,.17,_dark,id:'t001_110');
@@ -202,8 +202,8 @@ MeshBuilder _classroom(){
  // Layered latitudes create a faceted spherical globe.
  for(var i=0;i<8;i++){
    final radii=[.13,.24,.31,.34,.34,.31,.24,.13];
-   b.cylinder(.83,.88,2.98+i*.075,radii[i],.075,i.isEven?_teal:_glass,
-     id:'t001_19',topRadius:i==7?.04:radii[i],sides:16);
+   b.cylinder(.83,.88,2.98+i*.075,radii[i],.075,i.isEven ? _teal : _glass,
+     id:'t001_19',topRadius:i==7 ? .04 : radii[i],sides:16);
  }
  return b;
 }
