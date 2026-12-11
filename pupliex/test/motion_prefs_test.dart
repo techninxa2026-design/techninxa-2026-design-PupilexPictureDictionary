@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/theme/motion_prefs.dart';
-import '../lib/theme/tokens.dart';
+import 'package:pupliex/theme/motion_prefs.dart';
+import 'package:pupliex/theme/tokens.dart';
 
 void main() {
   testWidgets('motion preferences honour reduced motion and ticker visibility', (tester) async {
