@@ -319,7 +319,7 @@ Rect _sceneFrame(String id)=>switch(id){
 /// Individually sourced CC0 photographs for local study preview only.
 /// Graded activities and authored scene hit targets continue using their
 /// existing reviewed vectors until a complete photo set is editorially approved.
-const studyPhotoIds = {'t037_01', 't037_03', 't037_04'};
+const studyPhotoIds = {'t037_01', 't037_03', 't037_04', 't037_06'};
 
 class StudyPhotoArt extends StatelessWidget {
   final Word word;
