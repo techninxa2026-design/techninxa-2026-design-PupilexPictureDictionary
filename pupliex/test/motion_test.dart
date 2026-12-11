@@ -52,4 +52,25 @@ void main(){
    expect(t.takeException(),isNull);
  });
 
+ testWidgets('Staggered entries are capped at eight and settle without continuous ticks',(t)async{
+   final first=const ValueKey('entry-first'),eighth=const ValueKey('entry-eighth'),ninth=const ValueKey('entry-ninth');
+   await t.pumpWidget(MaterialApp(home:Scaffold(body:Column(children:[
+     StaggeredArrival(index:0,child:Text('First',key:first)),
+     StaggeredArrival(index:7,child:Text('Eighth',key:eighth)),
+     StaggeredArrival(index:8,child:Text('Ninth',key:ninth)),
+   ]))));
+   final firstOpacity=find.ancestor(of:find.byKey(first),matching:find.byType(Opacity)).first;
+   final eighthOpacity=find.ancestor(of:find.byKey(eighth),matching:find.byType(Opacity)).first;
+   double opacity(Finder f)=>t.widget<Opacity>(f).opacity;
+   expect(opacity(firstOpacity),0);expect(opacity(eighthOpacity),0);
+   expect(find.ancestor(of:find.byKey(ninth),matching:find.byType(StaggeredArrival)),findsOneWidget);
+   await t.pump(const Duration(milliseconds:160));
+   expect(opacity(firstOpacity),greaterThan(0));expect(opacity(eighthOpacity),0);
+   await t.pump(const Duration(milliseconds:440));
+   expect(opacity(firstOpacity),1);expect(opacity(eighthOpacity),1);
+   await t.pumpAndSettle();expect(t.binding.hasScheduledFrame,isFalse);
+   await t.pumpWidget(const SizedBox());
+   expect(t.takeException(),isNull);
+ });
+
 }
