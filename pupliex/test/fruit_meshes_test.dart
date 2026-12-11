@@ -23,7 +23,7 @@ class _Voice extends Speaker{
 Word _word(String id,String text)=>Word(id:id,label:'',text:text,kind:'word',page:0,topicId:'t037');
 void main(){
  TestWidgetsFlutterBinding.ensureInitialized();
- test('All 27 known fruit entries have original finite closed mesh geometry',(){
+ test('All 27 known fruit entries have original finite mesh geometry',(){
    expect(fruitMeshIds,fruitArt.keys.toSet());
    expect(fruitMeshIds.length,27);
    final fingerprints=<String>{};
