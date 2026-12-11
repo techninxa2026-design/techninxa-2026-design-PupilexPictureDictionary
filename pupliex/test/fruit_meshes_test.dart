@@ -52,6 +52,12 @@ void main(){
    await t.pumpAndSettle();
    expect(find.byType(MeshObjectPreview),findsNWidgets(2));
    expect(find.text(apple.display),findsNothing);
+   final sheet=t.widget<DraggableScrollableSheet>(find.byType(DraggableScrollableSheet));
+   sheet.controller!.jumpTo(.18);await t.pumpAndSettle();
+   expect(find.byKey(ValueKey('hotspot:${apple.id}')),findsOneWidget);
+   expect(find.byKey(ValueKey('hotspot:${pear.id}')),findsOneWidget);
+   sheet.controller!.jumpTo(.42);await t.pumpAndSettle();
+   expect(find.byKey(ValueKey('hotspot:${apple.id}')),findsNothing);
    await t.tap(find.byKey(ValueKey('model:${apple.id}')));await t.pumpAndSettle();
    expect(voice.spoken.last,apple.speech);expect(find.text(apple.display),findsNothing);
    Future<void> reach(Finder control)async{
