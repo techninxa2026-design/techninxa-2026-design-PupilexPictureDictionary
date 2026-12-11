@@ -90,11 +90,11 @@ class _ResultScreenState extends State<ResultScreen>{
           if(s.leveledUp)...[const SizedBox(height:12),_RewardReveal(duration:MotionPrefs.levelUp,child:Container(padding:const EdgeInsets.all(PxTokens.s16),decoration:BoxDecoration(color:PxTokens.tonal(Theme.of(context).brightness),borderRadius:BorderRadius.circular(PxTokens.md)),child:Row(children:[const Icon(Icons.trending_up_rounded,color:PxTokens.mint),const SizedBox(width:8),Expanded(child:Text('Level up! Level ${s.levelAfter}',style:PxText.titleM))])))],
           const SizedBox(height:14),
           Wrap(spacing:8,runSpacing:8,alignment:WrapAlignment.center,children:[
-            StatPill(emoji:'🎯',text:'${(s.accuracy*100).round()}% accuracy',color:PX.accent),
-            StatPill(emoji:'✅',text:'${s.correct}/${s.attempted} correct',color:PX.good),
-            StatPill(emoji:'📚',text:'${s.attempted} words practised',color:PX.accent),
-            StatPill(emoji:'🔥',text:'${s.bestCombo} best combo',color:PX.coral),
-            StatPill(emoji:'⏱️',text:'${s.elapsedSeconds}s',color:PX.sun)
+            StatPill(icon:Icons.track_changes_rounded,text:'${(s.accuracy*100).round()}% accuracy',color:PX.accent),
+            StatPill(icon:Icons.check_circle_outline_rounded,text:'${s.correct}/${s.attempted} correct',color:PX.good),
+            StatPill(icon:Icons.menu_book_rounded,text:'${s.attempted} words practised',color:PX.accent),
+            StatPill(icon:Icons.local_fire_department_rounded,text:'${s.bestCombo} best combo',color:PX.coral),
+            StatPill(icon:Icons.timer_outlined,text:'${s.elapsedSeconds}s',color:PX.sun)
           ]),
           const SizedBox(height:14),
           Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
