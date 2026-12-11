@@ -9,9 +9,9 @@ const _green=Color(0xff679777),_lightGreen=Color(0xffc5dfc1),
  _paper=Color(0xfff8f1dd),_ink=Color(0xff425c6d),_blue=Color(0xff497bb4),
  _teal=Color(0xff318e89),_gold=Color(0xffe7b950),_silver=Color(0xffb9c7ce),
  _rose=Color(0xffd58f83),_white=Color(0xfff6f8f8);
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> moneyMeshFaces(String id)=>moneyMeshIds.contains(id)
- ?_cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 
 void _line(MeshBuilder b,String id,double x,double y,double z,double w,Color c){
  b.box(x,y,z,w,.022,.005,c,id:id);
