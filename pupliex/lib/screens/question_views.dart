@@ -237,7 +237,17 @@ class _QuestionViewState extends State<QuestionView>{
     return TweenAnimationBuilder<double>(key:ValueKey(('flight',tile,slot)),tween:Tween(begin:0,end:1),duration:MotionPrefs.letterFlight,
       builder:(context,v,child){
         final arc=Offset(0,-32*math.sin(math.pi*v));
-        return Transform.translate(offset:offset*(1-v)+arc,transformHitTests:false,child:child);
+        if(v>=1)return child!;
+        final b=Theme.of(context).brightness;
+        return Transform.translate(offset:offset*(1-v)+arc,transformHitTests:false,
+          child:OverflowBox(maxWidth:PxTokens.target,maxHeight:PxTokens.buttonHeight,
+            child:SizedBox(key:const ValueKey('spelling:flying-keycap'),width:PxTokens.target,height:54,
+              child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.outline(b),
+                borderRadius:BorderRadius.circular(PxTokens.sm)),
+                child:Padding(padding:const EdgeInsets.only(bottom:PxTokens.keycap),
+                  child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.surface(b),
+                    border:Border.all(color:PxTokens.outline(b)),borderRadius:BorderRadius.circular(PxTokens.sm)),
+                    child:Center(child:child)))))));
       },child:text);
   }
   Widget _spell()=>Column(children:[
