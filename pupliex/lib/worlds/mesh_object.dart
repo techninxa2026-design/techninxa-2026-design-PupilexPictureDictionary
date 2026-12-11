@@ -11,13 +11,33 @@ List<MeshFace> objectFaces(Word word){
 }
 bool hasMeshObject(Word word)=>meshForTopic(word.topicId)?.ids.contains(word.id)??false;
 
+String? meshActionLabel(String id)=>switch(id){
+ 't029_04'=>'Spin fan',
+ 't028_023'=>'Open drawer',
+ _=>null,
+};
+
+/// Move only the authored moving part, leaving its mount/body in place.
+/// Motion is independent of the static scene's selection and grading buffers.
+V3 animatedMeshVertex(MeshFace face,V3 v,String? action,double phase){
+ if(action=='t029_04'&&face.vertices.every((p)=>p.z>=3.389&&p.z<=3.436)){
+   final x=v.x-6.97,y=v.y-.85,a=phase*math.pi*2;
+   return V3(6.97+x*math.cos(a)-y*math.sin(a),.85+x*math.sin(a)+y*math.cos(a),v.z);
+ }
+ if(action=='t028_023'&&face.vertices.every((p)=>p.y>=1.259)){
+   return V3(v.x,v.y+.42*math.sin(phase*math.pi),v.z);
+ }
+ return v;
+}
+
 /// Separate inspection viewport; does not alter room picking or quiz grading.
 /// Isolated models use a lightweight face-depth painter, while the full
 /// scene continues to use the exact depth and object-ID raster buffers.
 class MeshObjectPainter extends CustomPainter{
  final List<MeshFace> faces;
- final double angle;
- const MeshObjectPainter(this.faces,{this.angle=0});
+ final double angle,actionPhase;
+ final String? action;
+ const MeshObjectPainter(this.faces,{this.angle=0,this.action,this.actionPhase=0});
  @override void paint(Canvas canvas,Size size){
    if(faces.isEmpty||size.isEmpty)return;
    final verts=faces.expand((f)=>f.vertices);
@@ -37,7 +57,7 @@ class MeshObjectPainter extends CustomPainter{
    const camera=V3(1,1,1),light=V3(-.4,.65,1.8);
    final polygons=<({Path path,Color color,double depth})>[];
    for(final f in faces){
-     final v=f.vertices.map(rotate).toList(growable:false);
+     final v=f.vertices.map((p)=>rotate(animatedMeshVertex(f,p,action,actionPhase))).toList(growable:false);
      final normal=(v[1]-v[0]).cross(v[2]-v[0]).normal;
      if(normal.dot(camera)<=.0001)continue;
      final points=v.map(project).toList(growable:false);
@@ -50,7 +70,7 @@ class MeshObjectPainter extends CustomPainter{
    final paint=Paint()..isAntiAlias=true;
    for(final p in polygons){canvas.drawPath(p.path,paint..color=p.color);}
  }
- @override bool shouldRepaint(covariant MeshObjectPainter old)=>old.angle!=angle||old.faces!=faces;
+ @override bool shouldRepaint(covariant MeshObjectPainter old)=>old.angle!=angle||old.faces!=faces||old.action!=action||old.actionPhase!=actionPhase;
 }
 class MeshObjectPreview extends StatelessWidget{
  final Word word;
@@ -69,7 +89,7 @@ class MeshObjectInspector extends StatefulWidget{
 class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTickerProviderStateMixin{
  late final AnimationController turn;
  late final List<MeshFace> faces;
- bool started=false;
+ bool started=false,actionMode=false;
  @override void initState(){
    super.initState();faces=objectFaces(widget.word);
    turn=AnimationController(vsync:this,duration:const Duration(milliseconds:1250));
@@ -81,7 +101,7 @@ class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTi
  }
  @override void dispose(){turn.dispose();super.dispose();}
  @override Widget build(BuildContext context){
-   final reduced=MediaQuery.disableAnimationsOf(context);
+   final reduced=MediaQuery.disableAnimationsOf(context),actionLabel=meshActionLabel(widget.word.id);
    return SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(20,0,20,20),child:Column(
     mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      Text('Inspect the 3D object',style:Theme.of(context).textTheme.titleLarge),
@@ -89,11 +109,17 @@ class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTi
      const SizedBox(height:12),
      SizedBox(height:220,child:ClipRRect(borderRadius:BorderRadius.circular(18),child:ColoredBox(
        color:const Color(0xffeaf1f3),child:AnimatedBuilder(animation:turn,builder:(_,__)=>RepaintBoundary(
-         child:CustomPaint(painter:MeshObjectPainter(faces,angle:turn.value*math.pi*2),child:const SizedBox.expand())))))),
+         child:CustomPaint(painter:MeshObjectPainter(faces,angle:actionMode?0:turn.value*math.pi*2,action:actionMode?widget.word.id:null,actionPhase:turn.value),child:const SizedBox.expand())))))),
      AnimatedBuilder(animation:turn,builder:(_,__)=>Slider(
-       value:turn.value,onChanged:(v){turn.stop();turn.value=v;},label:'Model rotation')),
+       value:turn.value,onChanged:(v){turn.stop();turn.value=v;},label:actionMode?'Object action':'Model rotation')),
+     if(actionLabel!=null)OutlinedButton.icon(onPressed:(){
+       turn.stop();
+       setState(()=>actionMode=!actionMode);
+       turn.value=0;
+       if(!reduced)turn.forward();
+     },icon:const Icon(Icons.touch_app_rounded),label:Text(actionMode?'Turn model':actionLabel)),
      if(!reduced)OutlinedButton.icon(onPressed:()=>turn.forward(from:0),
-       icon:const Icon(Icons.replay_rounded),label:const Text('Replay rotation')),
+       icon:const Icon(Icons.replay_rounded),label:Text(actionMode?'Replay action':'Replay rotation')),
      TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Back to the world')),
    ])));
  }
