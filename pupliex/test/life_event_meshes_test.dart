@@ -62,7 +62,7 @@ void main(){
     for(final id in lifeMeshIds){
       final w=_word(id),faces=objectFaces(w);
       await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox.square(
-        dimension:180,child:MeshObjectPreview(word:w)))))));
+        dimension:180,child:MeshObjectPreview(word:w))))));
       expect(t.takeException(),isNull,reason:id);
       if(!hasLifeAction(id))continue;
       final bounds=[for(final phase in [0.0,.25,.5,.75,1.0])...contextActionFaces(id,phase)];
