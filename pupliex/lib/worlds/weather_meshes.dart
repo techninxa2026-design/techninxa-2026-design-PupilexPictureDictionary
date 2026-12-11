@@ -14,9 +14,9 @@ const _sky=Color(0xff7dc4e8),_water=Color(0xff439ac8),_ice=Color(0xffaedbef),
  _sun=Color(0xfff8c441),_hot=Color(0xffe56a45),_grass=Color(0xff71a367),
  _earth=Color(0xffb5946d),_dark=Color(0xff34495c),_fog=Color(0xffc6d1d6),
  _dust=Color(0xffb9a07d),_green=Color(0xff4b8668);
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> weatherMeshFaces(String id)=>weatherMeshIds.contains(id)
- ?_cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 
 void _ball(MeshBuilder b,String id,double x,double y,double z,double rx,double ry,double rz,Color c){
  const sides=12,steps=8;
