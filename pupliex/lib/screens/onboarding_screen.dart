@@ -13,7 +13,6 @@ import '../widgets/px_button.dart';
 import '../widgets/px_sheet.dart';
 import '../worlds/kitchen_screen.dart';
 import '../worlds/mesh_world.dart';
-import '../worlds/world_registry.dart';
 
 class OnboardingScreen extends StatefulWidget{
   const OnboardingScreen({super.key});
@@ -129,7 +128,7 @@ class _WelcomeSceneState extends State<_WelcomeScene>{
   Timer? timer;
   @override void didChangeDependencies(){
     super.didChangeDependencies();
-    if(!demonstrated&&TickerMode.of(context)&&!MediaQuery.disableAnimationsOf(context)){
+    if(!demonstrated&&TickerMode.valuesOf(context).enabled&&!MediaQuery.disableAnimationsOf(context)){
       demonstrated=true;timer=Timer(const Duration(milliseconds:900),(){if(mounted)setState(()=>selected=0);});
     }
   }
