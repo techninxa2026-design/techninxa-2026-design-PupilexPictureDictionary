@@ -10,7 +10,15 @@ const hairStyleMeshIds = <String>{
   't017_04','t017_05','t017_07','t017_08','t017_09','t017_010','t017_011',
   't017_012','t017_013','t017_014','t017_015','t017_016','t017_017',
 };
-const hairStudyMeshIds = <String>{...hairToolMeshIds,...hairStyleMeshIds};
+const hairActionMeshIds = <String>{'t017_0A','t017_0B','t017_0C','t017_0D'};
+const hairStudyMeshIds = <String>{...hairToolMeshIds,...hairStyleMeshIds,...hairActionMeshIds};
+bool hasHairAction(String id)=>hairActionMeshIds.contains(id);
+List<MeshFace> hairActionFaces(String id,double phase){
+  if(!hasHairAction(id))return const [];
+  final b=MeshBuilder();
+  _hairAction(b,id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0);
+  return List.unmodifiable(b.faces);
+}
 const _teal = Color(0xff398c86), _dark = Color(0xff354750),
     _steel = Color(0xffbacbd0), _wood = Color(0xffbe8964),
     _pink = Color(0xffdc8093), _gold = Color(0xffedbd65);
@@ -66,6 +74,7 @@ void _barrel(MeshBuilder b,String id,double x0,double x1,double z,double r0,doub
 
 MeshBuilder _build(String id){
   final b=MeshBuilder();
+  if(hasHairAction(id)){_hairAction(b,id,.55);return b;}
   if(hairStyleMeshIds.contains(id)){_portrait(b,id);return b;}
   switch(id){
     case 't017_018':
@@ -160,7 +169,7 @@ void _scalp(MeshBuilder b,String id,Color hair,{double fullness=1,double backDep
   }
 }
 
-void _portrait(MeshBuilder b,String id){
+void _portrait(MeshBuilder b,String id,{bool bare=false}){
   const hairColors=<String,Color>{
     't017_013':Color(0xffb4b7b8),'t017_014':Color(0xffab492b),
     't017_015':_black,'t017_016':Color(0xffe0b95e),'t017_017':_brown,
@@ -178,7 +187,7 @@ void _portrait(MeshBuilder b,String id){
   }
   _ellipsoid(b,id,0,.424,1.50,.075,.087,.12,_skin,sides:12,bands:6);
   _ellipsoid(b,id,0,.375,1.30,.13,.027,.026,const Color(0xff975f54),sides:12,bands:6);
-  if(id=='t017_012')return; // Bald: no hair volume.
+  if(bare||id=='t017_012')return; // Bald: no hair volume.
   final short=id=='t017_04';
   _scalp(b,id,hair,fullness:short?1.0:1.06,backDepth:short?1.52:1.92);
   switch(id){
@@ -231,6 +240,80 @@ void _portrait(MeshBuilder b,String id){
       // A single swept lock is shared for the five color comparison models;
       // those concepts intentionally vary hue and not the style.
       _ellipsoid(b,id,-.13,.13,2.12,.39,.33,short ? .10 : .16,hair,sides:16,bands:8);
+      break;
+  }
+}
+
+// Articulated demonstrations use separate moving geometry, not rotation of
+// the entire portrait. All are illustrative study content, not quiz assets.
+void _hairAction(MeshBuilder b,String id,double t){
+  _portrait(b,id,bare:true);
+  final dye=Color.lerp(_brown,const Color(0xffab492b),t)!;
+  _scalp(b,id,id=='t017_0D'?dye:_brown,fullness:1.06);
+  switch(id){
+    case 't017_0A':
+      // A side lock is shortened as the two scissor halves close at the pivot.
+      final cut=((t-.35)/.30).clamp(0.0,1.0).toDouble();
+      _ellipsoid(b,id,.49,.09,1.37+.23*cut,.15,.20,.60-.23*cut,_brown,sides:12,bands:8);
+      _ellipsoid(b,id,-.49,.09,1.37,.15,.20,.60,_brown,sides:12,bands:8);
+      final opening=.40-.33*math.sin(t*math.pi);
+      for(final side in [-1.0,1.0]){
+        final half=MeshBuilder();
+        _ring(half,id,-.48,0,.27,.16,0,.075,_teal);
+        _plate(half,id,[const V3(-.27,-.055,0),const V3(.58,0,0),const V3(-.27,.055,0)],.065,.045,_steel);
+        final a=side*opening;
+        for(final face in half.faces){
+          b.face(face.vertices.map((v)=>V3(
+            .99-v.x*math.cos(a)+v.y*math.sin(a),
+            .33+v.z,1.02+v.x*math.sin(a)+v.y*math.cos(a))).toList(),face.color,id:id);
+        }
+      }
+      _ellipsoid(b,id,.99,.43,1.02,.065,.04,.065,_steel,sides:12,bands:6);
+      if(cut>.05){
+        _ellipsoid(b,id,.61+.09*cut,.22,.82-.48*cut,.095,.10,.18,_brown,sides:12,bands:6);
+      }
+      break;
+    case 't017_0B':
+      // Small permanent-wave rods with a tightening helix of hair.
+      for(final side in [-1.0,1.0]){
+        for(var j=0;j<2;j++){
+          final x=side*.49,y=.05-j*.24,z=1.66-j*.30;
+          _ring(b,id,x,y,.085,.085,z-.14,.28,_pink);
+          for(var k=0;k<20;k++){
+            final a=k*math.pi/4+t*math.pi*2;
+            final radius=.115+.055*(1-t);
+            _ellipsoid(b,id,x+radius*math.cos(a),y+radius*math.sin(a),
+              z-.15+k*.016,.047,.047,.038,_brown,sides:8,bands:4);
+          }
+        }
+      }
+      b.vessel(.87,.54,.08,.17,.27,_teal,_steel,id:id,sides:16);
+      b.cylinder(.87,.54,.36,.075,.12,_steel,id:id,sides:12,topRadius:.035);
+      break;
+    case 't017_0C':
+      // Broad setting rollers move into place in sequence along the crown.
+      for(var i=0;i<3;i++){
+        final p=(t*3-i).clamp(0.0,1.0).toDouble();
+        final x=(i-1)*.29,y=.08+.44*(1-p),z=2.12+.30*(1-p);
+        _ring(b,id,x,y,.125,.125,z-.09,.22,_gold);
+        for(var j=0;j<12;j++){
+          final a=j*math.pi/6;
+          b.cylinder(x+.135*math.cos(a),y+.135*math.sin(a),z-.075,.017,.19,_pink,id:id,sides:6);
+        }
+        _ellipsoid(b,id,x,y-.08,z,.14,.085,.14,_brown,sides:12,bands:6);
+        b.box(x-.15,y-.025,z+.14,.30,.05,.04,_steel,id:id);
+      }
+      break;
+    case 't017_0D':
+      // An applicator sweeps across the crown as the hair changes hue.
+      b.vessel(.84,.55,.04,.27,.19,_teal,_steel,id:id,sides:20);
+      b.cylinder(.84,.55,.12,.205,.028,dye,id:id,sides:20);
+      final x=-.31+.62*t,z=2.11+.12*math.sin(t*math.pi);
+      _ellipsoid(b,id,x,.51,z+.32,.065,.045,.32,_dark,sides:12,bands:8);
+      b.box(x-.14,.47,z-.06,.28,.09,.15,_steel,id:id);
+      for(var i=0;i<8;i++){
+        b.box(x-.13+i*.034,.45,z-.19,.026,.11,.14,dye,id:id);
+      }
       break;
   }
 }
