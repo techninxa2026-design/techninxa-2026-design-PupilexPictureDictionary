@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../worlds/kitchen_screen.dart';
 import '../worlds/mesh_object.dart';
 import '../worlds/classroom_learning_meshes.dart';
+import '../worlds/time_calendar_meshes.dart';
 import '../illustrations/vector_art.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
@@ -44,7 +45,7 @@ class PictureApprovals{
   /// The old crop approval manifest is intentionally ignored. This registry
   /// describes independently drawn art, never coordinates from the book.
   static Future<PictureApprovals> load(Repository repo,{AssetBundle? bundle})async=>
-    PictureApprovals._(repo.allWords.where((w)=>vectorQuizEligible(w)&&hasMeshObject(w)&&!isClassroomStudyOnly(w.id)).map((w)=>w.id).toSet());
+    PictureApprovals._(repo.allWords.where((w)=>vectorQuizEligible(w)&&hasMeshObject(w)&&!isClassroomStudyOnly(w.id)&&!hasTimeCalendarModel(w.id)).map((w)=>w.id).toSet());
 
 }
 
