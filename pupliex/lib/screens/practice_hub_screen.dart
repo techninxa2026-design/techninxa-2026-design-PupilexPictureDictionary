@@ -3,6 +3,7 @@ import '../theme/tokens.dart';
 import '../theme/px_text.dart';
 import '../widgets/px_sheet.dart';
 import '../widgets/px_tile.dart';
+import '../widgets/motion.dart';
 import '../widgets/pip_mascot.dart';
 import '../core/models.dart';
 import 'package:provider/provider.dart';
@@ -114,6 +115,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
       'Build & spell':[PracticeKind.tiles,PracticeKind.typing],
       'Play & challenge':[PracticeKind.memory,PracticeKind.lightning,PracticeKind.mixed]
     };
+    final allModes=groups.values.expand((modes)=>modes).toList();
     final b=Theme.of(context).brightness,surface=PxTokens.surface(b);
     return ListView(padding:EdgeInsets.zero,children:[
       ColoredBox(color:PxTokens.indigo,child:Column(children:[
@@ -153,7 +155,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
           final single=MediaQuery.textScalerOf(context).scale(15)>23||constraints.maxWidth<300;
           final width=single?constraints.maxWidth:(constraints.maxWidth-PxTokens.s12)/2;
           return Wrap(spacing:PxTokens.s12,runSpacing:PxTokens.s12,children:[
-            for(final k in group.value)SizedBox(width:width,child:_modeTile(k,approvals)),
+            for(final k in group.value)SizedBox(width:width,child:StaggeredArrival(index:allModes.indexOf(k),child:_modeTile(k,approvals))),
           ]);
         }),
         const SizedBox(height:PxTokens.s12),
