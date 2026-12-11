@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
 
 /// Section 6: the canonical presentation tokens.
 abstract final class PxTokens {
@@ -35,7 +34,7 @@ abstract final class PxTokens {
   static Color feedback(Brightness b,bool good)=>good?(b==Brightness.dark?correctDark:correctLight):(b==Brightness.dark?wrongDark:wrongLight);
   static List<BoxShadow> elevation(Brightness b,int level)=>switch(level){
     1=>[BoxShadow(color:inkLight.withValues(alpha:.06),offset:const Offset(0,2),blurRadius:8)],
-    2=>[BoxShadow(color:(b==Brightness.dark?Colors.black:indigo).withValues(alpha:b==Brightness.dark?.35:.10),offset:const Offset(0,8),blurRadius:24)],
+    2=>[BoxShadow(color:(b==Brightness.dark?Colors.black:indigo).withValues(alpha:b==Brightness.dark ? .35 : .10),offset:const Offset(0,8),blurRadius:24)],
     _=>const [],
   };
   static double contrast(Color a,Color b){final x=a.computeLuminance(),y=b.computeLuminance();return x>y?(x+.05)/(y+.05):(y+.05)/(x+.05);}
