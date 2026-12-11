@@ -37,8 +37,8 @@ void main(){
   }
   Future<void> cleanup()async{await store.flush();store.dispose();}
   List<Question> make(int n)=>[for(var i=0;i<n;i++)engine.make(QType.listenPick,repo.word('w$i')!)!];
-  Widget host(List<Question> Function() factory,{bool timed=false,double scale=1,Brightness brightness=Brightness.dark})=>Provider<Speaker>.value(value:speaker,
-    child:MaterialApp(theme:buildTheme(brightness),builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true,textScaler:TextScaler.linear(scale)),child:child!),home:Builder(builder:(context)=>Scaffold(body:Center(
+  Widget host(List<Question> Function() factory,{bool timed=false,double scale=1,Brightness brightness=Brightness.dark,bool reduced=true})=>Provider<Speaker>.value(value:speaker,
+    child:MaterialApp(theme:buildTheme(brightness),builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:reduced,textScaler:TextScaler.linear(scale)),child:child!),home:Builder(builder:(context)=>Scaffold(body:Center(
       child:FilledButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SessionScreen(
         builder:engine,questions:factory,timed:timed,clock:()=>clock))),child:const Text('Open practice')))))));
   Future<void> tap(WidgetTester t,Finder finder)async{
@@ -142,6 +142,32 @@ void main(){
       await tap(t,right);
       expect(find.text('Recovered!'),findsOneWidget);
       expect(store.xp,0);expect(t.takeException(),isNull);
+      await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
+    });
+  }
+
+  for(final reduced in [false,true]){
+    testWidgets('Spelling flight and immediate undo (reduced=$reduced)',(t)async{
+      await setup();
+      final q=engine.make(QType.spell,repo.word('w0')!)!;
+      await t.pumpWidget(host(()=>[q],reduced:reduced));
+      await tap(t,find.text('Open practice'));
+      await tap(t,find.byTooltip('Play pronunciation'));
+      final tray=find.byKey(const ValueKey('letter:0'));
+      await t.ensureVisible(tray);await t.pumpAndSettle();
+      final letter=t.widget<Text>(find.descendant(of:tray,matching:find.byType(Text))).data!;
+      await t.tap(tray);await t.pump();
+      final slot=find.widgetWithText(OutlinedButton,letter);
+      expect(slot,findsOneWidget);
+      expect(store.xp,0);
+      await t.pump(const Duration(milliseconds:110));
+      expect(t.takeException(),isNull);
+      await t.pump(const Duration(milliseconds:120));
+      await t.ensureVisible(slot);await t.pump();
+      await t.tap(slot);await t.pumpAndSettle();
+      expect(find.widgetWithText(OutlinedButton,letter),findsNothing);
+      expect(t.widget<Text>(find.descendant(of:tray,matching:find.byType(Text))).data,letter);
+      expect(store.xp,0);
       await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
     });
   }
