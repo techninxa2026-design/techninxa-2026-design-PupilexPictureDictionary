@@ -20,9 +20,11 @@ import 'classroom_learning_meshes.dart';
 import 'time_calendar_meshes.dart';
 import 'everyday_records_meshes.dart';
 import 'everyday_contrast_meshes.dart';
+import 'hair_tool_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(hairStudyMeshIds.contains(word.id))return hairToolFaces(word.id);
  if(hasRecordModel(word.id))return recordMeshFaces(word.id);
  if(contrastMeshIds.contains(word.id))return contrastMeshFaces(word.id);
  if(hasTimeCalendarModel(word.id))return timeCalendarFaces(word.id);
