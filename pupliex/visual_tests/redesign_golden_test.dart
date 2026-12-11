@@ -13,6 +13,7 @@ import 'package:pupliex/screens/home_screen.dart';
 import 'package:pupliex/screens/progress_screen.dart';
 import 'package:pupliex/screens/result_screen.dart';
 import 'package:pupliex/screens/session_screen.dart';
+import 'package:pupliex/screens/topic_screen.dart' show PictureApprovals;
 import 'package:pupliex/theme/app_theme.dart';
 import 'package:pupliex/worlds/kitchen_screen.dart';
 import '../test/phase3_engine_test.dart' show makeRepo;
@@ -43,6 +44,8 @@ void main(){
         t.view.devicePixelRatio=1;
         addTearDown(t.view.resetPhysicalSize);
         addTearDown(t.view.resetDevicePixelRatio);
+        // This explicit visual-test directory is intentionally outside test/.
+        // ignore: invalid_use_of_visible_for_testing_member
         SharedPreferences.setMockInitialValues({});
         final store=await ProgressStore.load(clock:()=>fixed);
         store.completeOnboarding(name:'Alex',avatar:'🦊',goal:60);
