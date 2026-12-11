@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
+import '../worlds/kitchen_screen.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
@@ -25,11 +26,14 @@ Topic? recommendedWorld(Repository repo,ProgressStore store){
   final topics=repo.learnableTopics;
   if(topics.isEmpty)return null;
   final last=repo.topicOrNull(store.lastTopicId);
+  final kitchen=repo.topicOrNull('t028');
+  if(last==null&&kitchen!=null&&supportsKitchenWorld(kitchen))return kitchen;
   if(last!=null&&last.words.isNotEmpty&&store.topicStats(last).mastered<last.words.length)return last;
   for(final t in topics){if(store.topicStats(t).mastered<t.words.length)return t;}
   return last!=null&&last.words.isNotEmpty?last:topics.first;
 }
 void openGuidedLesson(BuildContext context,Topic topic){
+  if(supportsKitchenWorld(topic)){openTopic(context,topic);return;}
   final store=context.read<ProgressStore>(),words=planGuidedWords(topic,context.read<ProgressStore>());
   if(words.isEmpty){showSnack(context,'There are no vocabulary entries in this world.');return;}
   store.openTopic(topic.id);
