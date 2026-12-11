@@ -7,6 +7,9 @@ import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../theme/tokens.dart';
+import '../widgets/pip_mascot.dart';
+import '../theme/px_text.dart';
 import '../widgets/picture_crop.dart';
 import '../illustrations/vector_art.dart';
 import '../worlds/mesh_object.dart';
@@ -81,9 +84,9 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
   @override Widget build(BuildContext context){
     if(summary!=null)return Scaffold(appBar:AppBar(title:const Text('Memory match results')),body:SafeArea(child:ListView(
       padding:const EdgeInsets.all(20),children:[
-        const Center(child:Icon(Icons.emoji_events_rounded,color:PX.sun,size:88)),
+        const Center(child:PipMascot(mood:PipMood.cheer,size:100,animate:false)),
         Text('All six pairs matched!',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height:16),PxCard(gradient:PX.hero,child:Text('+$xp XP',textAlign:TextAlign.center,style:const TextStyle(color:Colors.white,fontSize:36,fontWeight:FontWeight.w900))),
+        const SizedBox(height:16),PxCard(gradient:PX.hero,child:Text('+$xp XP',textAlign:TextAlign.center,style:PxText.numeral.copyWith(color:Colors.white))),
         const SizedBox(height:12),Wrap(spacing:8,children:[StatPill(emoji:'🎯',text:'$moves moves'),StatPill(emoji:'⏱️',text:'${watch.elapsed.inSeconds}s')]),
         for(final b in summary!.badges)ListTile(leading:Text(b.emoji),title:Text(b.title),subtitle:Text(b.desc)),
         if(summary!.saveFailed)const Text('Progress could not be confirmed saved.'),
@@ -115,9 +118,9 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
     return BouncyTap(onTap:ready&&!failed&&!finishing&&!matched.contains(i)&&second==null?()=>_pick(i):null,
       semanticLabel:face?(t.picture?'Revealed picture':'Word ${t.word.text}'):'Hidden card ${i+1}',
       child:TweenAnimationBuilder<double>(key:ValueKey((round,i)),tween:Tween(begin:0,end:face?1:0),
-        duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:260),builder:(context,v,_){
+        duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:360),builder:(context,v,_){
           final show=v>=.5;
-          return Transform(alignment:Alignment.center,transform:Matrix4.identity()..setEntry(3,2,.001)..rotateY(pi*v),
+          return AnimatedOpacity(opacity:matched.contains(i)&&v>=1 ? .50:1,duration:PxTokens.motion(context,PxTokens.short),child:Transform(alignment:Alignment.center,transform:Matrix4.identity()..setEntry(3,2,.0012)..rotateY(pi*v),
             child:Transform(alignment:Alignment.center,transform:Matrix4.identity()..rotateY(show?pi:0),
               child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[
                 // Keep the image mounted and decode it even while hidden.
@@ -125,10 +128,10 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
                   onReady:(ok)=>_decoded(i,ok,generation))
                 else ExcludeSemantics(excluding:!show,child:ColoredBox(color:context.cardColor,child:Center(child:Padding(padding:const EdgeInsets.all(6),
                   child:Text(t.word.display,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800)))))),
-                if(!show)const ColoredBox(color:PX.primary,child:Center(child:Icon(Icons.question_mark_rounded,color:Colors.white,size:32))),
+                if(!show)const DecoratedBox(decoration:BoxDecoration(gradient:PxTokens.indigoGradient),child:Center(child:PipMascot(size:48,animate:false))),
                 if(show&&matched.contains(i))Align(alignment:Alignment.topRight,child:Container(
                   padding:const EdgeInsets.all(3),decoration:const BoxDecoration(color:PX.good,shape:BoxShape.circle),child:const Icon(Icons.check,color:Colors.white,size:18)))
-              ]))));
+              ])))));
         }));
   }
 }
