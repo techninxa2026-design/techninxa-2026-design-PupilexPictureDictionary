@@ -96,6 +96,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    final w=words[id];if(w==null||finished)return;
    if(recalling){
      if(correct)return;
+     _panelTop();
      final hit=target?.id==id;
      setState((){selected=w;correct=hit;feedback=hit?'You found it!':'Try another object.';});
      if(hit){speaker.good();}else{speaker.bad();}
@@ -117,7 +118,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  }
  void _next(){
    if(!correct)return;
-   if(round+1==recall.length){
+   _panelTop();==recall.length){
      setState((){finished=true;selected=null;feedback=null;});
      speaker.celebrate();return;
    }
@@ -125,7 +126,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    unawaited(_say(recall[round]));
  }
  void _explore(){
-   ticket++;_resetZoom();_snap(.42);unawaited(speaker.stop());
+   ticket++;_panelTop();_resetZoom();_snap(.42);unawaited(speaker.stop());
    setState((){recall=const [];round=0;selected=null;reveal=false;correct=false;finished=false;feedback=null;voiceError=false;});
  }
  Future<void> _objectList()async{
@@ -170,7 +171,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
              final point=Offset(details.localPosition.dx/c.maxWidth*MeshWorld.canvasSize.width,
                details.localPosition.dy/c.maxHeight*MeshWorld.canvasSize.height);
              final id=mesh!.pick(point);
-             if(id!=null&&words.containsKey(id)){_choose(id);return;}
+             if(id!=null&&words.containsKey(id)&&(recalling||!paged||words[id]!.page==page)){_choose(id);return;}
              // A tap just outside a small object may hit the displayed marker.
              if(!recalling){
                String? nearest;double distance=24;
@@ -246,14 +247,14 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
          Text('You recognized ${recall.length} objects. This exploration does not award XP.',style:PxText.bodyM.copyWith(color:ink)),
          const SizedBox(height:8),PxButton(label:'Explore again',icon:Icons.explore_outlined,onTap:_explore),
        ]else if(recalling)...[
-         if(cue!=null)Wrap(spacing:8,children:[
+         if(feedback!=null)Semantics(liveRegion:true,child:Text(feedback!,style:PxText.titleM.copyWith(color:ink))),
+         if(correct)PxButton(label:'Continue',icon:Icons.arrow_forward_rounded,onTap:_next),
+         if(cue!=null&&!correct)Wrap(spacing:8,children:[
            OutlinedButton.icon(onPressed:()=>unawaited(_say(cue)),icon:const Icon(Icons.volume_up_rounded),label:const Text('Listen')),
            OutlinedButton(onPressed:()=>unawaited(_say(cue,slow:true)),child:const Text('Slow')),
            TextButton(onPressed:()=>setState(()=>reveal=!reveal),child:Text(reveal?'Hide word':'Show word')),
          ]),
          if(reveal&&cue!=null)Text(cue.display,style:PxText.titleM),
-         if(feedback!=null)Semantics(liveRegion:true,child:Text(feedback!,style:PxText.titleM.copyWith(color:ink))),
-         if(correct)PxButton(label:'Continue',icon:Icons.arrow_forward_rounded,onTap:_next),
          TextButton(onPressed:_explore,child:const Text('Back to exploration')),
        ]else...[
          if(cue!=null)...[
@@ -269,7 +270,6 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
          const SizedBox(height:4),
          PxButton(label:'Find by sound',icon:Icons.hearing_rounded,onTap:discovered.length>=2?_beginRecall:null),
          if(reveal&&cue!=null)WordCard(word:cue,onSpeak:()=>unawaited(_say(cue)),onSlow:()=>unawaited(_say(cue,slow:true))),
-         const SizedBox(height:8),_wordRail(),
          const SizedBox(height:8),const Divider(height:1),
          Row(children:[
            Expanded(child:TextButton(onPressed:(){setState(()=>section=section==1?0:1);if(section==1)_snap(.9);},child:Text(section==1?'Hide words':'Words'))),
@@ -289,6 +289,14 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
        Positioned(top:0,left:8,right:8,child:_toolbar()),
        if(!collection)Positioned(top:66,right:8,child:IconButton.filledTonal(tooltip:'Reset zoom',
          onPressed:_resetZoom,icon:const Icon(Icons.center_focus_strong_rounded))),
+       if(!recalling&&!finished)Positioned.fill(child:AnimatedBuilder(animation:panel,builder:(context,_){
+         final extent=panel.isAttached?panel.size:.42;
+         if(extent>.24)return const SizedBox.shrink();
+         return Align(alignment:Alignment.topCenter,child:Padding(
+           padding:EdgeInsets.only(top:(c.maxHeight*(1-extent)-52).clamp(0.0,c.maxHeight).toDouble(),left:12,right:12),
+           child:GlassBar(padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:_wordRail()),
+         ));
+       })),
        Positioned.fill(child:DraggableScrollableSheet(controller:panel,initialChildSize:.42,minChildSize:.18,maxChildSize:.9,
          snap:!MediaQuery.disableAnimationsOf(context),snapSizes:const [.42],snapAnimationDuration:MediaQuery.disableAnimationsOf(context)?null:const Duration(milliseconds:280),
          builder:(context,scroll)=>_panel(scroll))),
