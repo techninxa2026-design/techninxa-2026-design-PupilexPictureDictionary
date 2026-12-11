@@ -40,8 +40,8 @@ class OptionTile extends StatelessWidget{
           border:Border.all(color:color,width:state==OptState.idle?1.3:2)),
         child:Stack(alignment:Alignment.center,children:[
           Padding(padding:EdgeInsets.only(right:state==OptState.correct||state==OptState.wrong?24:0),child:child),
-          if(state==OptState.correct||state==OptState.wrong)Positioned(right:0,child:Icon(
-            state==OptState.correct?Icons.check_circle:Icons.cancel,color:color,size:20))
+          if(state==OptState.correct||state==OptState.wrong)Positioned(right:0,child:TweenAnimationBuilder<double>(key:ValueKey(state),tween:Tween(begin:MotionPrefs.reduced(context)?1:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.optionCorrect),curve:Curves.easeOutBack,builder:(context,v,child)=>Transform.scale(scale:v,child:child),child:Icon(
+            state==OptState.correct?Icons.check_circle:Icons.cancel,color:color,size:20)))
         ])))));
   }
 }
