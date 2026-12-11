@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../core/quiz.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../theme/tokens.dart';
+import '../theme/motion_prefs.dart';
 import '../theme/px_text.dart';
 import '../widgets/px_button.dart' as px;
 import '../widgets/px_progress.dart';
@@ -74,6 +76,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     if(expired){unawaited(_finish(timedOut:true));return;}
     final before=run.earnedXp;
     if(!run.answer(correct))return;
+    if(correct&&run.combo>=3&&widget.builder.store.haptics)unawaited(HapticFeedback.selectionClick().catchError((Object _){}));
     setState((){feedback=correct;lastGain=run.earnedXp-before;bestCombo=math.max(bestCombo,run.combo);});
     if(widget.builder.store.autoSpeak)unawaited(speaker.say(run.current!.word.speech));
     if(widget.timed){autoAdvance?.cancel();autoAdvance=Timer(const Duration(milliseconds:800),(){if(mounted&&!exitDialog)_continue();});}
@@ -121,7 +124,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
         title:const Text('Keep going?'),
         content:const Column(mainAxisSize:MainAxisSize.min,children:[PipMascot(mood:PipMood.encourage,size:72,animate:false),Text('Your recorded answers and earned XP are kept. This session will end.')]),
         actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext,false),child:const Text('Keep learning')),
-          FilledButton(onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('Leave'))]));
+          TextButton(style:TextButton.styleFrom(foregroundColor:Theme.of(dialogContext).colorScheme.error),onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('Leave'))]));
       if(!mounted)return;exitDialog=false;
       if(yes!=true){if(widget.timed&&feedback!=null)_continue();return;}
     }
@@ -141,7 +144,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
             const SizedBox(width:8),
             Expanded(child:PxProgressBar(value:run.initialCount==0?0:run.initialResolved/run.initialCount,combo:run.combo)),
             const SizedBox(width:12),
-            if(widget.timed)Text('${seconds}s',style:PxText.titleL.copyWith(color:seconds<=10?PxTokens.wrong:PxTokens.ink(Theme.of(context).brightness)))
+            if(widget.timed)Text('${seconds}s',style:PxText.numeral.copyWith(fontSize:20,color:seconds<10?PxTokens.wrong:PxTokens.ink(Theme.of(context).brightness)))
             else if(run.combo>=3)TweenAnimationBuilder<double>(key:ValueKey(run.combo),tween:Tween(begin:.8,end:1),duration:PxTokens.motion(context,PxTokens.short),curve:Curves.easeOutBack,
               builder:(context,v,child)=>Transform.scale(scale:v,child:child),child:StatPill(emoji:'🔥',text:'${run.combo}',color:PxTokens.coral)),
           ])),
@@ -175,7 +178,7 @@ class _FeedbackPanel extends StatelessWidget{
     final color=correct?PxTokens.correct:PxTokens.wrong;
     final b=Theme.of(context).brightness;
     return TweenAnimationBuilder<double>(tween:Tween(begin:reduceMotion(context)?1:0,end:1),
-      duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:280),curve:Curves.easeOutCubic,
+      duration:MotionPrefs.movement(context,MotionPrefs.feedbackSheet),curve:Curves.easeOutCubic,
       builder:(context,v,child)=>Transform.translate(offset:Offset(0,(1-v)*24),child:Opacity(opacity:v,child:child)),
       child:Material(color:PxTokens.feedback(b,correct),
         shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(32))),
