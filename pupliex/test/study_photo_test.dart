@@ -7,8 +7,8 @@ Word word(String id) => Word(id: id, label: id, text: id, kind: 'word',
     page: 0, topicId: id.split('_').first);
 
 void main() {
-  test('Photo pilot contains only the three reviewed vocabulary IDs', () {
-    expect(studyPhotoIds, {'t037_01', 't037_03', 't037_04'});
+  test('Photo pilot contains only the four reviewed vocabulary IDs', () {
+    expect(studyPhotoIds, {'t037_01', 't037_03', 't037_04', 't037_06'});
     for (final id in studyPhotoIds) {
       expect(hasVectorArt(word(id)), isTrue);
     }
