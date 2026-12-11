@@ -1,0 +1,54 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import '../theme/tokens.dart';
+
+double _fraction(double v)=>v.isFinite?v.clamp(0.0,1.0).toDouble():0;
+class PxProgressBar extends StatelessWidget{
+  final double value;
+  final int combo;
+  final Color color;
+  const PxProgressBar({super.key,required this.value,this.combo=0,this.color=PxTokens.indigo});
+  @override Widget build(BuildContext context){
+    final b=Theme.of(context).brightness;
+    return Semantics(value:'${(_fraction(value)*100).round()} percent',child:TweenAnimationBuilder<double>(
+      tween:Tween(begin:0,end:_fraction(value)),duration:PxTokens.motion(context,const Duration(milliseconds:400)),
+      curve:Curves.easeOutCubic,builder:(context,v,_)=>TweenAnimationBuilder<double>(key:ValueKey(combo),tween:Tween(begin:combo>=3?1.08:1.0,end:1.0),
+        duration:PxTokens.motion(context,const Duration(milliseconds:250)),builder:(context,bump,child)=>Transform.scale(scaleY:bump,child:child),
+        child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.pill),child:SizedBox(height:14,child:ColoredBox(color:PxTokens.tonal(b),
+          child:Align(alignment:AlignmentDirectional.centerStart,child:FractionallySizedBox(widthFactor:v,heightFactor:1,
+            child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[color,Color.lerp(color,Colors.white,.20)!]),borderRadius:BorderRadius.circular(PxTokens.pill)),
+              child:Align(alignment:Alignment.topCenter,child:FractionallySizedBox(widthFactor:.88,child:Container(height:3,margin:const EdgeInsets.only(top:2),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.28),borderRadius:BorderRadius.circular(PxTokens.pill)))))))))))));
+  }
+}
+class PxRing extends StatelessWidget{
+  final double value,size;
+  final Color color;
+  final Widget? child;
+  const PxRing({super.key,required this.value,this.size=96,this.color=PxTokens.mint,this.child});
+  @override Widget build(BuildContext context)=>Semantics(value:'${(_fraction(value)*100).round()} percent',child:SizedBox.square(dimension:size,
+    child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:_fraction(value)),duration:PxTokens.motion(context,PxTokens.celebrate),
+      curve:Curves.easeOutCubic,child:child,builder:(context,v,c)=>CustomPaint(painter:_PxRingPainter(v,color,PxTokens.tonal(Theme.of(context).brightness)),child:Center(child:c)))));
+}
+class _PxRingPainter extends CustomPainter{
+  final double value;
+  final Color color,track;
+  const _PxRingPainter(this.value,this.color,this.track);
+  @override void paint(Canvas canvas,Size size){
+    final stroke=math.min(10.0,size.shortestSide/3);
+    final rect=(Offset.zero&size).deflate(stroke/2);
+    final p=Paint()..style=PaintingStyle.stroke..strokeWidth=stroke..strokeCap=StrokeCap.round;
+    canvas.drawOval(rect,p..color=track);
+    if(value>0){p.shader=SweepGradient(startAngle:-math.pi/2,endAngle:math.pi*1.5,colors:[color,Color.lerp(color,Colors.white,.28)!]).createShader(rect);
+      canvas.drawArc(rect,-math.pi/2,math.pi*2*value,false,p);}
+  }
+  @override bool shouldRepaint(covariant _PxRingPainter old)=>value!=old.value||color!=old.color||track!=old.track;
+}
+class MasteryPips extends StatelessWidget{
+  final int box;
+  final Color accent;
+  const MasteryPips({super.key,required this.box,this.accent=PxTokens.indigo});
+  @override Widget build(BuildContext context)=>Semantics(label:'Mastery box ${box.clamp(0,5)} of 5',child:ExcludeSemantics(child:Wrap(spacing:PxTokens.s4,crossAxisAlignment:WrapCrossAlignment.center,children:[
+    for(var i=1;i<=5;i++)Container(width:8,height:8,decoration:BoxDecoration(shape:BoxShape.circle,color:i<=box?accent:PxTokens.outline(Theme.of(context).brightness))),
+    if(box>=4)const Icon(Icons.star_rounded,color:PxTokens.sun,size:14),
+  ])));
+}
