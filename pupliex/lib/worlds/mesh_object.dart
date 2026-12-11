@@ -16,9 +16,11 @@ import 'concept_meshes.dart';
 import 'weather_meshes.dart';
 import 'money_meshes.dart';
 import 'school_phone_meshes.dart';
+import 'classroom_learning_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(isClassroomStudyOnly(word.id))return classroomLearningFaces(word.id);
  if(word.topicId=='t003'||word.topicId=='t006')return schoolPhoneFaces(word.id);
  if(word.topicId=='t014')return moneyMeshFaces(word.id);
  if(word.topicId=='t007')return weatherMeshFaces(word.id);
@@ -35,9 +37,9 @@ List<MeshFace> objectFaces(Word word){
  final world=meshForTopic(word.topicId);
  return world==null?const []:world.sourceFaces.where((f)=>f.wordId==word.id).toList(growable:false);
 }
-bool hasMeshObject(Word word)=>meshCollections[word.topicId]?.contains(word.id)??meshForTopic(word.topicId)?.ids.contains(word.id)??false;
+bool hasMeshObject(Word word)=>(meshCollections[word.topicId]?.contains(word.id)??false)||(meshForTopic(word.topicId)?.ids.contains(word.id)??false);
 
-String? meshActionLabel(String id)=>switch(id){
+String? meshActionLabel(String id)=>hasClassroomAction(id)?'Play action':switch(id){
  't029_04'=>'Spin fan',
  't028_023'=>'Open drawer',
  't032_03'=>'Pull drawer',
@@ -125,7 +127,10 @@ class MeshObjectPainter extends CustomPainter{
  const MeshObjectPainter(this.faces,{this.angle=0,this.action,this.actionPhase=0});
  @override void paint(Canvas canvas,Size size){
    if(faces.isEmpty||size.isEmpty)return;
-   final verts=faces.expand((f)=>f.vertices);
+   final dynamicFaces=action!=null&&hasClassroomAction(action!)?classroomLearningFaces(action!,phase:actionPhase):faces;
+   // Keep a stable camera over the action; include its start, midpoint and end bounds.
+   final boundsFaces=action!=null&&hasClassroomAction(action!)?[...faces,...classroomLearningFaces(action!,phase:0),...classroomLearningFaces(action!,phase:.5)]:faces;
+   final verts=boundsFaces.expand((f)=>f.vertices);
    var minX=double.infinity,minY=double.infinity,minZ=double.infinity;
    var maxX=-double.infinity,maxY=-double.infinity,maxZ=-double.infinity;
    for(final v in verts){
@@ -141,7 +146,7 @@ class MeshObjectPainter extends CustomPainter{
    Offset project(V3 v)=>Offset(size.width/2+(v.x-v.y)*.866*scale,size.height/2+((v.x+v.y)*.5-v.z)*scale);
    const camera=V3(1,1,1),light=V3(-.4,.65,1.8);
    final polygons=<({Path path,Color color,double depth})>[];
-   for(final f in faces){
+   for(final f in dynamicFaces){
      final v=f.vertices.map((p)=>rotate(animatedMeshVertex(f,p,action,actionPhase))).toList(growable:false);
      final normal=(v[1]-v[0]).cross(v[2]-v[0]).normal;
      if(normal.dot(camera)<=.0001)continue;
