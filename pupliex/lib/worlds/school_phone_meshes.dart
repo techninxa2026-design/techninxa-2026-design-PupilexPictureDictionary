@@ -130,7 +130,7 @@ void _board(MeshBuilder b,String id){
 }
 void _office(MeshBuilder b,String id,{int role=0}){
  _floor(b,id);_wall(b,id);
- _table(b,id,-.46,-.25,w=1.15,d=.62);
+ _table(b,id,-.46,-.25,w:1.15,d:.62);
  _chair(b,id,-.18,-.70);
  _computer(b,id,.14,-.16,.86);
  _book(b,id,-.37,.11,.86,c:_coral);
