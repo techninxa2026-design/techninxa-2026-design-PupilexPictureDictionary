@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/scheduler.dart' show TickerCanceled;
 import 'package:provider/provider.dart';
 import '../core/progress_store.dart';
 import '../theme/tokens.dart';
