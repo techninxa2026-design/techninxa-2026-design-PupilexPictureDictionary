@@ -13,7 +13,7 @@ class _PxSkeletonState extends State<PxSkeleton> with SingleTickerProviderStateM
   late final AnimationController controller=AnimationController(vsync:this,duration:PxTokens.celebrateLong);
   @override void didChangeDependencies(){
     super.didChangeDependencies();
-    if(MediaQuery.disableAnimationsOf(context)||!TickerMode.of(context)){
+    if(MediaQuery.disableAnimationsOf(context)||!TickerMode.valuesOf(context).enabled){
       controller.stop();controller.value=0;
     }else if(!controller.isAnimating){controller.repeat();}
   }
