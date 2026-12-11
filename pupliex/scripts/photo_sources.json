@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "reviewedOn": "2026-12-11",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "photos": [
+    {
+      "id": "t037_01",
+      "word": "grapes",
+      "author": "MartinThoma",
+      "source": "https://commons.wikimedia.org/w/index.php?title=File:White-grape-1.jpg&oldid=1278662590",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/White-grape-1.jpg",
+      "sha1": "7dd9179944605f4ec7fe2b079237eb434d24ff46",
+      "license": "CC0-1.0",
+      "review": "source-photo visually inspected; local app review pending"
+    },
+    {
+      "id": "t037_03",
+      "word": "bananas",
+      "author": "Pdpics.com",
+      "source": "https://commons.wikimedia.org/w/index.php?title=File:Bunch_of_bananas.JPG&oldid=1154103993",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Bunch_of_bananas.JPG",
+      "sha1": "84f3be501f6bd6b9842443f0e5a4e61e333551ee",
+      "license": "CC0-1.0",
+      "review": "source-photo visually inspected; local app review pending"
+    },
+    {
+      "id": "t037_04",
+      "word": "apple",
+      "author": "mali maeder",
+      "source": "https://commons.wikimedia.org/w/index.php?title=File:Apple15112024.jpg&oldid=1056467610",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Apple15112024.jpg",
+      "sha1": "35095785d4df1162b955196f4ae5b1614c8a188c",
+      "license": "CC0-1.0",
+      "review": "source-photo visually inspected; local app review pending"
+    },
+    {
+      "id": "t037_06",
+      "word": "pear",
+      "author": "MartinThoma",
+      "source": "https://commons.wikimedia.org/w/index.php?title=File:Pear-2.jpg&oldid=1305087550",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Pear-2.jpg",
+      "sha1": "2d8a401e02fb624f7c41bdd9311ab307c9315f0e",
+      "license": "CC0-1.0",
+      "review": "source-photo visually inspected; local app review pending"
+    }
+  ]
+}
