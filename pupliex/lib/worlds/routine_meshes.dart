@@ -645,3 +645,155 @@ MeshBuilder _graduationScene(String id,double t){
   }
   return b;
 }
+
+
+/// Housing process scenes are contextual, study-only demonstrations.
+const findingHomeIds=<String>{
+  't024_04','t024_0B','t024_0C','t024_0E','t024_0F',
+  't024_0H','t024_0I','t024_0K','t024_0L',
+};
+bool hasFindingHomeAction(String id)=>findingHomeIds.contains(id);
+List<MeshFace> findingHomeFaces(String id)=>findingHomeIds.contains(id)
+  ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_findingHomeScene(id,.5).faces)):const [];
+List<MeshFace> findingHomeActionFaces(String id,double phase)=>hasFindingHomeAction(id)
+  ?List.unmodifiable(_findingHomeScene(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+
+void _rentalBuilding(MeshBuilder b,String id,double x,double y){
+  b.box(x-.52,y-.32,.125,1.04,.64,1.44,_cream,id:id);
+  b.box(x-.56,y-.36,1.565,1.12,.72,.09,_wood,id:id);
+  for(var floor=0;floor<3;floor++){
+    for(final s in [-1.0,1.0]){
+      b.box(x+s*.28-.13,y+.325,.45+floor*.35,.26,.025,.21,_water,id:id);
+    }
+  }
+  b.box(x-.14,y+.327,.125,.28,.035,.51,_blue,id:id);
+}
+void _movingCarton(MeshBuilder b,String id,double x,double y,double z,{double opening=0}){
+  const w=.65,d=.52,h=.39;
+  for(final side in [-1.0,1.0]){
+    b.box(x+side*w/2-.025,y-d/2,z,.05,d,h,_wood,id:id);
+    b.box(x-w/2,y+side*d/2-.025,z,w,.05,h,_wood,id:id);
+  }
+  b.box(x-w/2,y-d/2,z,w,d,.035,_wood,id:id);
+  final a=opening*math.pi*.78;
+  for(final s in [-1.0,1.0]){
+    final y0=y+s*d/2,y1=y0-s*d*.50*math.cos(a);
+    final z1=z+h+d*.50*math.sin(a);
+    b.face([V3(x-w/2,y0,z+h),V3(x+w/2,y0,z+h),V3(x+w/2,y1,z1),V3(x-w/2,y1,z1)],_cream,id:id);
+  }
+}
+void _sofaPiece(MeshBuilder b,String id,double x,double y){
+  b.box(x-.65,y-.29,.125,1.30,.58,.24,_wood,id:id);
+  b.box(x-.59,y-.25,.365,1.18,.50,.18,_teal,id:id);
+  b.box(x-.65,y-.29,.545,1.30,.15,.40,_teal,id:id);
+  for(final s in [-1.0,1.0])b.box(x+s*.58-.085,y-.29,.54,.17,.58,.22,_teal,id:id);
+}
+void _houseToken(MeshBuilder b,String id,double x,double y,double z){
+  b.box(x-.25,y-.18,z,.50,.36,.36,_cream,id:id);
+  final a=V3(x-.29,y-.21,z+.36),c=V3(x+.29,y-.21,z+.36);
+  final d=V3(x-.29,y+.21,z+.36),e=V3(x+.29,y+.21,z+.36);
+  final p=V3(x,y-.21,z+.60),q=V3(x,y+.21,z+.60);
+  b.face([a,p,q,d],_red,id:id);b.face([c,e,q,p],_red,id:id);
+  b.face([a,c,p],_cream,id:id);b.face([d,q,e],_cream,id:id);
+  b.box(x-.07,y+.183,z,.14,.025,.24,_teal,id:id);
+}
+void _payment(MeshBuilder b,String id,double x,double y,double z){
+  b.box(x-.20,y-.12,z,.40,.24,.065,_green,id:id);
+  for(var i=1;i<=2;i++)b.box(x-.18,y-.13,z+i*.019,.36,.014,.008,_cream,id:id);
+  b.box(x-.045,y-.12,z+.065,.09,.24,.012,_cream,id:id);
+}
+void _key(MeshBuilder b,String id,double x,double y,double z){
+  for(var i=0;i<16;i++){
+    final a=i*math.pi/8,c=(i+1)*math.pi/8;
+    V3 p(double angle,double r)=>V3(x+r*math.cos(angle),y+r*math.sin(angle),z);
+    b.face([p(a,.085),p(c,.085),p(c,.047),p(a,.047)],_gold,id:id);
+  }
+  b.box(x+.075,y-.022,z,.22,.044,.025,_gold,id:id);
+  b.box(x+.22,y-.065,z,.045,.065,.025,_gold,id:id);
+}
+void _meetingDesk(MeshBuilder b,String id,double wave){
+  _person(b,id,-.71,-.22,.125,scale:.80,arm:.3+.5*wave,shirt:_blue);
+  _person(b,id,.71,-.22,.125,scale:.80,arm:.3+.5*wave,shirt:_violet);
+  _table(b,id,0,.40,height:.74,w:1.36);
+}
+MeshBuilder _findingHomeScene(String id,double t){
+  final b=MeshBuilder();_base(b,id);
+  final wave=math.sin(t*math.pi),walk=math.sin(t*math.pi*2);
+  switch(id){
+    case 't024_04':
+      _rentalBuilding(b,id,-.89,-.56);
+      _rentalBuilding(b,id,.89,-.56);
+      _person(b,id,-.90+1.65*t,.53,.125,scale:.66,step:walk,arm:.4);
+      // A listing card and magnifying lens move with the searcher.
+      _document(b,id,-.90+1.65*t,.90,.91,w:.27,d:.34,accent:_teal);
+      final x=-.70+1.65*t;
+      for(var i=0;i<16;i++){
+        final a=i*math.pi/8,c=(i+1)*math.pi/8;
+        V3 p(double angle,double r)=>V3(x+r*math.cos(angle),.96,.99+r*math.sin(angle));
+        b.face([p(a,.10),p(c,.10),p(c,.077),p(a,.077)],_ink,id:id);
+      }
+      _rod(b,id,V3(x+.07,.96,.92),V3(x+.19,.96,.80),.024,_ink);
+      break;
+    case 't024_0B':
+      _meetingDesk(b,id,wave);
+      _key(b,id,.38,.35,.835);
+      // Alternating speech bubbles show a conversation rather than a transaction.
+      final x=t<.5 ? -.63 : .63;
+      _oval(b,id,x,.05,1.80,.30,.09,.18,_cream);
+      for(var i=0;i<3;i++)_oval(b,id,x-.12+i*.12,.14,1.80,.028,.014,.028,_blue);
+      break;
+    case 't024_0C':
+      _meetingDesk(b,id,wave);
+      _document(b,id,0,.40,.825,w:.60,d:.55,accent:_blue);
+      for(var i=0;i<(t*6).floor();i++){
+        final x=-.17+i*.047;
+        _rod(b,id,V3(x,.26,.88),V3(x+.047,.26+(i.isEven ? .035 : -.035),.88),.009,_ink);
+      }
+      _rod(b,id,V3(-.18+.30*t,.26,.89),V3(-.32+.30*t,.34,1.07),.020,_ink);
+      break;
+    case 't024_0E':
+      _person(b,id,-.65,-.24,.125,scale:.82,arm:.2+.75*wave);
+      _movingCarton(b,id,.43,.30,.125,opening:t);
+      _oval(b,id,.43-.31*t,.30+.15*t,.34+.70*t,.14,.12,.15,_blue);
+      _movingCarton(b,id,.96,-.49,.125,opening:1);
+      b.box(.82,-.60,.22,.28,.22,.18,_teal,id:id);
+      break;
+    case 't024_0F':
+      _meetingDesk(b,id,wave);
+      _key(b,id,.39,.44,.835);
+      _payment(b,id,-.44+.88*t,.40,.845+.12*wave);
+      _document(b,id,.05,.63,.825,w:.42,d:.31,accent:_teal,signature:true);
+      break;
+    case 't024_0H':
+      _meetingDesk(b,id,wave);
+      _houseToken(b,id,.51,.34,.825);
+      _document(b,id,-.50+.78*t,.47,.835+.12*wave,w:.42,d:.44,accent:_gold,signature:true);
+      break;
+    case 't024_0I':
+      _meetingDesk(b,id,wave);
+      // Fictional bank counter, file and funds, no real financial document.
+      for(final s in [-1.0,1.0])b.cylinder(s*.48,-.91,.125,.075,1.39,_white,id:id,sides:12);
+      b.box(-.65,-.98,1.515,1.30,.15,.14,_steel,id:id);
+      _document(b,id,-.30,.43,.825,w:.43,d:.45,accent:_blue,seal:true);
+      _payment(b,id,.48-.90*t,.38,.845+.14*wave);
+      break;
+    case 't024_0K':
+      b.box(-1.39,-.96,.125,2.78,.09,1.31,_cream,id:id);
+      b.box(-1.39,-.96,.125,.09,1.92,.85,_cream,id:id);
+      _sofaPiece(b,id,.64-.87*t,-.43);
+      _person(b,id,.98-.87*t,.34,.125,scale:.72,arm:.72,step:walk);
+      _table(b,id,-.61,.64,height:.46,w:.66);
+      break;
+    case 't024_0L':
+      _meetingDesk(b,id,wave);
+      _houseToken(b,id,.38,.40,.825);
+      _document(b,id,-.10,.55,.825,w:.44,d:.43,accent:_blue,seal:true);
+      // Installment record fills across a series of payments.
+      for(var i=0;i<3;i++){
+        b.box(-.52+i*.18,.66,.875,.13,.08,.02,i<= (t*3).floor()?_green:_steel,id:id);
+      }
+      _payment(b,id,-.54+.76*t,.21,.845+.08*wave);
+      break;
+  }
+  return b;
+}
