@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -28,12 +29,16 @@ enum OptState {idle,correct,wrong,dim}
 class OptionTile extends StatelessWidget{
   final Widget child;final OptState state;final VoidCallback? onTap;final EdgeInsets padding;
   final String? semanticLabel;
+  final bool correctionPulse;
   const OptionTile({super.key,required this.child,this.state=OptState.idle,this.onTap,
-    this.padding=const EdgeInsets.all(14),this.semanticLabel});
+    this.padding=const EdgeInsets.all(14),this.semanticLabel,this.correctionPulse=false});
   @override Widget build(BuildContext context){
     final color=switch(state){OptState.correct=>PX.good,OptState.wrong=>PX.bad,_=>Theme.of(context).colorScheme.outlineVariant};
     final fill=state==OptState.correct||state==OptState.wrong?PxTokens.feedback(Theme.of(context).brightness,state==OptState.correct):context.cardColor;
-    return AnimatedOpacity(opacity:state==OptState.dim ? .45 : 1,duration:PxTokens.motion(context,PxTokens.short),child:WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
+    return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:correctionPulse?1:0),
+      duration:MotionPrefs.movement(context,MotionPrefs.wrongShake),
+      builder:(context,v,child)=>Transform.scale(scale:correctionPulse&&!MotionPrefs.reduced(context)?1+.045*math.sin(math.pi*v):1,child:child),
+      child:AnimatedOpacity(opacity:state==OptState.dim ? .45 : 1,duration:PxTokens.motion(context,PxTokens.short),child:WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
       child:AnimatedContainer(duration:MotionPrefs.fade(context,state==OptState.correct?MotionPrefs.optionCorrect:state==OptState.wrong?MotionPrefs.wrongShake:PxTokens.short),
         padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(20),
           boxShadow:state==OptState.idle?[BoxShadow(color:color,offset:const Offset(0,4))]:const [],
@@ -42,7 +47,7 @@ class OptionTile extends StatelessWidget{
           Padding(padding:EdgeInsets.only(right:state==OptState.correct||state==OptState.wrong?24:0),child:child),
           if(state==OptState.correct||state==OptState.wrong)Positioned(right:0,child:TweenAnimationBuilder<double>(key:ValueKey(state),tween:Tween(begin:MotionPrefs.reduced(context)?1:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.optionCorrect),curve:Curves.easeOutBack,builder:(context,v,child)=>Transform.scale(scale:v,child:child),child:Icon(
             state==OptState.correct?Icons.check_circle:Icons.cancel,color:color,size:20)))
-        ])))));
+        ]))))));
   }
 }
 class SpeakerButton extends StatelessWidget{
@@ -173,7 +178,7 @@ class _QuestionViewState extends State<QuestionView>{
   }
   Widget _textChoices()=>Column(children:[for(final o in q.options)
     Padding(padding:const EdgeInsets.only(bottom:10),child:OptionTile(
-      key:ValueKey('option:${o.id}'),state:_option(o.id,o.id==q.word.id),
+      key:ValueKey('option:${o.id}'),state:_option(o.id,o.id==q.word.id),correctionPulse:result==false&&o.id==q.word.id,
       onTap:canAnswer?()=>_submit(o.id==q.word.id,choice:o.id):null,
       child:Center(child:Text(o.display,textAlign:TextAlign.center,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w800)))))
   ]);
@@ -189,7 +194,7 @@ class _QuestionViewState extends State<QuestionView>{
       return GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:q.options.length,
         gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:cols,mainAxisSpacing:12,crossAxisSpacing:12,childAspectRatio:1),
         itemBuilder:(context,i){final o=q.options[i];return OptionTile(key:ValueKey('option:${o.id}'),
-          semanticLabel:'Picture option ${i+1}',state:_option(o.id,o.id==q.word.id),padding:const EdgeInsets.all(6),
+          semanticLabel:'Picture option ${i+1}',state:_option(o.id,o.id==q.word.id),correctionPulse:result==false&&o.id==q.word.id,padding:const EdgeInsets.all(6),
           onTap:canAnswer?()=>_submit(o.id==q.word.id,choice:o.id):null,child:_picture(o,aspect:1));});
     })
   ]);
@@ -289,7 +294,7 @@ class _QuestionViewState extends State<QuestionView>{
     Text('This is “${q.shown!.text}”',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
     const SizedBox(height:16),
     Row(children:[for(final v in [false,true])Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),
-      child:OptionTile(state:_option(v.toString(),v==q.statementTrue),onTap:canAnswer?()=>_submit(v==q.statementTrue,choice:v.toString()):null,
+      child:OptionTile(state:_option(v.toString(),v==q.statementTrue),correctionPulse:result==false&&v==q.statementTrue,onTap:canAnswer?()=>_submit(v==q.statementTrue,choice:v.toString()):null,
         child:Center(child:Text(v?'True':'False',style:const TextStyle(fontWeight:FontWeight.w800))))))])
   ]);
 }
