@@ -100,6 +100,16 @@ Paths below are relative to lib/. **Mapped** = a source implementation is presen
 
 ## Section 11 release gates
 
+### Follow-up after re-reading the supplied specification (2026-12-11)
+
+- CI run 48745411899 on 7088640 completed successfully: **121 passed, 1 skipped, 0 failed**. The analyzer ran with `--no-fatal-infos` and reported 432 findings; the debug APK build and artifact upload were skipped. This is not a strict clean-analysis or APK-build pass.
+- Phase G follow-up at 77fc11c: `home_screen.dart` adds an event-driven 700ms streak counter/wobble and medium-impact haptic; `session_screen.dart` adds 600ms earned-XP floating feedback, 250ms combo pop and delayed 80ms feedback content reveal; `question_views.dart` pulses the correct answer after mistakes; `memory_match_screen.dart` adds a finite 420ms green match overlay; `result_screen.dart` adds level-up confetti duration and guarded earned-star haptics. All are presentation-only; new head CI pending.
+- The exact true source-to-slot spelling flight, scene hotspot loop/selection haptic, shared nav indicator, spring sheet trajectory, full list-entry coverage and universal artwork decode transitions remain open. The final matching tile may transition directly to results. No claims of exact motion compliance or device haptic verification.
+- The user-approved curved dock and original 3D art take precedence over the original floating pill and page-scan artwork. Section 7.3 decorative periodic loops conflict with Section 8's only-catalogue rule; retained the non-repeating interpretation. Resource approval and offline constraints remain intact.
+- Release remains on hold: CI on the new head, full feature acceptance, reviewed golden baselines, actual Android build, full dataset/3D coverage and device QA still required.
+
+### Original audit observations
+
 - Previous CI run 48744369845: analyzer completed (with informational findings permitted), 97 tests passed, 1 skipped, 1 failed. Failure was a dark-mode regression test attempting to tap off-screen (y=645 on 600dp viewport). Test now scrolls to a hit-testable chip; the updated head still needs a completed run.
 - New matrix: 360x640, 412x915, 600x900, 640x360 × light/dark × 200% text, reduced motion. Covers Home, Progress, fallback Topic, mesh explorer and Result; session correct/wrong added in phase5_session_test.dart. Test existence is not proof of pass.
 - Representative design palette contrast checks added; not a complete WCAG audit. Some fixed screen dimensions and non-token typography remain, multiple filled controls in several screens, emoji used as icons, and legacy controls still have touch/haptic gaps.
