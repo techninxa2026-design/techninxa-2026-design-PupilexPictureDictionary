@@ -33,8 +33,12 @@ class KitchenWorldScreen extends MeshWorldScreen{
 }
 class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProviderStateMixin{
  late final MeshWorld? mesh;
- bool get collection=>mesh==null;
- late final Set<String> visibleIds;
+ bool showCollection=false;
+ bool get collection=>mesh==null||showCollection;
+ late final Set<String> collectionIds;
+ bool get hasSupplement=>mesh!=null&&collectionIds.any((id)=>!mesh!.visibleIds.contains(id));
+ Set<String> get visibleIds=>collection?collectionIds:mesh!.visibleIds;
+ List<String> get recallIds=>discovered.where(visibleIds.contains).toList();
  late final Speaker speaker;
  late final Map<String,Word> words;
  final discovered=<String>{};
@@ -84,7 +88,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    super.initState();speaker=context.read<Speaker>();mesh=meshForTopic(widget.topic.id);
    focus.addListener((){final tween=zoom;if(tween!=null)transform.value=tween.transform(PxTokens.curveEnter.transform(focus.value));});
    words={for(final w in widget.topic.words)w.id:w};
-   visibleIds=mesh?.visibleIds??words.values.where(hasMeshObject).map((w)=>w.id).toSet();
+   collectionIds=words.values.where(hasMeshObject).map((w)=>w.id).toSet();
    final initial=widget.initialWord;
    if(initial!=null&&words.containsKey(initial.id)){
      WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){_choose(initial.id,userInitiated:false);setState(()=>reveal=true);}});
@@ -109,6 +113,10 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
      return;
    }
    // A tap is an explicit pronunciation request. No competing click cue.
+   if(!collection&&collectionIds.contains(id)&&!visibleIds.contains(id)){
+     _resetZoom();
+     setState(()=>showCollection=true);
+   }
    setState((){selected=w;reveal=false;feedback=null;section=0;page=w.page;if(visibleIds.contains(id))discovered.add(id);});
    _panelTop();_focus(id);_snap(.42);
    final store=context.read<ProgressStore>();
@@ -117,9 +125,9 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    unawaited(_say(w));
  }
  void _beginRecall(){
-   if(discovered.length<2)return;
+   if(recallIds.length<2)return;
    _panelTop();_resetZoom();_snap(.42);
-   final pool=discovered.map((id)=>words[id]!).take(5).toList()..shuffle();
+   final pool=recallIds.map((id)=>words[id]!).take(5).toList()..shuffle();
    setState((){section=0;recall=pool;round=0;selected=null;reveal=false;correct=false;finished=false;feedback=null;});
    unawaited(_say(pool.first));
  }
@@ -142,7 +150,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    final id=await showModalBottomSheet<String>(context:context,builder:(sheet)=>SafeArea(child:Column(children:[
      Padding(padding:const EdgeInsets.all(16),child:Text('All vocabulary · ${widget.topic.title}')),
      Expanded(child:ListView(children:[for(final w in words.values)
-       ListTile(title:Text(w.display),subtitle:visibleIds.contains(w.id)?null:const Text('Audio and text · model not ready'),leading:const Icon(Icons.volume_up_outlined),
+       ListTile(title:Text(w.display),subtitle:collectionIds.contains(w.id)?null:const Text('Audio and text · model not ready'),leading:const Icon(Icons.volume_up_outlined),
          onTap:()=>Navigator.pop(sheet,w.id))])),
    ])));
    if(mounted&&id!=null)_choose(id);
@@ -207,6 +215,10 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
      if(paged&&!recalling&&!finished)PopupMenuButton<int>(tooltip:'Vocabulary page',onSelected:_changePage,
        itemBuilder:(_)=>[for(var i=0;i<widget.topic.pages.length;i++)PopupMenuItem(value:i,child:Text('Vocabulary page ${i+1}'))],
        child:ConstrainedBox(constraints:const BoxConstraints(minWidth:48,minHeight:48),child:Center(child:Text('${page+1}/${widget.topic.pages.length}',style:PxText.label.copyWith(color:PxTokens.ink(b)))))),
+     if(hasSupplement&&!recalling&&!finished)IconButton(
+       key:const ValueKey('world-view-toggle'),tooltip:collection?'Show interactive scene':'Show all 3D models',
+       onPressed:(){_resetZoom();setState((){showCollection=!showCollection;selected=null;reveal=false;section=0;});},
+       icon:Icon(collection?Icons.view_in_ar_rounded:Icons.grid_view_rounded)),
      if(!recalling&&!finished)IconButton(tooltip:'All vocabulary',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.list_rounded)),
    ]));
  }
@@ -248,7 +260,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    panelScroll=scroll;
    final b=Theme.of(context).brightness,ink=PxTokens.ink(b),cue=target??selected;
    final total=words.keys.where(visibleIds.contains).length;
-   final progress=recalling?(round+(correct?1:0))/recall.length:total==0?0.0:discovered.length/total;
+   final progress=recalling?(round+(correct?1:0))/recall.length:total==0?0.0:recallIds.length/total;
    return Material(color:PxTokens.surface(b),elevation:8,clipBehavior:Clip.antiAlias,
      shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(32))),
      child:ListView(controller:scroll,key:const ValueKey('world-panel'),padding:const EdgeInsets.fromLTRB(18,10,18,24),children:[
@@ -256,7 +268,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
        const SizedBox(height:8),
        Row(children:[
          Expanded(child:Text(finished?'Sound recall complete':recalling?'Listen to the clue':'Discover by touch',style:PxText.titleM.copyWith(color:ink))),
-         Text(recalling?'${round+1}/${recall.length}':'${discovered.length}/$total',style:PxText.label.copyWith(color:ink)),
+         Text(recalling?'${round+1}/${recall.length}':'${recallIds.length}/$total',style:PxText.label.copyWith(color:ink)),
          IconButton(tooltip:'Expand vocabulary panel',onPressed:()=>_snap(.9),icon:const Icon(Icons.keyboard_arrow_up_rounded)),
          IconButton(tooltip:'Collapse vocabulary panel',onPressed:()=>_snap(.18),icon:const Icon(Icons.keyboard_arrow_down_rounded)),
        ]),
@@ -287,7 +299,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
            ]),
          ]else Text(collection?'Tap a model to hear its name.':'Tap a numbered object. Pinch to look closer.',style:PxText.bodyM.copyWith(color:ink)),
          const SizedBox(height:4),
-         PxButton(label:'Find by sound',icon:Icons.hearing_rounded,onTap:discovered.length>=2?_beginRecall:null),
+         PxButton(label:'Find by sound',icon:Icons.hearing_rounded,onTap:recallIds.length>=2?_beginRecall:null),
          if(reveal&&cue!=null)WordCard(word:cue,onSpeak:()=>unawaited(_say(cue)),onSlow:()=>unawaited(_say(cue,slow:true))),
          const SizedBox(height:8),const Divider(height:1),
          Row(children:[
