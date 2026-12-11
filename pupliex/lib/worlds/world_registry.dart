@@ -39,7 +39,7 @@ bool supportsMeshWorld(Topic topic){
 }
 /// Shared registry keeps discovery and object rendering in sync.
 const meshCollections=<String,Set<String>>{
- 't017':hairToolMeshIds,
+ 't017':hairStudyMeshIds,
  't037':fruitMeshIds,'t038':vegetableMeshIds,'t039':meatMeshIds,
  't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,'t035':cleaningMeshIds,'t027':gardenMeshIds,'t026':houseMeshIds,
  't001':classroomExtraIds,'t004':studyingMeshIds,'t005':conversationMeshIds,'t003':schoolMeshIds,'t006':phoneMeshIds,'t007':weatherMeshIds,'t014':moneyMeshIds,'t009':colorMeshIds,'t010':positionMeshIds,'t011':{...quantityMeshIds,...measurementMeshIds},'t002':personalMeshIds,'t008':contrastMeshIds,'t015':shoppingMeshIds,'t012':timeMeshIds,'t013':calendarMeshIds,
