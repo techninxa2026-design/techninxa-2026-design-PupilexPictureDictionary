@@ -212,3 +212,7 @@ Owner asks to reach 100% mapping; maintain 50% intermediate release checkpoint w
 ### Clothing — Descriptions and Sewing/Alterations (candidate)
 
 PR48 passed exact-head Android and visual workflows and merged. Added 42 clothing-description and 23 sewing/alteration source-reconciled study models. Relative size comparisons use a common scene; materials use example swatches with fiber-identification caveats; garment components use gold highlighting. Three targeted tests extended to 185 clothing models. Explicitly exclude damaged source strings t053_131, t053_133 and t055_05. Candidate 1258/2786; 1528 remaining. Main 1193/2786. No raw corpus/source artwork committed. Exact-head CI, semantic/device review and source corrections pending. Next laundry actions and health.
+
+### Clothing — Laundry (candidate)
+
+PR49 passed both exact-head workflows and merged, giving 1258/2786 on main. All 28 t054 source IDs mapped with original contextual laundry models and eight distinct animated actions. Registry, shared geometry cache, study-only exclusion, contextual notes and four regression tests integrated. Candidate 1286/2786; 1500 remaining; Clothing unit 213/218 (five damaged source labels remain). Exact-head CI and semantic/device review required. Next Human Body and Personal Hygiene.

@@ -1894,3 +1894,190 @@ String? foodStudyNote(String id)=>switch(id){
  't044_0F'=>'A vocabulary demonstration, not a food-safety timing or temperature guide.',
  _=>null,
 };
+
+
+/// Original laundry vocabulary and animated contextual actions.
+const laundryIds=<String>{'t054_01','t054_02','t054_03','t054_04','t054_05','t054_06','t054_07','t054_08','t054_09','t054_010','t054_011','t054_012','t054_013','t054_014','t054_015','t054_016','t054_017','t054_018','t054_019','t054_020','t054_0A','t054_0B','t054_0C','t054_0D','t054_0E','t054_0F','t054_0G','t054_0H'};
+const laundryActionIds=<String>{'t054_0A','t054_0B','t054_0C','t054_0D','t054_0E','t054_0F','t054_0G','t054_0H'};
+bool hasLaundryAction(String id)=>laundryActionIds.contains(id);
+List<MeshFace> laundryFaces(String id)=>laundryIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_laundry(id,.5).faces)):const [];
+List<MeshFace> laundryActionFaces(String id,double phase)=>hasLaundryAction(id)
+ ?List.unmodifiable(_laundry(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _laundryShirt(MeshBuilder b,String id,double x,double y,double z,Color c,{double s=1,double wrinkle=0,bool collar=false,bool stain=false,bool wet=false}){
+ final pts= <List<double>>[[-.33,-.50],[.33,-.50],[.33,.21],[.56,.10],[.70,.41],[.35,.62],[.13,.65],[.09,.49],[-.09,.49],[-.13,.65],[-.35,.62],[-.70,.41],[-.56,.10],[-.33,.21]];
+ // Triangulated flat garment silhouette with separately shaped torso and sleeves.
+ void panel(List<int> indexes){
+  final v=indexes.map((i){final p=pts[i];return V3(x+p[0]*s,y+p[1]*s,z+wrinkle*.055*math.sin(i*2.1));}).toList();
+  b.face(v,c,id:id);b.face(v.reversed.toList(),c,id:id);
+ }
+ panel([0,1,2,13]);panel([13,2,7,8]);panel([2,3,4,5,6,7]);panel([8,9,10,11,12,13]);
+ for(var i=0;i<pts.length;i++){
+  final p=pts[i],q=pts[(i+1)%pts.length];
+  _rod(b,id,V3(x+p[0]*s,y+p[1]*s,z+wrinkle*.055*math.sin(i*2.1)),V3(x+q[0]*s,y+q[1]*s,z+wrinkle*.055*math.sin(((i+1)%pts.length)*2.1)),.009*s,Color.lerp(c,_ink,.18)!);
+ }
+ if(collar){
+  for(final side in [-1.0,1.0])b.face([V3(x,y+.46*s,z+.018),V3(x+side*.23*s,y+.59*s,z+.018),V3(x+side*.14*s,y+.25*s,z+.028)],_cream,id:id);
+  for(var i=0;i<4;i++)b.cylinder(x,y+(.23-i*.17)*s,z+.022,.023*s,.012,_cream,id:id,sides:12);
+ }
+ if(stain)for(var i=0;i<11;i++){
+  final angle=i*2.399,r=.12*s*math.sqrt(i/11);
+  _oval(b,id,x+.09*s+r*math.cos(angle),y-.10*s+r*math.sin(angle),z+.019,.065*s,.045*s,.011,_wood);
+ }
+ if(wet)for(var i=0;i<6;i++)_oval(b,id,x+(-.26+i*.10)*s,y-.61*s,z+.012,.028,.047,.025,_water);
+}
+void _laundryBasket(MeshBuilder b,String id,double x,double y,double z,{bool full=false,double s=1}){
+ final r=.52*s,h=.53*s;
+ b.cylinder(x,y,z,r*.86,.075*s,_teal,id:id,sides:24);
+ for(var i=0;i<24;i++){
+  final a=i*math.pi/12;
+  _rod(b,id,V3(x+r*.86*math.cos(a),y+r*.86*math.sin(a),z+.075*s),V3(x+r*math.cos(a),y+r*math.sin(a),z+h),.023*s,_teal);
+ }
+ for(var j=0;j<4;j++)for(var i=0;i<24;i++){
+  final a=i*math.pi/12,q=(i+1)*math.pi/12,rr=r*(.86+.14*j/3);
+  _rod(b,id,V3(x+rr*math.cos(a),y+rr*math.sin(a),z+.08*s+j*.145*s),V3(x+rr*math.cos(q),y+rr*math.sin(q),z+.08*s+j*.145*s),.021*s,_teal);
+ }
+ if(full)for(var i=0;i<4;i++)_oval(b,id,x+(-.23+i*.15)*s,y+((i%2)*.20-.10)*s,z+h,.22*s,.24*s,.12*s,[_cream,_red,_blue,_violet][i]);
+}
+void _laundryMachine(MeshBuilder b,String id,double x,double y,{bool dryer=false,bool open=false}){
+ b.box(x-.63,y-.45,.125,1.26,.90,1.48,_white,id:id);
+ b.box(x-.57,y+.452,1.31,1.14,.035,.23,_steel,id:id);
+ b.box(x-.51,y+.49,1.39,.38,.025,.085,_ink,id:id);
+ _rod(b,id,V3(x+.35,y+.49,1.42),V3(x+.35,y+.55,1.42),.10,_ink);
+ _rod(b,id,V3(x,y+.45,.79),V3(x,y+.50,.79),.43,_steel);
+ _rod(b,id,V3(x,y+.505,.79),V3(x,y+.52,.79),.34,dryer?_ink:_water);
+ if(open){
+  _rod(b,id,V3(x-.46,y+.50,.78),V3(x-.72,y+.80,.78),.035,_steel);
+  for(var i=0;i<32;i++){
+   final a=i*math.pi/16,q=(i+1)*math.pi/16;
+   _rod(b,id,V3(x-.78,y+.83+.33*math.cos(a),.79+.33*math.sin(a)),V3(x-.78,y+.83+.33*math.cos(q),.79+.33*math.sin(q)),.045,_steel);
+  }
+ }
+ if(dryer)for(var i=0;i<7;i++)b.box(x-.36+i*.11,y+.48,.30,.06,.022,.035,_ink,id:id);
+}
+void _laundryIron(MeshBuilder b,String id,double x,double y,double z){
+ final p=[V3(x-.24,y-.32,z),V3(x+.24,y-.32,z),V3(x+.24,y+.14,z),V3(x,y+.42,z),V3(x-.24,y+.14,z)];
+ final q=p.map((v)=>V3(v.x,v.y,z+.075)).toList();
+ b.face(p.reversed.toList(),_steel,id:id);b.face(q,_steel,id:id);
+ for(var i=0;i<p.length;i++)b.face([p[i],p[(i+1)%p.length],q[(i+1)%p.length],q[i]],_steel,id:id);
+ _oval(b,id,x,y-.04,z+.16,.21,.29,.13,_blue);
+ for(var i=0;i<14;i++){
+  V3 at(int j){final a=j*math.pi/14;return V3(x,y+.23*math.cos(a),z+.20+.23*math.sin(a));}
+  _rod(b,id,at(i),at(i+1),.055,_ink);
+ }
+ b.cylinder(x,y+.07,z+.28,.055,.025,_red,id:id,sides:16);
+}
+void _laundryBoard(MeshBuilder b,String id){
+ for(final side in [-1.0,1.0]){
+  _rod(b,id,V3(-.72*side,-.21,.125),V3(.72*side,.21,.92),.038,_steel);
+  _rod(b,id,V3(-.72*side,.21,.125),V3(.72*side,-.21,.92),.038,_steel);
+ }
+ _oval(b,id,0,0,.96,1.19,.39,.075,_blue);
+}
+void _laundryHanger(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ for(final side in [-1.0,1.0])_rod(b,id,V3(x,y,z+.45*s),V3(x+side*.60*s,y,z),.025*s,_wood);
+ _rod(b,id,V3(x-.60*s,y,z),V3(x+.60*s,y,z),.025*s,_wood);
+ _rod(b,id,V3(x,y,z+.45*s),V3(x,y,z+.61*s),.022*s,_steel);
+ for(var i=0;i<15;i++){
+  V3 p(int j){final a=-math.pi/2+j*math.pi*1.7/15;return V3(x+.14*s*math.cos(a),y,z+.75*s+.14*s*math.sin(a));}
+  _rod(b,id,p(i),p(i+1),.018*s,_steel);
+ }
+}
+void _laundryPin(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ for(final side in [-1.0,1.0])_rod(b,id,V3(x+side*.10*s,y,z),V3(x+side*.035*s,y,z+.59*s),.063*s,_wood);
+ _rod(b,id,V3(x-.10*s,y,z+.25*s),V3(x+.10*s,y,z+.25*s),.05*s,_steel);
+}
+void _laundryLine(MeshBuilder b,String id){
+ for(final x in [-1.28,1.28]){
+  b.cylinder(x,0,.125,.065,1.58,_steel,id:id,sides:16);
+  b.cylinder(x,0,.125,.22,.08,_wood,id:id,sides:20);
+ }
+ _rod(b,id,const V3(-1.28,0,1.70),const V3(1.28,0,1.70),.018,_ink);
+}
+void _hangingShirt(MeshBuilder b,String id,double x,double z,Color c,{double s=.58}){
+ final p=MeshBuilder();_laundryShirt(p,id,0,0,0,c,s:s);
+ for(final f in p.faces)b.face(f.vertices.map((v)=>V3(x+v.x,v.z,z+v.y)).toList(),f.color,id:id);
+}
+MeshBuilder _laundry(String id,double t){
+ final b=MeshBuilder(),wave=math.sin(math.pi*t);
+ switch(id){
+ case 't054_01':
+  _base(b,id);_laundryBasket(b,id,-.50,.06,.125,full:true);for(var i=0;i<3;i++)_workCloth(b,id,.62,.10,.125+i*.072,[_blue,_cream,_red][i]);break;
+ case 't054_02':_laundryBasket(b,id,0,0,.05,s:1.25);break;
+ case 't054_03':_laundryMachine(b,id,0,0);break;
+ case 't054_04':_laundryMachine(b,id,0,0,dryer:true);break;
+ case 't054_05':
+  _marketPack(b,id,-.47,0,.05,_violet,w:.66,h:.52,d:.34);
+  for(var i=0;i<4;i++)b.box(.12+i*.035,-.31,.06+i*.025,.62,.62,.012,_white,id:id);break;
+ case 't054_06':_marketBottle(b,id,0,0,.05,_pinkLaundry,s:1.35);break;
+ case 't054_07':_marketPack(b,id,0,0,.05,_blue,w:.77,h:1.20,d:.43);b.vessel(.56,.16,.05,.19,.20,_white,_cream,id:id,wall:.03);break;
+ case 't054_08':_marketBottle(b,id,0,0,.05,_white,s:1.52);b.box(-.19,.29,.45,.38,.026,.24,_red,id:id);break;
+ case 't054_09':_base(b,id);_laundryLine(b,id);_hangingShirt(b,id,-.52,1.27,_blue);_hangingShirt(b,id,.51,1.27,_cream);break;
+ case 't054_010':_laundryPin(b,id,0,0,.05,s:1.8);break;
+ case 't054_011':_laundryHanger(b,id,0,0,.05,s:1.4);break;
+ case 't054_012':
+  b.cylinder(0,0,.05,.25,1.07,_blue,id:id,sides:28);
+  b.cylinder(0,0,1.12,.25,.14,_white,id:id,sides:24,topRadius:.17);
+  b.box(-.10,-.10,1.26,.20,.20,.15,_cream,id:id);
+  b.box(-.19,.247,.42,.38,.025,.31,_white,id:id);break;
+ case 't054_013':_laundryIron(b,id,0,0,.05);break;
+ case 't054_014':_laundryBoard(b,id);break;
+ case 't054_015':_laundryShirt(b,id,0,0,.12,_cream,stain:true,wrinkle:.55);break;
+ case 't054_016':_laundryShirt(b,id,0,0,.12,_cream);break;
+ case 't054_017':_laundryShirt(b,id,0,0,.12,_blue,wet:true,wrinkle:.4);break;
+ case 't054_018':_laundryShirt(b,id,0,0,.12,_blue);break;
+ case 't054_019':_laundryShirt(b,id,0,0,.14,_cream,wrinkle:1.4,collar:true);for(var i=0;i<5;i++)_rod(b,id,V3(-.26,-.30+i*.14,.16),V3(.22,-.22+i*.14,.22),.014,_steel);break;
+ case 't054_020':_laundryShirt(b,id,0,0,.12,_cream,collar:true);break;
+ case 't054_0A':
+  _base(b,id);_laundryBasket(b,id,-.83,.10,.125,full:true,s:.83);_laundryBasket(b,id,.82,.10,.125,s:.83);
+  final x=-.83+1.65*t,z=.61+.57*wave;
+  _laundryShirt(b,id,x,.10,z,_red,s:.44);_workHand(b,id,V3(x,.10,z+.08));break;
+ case 't054_0B':
+  _base(b,id);_laundryMachine(b,id,.38,-.20);
+  b.box(-.15,.28,1.40,.53,.38,.08,_cream,id:id);
+  b.vessel(-.60+.35*t,.49,1.52+.20*wave,.17,.23,_blue,_white,id:id,wall:.035);
+  _workHand(b,id,V3(-.60+.35*t,.49,1.70+.20*wave));
+  for(var i=0;i<7;i++)_oval(b,id,-.27,.46,1.48+.22*((t+i/7)%1),.023,.023,.023,_white);break;
+ case 't054_0C':
+  _base(b,id);_laundryMachine(b,id,.53,-.28,open:true);_laundryBasket(b,id,-.83,.45,.125,full:true,s:.74);
+  final x=-.83+1.36*t,y=.45-.09*t,z=.60+.46*wave+.15*t;
+  _laundryShirt(b,id,x,y,z,_blue,s:.36,wrinkle:.7);_workHand(b,id,V3(x,y,z+.09));break;
+ case 't054_0D':
+  _base(b,id);_laundryMachine(b,id,.42,-.38,dryer:true,open:true);
+  final y=.19+.67*t;
+  b.box(-.13,y,1.10,.55,.36,.055,_steel,id:id);
+  for(var i=0;i<9;i++)_rod(b,id,V3(-.10+i*.055,y+.03,1.16),V3(-.10+i*.055,y+.33,1.16),.010,_ink);
+  _workDust(b,id,.02,y+.05,1.18,((1-t)*12).ceil());
+  _workHand(b,id,V3(.16,y+.16,1.27));break;
+ case 't054_0E':
+  _base(b,id);_laundryMachine(b,id,.55,-.28,dryer:true,open:true);_laundryBasket(b,id,-.83,.45,.125,s:.74);
+  final x=.55-1.38*t,z=.79+.36*wave-.25*t;
+  _laundryShirt(b,id,x,.45,z,_violet,s:.38,wrinkle:.6);_workHand(b,id,V3(x,.45,z+.09));break;
+ case 't054_0F':
+  _base(b,id);_table(b,id,0,.15,w:1.95);
+  b.box(-.44,-.17,.95,.88*(1-.48*t),.68*(1-.36*t),.035+.12*t,_blue,id:id);
+  final z=.99+.34*wave;
+  b.face([V3(-.44,.16,.99),V3(.44-.42*t,.16,z),V3(.44-.42*t,.46,z),V3(-.44,.46,.99)],_blue,id:id);
+  _workHand(b,id,V3(.38-.38*t,.45,z+.09));break;
+ case 't054_0G':
+  _base(b,id);_laundryBoard(b,id);
+  _laundryShirt(b,id,0,0,1.045,_cream,s:.62,wrinkle:1-t,collar:true);
+  final x=-.61+1.22*t;
+  _laundryIron(b,id,x,-.05,1.11);_workHand(b,id,V3(x,-.05,1.51));break;
+ case 't054_0H':
+  _base(b,id);_laundryLine(b,id);
+  final z=.63+.64*t;
+  _hangingShirt(b,id,0,z,_red,s:.60);
+  _laundryPin(b,id,-.18,.03,z+.34,s:.34);
+  _workHand(b,id,V3(-.18,.04,z+.49));break;
+ }
+ return b;
+}
+const _pinkLaundry=Color(0xffd69fb0);
+String? laundryStudyNote(String id)=>switch(id){
+ 't054_06'||'t054_07'||'t054_08'||'t054_012'=>'Packaging is an illustrative example; use the actual product label and instructions.',
+ 't054_017'||'t054_018'=>'Wet and dry fabric may look similar; drops and shading are contextual cues.',
+ 't054_0B'=>'A vocabulary demonstration; follow the appliance and detergent label for actual use.',
+ 't054_0G'=>'An illustrative action, not a heat-setting or safety guide.',
+ _=>null,
+};
