@@ -19,23 +19,23 @@ class WordCard extends StatelessWidget{
     final ink=PxTokens.ink(b);
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       const Divider(height:20),
-      Text(word.display,style:PxText.display.copyWith(color:ink)),
-      const SizedBox(height:6),
+      Text(word.display,style:PxText.titleL.copyWith(color:ink)),
+      const SizedBox(height:PxTokens.s8),
       Row(children:[
         Expanded(child:Text('${word.kind} · Memory box $box/5',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b)))),
         MasteryPips(box:box),
       ]),
-      const SizedBox(height:16),
-      Wrap(spacing:8,runSpacing:8,children:[
-        PxButton(label:'Speak',icon:Icons.volume_up_rounded,onTap:onSpeak),
+      const SizedBox(height:PxTokens.s16),
+      Wrap(spacing:PxTokens.s8,runSpacing:PxTokens.s8,children:[
+        PxButton(label:'Speak',icon:Icons.volume_up_rounded,variant:known?PxButtonVariant.filled:PxButtonVariant.tonal,onTap:onSpeak),
         PxButton(label:'Slow',icon:Icons.slow_motion_video_rounded,variant:PxButtonVariant.tonal,onTap:onSlow),
-        PxButton(label:starred?'Saved':'Save',icon:starred?Icons.star_rounded:Icons.star_border_rounded,
-          variant:PxButtonVariant.tonal,onTap:()=>p.toggleStar(word)),
+        Semantics(selected:starred,child:PxButton(label:starred?'Saved':'Save',icon:starred?Icons.star_rounded:Icons.star_border_rounded,
+          variant:PxButtonVariant.tonal,onTap:()=>p.toggleStar(word))),
       ]),
-      const SizedBox(height:12),
+      const SizedBox(height:PxTokens.s12),
       PxButton(label:known?'Already familiar':'I know it',icon:Icons.check_rounded,
-        color:PxTokens.mint,onTap:known?null:(){if(p.boxOf(word.id)==0)p.recordAnswer(word,true,mode:'selfRecall');}),
-      const SizedBox(height:8),
+        color:PxTokens.mint,variant:known?PxButtonVariant.tonal:PxButtonVariant.filled,onTap:known?null:(){if(p.boxOf(word.id)==0)p.recordAnswer(word,true,mode:'selfRecall');}),
+      const SizedBox(height:PxTokens.s8),
       Text('Self-assessment starts the review schedule; no XP is awarded.',style:PxText.label.copyWith(color:PxTokens.secondary(b))),
     ]);
   }
