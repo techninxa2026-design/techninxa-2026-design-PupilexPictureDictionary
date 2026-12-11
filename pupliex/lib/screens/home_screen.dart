@@ -28,7 +28,7 @@ class HomeScreen extends StatelessWidget{
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>(),theme=Theme.of(context);
     final featured=recommendedWorld(repo,p),today=wordOfDay(repo,DateTime.now());
     final due=p.dueWords(repo).length,scheme=theme.colorScheme;
-    final worlds=meshWorldTopicIds.where((id)=>id!=featured?.id).map(repo.topicOrNull).whereType<Topic>().where((t)=>t.words.isNotEmpty).toList();
+    final worlds=meshStudyTopicIds.where((id)=>id!=featured?.id).map(repo.topicOrNull).whereType<Topic>().where((t)=>t.words.isNotEmpty).toList();
     final goal=(p.todayXp/p.dailyGoal).clamp(0.0,1.0).toDouble();
     return CustomScrollView(key:const PageStorageKey('home'),slivers:[
       SliverPadding(padding:const EdgeInsets.fromLTRB(20,10,20,28),sliver:SliverList(delegate:SliverChildListDelegate([
@@ -105,10 +105,10 @@ class _WorldMission extends StatelessWidget{
     final n=words.length,illustrated=topic.words.any(hasVectorArt);
     return ClipRRect(borderRadius:BorderRadius.circular(24),child:ColoredBox(color:scheme.primaryContainer,
       child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        SizedBox(height:supportsMeshWorld(topic)?220:124,child:TopicCover(topic:topic)),
+        SizedBox(height:supports3DTopic(topic)?220:124,child:TopicCover(topic:topic)),
         Padding(padding:const EdgeInsets.fromLTRB(16,14,16,16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(topic.title,style:theme.textTheme.headlineMedium?.copyWith(color:scheme.onPrimaryContainer)),
-          const SizedBox(height:5),Text(supportsMeshWorld(topic)?'3D discovery · Tap, listen and find':'$n words · Look, listen and remember',style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13)),
+          const SizedBox(height:5),Text(supports3DTopic(topic)?'3D discovery · Tap, listen and find':'$n words · Look, listen and remember',style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13)),
           if(!illustrated)Text('Topic preview · audio and text lesson',style:TextStyle(color:scheme.onPrimaryContainer,fontSize:12)),
           const SizedBox(height:12),
           Row(children:[
