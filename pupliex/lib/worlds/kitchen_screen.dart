@@ -39,6 +39,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  final discovered=<String>{};
  final transform=TransformationController();
  final panel=DraggableScrollableController();
+ ScrollController? panelScroll;
  late final AnimationController focus=AnimationController(vsync:this,duration:const Duration(milliseconds:480));
  Matrix4Tween? zoom;
  Size viewport=Size.zero;
@@ -47,6 +48,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  bool get paged=>widget.topic.pages.length>1;
  List<Word> get pageWords=>words.values.where((w)=>!paged||w.page==page).toList();
  Map<String,int> get numbers=>{for(var i=0;i<widget.topic.words.length;i++)widget.topic.words[i].id:i+1};
+ void _panelTop(){final scroll=panelScroll;if(scroll!=null&&scroll.hasClients)scroll.jumpTo(0);}
  void _snap(double size){
    if(!panel.isAttached)return;
    if(reduceMotion(context)){panel.jumpTo(size);}
@@ -102,14 +104,14 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    }
    // A tap is an explicit pronunciation request. No competing click cue.
    setState((){selected=w;reveal=false;feedback=null;section=0;page=w.page;if(visibleIds.contains(id))discovered.add(id);});
-   _focus(id);_snap(.42);
+   _panelTop();_focus(id);_snap(.42);
    context.read<ProgressStore>().markSeen(w);
    speaker.tap();
    unawaited(_say(w));
  }
  void _beginRecall(){
    if(discovered.length<2)return;
-   _resetZoom();_snap(.42);
+   _panelTop();_resetZoom();_snap(.42);
    final pool=discovered.map((id)=>words[id]!).take(5).toList()..shuffle();
    setState((){section=0;recall=pool;round=0;selected=null;reveal=false;correct=false;finished=false;feedback=null;});
    unawaited(_say(pool.first));
@@ -183,7 +185,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
            },
            child:RepaintBoundary(child:CustomPaint(painter:WorldMeshPainter(mesh!,selected:selected?.id,pulse:1),child:const SizedBox.expand())),
          ));
-       })))),
+       }))),
      )),
      if(!recalling&&!finished)Positioned.fill(child:WorldHotspots(artRect:artRect,points:markers,numbers:numbers,
        mastered:markers.keys.where((id)=>p.boxOf(id)>=4).toSet(),selected:selected?.id,transform:transform)),
@@ -224,6 +226,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    ]);
  }
  Widget _panel(ScrollController scroll){
+   panelScroll=scroll;
    final b=Theme.of(context).brightness,ink=PxTokens.ink(b),cue=target??selected;
    final total=words.keys.where(visibleIds.contains).length;
    final progress=recalling?(round+(correct?1:0))/recall.length:total==0?0.0:discovered.length/total;
