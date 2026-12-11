@@ -11,9 +11,9 @@ const fruitMeshIds=<String>{
  't037_022','t037_023','t037_024','t037_025','t037_026',
  't037_028','t037_029','t037_030',
 };
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> fruitMeshFaces(String id)=>fruitMeshIds.contains(id)?
- _cache.putIfAbsent(id,()=>List.unmodifiable(_fruit(id).faces)):const [];
+ studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_fruit(id).faces)):const [];
 const _leaf=Color(0xff39734a),_stem=Color(0xff80583e),_yellow=Color(0xffedc95e),
  _orange=Color(0xffeea14a),_green=Color(0xff6b9d4c),_red=Color(0xffcf514f),
  _purple=Color(0xff765482),_cream=Color(0xfff2e4ba),_dark=Color(0xff534149);
