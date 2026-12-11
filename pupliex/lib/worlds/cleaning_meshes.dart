@@ -9,9 +9,9 @@ const cleaningMeshIds=<String>{
  't035_09','t035_010','t035_011','t035_012','t035_013','t035_014','t035_015','t035_016',
  't035_017','t035_018','t035_019','t035_020','t035_021','t035_022','t035_023','t035_024',
 };
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> cleaningMeshFaces(String id)=>cleaningMeshIds.contains(id)
-  ?_cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+  ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 const _teal=Color(0xff39958f),_blue=Color(0xff5d93c7),_yellow=Color(0xffe8bf56),
  _coral=Color(0xffd66c59),_dark=Color(0xff374653),_steel=Color(0xffb7c5c9),
  _cream=Color(0xffefe4cc),_green=Color(0xff5c8b50),_wood=Color(0xffb88c5f),
