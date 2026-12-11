@@ -10,9 +10,9 @@ const utensilMeshIds=<String>{
  't045_021','t045_022','t045_023','t045_024','t045_025','t045_026',
  't045_027','t045_028','t045_029','t045_030','t045_031',
 };
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> utensilMeshFaces(String id)=>utensilMeshIds.contains(id)?
- _cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+ studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 const _steel=Color(0xffb9c7cd),_dark=Color(0xff374853),_black=Color(0xff283741),
  _wood=Color(0xffb58b57),_teal=Color(0xff4a8d96),_cream=Color(0xffeee0c5),
  _red=Color(0xffc67761);
