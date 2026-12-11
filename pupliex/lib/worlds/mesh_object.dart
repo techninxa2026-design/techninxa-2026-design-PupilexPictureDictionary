@@ -17,9 +17,11 @@ import 'weather_meshes.dart';
 import 'money_meshes.dart';
 import 'school_phone_meshes.dart';
 import 'classroom_learning_meshes.dart';
+import 'time_calendar_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(hasTimeCalendarModel(word.id))return timeCalendarFaces(word.id);
  if(isClassroomStudyOnly(word.id))return classroomLearningFaces(word.id);
  if(word.topicId=='t003'||word.topicId=='t006')return schoolPhoneFaces(word.id);
  if(word.topicId=='t014')return moneyMeshFaces(word.id);
