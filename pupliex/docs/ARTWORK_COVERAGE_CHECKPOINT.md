@@ -208,3 +208,7 @@ Based on PR46 head efbf5ce8d0bcacc6332969935528f538e435cba9. Owner now targets 5
 ### Clothing III and Shoes/Accessories (stacked candidate)
 
 Owner asks to reach 100% mapping; maintain 50% intermediate release checkpoint without substituting fake coverage. Added 27 Clothing III and 38 source-reconciled Shoes/Accessories models (unoccupied garments, footwear with highlighted components, bags, jewelry, accessories and clerk diorama). Two source errors t052_140 “dow tie” and t052_141 “pelt buckle” are explicitly excluded until source correction. Existing clothing registry, shared cache, study-only exclusion, notes and three targeted tests extended. Candidate 1193/2786; 200 to 50%, 1593 to full. Require exact-head CI and upstream merge. Semantic/device review outstanding. No raw corpus or source artwork committed.
+
+### Clothing — Descriptions and Sewing/Alterations (candidate)
+
+PR48 passed exact-head Android and visual workflows and merged. Added 42 clothing-description and 23 sewing/alteration source-reconciled study models. Relative size comparisons use a common scene; materials use example swatches with fiber-identification caveats; garment components use gold highlighting. Three targeted tests extended to 185 clothing models. Explicitly exclude damaged source strings t053_131, t053_133 and t055_05. Candidate 1258/2786; 1528 remaining. Main 1193/2786. No raw corpus/source artwork committed. Exact-head CI, semantic/device review and source corrections pending. Next laundry actions and health.

@@ -8,9 +8,11 @@ const clothingOneIds=<String>{'t049_01','t049_02','t049_03','t049_04','t049_05',
 const clothingTwoIds=<String>{'t050_01','t050_02','t050_03','t050_04','t050_05','t050_06','t050_07','t050_08','t050_09','t050_010','t050_011','t050_012','t050_013','t050_014','t050_015','t050_016','t050_017','t050_018','t050_019','t050_020','t050_021','t050_022','t050_023','t050_024','t050_025','t050_026','t050_027'};
 const clothingThreeIds=<String>{'t051_01','t051_02','t051_03','t051_04','t051_05','t051_06','t051_07','t051_08','t051_09','t051_010','t051_011','t051_012','t051_013','t051_014','t051_015','t051_016','t051_017','t051_018','t051_019','t051_020','t051_021','t051_022','t051_023','t051_024','t051_025','t051_026','t051_027'};
 const accessoryIds=<String>{'t052_01','t052_02','t052_05','t052_012','t052_013','t052_014','t052_015','t052_016','t052_017','t052_018','t052_019','t052_020','t052_021','t052_022','t052_023','t052_024','t052_16','t052_17','t052_18','t052_19','t052_110','t052_111','t052_125','t052_126','t052_127','t052_129','t052_130','t052_131','t052_132','t052_133','t052_134','t052_135','t052_136','t052_137','t052_138','t052_139','t052_142','t052_143'};
-const clothingIds=<String>{...clothingOneIds,...clothingTwoIds,...clothingThreeIds,...accessoryIds};
+const clothingDescriptionIds=<String>{'t053_01','t053_02','t053_03','t053_04','t053_05','t053_06','t053_07','t053_08','t053_09','t053_010','t053_011','t053_012','t053_013','t053_014','t053_015','t053_016','t053_017','t053_018','t053_019','t053_020','t053_022','t053_024','t053_126','t053_127','t053_128','t053_129','t053_130','t053_132','t053_134','t053_135','t053_136','t053_137','t053_138','t053_139','t053_140','t053_141','t053_142','t053_143','t053_144','t053_145','t053_146','t053_147'};
+const sewingIds=<String>{'t055_01','t055_02','t055_03','t055_04','t055_06','t055_07','t055_08','t055_09','t055_010','t055_011','t055_012','t055_013','t055_014','t055_015','t055_016','t055_017','t055_018','t055_019','t055_020','t055_021','t055_022','t055_023','t055_024'};
+const clothingIds=<String>{...clothingOneIds,...clothingTwoIds,...clothingThreeIds,...accessoryIds,...clothingDescriptionIds,...sewingIds};
 List<MeshFace> clothingFaces(String id)=>clothingIds.contains(id)
- ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable((clothingThreeIds.contains(id)?_sleepwear(id):accessoryIds.contains(id)?_accessory(id):_clothing(id)).faces)):const [];
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable((clothingDescriptionIds.contains(id)?_descriptions(id):sewingIds.contains(id)?_sewing(id):clothingThreeIds.contains(id)?_sleepwear(id):accessoryIds.contains(id)?_accessory(id):_clothing(id)).faces)):const [];
 const _navy=Color(0xff344968),_denim=Color(0xff497da2),_pink=Color(0xffc6788b),
  _mint=Color(0xff63a69b),_tan=Color(0xffc6a16e),_ivory=Color(0xfff2eddb),
  _gold=Color(0xffd9b857),_charcoal=Color(0xff3a3c46),_purple=Color(0xff8272a4),
@@ -257,6 +259,10 @@ String? clothingStudyNote(String id)=>switch(id){
  't052_013'=>'The heel is highlighted in gold.',
  't052_014'=>'The laces are highlighted in gold.',
  't052_015'=>'The toe area of the shoe is highlighted in gold.',
+ 't053_01'||'t053_02'||'t053_03'||'t053_04'||'t053_05'=>'The gold garment shows the selected relative size in an illustrative comparison. Size charts vary by brand.',
+ 't053_014'||'t053_015'||'t053_016'||'t053_017'||'t053_018'||'t053_019'=>'A fabric example and swatch are shown. Fiber content cannot be verified by appearance alone.',
+ 't053_020'=>'Compare a garment with the larger reference outline; fit depends on the wearer.',
+ 't055_01'||'t055_03'||'t055_04'||'t055_06'||'t055_07'||'t055_011'||'t055_012'=>'The named garment component is highlighted in gold.',
  _=>null,
 };
 
@@ -516,6 +522,241 @@ MeshBuilder _accessory(String id){
    b.box(x-.045,-.04,.12,.09,.08,.39,_gray,id:id);
    b.box(x+.045,-.04,.14,.10,.08,.09,_gray,id:id);
   }break;
+ }
+ return b;
+}
+
+
+void _clothesPlace(MeshBuilder b,MeshBuilder source,String id,double x,double y,double z,{double s=1}){
+ for(final f in source.faces)b.face(f.vertices.map((v)=>V3(x+v.x*s,y+v.y*s,z+v.z*s)).toList(),f.color,id:id);
+}
+void _clothesStand(MeshBuilder b,String id,{double w=2.30,double d=.85}){
+ b.box(-w/2,-d/2,0,w,d,.055,_gray,id:id);
+}
+void _sizeStudy(MeshBuilder b,String id,int selected){
+ _clothesStand(b,id,w:3.9,d:.72);
+ for(var i=0;i<5;i++){
+  final p=MeshBuilder(),s=.38+i*.075;
+  _top(p,id,i==selected?_gold:_gray,s:s,sleeve:.24);
+  _clothesPlace(b,p,id,-1.45+i*.72,0,.06);
+ }
+}
+void _printStudy(MeshBuilder b,String id,int pattern){
+ const g=Color(0xff47855d);
+ _top(b,id,pattern==0?g:_ivory,sleeve:.27,width:.52);
+ for(var i=0;i<5;i++)for(var j=0;j<6;j++){
+  final x=-.32+i*.16,z=.15+j*.15;
+  if(pattern==2)foodRod(b,id,V3(x,.15,z),V3(x,.165,z),.033,_navy,sides:14);
+  if(pattern==4&&((i+j)%3==0)){
+   _panel(b,id,[Offset(x-.045,z-.035),Offset(x+.06,z-.035),Offset(x+.018,z+.058)],.15,.015,_purple);
+   foodRod(b,id,V3(x+.03,.16,z-.045),V3(x+.03,.177,z-.045),.018,_gold,sides:10);
+  }
+  if(pattern==5&&((i+j)%2==0))b.box(x-.079,.15,z-.075,.15,.015,.15,_navy,id:id);
+  if(pattern==6&&((i+j)%3==0)){
+   for(var k=0;k<5;k++){
+    final a=k*math.pi*2/5;foodRod(b,id,V3(x+.038*math.cos(a),.151,z+.038*math.sin(a)),V3(x+.038*math.cos(a),.166,z+.038*math.sin(a)),.023,_pink,sides:10);
+   }
+   foodRod(b,id,V3(x,.169,z),V3(x,.179,z),.019,_gold,sides:10);
+  }
+  if(pattern==7&&((i+j)%2==0)){
+   for(var k=0;k<9;k++){
+    final a=k*math.pi/5;
+    _strip(b,id,x+.034*math.cos(a),z+.050*math.sin(a),x+.034*math.cos(a+.63),z+.050*math.sin(a+.63),.018,.16,_purple);
+   }
+   _strip(b,id,x,z-.055,x+.025,z-.08,.018,.16,_purple);
+  }
+ }
+ if(pattern==1||pattern==3)for(var i=0;i<7;i++)_strip(b,id,-.41,.09+i*.15,.41,.09+i*.15,.044,.16,_navy);
+ if(pattern==3)for(var i=0;i<5;i++)_strip(b,id,-.35+i*.175,.06,-.35+i*.175,1.04,.032,.18,_scarlet);
+}
+void _fabricSwatch(MeshBuilder b,String id,Color c,int type){
+ final p=MeshBuilder();
+ for(var i=0;i<12;i++){
+  final x=-.33+i*.06;
+  _strip(p,id,x,.07,x,.78,.045,.035,c);
+  if(type==0||type==2||type==3)for(var j=0;j<10;j++)_strip(p,id,x,.07+j*.07,x+.04,.10+j*.07,.013,.059,Color.lerp(c,_charcoal,type==3 ? .25 : .15)!);
+ }
+ if(type==1||type==4||type==5){
+  for(var i=0;i<12;i++)foodRod(p,id,V3(-.33,.052,.08+i*.061),V3(.33,.052,.08+i*.061),.012,Color.lerp(c,_ivory,type==4 ? .12 : .35)!,sides:8);
+ }
+ _clothesPlace(b,p,id,1.02,0,.07,s:.83);
+}
+MeshBuilder _descriptions(String id){
+ final b=MeshBuilder(),p=MeshBuilder();
+ final n=int.parse(id.split('_').last);
+ if(n>=1&&n<=5){_sizeStudy(b,id,n-1);return b;}
+ if(n>=6&&n<=13){_printStudy(b,id,n-6);return b;}
+ switch(id){
+ case 't053_014':_top(p,id,_ivory,knit:true,cuff:true,neck:1);_fabricSwatch(b,id,_ivory,0);break;
+ case 't053_015':
+  for(var i=0;i<15;i++){
+   final x=-.64+i*.087;
+   p.face([V3(x,-.14,.05+.09*math.sin(i*.5)),V3(x+.087,-.14,.05+.09*math.sin((i+1)*.5)),V3(x+.087,.12,1.28+.09*math.sin((i+1)*.5)),V3(x,.12,1.28+.09*math.sin(i*.5))],i.isEven?_pink:Color.lerp(_pink,_ivory,.25)!,id:id);
+  }
+  _fabricSwatch(b,id,_pink,1);break;
+ case 't053_016':_top(p,id,_mint,sleeve:.26);_fabricSwatch(b,id,_mint,2);break;
+ case 't053_017':_top(p,id,_tan,jacket:true,pocket:true,lapels:true);_fabricSwatch(b,id,_tan,3);break;
+ case 't053_018':_boot(p,id,-.36,_leather);_boot(p,id,.36,_leather);_fabricSwatch(b,id,_leather,4);break;
+ case 't053_019':_sock(p,id,-.23,_tan,h:1.46,r:.13,rib:false);_sock(p,id,.23,_tan,h:1.46,r:.13,rib:false);_fabricSwatch(b,id,_tan,5);break;
+ case 't053_020':
+  _clothesStand(b,id,w:2.90);
+  final big=MeshBuilder();_top(big,id,_gray,s:1.05,sleeve:.30);
+  _clothesPlace(b,big,id,-.64,0,.06);
+  _top(p,id,_scarlet,s:.66,sleeve:.30);
+  _clothesPlace(b,p,id,.66,.08,.06);return b;
+ case 't053_022':
+  _top(b,id,_ivory,sleeve:.25);
+  for(var i=0;i<13;i++){final a=i*2.399,r=.12*math.sqrt(i/13);foodRod(b,id,V3(.12+r*math.cos(a),.154,.55+r*math.sin(a)),V3(.12+r*math.cos(a),.17,.55+r*math.sin(a)),.065,_leather,sides:10);}
+  return b;
+ case 't053_024':
+  _top(b,id,_denim,jacket:true,hood:true);
+  for(var i=0;i<17;i++)if(i<7||i>10)b.box(-.06,.181,.12+i*.048,.12,.032,.022,_gold,id:id);
+  b.box(-.08,.185,.49,.16,.055,.08,_gray,id:id);
+  return b;
+ case 't053_126':_top(p,id,_mint,neck:0,knit:true,cuff:true);break;
+ case 't053_127':_top(p,id,_mint,neck:2,knit:true,cuff:true);break;
+ case 't053_128':_top(p,id,_mint,neck:1,knit:true,cuff:true);break;
+ case 't053_129':_top(p,id,_denim,sleeve:0,neck:3);break;
+ case 't053_130':_top(p,id,_denim,sleeve:.23,neck:3);break;
+ case 't053_132':_shoe(p,id,-.38,_ivory,style:5,s:.85);_shoe(p,id,.38,_ivory,style:5,s:.85);b.box(-.51,-.55,.03,1.02,1.20,.12,_tan,id:id);break;
+ case 't053_134':_skirt(p,id,_purple,h:1.62,pleats:true);break;
+ case 't053_135':_skirt(p,id,_purple,h:.50,pleats:true);break;
+ case 't053_136':_dress(p,id,_navy,h:1.49,width:.80,sleeve:0,neck:true);for(var i=0;i<7;i++)foodRod(p,id,V3(-.21+i*.07,.18,1.70),V3(-.21+i*.07,.194,1.70),.019,_gold);break;
+ case 't053_137':_dress(p,id,_mint,h:.78,width:.63,sleeve:.32,belt:true);break;
+ case 't053_138':_top(p,id,_ivory,neck:3,sleeve:.43,buttons:true);break;
+ case 't053_139':_top(p,id,_ivory,neck:3,sleeve:.43,buttons:true);for(var i=0;i<6;i++)_strip(p,id,-.39,.22+i*.14,.39,.22+i*.14,.035,.18,_pink);break;
+ case 't053_140':_top(p,id,_purple,jacket:true,sleeve:.70,width:.43);break;
+ case 't053_141':_top(p,id,_purple,jacket:true,quilt:true,hood:true,sleeve:.94,width:.62);break;
+ case 't053_142':_pants(p,id,_denim,leg:.37,length:1.40);break;
+ case 't053_143':_pants(p,id,_denim,leg:.13,length:1.40);break;
+ case 't053_144':_tieAccessory(p,id,_purple,w:.32);break;
+ case 't053_145':_tieAccessory(p,id,_purple,w:.11);break;
+ case 't053_146':_shoe(p,id,0,_purple,style:1);break;
+ case 't053_147':_shoe(p,id,0,_purple,style:2);break;
+ }
+ // A shared contextual platform gives a stable reference across garment comparisons.
+ if(n>=14&&n<=19){_clothesStand(b,id,w:2.70);_clothesPlace(b,p,id,-.42,0,.06);}
+ else{_clothesStand(b,id,w:1.90,d:1.36);_clothesPlace(b,p,id,0,0,n==132 ? .15 : .06);}
+ return b;
+}
+void _stitches(MeshBuilder b,String id,double x,double z,double h){
+ for(var i=0;i<12;i++)_strip(b,id,x,z+i*h/12,x,z+(i+.48)*h/12,.025,.187,_gold);
+}
+void _sewingMachine(MeshBuilder b,String id,{double z=0}){
+ b.box(-.83,-.43,z,1.66,.86,.11,_gray,id:id);
+ b.box(.37,-.28,z+.11,.42,.56,1.05,_ivory,id:id);
+ b.box(-.67,-.28,z+.85,1.46,.56,.38,_ivory,id:id);
+ b.box(-.67,-.28,z+.50,.32,.56,.43,_ivory,id:id);
+ foodRod(b,id,V3(-.51,0,z+.48),V3(-.51,0,z+.18),.022,_gray);
+ b.box(-.67,-.19,z+.12,.32,.38,.04,_gray,id:id);
+ foodRod(b,id,V3(.80,0,z+.82),V3(.94,0,z+.82),.21,_gray,sides:28);
+ b.cylinder(.38,0,z+1.23,.07,.20,_purple,id:id,sides:20);
+}
+void _sewingPin(MeshBuilder b,String id,double x,double y,double z,{Color c=_scarlet}){
+ foodRod(b,id,V3(x,y,z),V3(x+.18,y,z+.59),.018,_gray);
+ foodOval(b,id,x+.18,y,z+.59,.060,.060,.060,c,sides:12,rows:6);
+}
+void _tailorScene(MeshBuilder b,String id,{bool dress=false}){
+ _clothesStand(b,id,w:3.10,d:1.80);
+ b.box(-.22,-.65,.055,1.66,1.05,.72,_tan,id:id);
+ b.box(-.27,-.70,.775,1.76,1.15,.09,_ivory,id:id);
+ final p=MeshBuilder();
+ if(dress)_dress(p,id,_purple,sleeve:0,h:1.04);else _top(p,id,_navy,jacket:true,lapels:true);
+ _clothesPlace(b,p,id,-.80,.12,.10,s:.70);
+ _loop(b,id,-.80,.03,.20,.29,.085,.025,_gray,n:24);
+ foodRod(b,id,const V3(-.80,0,.18),const V3(-.80,0,1.10),.045,_gray);
+ foodOval(b,id,.43,-.71,.81,.25,.16,.32,_navy);
+ foodOval(b,id,.43,-.71,1.45,.17,.16,.20,_tan);
+ foodOval(b,id,.43,-.76,1.78,.18,.16,.08,_charcoal);
+ for(final s in [-1.0,1.0]){
+  foodRod(b,id,V3(.43+s*.20,-.69,1.38),V3(.43+s*.32,-.36,1.03),.065,_navy);
+  foodOval(b,id,.43+s*.32,-.34,.99,.065,.07,.06,_tan);
+ }
+ _sewingMachine(b,id,z:.865);
+}
+MeshBuilder _sewing(String id){
+ final b=MeshBuilder();
+ switch(id){
+ case 't055_01':_skirt(b,id,_navy,h:1.22);for(var i=0;i<36;i++){final a=i*math.pi/18,q=(i+1)*math.pi/18;foodRod(b,id,V3(.76*math.cos(a),.27*math.sin(a),.025),V3(.76*math.cos(q),.27*math.sin(q),.025),.022,_gold);}break;
+ case 't055_02':_tailorScene(b,id,dress:true);break;
+ case 't055_03':_pants(b,id,_navy,length:1.26);_strip(b,id,-.42,1.18,.42,1.18,.12,.17,_gold);break;
+ case 't055_04':_top(b,id,_navy,neck:3,buttons:true);b.box(-.38,.183,.62,.29,.028,.30,_gold,id:id);_strip(b,id,-.38,.91,-.09,.91,.05,.22,_ivory);break;
+ case 't055_06':_top(b,id,_navy,sleeve:.90);_panel(b,id,const [Offset(.44,1.10),Offset(.75,.84),Offset(.88,-.06),Offset(.61,-.04)],.13,.06,_gold);break;
+ case 't055_07':_top(b,id,_navy,neck:3,buttons:true);for(final s in [-1.0,1.0])_panel(b,id,[Offset(s*.035,1.01),Offset(s*.25,1.16),Offset(s*.12,1.23)],.18,.04,_gold);break;
+ case 't055_08':
+  b.box(-.92,-.64,.03,1.84,1.28,.035,_tan,id:id);
+  foodPrism(b,id,const [Offset(-.68,-.42),Offset(-.07,-.42),Offset(.02,.34),Offset(-.31,.49),Offset(-.70,.27)],.07,.02,_ivory);
+  foodPrism(b,id,const [Offset(.21,-.43),Offset(.69,-.43),Offset(.62,.43),Offset(.29,.43)],.07,.02,_ivory);
+  for(var i=0;i<9;i++)b.box(-.53,-.35+i*.08,.095,.025,.04,.009,_charcoal,id:id);
+  break;
+ case 't055_09':_tailorScene(b,id);break;
+ case 't055_010':_sewingMachine(b,id);break;
+ case 't055_011':
+  b.box(-.64,-.13,.03,1.28,.26,1.37,_navy,id:id);
+  _strip(b,id,0,.06,0,1.34,.025,.172,_gray);_stitches(b,id,.052,.09,1.18);_stitches(b,id,-.052,.09,1.18);break;
+ case 't055_012':
+  b.box(-.57,-.13,.03,1.14,.26,1.07,_navy,id:id);
+  _strip(b,id,-.25,.55,.25,.55,.07,.155,_gold);
+  _strip(b,id,-.19,.55,.19,.55,.025,.185,_charcoal);
+  for(var i=0;i<12;i++)_strip(b,id,-.24+i*.044,.59,-.24+i*.044,.63,.012,.19,_gold);
+  break;
+ case 't055_013':
+  for(var i=0;i<40;i++){
+   final a=i*.24,q=(i+1)*.24,r=.11+i*.018,rr=.11+(i+1)*.018;
+   final x=r*math.cos(a),y=r*math.sin(a),xx=rr*math.cos(q),yy=rr*math.sin(q);
+   b.face([V3(x,y,.035),V3(xx,yy,.035),V3(xx,yy,.20),V3(x,y,.20)],_gold,id:id);
+   foodRod(b,id,V3(x,y,.18),V3(x,y,i%5==0 ? .055 : .12),.009,_charcoal,sides:6);
+  }break;
+ case 't055_014':_sewingPin(b,id,-.10,0,.04);break;
+ case 't055_015':
+  foodOval(b,id,0,0,.04,.60,.60,.30,_scarlet);
+  for(var i=0;i<9;i++){final a=i*2.399,r=.34*math.sqrt(i/9);_sewingPin(b,id,r*math.cos(a),r*math.sin(a),.48,c:[_purple,_gold,_mint][i%3]);}
+  break;
+ case 't055_016':
+  for(final x in [-.20,.20])b.box(x-.10,-.06,.03,.20,.12,1.47,_denim,id:id);
+  for(var i=0;i<23;i++){b.box(-.10,-.045,.07+i*.059,.12,.12,.027,_gold,id:id);b.box(0,-.04,.10+i*.059,.10,.12,.027,_gold,id:id);}
+  b.box(-.13,-.09,1.06,.26,.19,.18,_gray,id:id);_loop(b,id,0,.16,1.19,.065,.13,.025,_gray,n:20);break;
+ case 't055_017':
+  for(final z in [.05,1.01])b.cylinder(0,0,z,.39,.08,_ivory,id:id,sides:32);
+  b.cylinder(0,0,.13,.28,.88,_purple,id:id,sides:32);
+  for(var i=0;i<27;i++)b.cylinder(0,0,.14+i*.032,.30,.012,Color.lerp(_purple,_ivory,.14)!,id:id,sides:28);
+  break;
+ case 't055_018':
+  for(final x in [-.35,.35]){
+   _loop(b,id,x,0,.28,.23,.23,.065,_charcoal);
+   _strip(b,id,x,.48,0,.71,.13,.01,_gray);
+   _panel(b,id,[Offset(-x*.25,.70),Offset(x*.18,.72),Offset(x*.65,1.62),Offset(x*.25,1.41)],-.02,.08,_gray);
+  }
+  foodRod(b,id,const V3(0,-.09,.71),const V3(0,.13,.71),.065,_gold);break;
+ case 't055_019':
+  foodRod(b,id,const V3(0,0,.05),const V3(0,0,.79),.11,_scarlet);
+  foodRod(b,id,const V3(0,0,.79),const V3(0,0,1.30),.025,_gray);
+  foodRod(b,id,const V3(0,0,1.30),const V3(.17,0,1.43),.022,_gray);
+  foodOval(b,id,-.055,0,1.29,.04,.04,.04,_scarlet);break;
+ case 't055_020':
+  b.vessel(0,0,.03,.34,.65,_gray,_charcoal,id:id,wall:.035,sides:32);
+  foodOval(b,id,0,0,.65,.34,.34,.11,_gray);
+  for(var j=0;j<6;j++)for(var i=0;i<16;i++){final a=i*math.pi/8;foodRod(b,id,V3(.34*math.cos(a),.34*math.sin(a),.11+j*.087),V3(.35*math.cos(a),.35*math.sin(a),.11+j*.087),.016,_charcoal,sides:8);}
+  break;
+ case 't055_021':
+  b.cylinder(0,0,.03,.64,.12,_navy,id:id,sides:40);
+  b.vessel(0,0,.15,.64,.055,_navy,_navy,id:id,wall:.055,sides:40);
+  for(final x in [-.16,.16])for(final y in [-.16,.16])b.cylinder(x,y,.17,.065,.012,_charcoal,id:id,sides:20);break;
+ case 't055_022':
+  foodRod(b,id,const V3(0,0,.03),const V3(0,0,1.42),.025,_gray);
+  _loop(b,id,0,0,1.53,.056,.12,.018,_gray,n:24);
+  for(var i=0;i<16;i++){final a=i*math.pi/8;foodRod(b,id,V3(.15*math.sin(a),.025,1.53-i*.049),V3(.15*math.sin(a+.39),.025,1.53-(i+1)*.049),.012,_scarlet,sides:8);}
+  break;
+ case 't055_023':
+  _loop(b,id,-.34,0,.63,.15,.22,.039,_gray,n:24);
+  foodRod(b,id,const V3(-.34,0,.41),const V3(-.34,0,.22),.04,_gray);
+  for(var i=0;i<18;i++){final a=i*math.pi/18;foodRod(b,id,V3(.33+.15*math.cos(a),0,.55+.18*math.sin(a)),V3(.33+.15*math.cos(a+.175),0,.55+.18*math.sin(a+.175)),.042,_gray);}
+  foodRod(b,id,const V3(.18,0,.55),const V3(.18,0,.26),.04,_gray);break;
+ case 't055_024':
+  _loop(b,id,0,0,.20,.13,.13,.032,_gray,n:24);
+  foodRod(b,id,const V3(-.13,0,.20),const V3(-.30,0,1.27),.03,_gray);
+  foodRod(b,id,const V3(.13,0,.20),const V3(.24,0,1.27),.03,_gray);
+  b.box(-.31,-.07,1.21,.55,.14,.14,_gray,id:id);break;
  }
  return b;
 }
