@@ -5,15 +5,17 @@ import 'mesh_world.dart';
 import 'world_registry.dart';
 import 'fruit_meshes.dart';
 import 'utensil_meshes.dart';
+import 'vegetable_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
  if(word.topicId=='t037')return fruitMeshFaces(word.id);
  if(word.topicId=='t045')return utensilMeshFaces(word.id);
+ if(word.topicId=='t038')return vegetableMeshFaces(word.id);
  final world=meshForTopic(word.topicId);
  return world==null?const []:world.sourceFaces.where((f)=>f.wordId==word.id).toList(growable:false);
 }
-bool hasMeshObject(Word word)=>word.topicId=='t037'?fruitMeshIds.contains(word.id):word.topicId=='t045'?utensilMeshIds.contains(word.id):meshForTopic(word.topicId)?.ids.contains(word.id)??false;
+bool hasMeshObject(Word word)=>word.topicId=='t037'?fruitMeshIds.contains(word.id):word.topicId=='t045'?utensilMeshIds.contains(word.id):word.topicId=='t038'?vegetableMeshIds.contains(word.id):meshForTopic(word.topicId)?.ids.contains(word.id)??false;
 
 String? meshActionLabel(String id)=>switch(id){
  't029_04'=>'Spin fan',
