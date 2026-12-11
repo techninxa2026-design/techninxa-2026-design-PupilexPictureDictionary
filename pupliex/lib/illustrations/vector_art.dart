@@ -316,6 +316,29 @@ Rect _sceneFrame(String id)=>switch(id){
   't032_017'=>const Rect.fromLTWH(26,11,88,101),
   _=>const Rect.fromLTWH(0,0,140,120),
 };
+/// Individually sourced CC0 photographs for local study preview only.
+/// Graded activities and authored scene hit targets continue using their
+/// existing reviewed vectors until a complete photo set is editorially approved.
+const studyPhotoIds = {'t037_01', 't037_03', 't037_04'};
+
+class StudyPhotoArt extends StatelessWidget {
+  final Word word;
+  final bool animate;
+  const StudyPhotoArt({super.key, required this.word, this.animate = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = VectorWordArt(word: word, animate: animate);
+    if (!studyPhotoIds.contains(word.id)) return fallback;
+    return Image.asset(
+      'assets/data/photo_${word.id}.jpg',
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+      errorBuilder: (context, error, stackTrace) => fallback,
+    );
+  }
+}
+
 class VectorWordArt extends StatelessWidget{
   final Word word;final bool animate,inScene;
   const VectorWordArt({super.key,required this.word,this.animate=false,this.inScene=false});
@@ -428,7 +451,7 @@ class VectorTopicPreview extends StatelessWidget{
     if(words.isEmpty)return const Center(child:Icon(Icons.draw_outlined,size:34));
     return Center(child:AspectRatio(aspectRatio:1.5,child:LayoutBuilder(builder:(context,c){
       final cols=words.length<=2?words.length:3,rows=(words.length/cols).ceil();
-      return Wrap(children:[for(final w in words)SizedBox(width:c.maxWidth/cols,height:c.maxHeight/rows,child:VectorWordArt(word:w))]);
+      return Wrap(children:[for(final w in words)SizedBox(width:c.maxWidth/cols,height:c.maxHeight/rows,child:StudyPhotoArt(word:w))]);
     })));
   }
 }
