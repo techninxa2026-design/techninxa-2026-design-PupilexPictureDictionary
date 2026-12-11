@@ -447,7 +447,15 @@ MeshBuilder _apartmentScene(String id){
       b.box(-.57,-.24,.125,1.14,.48,1.62,_stone,id:id);
       b.box(-.39,.25,.75,.78,.07,.59,_ink,id:id);
       b.face([const V3(-.39,.32,.75),const V3(.39,.32,.75),const V3(.39,.72,1.09),const V3(-.39,.72,1.09)],_blue,id:id);
-      b.box(-.18,.72,1.08,.36,.07,.06,_accent,id:id);break;
+      b.box(-.18,.72,1.08,.36,.07,.06,_accent,id:id);
+      // Chute opening: raised side cheeks and hinge barrel make the tilting hopper readable.
+      for(final s in [-1.0,1.0]){
+        final x=s*.39;
+        b.face([V3(x,.32,.75),V3(x,.72,1.09),V3(x,.32,1.09)],_stone,id:id);
+        b.face([V3(x+s*.025,.32,.75),V3(x+s*.025,.32,1.09),V3(x+s*.025,.72,1.09)],_stone,id:id);
+        b.face([V3(x,.32,1.09),V3(x,.72,1.09),V3(x+s*.025,.72,1.09),V3(x+s*.025,.32,1.09)],_ink,id:id);
+      }
+      b.box(-.42,.28,.72,.84,.09,.065,_ink,id:id);break;
     case 't025_125':
       b.cylinder(0,0,.45,.62,.10,_cream,id:id,sides:32);
       b.cylinder(0,0,.55,.53,.16,_white,id:id,sides:32,topRadius:.48);
