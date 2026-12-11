@@ -5,8 +5,10 @@ import 'food_geometry.dart';
 
 /// Independently authored food and dining study geometry.
 const fastFoodIds=<String>{'t046_01','t046_02','t046_03','t046_04','t046_05','t046_06','t046_07','t046_08','t046_09','t046_010','t046_011','t046_012','t046_013','t046_014','t046_015','t046_016','t046_017','t046_018','t046_019','t046_020','t046_021','t046_022','t046_023','t046_024','t046_025','t046_026'};
-List<MeshFace> mealFaces(String id)=>fastFoodIds.contains(id)
- ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_fastFood(id).faces)):const [];
+const coffeeMenuIds=<String>{'t047_01','t047_02','t047_03','t047_04','t047_05','t047_06','t047_07','t047_08','t047_09','t047_010','t047_011','t047_012','t047_013','t047_014','t047_015','t047_016','t047_018','t047_019','t047_020','t047_021','t047_022','t047_023','t047_024'};
+const mealIds=<String>{...fastFoodIds,...coffeeMenuIds};
+List<MeshFace> mealFaces(String id)=>mealIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable((coffeeMenuIds.contains(id)?_coffeeMenu(id):_fastFood(id)).faces)):const [];
 const _bun=Color(0xffd7a05b),_cheese=Color(0xffefca55),_white=Color(0xfffaf6ea),
  _leaf=Color(0xff7dac59),_choc=Color(0xff764b3a),_ice=Color(0xffc0e2e9),
  _steel=Color(0xffa8b9bf),_wood=Color(0xffab835c),_pink=Color(0xffdb9a9c);
@@ -190,6 +192,166 @@ MeshBuilder _fastFood(String id){
    b.box(r*math.cos(a)-.04,r*math.sin(a)-.04,.85+(i%3)*.035,.08,.08,.06,i.isEven?green:_leaf,id:id);
   }
   b.cylinder(.63,0,.05,.32,.08,_cheese,id:id,sides:24);break;
+ }
+ return b;
+}
+
+String? mealStudyNote(String id)=>switch(id){
+ 't047_022'=>'Regular coffee is shown in a cup; caffeine cannot be identified visually.',
+ 't047_023'=>'Decaffeinated coffee may look identical to regular coffee. The green packet is an example of a decaf marker, not a universal color code.',
+ 't047_010'=>'Soup of the day changes with the menu. This is one example.',
+ _=>null,
+};
+void _toast(MeshBuilder b,String id,double x,double y,double z,{bool garlic=false}){
+ final w=garlic ? .72 : .88,d=garlic ? .36 : .75;
+ final p=[Offset(x-w/2,y-d/2),Offset(x+w/2,y-d/2),Offset(x+w*.53,y+d*.18),Offset(x+w*.33,y+d*.51),Offset(x-w*.33,y+d*.51),Offset(x-w*.53,y+d*.18)];
+ foodPrism(b,id,p,z,.13,garlic?_cheese:_bun,edge:roast);
+ if(garlic){for(var i=0;i<9;i++)b.box(x-.27+(i%3)*.20,y-.12+(i~/3)*.10,z+.131,.035,.035,.012,green,id:id);}
+ else{for(var i=0;i<5;i++)foodOval(b,id,x-.23+i*.11,y-.07,z+.132,.035,.025,.008,roast,sides:8,rows:4);}
+}
+void _mug(MeshBuilder b,String id,Color liquid,{bool decaf=false,bool tea=false}){
+ b.vessel(0,0,.02,.68,.085,_white,cream,id:id,wall:.035,sides:32);
+ b.vessel(-.08,0,.105,.38,.60,_white,cream,id:id,wall:.05,sides:32);
+ b.cylinder(-.08,0,.65,.32,.026,liquid,id:id,sides:32);
+ for(var i=0;i<16;i++){
+  V3 p(int j){final a=-math.pi/2+j*math.pi/16;return V3(.25+.25*math.cos(a),0,.405+.22*math.sin(a));}
+  foodRod(b,id,p(i),p(i+1),.052,_white);
+ }
+ if(decaf){b.box(.48,-.27,.11,.35,.54,.045,green,id:id);b.box(.52,-.17,.155,.27,.27,.014,cream,id:id);}
+ if(tea){foodRod(b,id,const V3(-.08,.12,.67),const V3(-.43,.24,.72),.008,cream);
+  foodRod(b,id,const V3(-.43,.24,.72),const V3(-.53,.28,.18),.008,cream);
+  b.box(-.65,.24,.12,.23,.045,.20,_cheese,id:id);}
+}
+void _grain(MeshBuilder b,String id,double x,double y,double z,int n,{bool pilaf=false}){
+ for(var i=0;i<n;i++){
+  final a=i*2.399,r=.63*math.sqrt(i/n);
+  foodOval(b,id,x+r*math.cos(a),y+r*math.sin(a),z+.09*(1-r),.09,.047,.035,pilaf&&i%5==0?green:cream,sides:8,rows:4);
+ }
+}
+MeshBuilder _coffeeMenu(String id){
+ final b=MeshBuilder();
+ switch(id){
+ case 't047_01':
+  foodPlate(b,id);
+  for(var i=0;i<19;i++){
+   final a=i*2.399,r=.55*math.sqrt(i/19);
+   foodOval(b,id,r*math.cos(a),r*math.sin(a),.09+(i%3)*.04,.20,.15,.10,i.isEven?_cheese:cream,sides:12,rows:6);
+  }break;
+ case 't047_02':
+  foodPlate(b,id);
+  for(var i=0;i<3;i++){
+   final x=-.43+i*.43;
+   foodOval(b,id,x,0,.08,.17,.65,.16,roast);
+   for(var j=0;j<4;j++)foodRod(b,id,V3(x-.10,-.38+j*.23,.33),V3(x+.11,-.31+j*.23,.33),.014,_choc);
+  }break;
+ case 't047_03':
+  foodPlate(b,id);_toast(b,id,-.26,-.15,.10);_toast(b,id,.28,.20,.22);break;
+ case 't047_04':
+  foodPlate(b,id,radius:.96);
+  b.box(-.63,-.63,.09,1.26,1.26,.13,_bun,id:id);
+  for(var i=0;i<7;i++){
+   b.box(-.64+i*.20,-.64,.22,.065,1.28,.12,roast,id:id);
+   b.box(-.64,-.64+i*.20,.22,1.28,.065,.12,roast,id:id);
+  }
+  b.box(-.17,-.13,.34,.34,.26,.09,_cheese,id:id);break;
+ case 't047_05':
+  b.cylinder(0,0,.04,.37,.85,roast,id:id,sides:32,topRadius:.42);
+  b.cylinder(0,0,.89,.42,.22,roast,id:id,sides:32,topRadius:.21);
+  b.cylinder(0,0,1.11,.21,.18,_white,id:id,sides:24);
+  b.box(-.28,.40,.35,.56,.025,.38,cream,id:id);
+  for(var i=0;i<4;i++)b.box(-.21,.43,.40+i*.07,.42,.015,.025,_choc,id:id);
+  break;
+ case 't047_06':
+  foodPlate(b,id);
+  for(var i=0;i<4;i++)foodSlice(b,id,0,0,.10+i*.10,.66,.64,.10,_bun,edge:roast,sides:40);
+  b.box(-.16,-.13,.50,.32,.26,.07,_cheese,id:id);
+  foodRod(b,id,const V3(-.32,.22,.515),const V3(.31,.31,.515),.029,roast);break;
+ case 't047_07':
+  foodPlate(b,id);
+  for(var j=0;j<3;j++)for(var i=0;i<8;i++){
+   final x=-.66+i*.165,y=-.36+j*.32,z=.12+.045*math.sin(i*1.8);
+   b.box(x,y,z,.17,.29,.05,roast,id:id);b.box(x,y+.08,z+.05,.17,.055,.014,fat,id:id);
+  }break;
+ case 't047_08':
+  foodPlate(b,id);
+  for(final s in [-1.0,1.0]){
+   final p=[Offset(s*.04,-.52),Offset(s*.66,-.52),Offset(s*.04,.52)];
+   foodPrism(b,id,p,.10,.13,_bun,edge:roast);
+   foodPrism(b,id,p,.23,.075,_cheese,edge:_cheese);
+   foodPrism(b,id,p,.305,.13,_bun,edge:roast);
+  }break;
+ case 't047_09':
+  _salad(b,id);
+  for(var i=0;i<5;i++){
+   final a=i*math.pi*2/5;
+   b.box(.44*math.cos(a)-.10,.44*math.sin(a)-.07,.41,.20,.14,.07,i.isEven?meatRed:_cheese,id:id);
+  }
+  for(final x in [-.18,.18]){foodOval(b,id,x,.10,.40,.15,.23,.085,_white);foodOval(b,id,x,.10,.55,.09,.12,.035,_cheese);}
+  break;
+ case 't047_010':
+  b.vessel(0,0,.06,.70,.34,_white,cream,id:id,wall:.05,sides:32);
+  b.cylinder(0,0,.36,.63,.018,orange,id:id,sides:32);
+  for(var i=0;i<12;i++){final a=i*2.399,r=.51*math.sqrt(i/12);b.box(r*math.cos(a)-.045,r*math.sin(a)-.045,.379,.09,.09,.045,i.isEven?green:_cheese,id:id);}
+  break;
+ case 't047_011':
+  foodPlate(b,id);
+  for(var i=0;i<15;i++){final a=i*2.399,r=.44*math.sqrt(i/15);foodOval(b,id,r*math.cos(a),r*math.sin(a),.10+(1-r)*.15,.24,.20,.13,cream,sides:12,rows:6);}
+  foodSlice(b,id,0,0,.46,.24,.20,.025,roast,edge:roast);break;
+ case 't047_012':
+  foodPlate(b,id,radius:1.02);
+  foodOval(b,id,0,-.10,.10,.59,.63,.39,roast);
+  for(final s in [-1.0,1.0]){
+   foodOval(b,id,s*.46,-.02,.16,.21,.38,.20,roast);
+   foodOval(b,id,s*.36,.36,.13,.23,.40,.23,roast);
+   foodRod(b,id,V3(s*.36,.60,.30),V3(s*.44,.83,.20),.065,cream);
+  }break;
+ case 't047_013':
+  foodPlate(b,id);
+  foodPrism(b,id,const [Offset(-.58,-.38),Offset(.28,-.49),Offset(.67,-.12),Offset(.50,.40),Offset(-.28,.48),Offset(-.65,.10)],.10,.22,roast,edge:_choc);
+  for(var i=0;i<5;i++)foodRod(b,id,V3(-.42+i*.19,-.28,.324),V3(-.25+i*.19,.24,.324),.016,_choc);
+  break;
+ case 't047_014':
+  foodPlate(b,id);
+  foodOval(b,id,0,0,.10,.69,.44,.31,roast);
+  foodPrism(b,id,const [Offset(-.48,0),Offset(0,-.24),Offset(.48,0),Offset(0,.24)],.54,.045,cream,edge:cream);
+  b.box(-.16,-.12,.59,.32,.24,.07,_cheese,id:id);
+  for(var i=0;i<5;i++)b.box(-.31+i*.12,.13,.59,.05,.025,.012,green,id:id);break;
+ case 't047_015':
+  foodPlate(b,id);
+  for(var i=0;i<18;i++){
+   final x=-.54+(i%6)*.21,y=-.36+(i~/6)*.28,z=.11+(i%4)*.055;
+   for(var j=0;j<8;j++){
+    V3 p(int k){final a=k*math.pi/4;return V3(x+.14*math.cos(a),y+.14*math.sin(a),z+.025*k);}
+    foodRod(b,id,p(j),p(j+1),.029,_cheese,sides:8);
+   }
+  }
+  for(var i=0;i<4;i++)foodOval(b,id,-.31+i*.21,.02,.37,.16,.15,.06,red,sides:12,rows:5);
+  break;
+ case 't047_016':
+  foodPlate(b,id);_toast(b,id,-.28,-.25,.10,garlic:true);_toast(b,id,.20,.04,.18,garlic:true);_toast(b,id,-.10,.30,.25,garlic:true);break;
+ case 't047_018':
+  foodPlate(b,id);_grain(b,id,0,0,.10,62,pilaf:true);break;
+ case 't047_019':
+  final p=const [Offset(-.58,-.45),Offset(.62,-.45),Offset(.03,.64)];
+  for(var i=0;i<3;i++){
+   foodPrism(b,id,p,.08+i*.19,.13,_bun,edge:roast);
+   foodPrism(b,id,p,.21+i*.19,.06,_pink,edge:_pink);
+  }
+  foodOval(b,id,.02,-.09,.65,.15,.14,.09,_white);break;
+ case 't047_020':
+  b.vessel(0,0,.04,.62,.30,_white,cream,id:id,wall:.04,sides:32);
+  foodOval(b,id,0,0,.17,.56,.55,.25,_choc);
+  foodOval(b,id,0,0,.66,.13,.13,.09,_white);break;
+ case 't047_021':
+  final p=const [Offset(0,.67),Offset(-.66,-.42),Offset(-.42,-.64),Offset(0,-.72),Offset(.42,-.64),Offset(.66,-.42)];
+  foodPrism(b,id,p,.05,.10,_bun,edge:roast);
+  foodPrism(b,id,p,.15,.21,red,edge:red);
+  for(var i=0;i<5;i++){final y=-.52+i*.21,w=.59*(1-(y+.52)/1.35);b.box(-w,y,.36,w*2,.09,.05,_bun,id:id);}
+  for(var i=0;i<4;i++){final x=-.36+i*.24;b.box(x,-.54,.41,.075,.80-.25*x.abs(),.045,_bun,id:id);}
+  break;
+ case 't047_022':_mug(b,id,_choc);break;
+ case 't047_023':_mug(b,id,_choc,decaf:true);break;
+ case 't047_024':_mug(b,id,roast,tea:true);break;
  }
  return b;
 }
