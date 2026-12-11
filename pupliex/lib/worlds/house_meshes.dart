@@ -160,7 +160,7 @@ MeshBuilder _build(String id){
  case 't026_011':_door(b,id,color:_teal);break;
  case 't026_012':_door(b,id,color:_cream,storm:true);break;
  case 't026_013':
-   for(var i=0;i<4;i++){b.box(-.70,-.75+i*.30,0,1.40,1.20-i*.30,.20*(i+1),_stone,id:id);}
+   for(var i=0;i<4;i++){b.box(-.70,-.75+i*.30,0,1.40,1.20-i*.23,.20*(i+1),_stone,id:id);}
    for(var i=0;i<4;i++){b.box(-.74,-.72+i*.30,.20*(i+1),.06,.06,.67,_wood,id:id);}
    b.face([const V3(-.76,-.75,.88),const V3(-.69,-.75,.88),const V3(-.69,.18,1.48),const V3(-.76,.18,1.48)],_wood,id:id);
    break;
