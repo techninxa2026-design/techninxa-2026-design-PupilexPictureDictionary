@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart' show TickerCanceled;
 import 'package:provider/provider.dart';
@@ -79,9 +80,20 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
           key:const ValueKey('curved-bottom-navigation'),color:bg,elevation:5,
           surfaceTintColor:Colors.transparent,shape:const _CurvedNavShape(),notchMargin:7,
           height:largeText?100:78,padding:const EdgeInsets.fromLTRB(4,8,4,4),
-          child:Row(children:[
-            _destination(0),_destination(1),const SizedBox(width:76),_destination(2),_destination(3),
-          ]),
+          child:LayoutBuilder(builder:(context,c){
+            final cell=(c.maxWidth-76)/4;
+            final left=cell*tab+(tab>=2?76:0)+(cell-48)/2;
+            return Stack(children:[
+              AnimatedPositioned(key:const ValueKey('nav:indicator'),
+                duration:PxTokens.motion(context,PxTokens.standard),curve:const _NavSpring(),
+                left:left,top:4,width:48,height:30,
+                child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(
+                  color:Colors.white.withValues(alpha:.20),borderRadius:BorderRadius.circular(PxTokens.md))))),
+              Positioned.fill(child:Row(children:[
+                _destination(0),_destination(1),const SizedBox(width:76),_destination(2),_destination(3),
+              ])),
+            ]);
+          }),
         ),
       ),
     );
@@ -93,12 +105,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
         key:ValueKey('nav:${labels[i]}'),borderRadius:BorderRadius.circular(22),
         enableFeedback:false,onTap:()=>unawaited(select(i)),
         child:ConstrainedBox(constraints:const BoxConstraints(minHeight:48),
-          child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-            AnimatedContainer(duration:PxTokens.motion(context,PxTokens.standard),curve:Curves.easeOutCubic,
-              width:48,height:30,decoration:BoxDecoration(
-                color:selected?Colors.white.withValues(alpha:.20):Colors.transparent,
-                borderRadius:BorderRadius.circular(20)),
-              child:Icon(selected?filled[i]:icons[i],size:24,color:Colors.white)),
+          child:Column(mainAxisAlignment:MainAxisAlignment.start,children:[
+            const SizedBox(height:4),
+            SizedBox(width:48,height:30,child:Icon(selected?filled[i]:icons[i],size:24,color:Colors.white)),
             const SizedBox(height:2),
             Flexible(child:Text(labels[i],textAlign:TextAlign.center,softWrap:true,maxLines:2,
               overflow:TextOverflow.ellipsis,style:PxText.label.copyWith(fontSize:12,color:Colors.white,
@@ -119,4 +128,12 @@ class _CurvedNavShape extends NotchedShape{
       topLeft:const Radius.circular(26),topRight:const Radius.circular(26)));
     return Path.combine(PathOperation.intersect,cradle,rounded);
   }
+}
+
+/// A duration-bounded, normalized soft spring for the shared indicator.
+class _NavSpring extends Curve {
+  const _NavSpring();
+  static final _simulation=SpringSimulation(PxTokens.springSoft,0,1,0);
+  @override double transformInternal(double t)=>
+      _simulation.x(t*.32)/_simulation.x(.32);
 }
