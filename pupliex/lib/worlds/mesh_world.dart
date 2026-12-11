@@ -64,6 +64,7 @@ class ProjectedFace{
   final Color color;
   final String? wordId;
   final double depth;
+  late final Rect bounds=path.getBounds();
   final int layer;
   ProjectedFace(this.path,this.color,this.wordId,this.depth,this.layer);
 }
@@ -75,7 +76,7 @@ class MeshWorld {
   final Set<String> ids;
   MeshWorld._(this.faces,this.ids);
   factory MeshWorld(List<MeshFace> mesh){
-    const camera=V3(1,1,1.35),light=V3(-.4,.65,1.8);
+    const camera=V3(1,1,1),light=V3(-.4,.65,1.8);
     Offset raw(V3 v)=>Offset((v.x-v.y)*.8660254,(v.x+v.y)*.5-v.z);
     final points=mesh.expand((f)=>f.vertices).map(raw);
     var bounds=Rect.fromPoints(points.first,points.first);
@@ -98,9 +99,21 @@ class MeshWorld {
   /// Pick the foremost painted face. Noninteractive geometry occludes
   /// objects behind it, matching the visible image exactly.
   String? pick(Offset p){
-    for(final f in faces.reversed){if(f.path.contains(p))return f.wordId;}
+    for(final f in faces.reversed){if(f.bounds.contains(p)&&f.path.contains(p))return f.wordId;}
     return null;
   }
+  /// Find a verified visible point for accessibility, recall eligibility and tests.
+  Offset? visiblePoint(String id){
+    for(final f in faces.reversed.where((f)=>f.wordId==id)){
+      final b=f.bounds;
+      for(final fx in [.5,.25,.75]){for(final fy in [.5,.25,.75]){
+        final p=Offset(b.left+b.width*fx,b.top+b.height*fy);
+        if(f.path.contains(p)&&pick(p)==id)return p;
+      }}
+    }
+    return null;
+  }
+  late final Set<String> visibleIds=Set.unmodifiable(ids.where((id)=>visiblePoint(id)!=null));
   Rect? boundsOf(String id){
     Rect? result;
     for(final f in faces.where((f)=>f.wordId==id)){result=result?.expandToInclude(f.path.getBounds())??f.path.getBounds();}
@@ -110,9 +123,8 @@ class MeshWorld {
 class WorldMeshPainter extends CustomPainter{
   final MeshWorld world;
   final String? selected;
-  final Set<String> discovered;
   final double pulse;
-  const WorldMeshPainter(this.world,{this.selected,this.discovered=const {},this.pulse=0});
+  const WorldMeshPainter(this.world,{this.selected,this.pulse=0});
   @override void paint(Canvas canvas,Size size){
     canvas.save();canvas.scale(size.width/MeshWorld.canvasSize.width,size.height/MeshWorld.canvasSize.height);
     final fill=Paint()..isAntiAlias=true;

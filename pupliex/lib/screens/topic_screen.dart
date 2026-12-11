@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
+import '../worlds/kitchen_screen.dart';
 import 'package:flutter/services.dart';
 import '../illustrations/vector_art.dart';
 import 'package:provider/provider.dart';
@@ -109,6 +110,9 @@ Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic
 void openTopic(BuildContext context,Topic topic,{Word? word}){
   final p=context.read<ProgressStore>();p.openTopic(topic.id);
   if(word!=null)p.markSeen(word);
+  if(supportsKitchenWorld(topic)&&(word==null||kitchenWorldSupportsWord(word))){
+    Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>KitchenWorldScreen(topic:topic,initialWord:word)));return;
+  }
   Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>TopicScreen(topic:topic,initialWord:word)));
 }
 /// Matrix for a hotspot in viewport coordinates, constrained to the scene bounds.

@@ -36,7 +36,8 @@ MeshBuilder _buildKitchen(){
  b.box(.012,1.65,2.17,.21,2.05,.07,_oak,layer:0);
  // L-shaped base cabinetry: inset panels, woodwork and handles.
  void baseX(double y,double d,String? id){
-   b.box(.05,y,.07,1.13,d,1.18,_ocean,id:id);
+   b.box(.05,y,.07,1.13,d,.90,_ocean,id:id);
+   b.box(1.10,y,.97,.08,d,.28,_ocean,id:id);
    b.box(.07,y,.025,1.0,d,.10,_trim);
    b.box(1.185,y+.06,.18,.045,d-.12,.86,_panel,id:id);
    b.box(1.234,y+.115,.24,.012,d-.23,.74,_ocean,id:id);

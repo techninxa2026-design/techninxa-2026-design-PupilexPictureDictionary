@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../widgets/motion.dart';
+import '../worlds/kitchen_screen.dart';
 import '../widgets/picture_crop.dart';
 import '../widgets/cover_art.dart';
 import '../core/audio.dart';
@@ -46,6 +47,14 @@ class HomeScreen extends StatelessWidget{
           const SizedBox(height:8),
           TextButton.icon(onPressed:()=>openTopic(context,featured),icon:const Icon(Icons.explore_outlined),label:const Text('Explore this world freely')),
         ],
+        if(featured?.id!='t028'&&repo.topicOrNull('t028')!=null&&supportsKitchenWorld(repo.topicOrNull('t028')!))...[
+          const SectionTitle('New 3D world'),
+          PxCard(onTap:()=>openTopic(context,repo.topicOrNull('t028')!),padding:const EdgeInsets.all(10),child:Row(children:[
+            const SizedBox(width:104,height:100,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(12)),child:KitchenWorldPreview())),
+            const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Explore the kitchen',style:theme.textTheme.titleMedium),const Text('Tap real objects and learn by listening.')])),
+            const Icon(Icons.chevron_right_rounded)
+          ])),
+        ],
         const SectionTitle('Keep it fresh'),
         _HomeAction(art:'review',title:'Smart review',detail:due==0?'You’re caught up!':'$due words ready to revisit',onTap:due==0?null:()=>unawaited(launchPractice(context,PracticeKind.review))),
         const Divider(height:1),
@@ -87,10 +96,10 @@ class _WorldMission extends StatelessWidget{
     final n=words.length,illustrated=topic.words.any(hasVectorArt);
     return ClipRRect(borderRadius:BorderRadius.circular(24),child:ColoredBox(color:scheme.primaryContainer,
       child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        SizedBox(height:124,child:TopicCover(topic:topic)),
+        SizedBox(height:supportsKitchenWorld(topic)?220:124,child:TopicCover(topic:topic)),
         Padding(padding:const EdgeInsets.fromLTRB(16,14,16,16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(topic.title,style:theme.textTheme.headlineMedium?.copyWith(color:scheme.onPrimaryContainer)),
-          const SizedBox(height:5),Text('$n words · Look, listen and remember',style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13)),
+          const SizedBox(height:5),Text(supportsKitchenWorld(topic)?'3D discovery · Tap, listen and find':'$n words · Look, listen and remember',style:TextStyle(color:scheme.onPrimaryContainer,fontSize:13)),
           if(!illustrated)Text('Topic preview · audio and text lesson',style:TextStyle(color:scheme.onPrimaryContainer,fontSize:12)),
           const SizedBox(height:12),
           Row(children:[
