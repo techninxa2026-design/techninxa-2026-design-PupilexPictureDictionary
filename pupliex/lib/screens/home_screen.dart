@@ -28,6 +28,7 @@ class HomeScreen extends StatelessWidget{
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>(),theme=Theme.of(context);
     final featured=recommendedWorld(repo,p),today=wordOfDay(repo,DateTime.now());
     final due=p.dueWords(repo).length,scheme=theme.colorScheme;
+    final worlds=meshWorldTopicIds.where((id)=>id!=featured?.id).map(repo.topicOrNull).whereType<Topic>().where((t)=>t.words.isNotEmpty).toList();
     final goal=(p.todayXp/p.dailyGoal).clamp(0.0,1.0).toDouble();
     return CustomScrollView(key:const PageStorageKey('home'),slivers:[
       SliverPadding(padding:const EdgeInsets.fromLTRB(20,10,20,28),sliver:SliverList(delegate:SliverChildListDelegate([
@@ -47,14 +48,21 @@ class HomeScreen extends StatelessWidget{
           const SizedBox(height:8),
           TextButton.icon(onPressed:()=>openTopic(context,featured),icon:const Icon(Icons.explore_outlined),label:const Text('Explore this world freely')),
         ],
-        for(final id in meshWorldTopicIds)
-        if(featured?.id!=id&&repo.topicOrNull(id)!=null&&supportsMeshWorld(repo.topicOrNull(id)!))...[
-          const SectionTitle('Explore a 3D world'),
-          PxCard(onTap:()=>openTopic(context,repo.topicOrNull(id)!),padding:const EdgeInsets.all(10),child:Row(children:[
-            SizedBox(width:104,height:100,child:ClipRRect(borderRadius:const BorderRadius.all(Radius.circular(12)),child:MeshWorldPreview(mesh:meshForTopic(id)!))),
-            const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(repo.topicOrNull(id)!.title,style:theme.textTheme.titleMedium),const Text('Tap real objects and learn by listening.')])),
-            const Icon(Icons.chevron_right_rounded)
-          ])),
+        if(worlds.isNotEmpty)...[
+          const SectionTitle('Explore 3D worlds'),
+          SizedBox(height:170,child:ListView.separated(
+            scrollDirection:Axis.horizontal,itemCount:worlds.length,
+            separatorBuilder:(_,__)=>const SizedBox(width:10),
+            itemBuilder:(context,index){
+              final world=worlds[index];
+              return SizedBox(width:150,child:PxCard(
+                onTap:()=>openTopic(context,world),padding:const EdgeInsets.all(8),
+                child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                  Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(12),child:TopicCover(topic:world))),
+                  const SizedBox(height:8),Text(world.title,maxLines:2,overflow:TextOverflow.ellipsis,style:theme.textTheme.titleSmall),
+                ]),
+              ));
+            })),
         ],
         const SectionTitle('Keep it fresh'),
         _HomeAction(art:'review',title:'Smart review',detail:due==0?'You’re caught up!':'$due words ready to revisit',onTap:due==0?null:()=>unawaited(launchPractice(context,PracticeKind.review))),
