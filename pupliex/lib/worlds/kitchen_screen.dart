@@ -226,10 +226,21 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    final approved=context.read<PictureApprovals?>()?.ids??const <String>{};
    final eligible=widget.topic.words.any((w)=>approved.contains(w.id));
    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-     for(final kind in PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily))
-       ListTile(contentPadding:EdgeInsets.zero,leading:Icon(kind.icon),title:Text(kind.title),
-         trailing:const Icon(Icons.chevron_right_rounded),
-         enabled:!kind.needsPictures||eligible,onTap:kind.needsPictures&&!eligible?null:()=>unawaited(launchPractice(context,kind,topic:widget.topic))),
+     LayoutBuilder(builder:(context,constraints){
+       final single=MediaQuery.textScalerOf(context).scale(15)>23||constraints.maxWidth<300;
+       final width=single?constraints.maxWidth:(constraints.maxWidth-PxTokens.s12)/2;
+       return Wrap(spacing:PxTokens.s12,runSpacing:PxTokens.s12,children:[
+         for(final kind in PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily))
+           SizedBox(width:width,child:Semantics(button:true,enabled:!kind.needsPictures||eligible,child:ListTile(
+             contentPadding:const EdgeInsets.symmetric(horizontal:PxTokens.s8,vertical:PxTokens.s4),
+             tileColor:PxTokens.tonal(Theme.of(context).brightness),
+             shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(PxTokens.md)),
+             leading:Icon(kind.icon),title:Text(kind.title,style:PxText.label),
+             trailing:Icon(kind.needsPictures&&!eligible?Icons.lock_outline:Icons.chevron_right_rounded),
+             enabled:!kind.needsPictures||eligible,
+             onTap:kind.needsPictures&&!eligible?null:()=>unawaited(launchPractice(context,kind,topic:widget.topic))))),
+       ]);
+     }),
      if(!eligible)const Text('Visual games require reviewed 3D models.'),
    ]);
  }
@@ -280,8 +291,8 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
          if(reveal&&cue!=null)WordCard(word:cue,onSpeak:()=>unawaited(_say(cue)),onSlow:()=>unawaited(_say(cue,slow:true))),
          const SizedBox(height:8),const Divider(height:1),
          Row(children:[
-           Expanded(child:TextButton(onPressed:(){setState(()=>section=section==1?0:1);if(section==1)_snap(.9);},child:Text(section==1?'Hide words':'Words'))),
-           Expanded(child:TextButton(onPressed:(){setState(()=>section=section==2?0:2);if(section==2)_snap(.9);},child:Text(section==2?'Hide practice':'Practice'))),
+           Expanded(child:Semantics(selected:section==1,child:TextButton(onPressed:(){setState(()=>section=section==1?0:1);if(section==1)_snap(.9);},child:Text(section==1?'Hide words':'Words')))),
+           Expanded(child:Semantics(selected:section==2,child:TextButton(onPressed:(){setState(()=>section=section==2?0:2);if(section==2)_snap(.9);},child:Text(section==2?'Hide practice':'Practice')))),
          ]),
          if(section==1)for(final w in pageWords)VocabularyRow(word:w,topic:widget.topic,onOpen:(){_choose(w.id);setState(()=>reveal=true);}),
          if(section==2)_practice(),
