@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'package:confetti/confetti.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import '../theme/motion_prefs.dart';
 import '../widgets/px_progress.dart';
 import 'package:flutter/material.dart';
@@ -35,14 +38,19 @@ class ResultScreen extends StatefulWidget{
   @override State<ResultScreen> createState()=>_ResultScreenState();
 }
 class _ResultScreenState extends State<ResultScreen>{
-  late final ConfettiController _confetti=ConfettiController(duration:const Duration(milliseconds:900));
+  late final ConfettiController _confetti=ConfettiController(duration:widget.summary.leveledUp?MotionPrefs.levelUp:PxTokens.celebrate);
   bool _celebrated=false;
+  final _playedStars=<int>{};
+  void _starHaptic(int index){
+    if(!mounted||index>=widget.summary.stars||!_playedStars.add(index))return;
+    if(!reduceMotion(context)&&(context.read<ProgressStore?>()?.haptics??false))unawaited(HapticFeedback.lightImpact().catchError((Object _){}));
+  }
   @override void didChangeDependencies(){
     super.didChangeDependencies();
     if(!_celebrated){
       _celebrated=true;
-      if(widget.summary.attempted>0&&widget.summary.accuracy>=.6&&!reduceMotion(context)){
-        WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)_confetti.play();});
+      if((widget.summary.leveledUp||widget.summary.attempted>0&&widget.summary.accuracy>=.6)&&!reduceMotion(context)){
+        WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&!reduceMotion(context))_confetti.play();});
       }
     }
     if(reduceMotion(context))_confetti.stop();
@@ -60,7 +68,7 @@ class _ResultScreenState extends State<ResultScreen>{
           Semantics(label:'${s.stars} out of 3 stars',child:ExcludeSemantics(child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[
             for(var i=0;i<3;i++)Padding(padding:const EdgeInsets.symmetric(horizontal:6),child:TweenAnimationBuilder<double>(
               tween:Tween(begin:reduce?1:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.resultStar+MotionPrefs.resultStarStagger*i),
-              curve:Interval(i*150/(450+i*150),1,curve:Curves.easeOutBack),builder:(context,value,child)=>Transform.scale(scale:value,child:child),
+              curve:Interval(i*150/(450+i*150),1,curve:Curves.easeOutBack),onEnd:()=>_starHaptic(i),builder:(context,value,child)=>Transform.scale(scale:value,child:child),
               child:Icon(i<s.stars?Icons.star_rounded:Icons.star_outline_rounded,color:i<s.stars?PX.sun:Theme.of(context).colorScheme.outline,size:52)))
           ]))),
           const SizedBox(height:20),Text(heading,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
