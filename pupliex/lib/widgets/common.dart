@@ -2,8 +2,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../core/ui_feedback.dart';
+import '../theme/motion_prefs.dart';
 
-bool reduceMotion(BuildContext context)=>MediaQuery.disableAnimationsOf(context);
+bool reduceMotion(BuildContext context)=>MotionPrefs.reduced(context);
 
 class BouncyTap extends StatefulWidget {
   final Widget child;
@@ -106,8 +107,8 @@ class PulseDot extends StatefulWidget{
   @override State<PulseDot> createState()=>_PulseDotState();
 }
 class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin{
-  late final AnimationController _c=AnimationController(vsync:this,duration:const Duration(milliseconds:1400));
-  void _sync(){if(widget.pulse&&!reduceMotion(context)&&TickerMode.valuesOf(context).enabled){if(!_c.isAnimating)_c.repeat();}
+  late final AnimationController _c=AnimationController(vsync:this,duration:MotionPrefs.hotspotPulse);
+  void _sync(){if(widget.pulse&&MotionPrefs.canRepeat(context)){if(!_c.isAnimating)_c.repeat();}
     else{_c.stop();_c.value=0;}}
   @override void didChangeDependencies(){super.didChangeDependencies();_sync();}
   @override void didUpdateWidget(covariant PulseDot oldWidget){super.didUpdateWidget(oldWidget);_sync();}
@@ -115,7 +116,7 @@ class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin
   @override Widget build(BuildContext context)=>SizedBox.square(dimension:widget.size*1.9,child:Stack(alignment:Alignment.center,children:[
     if(widget.pulse&&!reduceMotion(context))AnimatedBuilder(animation:_c,builder:(context,child)=>Container(
       width:widget.size*(1+_c.value*.9),height:widget.size*(1+_c.value*.9),
-      decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color.withValues(alpha: .4*(1-_c.value))))),
+      decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color.withValues(alpha: .45*(1-_c.value))))),
     Container(width:widget.size,height:widget.size,alignment:Alignment.center,
       decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color,border:Border.all(color:Colors.white,width:2)),child:widget.child)
   ]));
@@ -126,14 +127,15 @@ class WrongShake extends StatefulWidget{
   @override State<WrongShake> createState()=>_WrongShakeState();
 }
 class _WrongShakeState extends State<WrongShake> with SingleTickerProviderStateMixin{
-  late final AnimationController _c=AnimationController(vsync:this,duration:const Duration(milliseconds:300));
+  late final AnimationController _c=AnimationController(vsync:this,duration:MotionPrefs.wrongShake);
+  @override void didChangeDependencies(){super.didChangeDependencies();if(reduceMotion(context)){_c.stop();_c.value=1;}}
   @override void didUpdateWidget(covariant WrongShake oldWidget){
     super.didUpdateWidget(oldWidget);
     if(widget.active&&!oldWidget.active&&!reduceMotion(context))_c.forward(from:0);
   }
   @override void dispose(){_c.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:_c,child:widget.child,
-    builder:(context,child)=>Transform.translate(offset:Offset(reduceMotion(context)?0:math.sin(_c.value*math.pi*6)*9*(1-_c.value),0),child:child));
+    builder:(context,child)=>Transform.translate(offset:Offset(reduceMotion(context)?0:math.sin(_c.value*math.pi*6)*8*(1-_c.value),0),child:child));
 }
 class EmptyState extends StatelessWidget{
   final String emoji,title,message;
