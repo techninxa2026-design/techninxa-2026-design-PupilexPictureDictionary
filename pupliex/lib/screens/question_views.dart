@@ -7,6 +7,7 @@ import '../core/quiz.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../theme/tokens.dart';
 import '../widgets/picture_crop.dart';
 import '../illustrations/vector_art.dart';
 import '../worlds/mesh_world.dart';
@@ -29,16 +30,17 @@ class OptionTile extends StatelessWidget{
     this.padding=const EdgeInsets.all(14),this.semanticLabel});
   @override Widget build(BuildContext context){
     final color=switch(state){OptState.correct=>PX.good,OptState.wrong=>PX.bad,_=>Theme.of(context).colorScheme.outlineVariant};
-    final fill=state==OptState.correct||state==OptState.wrong?color.withValues(alpha: .16):context.cardColor;
-    return WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
+    final fill=state==OptState.correct||state==OptState.wrong?PxTokens.feedback(Theme.of(context).brightness,state==OptState.correct):context.cardColor;
+    return AnimatedOpacity(opacity:state==OptState.dim ? .45 : 1,duration:PxTokens.motion(context,PxTokens.short),child:WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
       child:AnimatedContainer(duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:200),
-        padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(18),
+        padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(20),
+          boxShadow:state==OptState.idle?[BoxShadow(color:color,offset:const Offset(0,4))]:const [],
           border:Border.all(color:color,width:state==OptState.idle?1.3:2)),
         child:Stack(alignment:Alignment.center,children:[
           Padding(padding:EdgeInsets.only(right:state==OptState.correct||state==OptState.wrong?24:0),child:child),
           if(state==OptState.correct||state==OptState.wrong)Positioned(right:0,child:Icon(
             state==OptState.correct?Icons.check_circle:Icons.cancel,color:color,size:20))
-        ]))));
+        ])))));
   }
 }
 class SpeakerButton extends StatelessWidget{
@@ -178,6 +180,7 @@ class _QuestionViewState extends State<QuestionView>{
     const SizedBox(height:16),_textChoices()]);
   Widget _wordToPicture()=>Column(children:[
     Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
+    if(builder.audioAvailable)_audio(big:false),
     const SizedBox(height:12),
     LayoutBuilder(builder:(context,c){
       final cols=c.maxWidth>=260?2:1;
@@ -198,8 +201,8 @@ class _QuestionViewState extends State<QuestionView>{
     _spellingPrompt(),
     WrongShake(active:result==false,child:Wrap(alignment:WrapAlignment.center,spacing:6,runSpacing:6,children:[
       for(var i=0;i<tiles.length;i++)SizedBox(width:48,height:54,child:OutlinedButton(
-        style:OutlinedButton.styleFrom(padding:EdgeInsets.zero),onPressed:active&&i<selectedTiles.length?()=>setState(()=>selectedTiles.removeAt(i)):null,
-        child:Text(i<selectedTiles.length?tiles[selectedTiles[i]].toUpperCase():'_',style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800))))
+        style:OutlinedButton.styleFrom(padding:EdgeInsets.zero,backgroundColor:result==null?null:PxTokens.feedback(Theme.of(context).brightness,result!),side:BorderSide(color:result==null?Theme.of(context).colorScheme.outline:result!?PxTokens.correct:PxTokens.wrong)),onPressed:active&&i<selectedTiles.length?()=>setState(()=>selectedTiles.removeAt(i)):null,
+        child:TweenAnimationBuilder<double>(key:ValueKey((i,i<selectedTiles.length?selectedTiles[i]:-1,result)),tween:Tween(begin:0,end:1),duration:PxTokens.motion(context,Duration(milliseconds:220+(result==true?i*30:0))),curve:Curves.easeOutBack,builder:(context,v,c)=>Transform.translate(offset:Offset(0,-12*(1-v)),child:c),child:Text(i<selectedTiles.length?tiles[selectedTiles[i]].toUpperCase():'_',style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800)))))
     ])),
     const SizedBox(height:16),
     Wrap(alignment:WrapAlignment.center,spacing:8,runSpacing:8,children:[
@@ -216,7 +219,7 @@ class _QuestionViewState extends State<QuestionView>{
     WrongShake(active:result==false,child:TextField(controller:input,enabled:active,
       autocorrect:false,enableSuggestions:false,textCapitalization:TextCapitalization.none,
       textInputAction:TextInputAction.done,onChanged:(_)=>setState((){}),
-      onSubmitted:(_)=>_checkTyped(),decoration:const InputDecoration(labelText:'Type your answer'),
+      onSubmitted:(_)=>_checkTyped(),decoration:InputDecoration(labelText:'Type your answer',helperText:'Starts with ${q.word.letters[0].toUpperCase()}'),
       style:const TextStyle(fontSize:22,fontWeight:FontWeight.w700))),
     const SizedBox(height:16),PxButton(label:'Check answer',onTap:canAnswer&&input.text.trim().isNotEmpty?_checkTyped:null)
   ]);
