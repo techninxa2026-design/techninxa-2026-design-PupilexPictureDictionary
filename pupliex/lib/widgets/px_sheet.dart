@@ -22,7 +22,7 @@ class PxSheet extends StatelessWidget {
     return DraggableScrollableSheet(
       initialChildSize:initialSize.clamp(.18,.9).toDouble(),minChildSize:.18,maxChildSize:.9,
       snap:!MediaQuery.disableAnimationsOf(context),snapSizes:const [.42],
-      snapAnimationDuration:PxTokens.motion(context,const Duration(milliseconds:280)),
+      snapAnimationDuration:MediaQuery.disableAnimationsOf(context)?null:const Duration(milliseconds:280),
       expand:false,builder:(context,controller)=>Material(
         color:PxTokens.surface(Theme.of(context).brightness),
         clipBehavior:Clip.antiAlias,
