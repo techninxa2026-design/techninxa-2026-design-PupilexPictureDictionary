@@ -12,6 +12,7 @@ import 'package_meshes.dart';
 import 'cleaning_meshes.dart';
 import 'garden_meshes.dart';
 import 'house_meshes.dart';
+import 'housing_place_meshes.dart';
 import 'concept_meshes.dart';
 import 'weather_meshes.dart';
 import 'money_meshes.dart';
@@ -28,6 +29,7 @@ import 'routine_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(housingPlaceIds.contains(word.id))return housingPlaceFaces(word.id);
  if(graduationMeshIds.contains(word.id))return graduationMeshFaces(word.id);
  if(lifeMeshIds.contains(word.id))return lifeMeshFaces(word.id);
  if(routineMeshIds.contains(word.id))return routineMeshFaces(word.id);
@@ -216,7 +218,7 @@ class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTi
    return SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(20,0,20,20),child:Column(
     mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      Text('Inspect the 3D object',style:Theme.of(context).textTheme.titleLarge),
-     Text(ageContextNote(widget.word.id) ?? (familyMeshIds.contains(widget.word.id)?familyStudyLegend:'Turn the model to look at it from different sides.')),
+     Text(housingPlaceNote(widget.word.id) ?? ageContextNote(widget.word.id) ?? (familyMeshIds.contains(widget.word.id)?familyStudyLegend:'Turn the model to look at it from different sides.')),
      const SizedBox(height:12),
      SizedBox(height:220,child:ClipRRect(borderRadius:BorderRadius.circular(18),child:ColoredBox(
        color:const Color(0xffeaf1f3),child:AnimatedBuilder(animation:turn,builder:(_,__)=>RepaintBoundary(
