@@ -1,17 +1,16 @@
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 
 /// Exactly seven named typography roles from section 6.2.
-/// Roboto/system fallback is intentional until the licensed Nunito asset is bundled.
+/// Bundled Nunito; Roboto/system fallback covers unsupported glyphs.
 abstract final class PxText {
-  static const display=TextStyle(fontSize:34,height:40/34,fontWeight:FontWeight.w900);
-  static const titleL=TextStyle(fontSize:24,height:30/24,fontWeight:FontWeight.w800);
-  static const titleM=TextStyle(fontSize:20,height:26/20,fontWeight:FontWeight.w800);
-  static const bodyL=TextStyle(fontSize:17,height:24/17,fontWeight:FontWeight.w600);
-  static const bodyM=TextStyle(fontSize:15,height:22/15,fontWeight:FontWeight.w500);
-  static const label=TextStyle(fontSize:13,height:18/13,fontWeight:FontWeight.w700,letterSpacing:.2);
-  static const numeral=TextStyle(fontSize:48,height:52/48,fontWeight:FontWeight.w900,fontFeatures:[FontFeature.tabularFigures()]);
-  static TextTheme theme(Color ink,Color secondary)=>TextTheme(
+  static const display=TextStyle(fontFamily:'Nunito',fontFamilyFallback:['Roboto'],fontSize:34,height:40/34,fontWeight:FontWeight.w900,fontVariations:[FontVariation('wght',900)]);
+  static const titleL=TextStyle(fontFamily:'Nunito',fontFamilyFallback:['Roboto'],fontSize:24,height:30/24,fontWeight:FontWeight.w800,fontVariations:[FontVariation('wght',800)]);
+  static const titleM=TextStyle(fontFamily:'Nunito',fontFamilyFallback:['Roboto'],fontSize:20,height:26/20,fontWeight:FontWeight.w800,fontVariations:[FontVariation('wght',800)]);
+  static const bodyL=TextStyle(fontFamily:'Nunito',fontFamilyFallback:['Roboto'],fontSize:17,height:24/17,fontWeight:FontWeight.w600,fontVariations:[FontVariation('wght',600)]);
+  static const bodyM=TextStyle(fontFamily:'Nunito',fontFamilyFallback:['Roboto'],fontSize:15,height:22/15,fontWeight:FontWeight.w500,fontVariations:[FontVariation('wght',500)]);
+  static const label=TextStyle(fontFamily:'Nunito',fontFamilyFallback:['Roboto'],fontSize:13,height:18/13,fontWeight:FontWeight.w700,fontVariations:[FontVariation('wght',700)],letterSpacing:.2);
+  static const numeral=TextStyle(fontFamily:'Nunito',fontFamilyFallback:['Roboto'],fontSize:48,height:52/48,fontWeight:FontWeight.w900,fontVariations:[FontVariation('wght',900)],fontFeatures:[FontFeature.tabularFigures()]);
+  static TextTheme theme(Color ink,Color secondary)=>const TextTheme(
     displayLarge:numeral,displayMedium:display,displaySmall:display,
     headlineLarge:display,headlineMedium:titleL,headlineSmall:titleM,
     titleLarge:titleL,titleMedium:titleM,titleSmall:bodyL,

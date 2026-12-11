@@ -18,7 +18,7 @@ ThemeData pupilexTheme(Brightness b){
     errorContainer:PxTokens.feedback(b,false),onErrorContainer:ink,
   );
   final shape=RoundedRectangleBorder(borderRadius:BorderRadius.circular(PxTokens.md));
-  final base=ThemeData(useMaterial3:true,brightness:b,colorScheme:scheme,textTheme:PxText.theme(ink,secondary),scaffoldBackgroundColor:PxTokens.background(b),materialTapTargetSize:MaterialTapTargetSize.padded);
+  final base=ThemeData(useMaterial3:true,brightness:b,colorScheme:scheme,fontFamily:'Nunito',fontFamilyFallback:const ['Roboto'],textTheme:PxText.theme(ink,secondary),scaffoldBackgroundColor:PxTokens.background(b),materialTapTargetSize:MaterialTapTargetSize.padded);
   return base.copyWith(
     pageTransitionsTheme:const PageTransitionsTheme(builders:{
       TargetPlatform.android:PupilexPageTransitions(),TargetPlatform.iOS:PupilexPageTransitions(),
