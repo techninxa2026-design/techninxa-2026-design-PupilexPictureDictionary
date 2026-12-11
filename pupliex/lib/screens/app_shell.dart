@@ -12,8 +12,6 @@ import 'home_screen.dart';
 import 'library_screen.dart';
 import 'practice_hub_screen.dart';
 import 'progress_screen.dart';
-import 'search_screen.dart';
-import 'settings_screen.dart';
 
 class AppShell extends StatefulWidget{
   const AppShell({super.key});
@@ -53,8 +51,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
   static const labels=['Home','Library','Practice','Progress'];
   static const icons=[Icons.home_outlined,Icons.auto_stories_outlined,Icons.sports_esports_outlined,Icons.insights_outlined];
   static const filled=[Icons.home_rounded,Icons.auto_stories_rounded,Icons.sports_esports_rounded,Icons.insights_rounded];
-  void search()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen()));
-  void settings()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen()));
   @override Widget build(BuildContext context){
     final screens=IndexedStack(index:tab,children:[
       TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>unawaited(select(1)),onProgress:()=>unawaited(select(3)))),
@@ -68,16 +64,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
     final topic=recommendedWorld(repo,store);
     return PopScope(canPop:tab==0,onPopInvokedWithResult:(didPop,result){if(!didPop&&tab!=0)unawaited(select(0));},
       child:Scaffold(
-        appBar:tab<=1?null:AppBar(
-          title:Text(labels[tab]),
-          backgroundColor:bg,foregroundColor:Colors.white,
-          titleTextStyle:PxText.titleL.copyWith(color:Colors.white),
-          actions:[
-            IconButton(tooltip:'Search',icon:const Icon(Icons.search_rounded),onPressed:search),
-            IconButton(tooltip:'Settings',icon:const Icon(Icons.settings_outlined),onPressed:settings),
-          ],
-          shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(bottom:Radius.circular(24))),
-        ),
         body:SafeArea(bottom:false,top:tab!=0,child:FadeTransition(opacity:fade,child:screens)),
         floatingActionButtonLocation:FloatingActionButtonLocation.centerDocked,
         floatingActionButton:FloatingActionButton(
