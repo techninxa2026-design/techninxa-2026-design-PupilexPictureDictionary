@@ -34,7 +34,7 @@ void main(){
   });
   test('Unreviewed hair-care art stays out of graded pictures',() async {
     final repo=Repository.fromJson({'units':[{'id':'u','title':'Unit','emoji':'','color':'abcdef','topics':['t017']}],
-      'topics':[{'id':'t017','unit':'u','title':'Hair','emoji':'','pages':[],
+      'topics':[{'id':'t017','unit':'u','title':'Hair','emoji':'','pages':[{'image':'p001.webp','w':100,'h':100,'book':1}],
       'words':[for(final id in hairToolMeshIds){'id':id,'label':'','text':id,'kind':'word','page':0}]}]});
     final approvals=await PictureApprovals.load(repo);
     expect(approvals.ids.intersection(hairToolMeshIds),isEmpty);
