@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
+import 'tokens.dart';
 
 /// Central motion policy for the Section 8 redesign catalogue.
 /// Structural movement and repeating animations stop under reduced motion;
@@ -9,6 +11,7 @@ abstract final class MotionPrefs {
   static const wrongShake = Duration(milliseconds: 400);
   static const optionCorrect = Duration(milliseconds: 300);
   static const feedbackSheet = Duration(milliseconds: 280);
+  static const sheetCurve = _SheetSpring();
   static const comboPop = Duration(milliseconds: 250);
   static const letterFlight = Duration(milliseconds: 220);
   static const cardFlip = Duration(milliseconds: 480);
@@ -33,4 +36,11 @@ abstract final class MotionPrefs {
     if (!reduced(context) || normal <= reducedFade) return normal;
     return reducedFade;
   }
+}
+
+/// Normalized soft spring: the sheet reaches its exact destination at 280 ms.
+class _SheetSpring extends Curve {
+  const _SheetSpring();
+  static final _simulation=SpringSimulation(PxTokens.springSoft,0,1,0);
+  @override double transformInternal(double t)=>_simulation.x(t*.28)/_simulation.x(.28);
 }
