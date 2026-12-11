@@ -950,3 +950,253 @@ MeshBuilder _housework(String id,double t){
  }
  return b;
 }
+
+
+/// Contextual vocabulary examples, not repair or pest-control instructions.
+const repairMeshIds=<String>{'t036_01','t036_02','t036_03','t036_04','t036_05','t036_06','t036_07','t036_08','t036_09','t036_010','t036_011','t036_012','t036_013','t036_014','t036_115','t036_116','t036_117','t036_118','t036_119','t036_120','t036_121','t036_122','t036_123','t036_124','t036_125','t036_126','t036_127'};
+const repairActionIds=<String>{'t036_01','t036_02','t036_03','t036_04','t036_05','t036_06','t036_07','t036_115','t036_116','t036_117','t036_118','t036_119'};
+bool hasRepairAction(String id)=>repairActionIds.contains(id);
+List<MeshFace> repairFaces(String id)=>repairMeshIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_repair(id,.5).faces)):const [];
+List<MeshFace> repairActionFaces(String id,double phase)=>hasRepairAction(id)
+ ?List.unmodifiable(_repair(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _repairWall(MeshBuilder b,String id){
+ b.box(-1.05,-.43,.125,2.1,.15,1.75,_cream,id:id);
+}
+void _repairCrack(MeshBuilder b,String id,List<V3> p, {double r=.018}){
+ for(var i=0;i<p.length-1;i++)_rod(b,id,p[i],p[i+1],r,_ink);
+}
+void _repairDrop(MeshBuilder b,String id,double x,double y,double z){
+ _oval(b,id,x,y,z,.055,.052,.10,_water);
+}
+void _repairRoof(MeshBuilder b,String id){
+ for(final x in [-1.04,.98])b.box(x,-.68,.125,.06,1.36,1.10,_wood,id:id);
+ b.box(-1.04,-.68,.125,2.08,.10,1.10,_cream,id:id);
+ for(var i=0;i<8;i++){
+  final x=-1.14+i*.285;
+  final z=1.18+.66*(1-(x+.14).abs()/1.14);
+  final zz=1.18+.66*(1-(x+.425).abs()/1.14);
+  b.face([V3(x,-.80,z),V3(x+.285,-.80,zz),V3(x+.285,.80,zz),V3(x,.80,z)],_red,id:id);
+ }
+}
+void _repairGauge(MeshBuilder b,String id,double x,double y,double z){
+ _rod(b,id,V3(x,y-.05,z),V3(x,y+.05,z),.19,_cream);
+ _rod(b,id,V3(x,y+.054,z),V3(x+.09,y+.054,z+.08),.022,_ink);
+}
+void _repairPanel(MeshBuilder b,String id,{bool power=false}){
+ b.box(-.53,-.26,.45,1.06,.23,1.12,_steel,id:id);
+ b.box(-.45,-.03,.53,.90,.04,.96,_ink,id:id);
+ for(var i=0;i<4;i++)for(var j=0;j<2;j++){
+  final x=-.36+j*.48,z=.64+i*.19;
+  b.box(x,.015,z,.26,.10,.14,_cream,id:id);
+  b.box(x+.08,.115,z+(power ? .02 : .07),.09,.035,.055,_red,id:id);
+ }
+}
+void _repairFaucet(MeshBuilder b,String id){
+ _rod(b,id,const V3(0,-.39,.99),const V3(0,-.39,1.52),.085,_steel);
+ _rod(b,id,const V3(0,-.39,1.52),const V3(0,.15,1.52),.085,_steel);
+ _rod(b,id,const V3(0,.15,1.52),const V3(0,.15,1.37),.075,_steel);
+ for(final x in [-.25,.25])b.cylinder(x,-.40,.98,.13,.17,_steel,id:id,sides:18);
+}
+void _repairSink(MeshBuilder b,String id){
+ for(final x in [-.79,.70])b.box(x,-.57,.125,.09,1.14,.85,_wood,id:id);
+ b.box(-.79,-.57,.125,1.58,.10,.85,_wood,id:id);
+ b.box(-.79,-.57,.90,1.58,1.14,.10,_cream,id:id);
+ b.vessel(0,.04,1.0,.46,.18,_steel,_ink,id:id,wall:.045);
+ _repairFaucet(b,id);
+}
+void _repairToolbag(MeshBuilder b,String id,double x,double y){
+ b.box(x-.27,y-.16,.125,.54,.32,.30,_ink,id:id);
+ _rod(b,id,V3(x-.17,y,.425),V3(x-.17,y,.55),.035,_steel);
+ _rod(b,id,V3(x+.17,y,.425),V3(x+.17,y,.55),.035,_steel);
+ _rod(b,id,V3(x-.17,y,.55),V3(x+.17,y,.55),.035,_steel);
+}
+void _repairInsect(MeshBuilder b,String id,double x,double y,double s,int type){
+ final z=.125+s*.15;
+ // Distinct body plans: termite, flea (laterally compressed), ant, roach.
+ if(type==1){
+  _oval(b,id,x,y,z+s*.28,s*.26,s*.11,s*.31,_wood);
+  _oval(b,id,x+s*.21,y,z+s*.45,s*.13,s*.09,s*.14,_ink);
+  for(final d in [-1.0,1.0])for(var i=0;i<3;i++){
+   final p=V3(x-s*.16+i*s*.16,y+d*s*.08,z+s*.22);
+   final knee=V3(p.x-s*.28,y+d*s*.26,z+s*.05);
+   _rod(b,id,p,knee,s*.025,_ink);_rod(b,id,knee,V3(knee.x+s*.27,y+d*s*.39,.125),s*.018,_ink);
+  }
+  return;
+ }
+ final c=type==0?_cream:type==2?_ink:_wood;
+ if(type==3){
+  _oval(b,id,x,y,z+s*.12,s*.24,s*.48,s*.17,c);
+  _rod(b,id,V3(x,y-s*.38,z+s*.28),V3(x,y+s*.38,z+s*.28),s*.018,_ink);
+ }else{
+  _oval(b,id,x,y-s*.22,z,s*.19,s*.25,s*.15,c);
+  _oval(b,id,x,y+s*.10,z,s*.12,s*.16,s*.12,c);
+ }
+ _oval(b,id,x,y+s*.36,z,s*.16,s*.15,s*.13,type==0?_wood:_ink);
+ for(final d in [-1.0,1.0]){
+  for(var i=0;i<3;i++){
+   final yy=y-s*.22+i*s*.18;
+   final p=V3(x+d*s*.12,yy,z),q=V3(x+d*s*.32,yy+s*.04,z+s*.06);
+   _rod(b,id,p,q,s*.025,_ink);_rod(b,id,q,V3(x+d*s*.48,yy-s*.08,.125),s*.017,_ink);
+  }
+  _rod(b,id,V3(x+d*s*.09,y+s*.44,z),V3(x+d*s*.32,y+s*(type==3 ? .94 : .66),z+s*.15),s*.018,_ink);
+ }
+}
+void _repairRodent(MeshBuilder b,String id,double scale,{bool rat=false}){
+ final s=scale;
+ _oval(b,id,0,0,.125+s*.29,s*.32,s*.52,s*.29,rat?_ink:_steel);
+ _oval(b,id,0,s*.42,.125+s*.31,s*.23,s*.28,s*.23,rat?_ink:_steel);
+ _oval(b,id,0,s*.64,.125+s*.24,s*.13,s*.17,s*.12,_cream);
+ for(final d in [-1.0,1.0]){
+  _oval(b,id,d*s*.17,s*.34,.125+s*.52,s*.105,s*.07,s*.14,_red);
+  _oval(b,id,d*s*.17,s*.55,.125+s*.37,s*.035,s*.035,s*.035,_ink);
+  for(final y in [-.22,.35])_oval(b,id,d*s*.23,y*s,.125+s*.045,s*.10,s*.14,s*.045,_cream);
+ }
+ final length=rat?1.32:.85;
+ for(var i=0;i<14;i++){
+  V3 p(int j){final t=j/14;return V3(s*.38*math.sin(t*math.pi),-s*(.46+length*t),.125+s*.10*(1-t));}
+  _rod(b,id,p(i),p(i+1),s*(.046-.025*i/14),_skin);
+ }
+}
+MeshBuilder _repair(String id,double t){
+ final b=MeshBuilder();_base(b,id);
+ final wave=math.sin(t*math.pi);
+ switch(id){
+ case 't036_01':
+  b.cylinder(0,0,.125,.49,1.46,_steel,id:id,sides:32);
+  b.cylinder(0,0,1.585,.49,.09,_cream,id:id,sides:32,topRadius:.36);
+  for(final x in [-.23,.23])_rod(b,id,V3(x,0,1.67),V3(x,0,1.89),.07,_steel);
+  b.box(-.24,.45,.72,.48,.10,.35,_ink,id:id);
+  b.box(-.15,.55,.83,.30,.025,.10,_blue,id:id);
+  _repairCrack(b,id,[V3(-.13,.58,.76+.05*wave),V3(.13,.58,1.02)],r:.035);
+  break;
+ case 't036_02':
+  _repairWall(b,id);_repairPanel(b,id,power:true);
+  _rod(b,id,const V3(.85,.2,.125),const V3(.85,.2,1.34),.055,_wood);
+  b.cylinder(.85,.2,1.34,.29,.38,t<.25?_gold:_ink,id:id,sides:24,topRadius:.16);
+  break;
+ case 't036_03':
+  _repairRoof(b,id);
+  b.vessel(.08,.10,.125,.32,.37,_blue,_steel,id:id,wall:.045);
+  for(var i=0;i<3;i++)_repairDrop(b,id,.08,.10,.52+1.05*((t+i/3)%1));
+  break;
+ case 't036_04':
+  _repairWall(b,id);
+  final p=[const V3(-.62,-.27,1.68),const V3(-.30,-.27,1.38),const V3(-.42,-.27,1.13),const V3(.08,-.27,.89),const V3(.01,-.27,.57),const V3(.54,-.27,.28)];
+  _repairCrack(b,id,p.take(2+(t*4).floor()).toList(),r:.025);
+  break;
+ case 't036_05':
+  for(final x in [-.94,.82])b.box(x,-.24,.125,.12,.14,1.60,_wood,id:id);
+  for(final z in [.125,1.605])b.box(-.94,-.24,z,1.88,.14,.12,_wood,id:id);
+  b.face([const V3(-.82,-.10,.245),const V3(-.82,-.10,1.605),const V3(.02,-.10,1.18),const V3(-.27,-.10,.84)],_water,id:id);
+  b.face([const V3(.82,-.10,1.605),const V3(.82,-.10,.245),const V3(.21,-.10,.56),V3(.20+.18*t,-.10,1.05)],_water,id:id);
+  b.face([const V3(-.82,-.10,.245),const V3(.82,-.10,.245),const V3(.05,-.10,.60)],_blue,id:id);break;
+ case 't036_06':
+  b.box(-.75,-.23,.125,1.50,.19,1.70,_wood,id:id);
+  _rod(b,id,const V3(.38,-.035,1.0),const V3(.38,.09,1.0),.24,_steel);
+  _rod(b,id,const V3(.38,.10,1.0),V3(.38+.25*t,.32,1.0-.16*t),.10,_ink);
+  b.box(.34,.10,.88,.07,.05,.17,_ink,id:id);break;
+ case 't036_07':
+  for(var i=0;i<4;i++){
+   final y=-.86+i*.44,z=.125+i*.27;
+   b.box(-.75,y,.125,1.50,.44,z-.125+.24,_wood,id:id);
+  }
+  b.box(-.75,.02,.665,.62,.42,.15,_cream,id:id);
+  b.box(.22,.02,.665-.24*t,.52,.42,.15,_cream,id:id);
+  _repairCrack(b,id,[const V3(-.13,.02,.82),const V3(.02,.22,.82),const V3(-.13,.44,.82)]);
+  break;
+ case 't036_08':
+  _repairRoof(b,id);_person(b,id,.50,-.82,.125,scale:.72,arm:.65,shirt:_blue);
+  _repairToolbag(b,id,-.74,.85);break;
+ case 't036_09':
+  _repairWall(b,id);_repairPanel(b,id);
+  _person(b,id,.84,.34,.125,scale:.85,arm:.74,shirt:_gold);
+  _repairToolbag(b,id,-.85,.56);break;
+ case 't036_010':
+  _person(b,id,-.49,.05,.125,scale:.93,arm:.48);
+  _table(b,id,.64,.20,height:.73,w:.98);
+  b.box(.30,-.02,.815,.68,.44,.35,_steel,id:id);
+  b.box(.40,.43,.89,.48,.035,.18,_ink,id:id);
+  _repairToolbag(b,id,.98,.81);break;
+ case 't036_011':
+  b.box(.10,-.31,.125,1.15,.17,1.65,_wood,id:id);
+  _rod(b,id,const V3(.29,-.13,1.02),const V3(.29,.04,1.02),.15,_steel);
+  _person(b,id,-.65,.22,.125,scale:.82,arm:.75,shirt:_blue);
+  for(var i=0;i<3;i++)_rod(b,id,V3(.52+i*.14,.26,.19),V3(.52+i*.14,.26,.45),.035,_gold);
+  break;
+ case 't036_012':
+  _table(b,id,.42,.20,w:1.75);
+  b.box(-.22,.10,.945,1.38,.24,.13,_wood,id:id);
+  b.face([const V3(.20,.35,1.12),const V3(.82,.35,1.12),const V3(.40,.35,1.40)],_steel,id:id);
+  b.box(.11,.32,1.17,.17,.10,.20,_ink,id:id);
+  _person(b,id,-.85,-.41,.125,scale:.82,arm:.50,shirt:_gold);break;
+ case 't036_013':
+  _repairPanel(b,id);
+  b.box(-.93,-.26,.45,.39,.06,1.12,_steel,id:id);
+  break;
+ case 't036_014':
+  b.box(-.64,-.26,.45,1.28,.46,.75,_steel,id:id);
+  b.box(-.47,.20,.80,.94,.035,.24,_ink,id:id);
+  for(var i=0;i<5;i++)b.box(-.40+i*.17,.24,.84,.13,.025,.14,_cream,id:id);
+  for(final x in [-.40,.40])_rod(b,id,V3(x,0,1.20),V3(x,0,1.76),.09,_steel);
+  _repairGauge(b,id,0,.26,.64);break;
+ case 't036_115':
+  b.box(-.68,-.54,.125,1.36,1.08,1.32,_steel,id:id);
+  b.box(-.57,.54,.27,1.14,.05,.87,_ink,id:id);
+  for(var i=0;i<5;i++)b.box(-.46+i*.19,.60,.42,.13,.025,.52,_steel,id:id);
+  b.box(-.31,-.32,1.445,.62,.64,.43,_steel,id:id);
+  b.box(-.35,.64,1.16,.70,.04,.12,wave>.35?_red:_ink,id:id);
+  break;
+ case 't036_116':
+  _repairSink(b,id);
+  _repairDrop(b,id,0,.15,1.18-.22*t);
+  break;
+ case 't036_117':
+  _repairSink(b,id);
+  b.cylinder(0,.04,1.15,.41,.022,_water,id:id,sides:28);
+  for(var i=0;i<3;i++){
+   _repairDrop(b,id,.32,.38,.91-.70*((t+i/3)%1));
+   _repairDrop(b,id,-.32,.38,.91-.70*((t+i/3)%1));
+  }
+  b.cylinder(0,.40,.126,.40+.24*t,.015,_water,id:id,sides:28);
+  break;
+ case 't036_118':
+  b.box(-.48,-.60,.125,.96,.43,.95,_cream,id:id);
+  b.box(-.53,-.64,1.075,1.06,.51,.10,_white,id:id);
+  b.cylinder(0,.10,.125,.33,.37,_cream,id:id,sides:24,topRadius:.43);
+  b.vessel(0,.20,.49,.48,.29,_white,_water,id:id,wall:.06,sides:32);
+  b.cylinder(0,.20,.69+.07*t,.41,.017,_water,id:id,sides:28);
+  _oval(b,id,0,.19,.70,.17,.12,.05,_cream);
+  break;
+ case 't036_119':
+  _rod(b,id,const V3(-1.04,0,.65),const V3(1.04,0,.65),.18,_steel);
+  for(var i=0;i<7;i++){
+   final x=-.80+i*.26;
+   _oval(b,id,x,0,.65,.17+.04*t,.24,.24,_water);
+   _rod(b,id,V3(x,.06,.83),V3(x,.06,.97+.13*wave),.032,_white);
+  }break;
+ case 't036_120':
+  _repairSink(b,id);_person(b,id,-.91,.21,.125,scale:.82,seated:true,arm:.5,shirt:_blue);
+  _repairToolbag(b,id,-.75,.80);break;
+ case 't036_121':
+  _person(b,id,-.52,0,.125,scale:.92,arm:.42,shirt:_gold);
+  b.cylinder(.47,-.10,.125,.24,.75,_steel,id:id,sides:20);
+  _rod(b,id,const V3(.47,-.10,.875),const V3(.47,-.10,1.10),.045,_ink);
+  _rod(b,id,const V3(.47,-.10,1.10),const V3(.72,-.10,1.10),.045,_ink);
+  _repairInsect(b,id,.72,.63,.24,3);break;
+ case 't036_122':
+  b.box(-1.10,-.48,.125,2.2,.96,.10,_wood,id:id);
+  for(final x in [-.52,.52])_repairInsect(b,id,x,0,.83,0);break;
+ case 't036_123':
+  _repairInsect(b,id,0,0,1.40,1);break;
+ case 't036_124':
+  for(final x in [-.71,.66])_repairInsect(b,id,x,0,.90,2);break;
+ case 't036_125':
+  _repairInsect(b,id,0,0,1.35,3);break;
+ case 't036_126':
+  _repairRodent(b,id,.83);break;
+ case 't036_127':
+  _repairRodent(b,id,1.05,rat:true);break;
+ }
+ return b;
+}
