@@ -44,3 +44,27 @@ class PxPill extends StatelessWidget{
         Flexible(child:Text(label,style:PxText.label.copyWith(color:PxTokens.ink(b))))]));
   }
 }
+
+class PxChip extends StatelessWidget{
+  final String label;
+  final bool selected;
+  final ValueChanged<bool>? onSelected;
+  final IconData? icon;
+  const PxChip({super.key,required this.label,required this.selected,this.onSelected,this.icon});
+  @override Widget build(BuildContext context){
+    final b=Theme.of(context).brightness;
+    return Semantics(selected:selected,child:FilterChip(
+      label:Text(label,style:PxText.label.copyWith(color:PxTokens.ink(b))),
+      avatar:icon==null?null:Icon(icon,size:18,color:PxTokens.ink(b)),
+      selected:selected,onSelected:onSelected,
+      showCheckmark:true,checkmarkColor:PxTokens.ink(b),
+      backgroundColor:PxTokens.tonal(b),
+      selectedColor:Color.alphaBlend(PxTokens.indigo.withValues(alpha:.16),PxTokens.surface(b)),
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(PxTokens.pill)),
+      side:BorderSide(color:selected?PxTokens.indigo:Colors.transparent),
+      materialTapTargetSize:MaterialTapTargetSize.padded,
+      visualDensity:VisualDensity.standard,
+      padding:const EdgeInsets.symmetric(horizontal:PxTokens.s8,vertical:PxTokens.s4),
+    ));
+  }
+}
