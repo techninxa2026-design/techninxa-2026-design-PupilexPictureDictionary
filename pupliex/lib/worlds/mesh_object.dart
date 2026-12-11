@@ -29,6 +29,7 @@ import 'routine_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(apartmentMeshIds.contains(word.id))return apartmentMeshFaces(word.id);
  if(findingHomeIds.contains(word.id))return findingHomeFaces(word.id);
  if(housingPlaceIds.contains(word.id))return housingPlaceFaces(word.id);
  if(graduationMeshIds.contains(word.id))return graduationMeshFaces(word.id);
@@ -219,7 +220,7 @@ class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTi
    return SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(20,0,20,20),child:Column(
     mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      Text('Inspect the 3D object',style:Theme.of(context).textTheme.titleLarge),
-     Text(housingPlaceNote(widget.word.id) ?? ageContextNote(widget.word.id) ?? (familyMeshIds.contains(widget.word.id)?familyStudyLegend:'Turn the model to look at it from different sides.')),
+     Text(apartmentStudyNote(widget.word.id) ?? housingPlaceNote(widget.word.id) ?? ageContextNote(widget.word.id) ?? (familyMeshIds.contains(widget.word.id)?familyStudyLegend:'Turn the model to look at it from different sides.')),
      const SizedBox(height:12),
      SizedBox(height:220,child:ClipRRect(borderRadius:BorderRadius.circular(18),child:ColoredBox(
        color:const Color(0xffeaf1f3),child:AnimatedBuilder(animation:turn,builder:(_,__)=>RepaintBoundary(
