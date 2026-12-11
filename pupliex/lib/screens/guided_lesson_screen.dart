@@ -34,7 +34,7 @@ Topic? recommendedWorld(Repository repo,ProgressStore store){
   return last!=null&&last.words.isNotEmpty?last:topics.first;
 }
 void openGuidedLesson(BuildContext context,Topic topic){
-  if(supportsMeshWorld(topic)){openTopic(context,topic);return;}
+  if(supports3DTopic(topic)){openTopic(context,topic);return;}
   final store=context.read<ProgressStore>(),words=planGuidedWords(topic,context.read<ProgressStore>());
   if(words.isEmpty){showSnack(context,'There are no vocabulary entries in this world.');return;}
   store.openTopic(topic.id);
