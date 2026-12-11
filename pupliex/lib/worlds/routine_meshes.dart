@@ -1200,3 +1200,231 @@ MeshBuilder _repair(String id,double t){
  }
  return b;
 }
+
+
+/// Original restaurant scenes and tableware; roles are contextual examples.
+const restaurantIds=<String>{'t048_01','t048_02','t048_03','t048_05','t048_0A','t048_0B','t048_0C','t048_0D','t048_0E','t048_0G','t048_0H','t048_0J','t048_0L','t048_16','t048_17','t048_18','t048_19','t048_110','t048_111','t048_112','t048_113','t048_114','t048_115','t048_116','t048_117','t048_118','t048_119','t048_120','t048_121','t048_122','t048_123','t048_124','t048_125','t048_126','t048_127','t048_128','t048_129'};
+const restaurantActionIds=<String>{'t048_0A','t048_0B','t048_0C','t048_0D','t048_0E','t048_0G','t048_0H','t048_0J','t048_0L'};
+bool hasRestaurantAction(String id)=>restaurantActionIds.contains(id);
+List<MeshFace> restaurantFaces(String id)=>restaurantIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_restaurant(id,.5).faces)):const [];
+List<MeshFace> restaurantActionFaces(String id,double phase)=>hasRestaurantAction(id)
+ ?List.unmodifiable(_restaurant(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _restChair(MeshBuilder b,String id,double x,double y){
+ for(final dx in [-.18,.18])for(final dy in [-.18,.18])b.box(x+dx-.03,y+dy-.03,.125,.06,.06,.44,_wood,id:id);
+ b.box(x-.25,y-.24,.56,.50,.48,.08,_red,id:id);
+ b.box(x-.25,y-.24,.64,.50,.07,.53,_wood,id:id);
+ for(var i=0;i<4;i++)b.box(x-.20+i*.12,y-.24,.66,.06,.07,.48,_red,id:id);
+}
+void _restMenu(MeshBuilder b,String id,double x,double y,double z,{bool open=false}){
+ final w=open ? .62 : .34;
+ b.box(x-w/2,y-.24,z,w,.48,.045,_teal,id:id);
+ b.box(x-w/2+.025,y-.215,z+.045,w-.05,.43,.014,_cream,id:id);
+ for(var i=0;i<5;i++){
+  b.box(x-w/2+.055,y-.15+i*.061,z+.06,w*.62,.016,.006,_ink,id:id);
+  b.box(x+w*.25,y-.15+i*.061,z+.06,w*.10,.016,.006,_gold,id:id);
+ }
+ if(open)b.box(x-.013,y-.22,z+.059,.026,.44,.015,_wood,id:id);
+}
+void _restGlass(MeshBuilder b,String id,double x,double y,double z,{double s=1,bool stem=false,bool filled=false}){
+ if(stem){
+  b.cylinder(x,y,z,.24*s,.045*s,_steel,id:id,sides:28);
+  b.cylinder(x,y,z+.045*s,.045*s,.43*s,_steel,id:id,sides:18);
+  b.vessel(x,y,z+.475*s,.30*s,.44*s,_water,_cream,id:id,wall:.025*s,sides:32);
+  if(filled)b.cylinder(x,y,z+.70*s,.265*s,.015*s,_red,id:id,sides:28);
+ }else{
+  b.vessel(x,y,z,.25*s,.59*s,_water,_cream,id:id,wall:.028*s,sides:32);
+  if(filled)b.cylinder(x,y,z+.39*s,.215*s,.014*s,_blue,id:id,sides:28);
+ }
+}
+void _restDish(MeshBuilder b,String id,double x,double y,double z,double radius,{bool bowl=false,Color color=_white}){
+ b.vessel(x,y,z,radius,bowl ? .34 : .09,color,_cream,id:id,wall:.035,sides:32);
+ b.cylinder(x,y,z+.005,radius*.62,.035,color,id:id,sides:28);
+}
+void _restCutlery(MeshBuilder b,String id,double x,double y,double z,{double s=1,int type=0}){
+ final handle=V3(x,y-.52*s,z+.035),neck=V3(x,y+.12*s,z+.035);
+ _rod(b,id,handle,neck,.043*s,_steel);
+ if(type==0||type==1){
+  b.box(x-.115*s,y+.12*s,z,.23*s,.16*s,.05*s,_steel,id:id);
+  for(var i=0;i<4;i++)b.box(x+(-.105+i*.059)*s,y+.27*s,z,.033*s,.22*s,.045*s,_steel,id:id);
+ }else if(type==2||type==3){
+  b.box(x-.09*s,y+.08*s,z,.18*s,.39*s,.045*s,_steel,id:id);
+  if(type==2)for(var i=0;i<7;i++)b.box(x-.115*s,y+(.10+i*.051)*s,z,.035*s,.025*s,.036*s,_ink,id:id);
+ }else{
+  _oval(b,id,x,y+.29*s,z+.04,.15*s,.23*s,.055*s,_steel);
+  _oval(b,id,x,y+.30*s,z+.09,.11*s,.18*s,.012*s,_white);
+ }
+}
+void _restNapkin(MeshBuilder b,String id,double x,double y,double z,double s){
+ b.box(x-.30*s,y-.24*s,z,.60*s,.48*s,.035*s,_white,id:id);
+ b.face([V3(x-.30*s,y-.24*s,z+.035*s),V3(x+.30*s,y-.24*s,z+.035*s),V3(x+.30*s,y+.24*s,z+.09*s)],_cream,id:id);
+ for(var i=0;i<7;i++)b.box(x+(-.27+i*.08)*s,y-.22*s,z+.037*s,.04*s,.018*s,.008*s,_blue,id:id);
+}
+void _restPlace(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ _restDish(b,id,x,y,z,.34*s);
+ _restCutlery(b,id,x-.47*s,y,z+.02,s:.54*s);
+ _restCutlery(b,id,x+.47*s,y,z+.02,s:.54*s,type:3);
+ _restGlass(b,id,x+.46*s,y-.33*s,z,s:.50*s,filled:true);
+ _restNapkin(b,id,x-.46*s,y+.29*s,z,.54*s);
+}
+void _restTray(MeshBuilder b,String id,double x,double y,double z,{bool desserts=false}){
+ b.vessel(x,y,z,.62,.085,_steel,_cream,id:id,wall:.04,sides:32);
+ for(var i=0;i<3;i++){
+  final a=i*2*math.pi/3,dx=x+.32*math.cos(a),dy=y+.32*math.sin(a);
+  if(desserts){
+   b.box(dx-.14,dy-.13,z+.085,.28,.26,.22,_gold,id:id);
+   b.box(dx-.14,dy-.13,z+.305,.28,.26,.045,_red,id:id);
+   _oval(b,id,dx,dy,z+.39,.06,.06,.05,_red);
+  }else _restDish(b,id,dx,dy,z+.08,.23);
+ }
+}
+void _restChef(MeshBuilder b,String id,double x,double y){
+ _person(b,id,x,y,.125,scale:1,arm:.38,shirt:_white);
+ b.cylinder(x,y,1.78,.19,.16,_white,id:id,sides:24);
+ for(var i=0;i<5;i++){
+  final a=i*2*math.pi/5;
+  _oval(b,id,x+.13*math.cos(a),y+.13*math.sin(a),2.0,.13,.13,.16,_white);
+ }
+}
+void _restKitchen(MeshBuilder b,String id,{bool wash=false}){
+ b.box(-1.45,-.65,.125,2.90,.65,.84,_steel,id:id);
+ b.box(-1.49,-.68,.965,2.98,.71,.09,_cream,id:id);
+ if(wash){
+  for(final x in [-.85,.25])b.vessel(x,-.32,1.055,.28,.18,_steel,_ink,id:id,wall:.04,sides:24);
+  _rod(b,id,const V3(-.85,-.58,1.05),const V3(-.85,-.58,1.56),.05,_steel);
+  _rod(b,id,const V3(-.85,-.58,1.56),const V3(-.85,-.25,1.56),.05,_steel);
+  for(var i=0;i<5;i++)b.box(.70+i*.13,-.54,1.06,.045,.46,.36,_white,id:id);
+ }else{
+  for(final x in [-.99,-.45])for(final y in [-.47,-.17])b.cylinder(x,y,1.055,.12,.045,_ink,id:id,sides:20);
+  b.box(-1.29,-.05,.30,.91,.06,.45,_ink,id:id);
+  b.vessel(.57,-.33,1.055,.31,.32,_steel,_ink,id:id,wall:.04,sides:24);
+  b.box(.95,-.57,1.055,.39,.48,.06,_wood,id:id);
+ }
+}
+MeshBuilder _restaurant(String id,double t){
+ final b=MeshBuilder(),wave=math.sin(math.pi*t);
+ if(id.compareTo('t048_114')<0)_base(b,id);
+ switch(id){
+ case 't048_01':
+  b.box(-.59,-.44,.125,1.18,.71,1.02,_wood,id:id);
+  b.box(-.65,-.48,1.145,1.30,.79,.09,_cream,id:id);
+  _restMenu(b,id,0,-.02,1.24,open:true);
+  _person(b,id,.76,-.41,.125,arm:.65,shirt:_violet);break;
+ case 't048_02':
+  for(final x in [-.77,.77]){
+   _table(b,id,x,.12,w:1.12);_restChair(b,id,x,-.69);_restPlace(b,id,x,.12,.945,s:.74);
+  }
+  b.box(-1.48,-1.10,.125,2.96,.08,1.65,_cream,id:id);
+  for(var i=0;i<3;i++)b.box(-1.27+i*.94,-1.00,.94,.69,.028,.55,_water,id:id);break;
+ case 't048_03':
+  _restMenu(b,id,0,0,.125,open:true);break;
+ case 't048_05':
+  _table(b,id,.45,.25,w:1.36);_restChair(b,id,-.68,-.42);
+  _person(b,id,-.68,-.42,.62,scale:.78,seated:true,arm:.70);
+  _restPlace(b,id,.40,.25,.945);_plate(b,id,.40,.25,1.01);break;
+ case 't048_0A':
+  _table(b,id,0,.18,w:1.74);
+  _restDish(b,id,-.55+1.10*t,.15,.945+.48*wave,.29);
+  _restCutlery(b,id,-.48,.15,.965,s:.60);
+  _restGlass(b,id,.50,-.13,.945,s:.60);
+  _workHand(b,id,V3(-.55+1.10*t,.15,1.06+.48*wave));break;
+ case 't048_0B':
+  _table(b,id,.52,.34,w:1.35);_restChair(b,id,-.24,-.40+.21*t);
+  _person(b,id,-1.04,-.21,.125,scale:.84,arm:.55,shirt:_violet);
+  _person(b,id,-.24,-.90+.50*t,.125+.49*t,scale:.82,seated:t>.6,step:wave,arm:.22);break;
+ case 't048_0C':
+  _table(b,id,0,.22,w:1.50);_restGlass(b,id,.28,.30,.945,s:.75,filled:t>.3);
+  b.vessel(-.43+.12*t,.24,1.35+.10*wave,.22,.42,_steel,_water,id:id,wall:.04,sides:24);
+  _rod(b,id,V3(-.22+.12*t,.24,1.70),V3(.28,.30,1.46),.065,_steel);
+  _workHand(b,id,V3(-.58+.12*t,.24,1.60));
+  for(var i=0;i<3;i++)_oval(b,id,.28,.30,1.38-.34*((t+i/3)%1),.025,.025,.06,_water);
+  break;
+ case 't048_0D':
+  _table(b,id,0,.15,w:1.52);_restMenu(b,id,.03,.15,.945,open:true);
+  _person(b,id,-.67,-.56,.125,scale:.90,arm:.45+.35*wave);
+  _person(b,id,.92,-.35,.125,scale:.85,arm:.36,shirt:_white);
+  _workHand(b,id,V3(-.12+.28*t,.13,1.08));break;
+ case 't048_0E':
+  _table(b,id,0,.26,w:1.25);_restMenu(b,id,-.16,.26,.945,open:true);
+  _person(b,id,.84,.18,.125,scale:.84,arm:.45,shirt:_white);
+  b.box(.59,.54,1.08,.33,.24,.045,_cream,id:id);
+  for(var i=0;i<4;i++)b.box(.62,.57+i*.045,1.126,.25,.012,.006,_ink,id:id);
+  _rod(b,id,V3(.64+.22*t,.64,1.14),V3(.64+.22*t,.70,1.42),.018,_blue);
+  break;
+ case 't048_0G':
+  _table(b,id,0,.18,w:1.74);_restTray(b,id,.76,-.53,1.10+.20*wave);
+  _restDish(b,id,-.40+1.16*t,.16-.69*t,.945+.39*wave+.16*t,.30);
+  _workHand(b,id,V3(-.40+1.16*t,.16-.69*t,1.03+.39*wave+.16*t));break;
+ case 't048_0H':
+  _person(b,id,-.72+1.44*t,0,.125,arm:.85,step:math.sin(t*math.pi*2),shirt:_white);
+  _restTray(b,id,-.72+1.44*t,.48,1.30);break;
+ case 't048_0J':
+  _table(b,id,0,.20,w:1.45);_restDish(b,id,.39,.20,.945,.25);
+  b.box(-.40+.65*t,.08,.95+.26*wave,.37,.18,.025,_green,id:id);
+  for(var i=0;i<3;i++)b.cylinder(.21+i*.09,.04,.97,.045,.018,_gold,id:id,sides:20);
+  _workHand(b,id,V3(-.40+.65*t,.08,1.01+.26*wave));break;
+ case 't048_0L':
+  _table(b,id,0,.18,w:1.48);
+  b.box(-.35,-.05,.945,.66,.43,.06,_ink,id:id);
+  b.box(-.32,-.02,1.005,.60,.37,.018,_white,id:id);
+  for(var i=0;i<4;i++)b.box(-.27,.025+i*.07,1.024,.40,.015,.006,_ink,id:id);
+  b.box(-.64+.91*t,.26,.97+.32*wave,.33,.21,.03,_blue,id:id);
+  _workHand(b,id,V3(-.64+.91*t,.26,1.04+.32*wave));break;
+ case 't048_16':
+  _person(b,id,0,-.11,.125,arm:.83,shirt:_white);
+  b.box(-.20,.16,.62,.40,.035,.36,_ink,id:id);
+  _restTray(b,id,0,.56,1.29);break;
+ case 't048_17':_restTray(b,id,0,0,.125,desserts:true);break;
+ case 't048_18':
+  b.vessel(0,0,.125,.62,.30,_wood,_cream,id:id,wall:.05,sides:32);
+  for(var i=0;i<18;i++){
+   final a=i*math.pi/9;
+   _rod(b,id,V3(.56*math.cos(a),.56*math.sin(a),.15),V3(.60*math.cos(a),.60*math.sin(a),.42),.022,_gold);
+  }
+  for(var i=0;i<4;i++)_oval(b,id,-.30+(i%2)*.60,-.20+(i~/2)*.40,.40,.25,.19,.15,_gold);
+  break;
+ case 't048_19':
+  _person(b,id,-.58,-.13,.125,arm:.64,shirt:_blue);
+  _table(b,id,.60,.22,w:1.15);
+  b.vessel(.60,.22,.945,.36,.25,_ink,_cream,id:id,wall:.04);
+  for(var i=0;i<3;i++)_restDish(b,id,.60,.22,.98+i*.085,.26);break;
+ case 't048_110':_restKitchen(b,id);break;
+ case 't048_111':_restChef(b,id,0,0);break;
+ case 't048_112':_restKitchen(b,id,wash:true);break;
+ case 't048_113':
+  _restKitchen(b,id,wash:true);
+  _person(b,id,-.85,.39,.125,scale:.82,arm:.76,shirt:_blue);break;
+ case 't048_114':
+  b.box(-1.05,-.78,0,2.10,1.56,.08,_wood,id:id);
+  _restPlace(b,id,0,0,.08,s:1.6);break;
+ case 't048_115':_restDish(b,id,0,0,.04,.91);break;
+ case 't048_116':_restDish(b,id,0,0,.04,.55);b.box(-.16,-.13,.13,.32,.26,.055,_gold,id:id);break;
+ case 't048_117':_restDish(b,id,0,0,.04,.72,color:_cream);break;
+ case 't048_118':_restDish(b,id,0,0,.04,.71,bowl:true);break;
+ case 't048_119':_restGlass(b,id,0,0,.04,s:1.65,filled:true);break;
+ case 't048_120':_restGlass(b,id,0,0,.04,s:1.50,stem:true,filled:true);break;
+ case 't048_121':
+  b.vessel(0,0,.04,.43,.58,_white,_cream,id:id,wall:.05,sides:32);
+  for(var i=0;i<18;i++){
+   V3 p(int k){final a=-math.pi/2+k*math.pi/18;return V3(.41+.30*math.cos(a),0,.34+.23*math.sin(a));}
+   _rod(b,id,p(i),p(i+1),.052,_white);
+  }break;
+ case 't048_122':_restDish(b,id,0,0,.04,.60);b.vessel(0,0,.10,.25,.055,_white,_cream,id:id,wall:.035,sides:28);break;
+ case 't048_123':_restNapkin(b,id,0,0,.05,2.6);break;
+ case 't048_124':_restCutlery(b,id,0,0,.05,s:1.4);break;
+ case 't048_125':_restCutlery(b,id,0,0,.05,s:1.8,type:1);break;
+ case 't048_126':_restCutlery(b,id,0,0,.05,s:1.8,type:2);break;
+ case 't048_127':_restCutlery(b,id,0,0,.05,s:1.8,type:3);break;
+ case 't048_128':_restCutlery(b,id,0,0,.05,s:1.35,type:4);break;
+ case 't048_129':_restCutlery(b,id,0,0,.05,s:1.75,type:5);break;
+ }
+ return b;
+}
+
+String? restaurantStudyNote(String id)=>switch(id){
+ 't048_113'=>'A dishwasher can mean a person or a machine; this restaurant example depicts the worker.',
+ 't048_124'||'t048_125'=>'Salad forks are usually smaller than dinner forks; individual designs vary.',
+ 't048_128'||'t048_129'=>'Teaspoons are generally smaller than soup spoons; designs vary.',
+ 't048_115'||'t048_116'||'t048_117'=>'Plate sizes and shapes vary; compare dinner, bread and salad plates in the place setting.',
+ _=>null,
+};
