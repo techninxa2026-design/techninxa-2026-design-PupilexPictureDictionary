@@ -118,7 +118,8 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  }
  void _next(){
    if(!correct)return;
-   _panelTop();==recall.length){
+   _panelTop();
+   if(round+1==recall.length){
      setState((){finished=true;selected=null;feedback=null;});
      speaker.celebrate();return;
    }
