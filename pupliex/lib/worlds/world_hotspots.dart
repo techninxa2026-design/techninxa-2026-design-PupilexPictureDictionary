@@ -27,7 +27,7 @@ class _WorldHotspotsState extends State<WorldHotspots> with TickerProviderStateM
     super.didUpdateWidget(oldWidget);
     if(oldWidget.selected!=widget.selected){
       previous=oldWidget.selected;
-      if(reduced||!foreground||!TickerMode.of(context)){selection.stop();selection.value=1;}
+      if(reduced||!foreground||!TickerMode.valuesOf(context).enabled){selection.stop();selection.value=1;}
       else{selection.forward(from:0);}
     }
     _sync();
