@@ -1,4 +1,6 @@
 import 'package:confetti/confetti.dart';
+import '../theme/motion_prefs.dart';
+import '../widgets/px_progress.dart';
 import 'package:flutter/material.dart';
 import '../core/progress_store.dart';
 import '../core/theme.dart';
@@ -12,11 +14,14 @@ import '../widgets/pip_mascot.dart';
 class SessionSummary{
   final int planned,attempted,correct,skipped,recovered,xp,elapsedSeconds,bestCombo;
   final bool timedOut,saveFailed;
+  final int? levelBefore,levelAfter;
+  final double? levelFraction;
   final List<BadgeDef> badges;
   SessionSummary({required this.planned,required this.attempted,required this.correct,
     required this.skipped,required this.recovered,required this.xp,required this.elapsedSeconds,
-    this.bestCombo=0,this.timedOut=false,this.saveFailed=false,List<BadgeDef> badges=const []})
+    this.bestCombo=0,this.timedOut=false,this.saveFailed=false,this.levelBefore,this.levelAfter,this.levelFraction,List<BadgeDef> badges=const []})
     :badges=List.unmodifiable(badges);
+  bool get leveledUp=>levelBefore!=null&&levelAfter!=null&&levelAfter!>levelBefore!;
   int get wrong=>attempted-correct;
   int get remaining=>(planned-attempted-skipped).clamp(0,planned).toInt();
   double get accuracy=>attempted==0?0:correct/attempted;
@@ -54,8 +59,8 @@ class _ResultScreenState extends State<ResultScreen>{
           Center(child:PipMascot(mood:s.accuracy>=.6?PipMood.cheer:PipMood.encourage,size:100,animate:false)),
           Semantics(label:'${s.stars} out of 3 stars',child:ExcludeSemantics(child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[
             for(var i=0;i<3;i++)Padding(padding:const EdgeInsets.symmetric(horizontal:6),child:TweenAnimationBuilder<double>(
-              tween:Tween(begin:reduce?1:0,end:1),duration:reduce?Duration.zero:Duration(milliseconds:320+i*150),
-              curve:Curves.easeOutBack,builder:(context,value,child)=>Transform.scale(scale:value,child:child),
+              tween:Tween(begin:reduce?1:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.resultStar+MotionPrefs.resultStarStagger*i),
+              curve:Interval(i*150/(450+i*150),1,curve:Curves.easeOutBack),builder:(context,value,child)=>Transform.scale(scale:value,child:child),
               child:Icon(i<s.stars?Icons.star_rounded:Icons.star_outline_rounded,color:i<s.stars?PX.sun:Theme.of(context).colorScheme.outline,size:52)))
           ]))),
           const SizedBox(height:20),Text(heading,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
@@ -68,12 +73,18 @@ class _ResultScreenState extends State<ResultScreen>{
             const SizedBox(height:8),
             TweenAnimationBuilder<int>(tween:IntTween(begin:reduce?s.xp:0,end:s.xp),
               duration:reduce?Duration.zero:const Duration(milliseconds:800),
-              builder:(context,value,_)=>Text('+$value XP',style:PxText.numeral.copyWith(color:Colors.white))),
+              builder:(context,value,_)=>FittedBox(fit:BoxFit.scaleDown,child:Text('+$value XP',style:PxText.numeral.copyWith(color:Colors.white)))),
+            if(s.levelFraction!=null&&s.levelAfter!=null)...[
+              const SizedBox(height:12),PxRing(value:s.levelFraction!,color:PxTokens.sun,size:84,child:Padding(padding:const EdgeInsets.all(10),child:FittedBox(child:Text('${s.levelAfter}',style:PxText.titleL.copyWith(color:Colors.white))))),
+              const SizedBox(height:4),Text('Level ${s.levelAfter}',style:PxText.bodyM.copyWith(color:Colors.white)),
+            ],
           ])),
+          if(s.leveledUp)...[const SizedBox(height:12),_RewardReveal(duration:MotionPrefs.levelUp,child:Container(padding:const EdgeInsets.all(PxTokens.s16),decoration:BoxDecoration(color:PxTokens.tonal(Theme.of(context).brightness),borderRadius:BorderRadius.circular(PxTokens.md)),child:Row(children:[const Icon(Icons.trending_up_rounded,color:PxTokens.mint),const SizedBox(width:8),Expanded(child:Text('Level up! Level ${s.levelAfter}',style:PxText.titleM))])))],
           const SizedBox(height:14),
           Wrap(spacing:8,runSpacing:8,alignment:WrapAlignment.center,children:[
             StatPill(emoji:'🎯',text:'${(s.accuracy*100).round()}% accuracy',color:PX.accent),
             StatPill(emoji:'✅',text:'${s.correct}/${s.attempted} correct',color:PX.good),
+            StatPill(emoji:'📚',text:'${s.attempted} words practised',color:PX.accent),
             StatPill(emoji:'🔥',text:'${s.bestCombo} best combo',color:PX.coral),
             StatPill(emoji:'⏱️',text:'${s.elapsedSeconds}s',color:PX.sun)
           ]),
@@ -89,9 +100,8 @@ class _ResultScreenState extends State<ResultScreen>{
           ]),
           if(s.badges.isNotEmpty)...[
             const SectionTitle('New achievements'),
-            for(final b in s.badges)Padding(padding:const EdgeInsets.only(bottom:8),child:PxCard(child:ListTile(
-              contentPadding:EdgeInsets.zero,leading:Text(b.emoji,style:const TextStyle(fontSize:30)),
-              title:Text(b.title,style:const TextStyle(fontWeight:FontWeight.w800)),subtitle:Text(b.desc))))
+            for(final b in s.badges)Padding(padding:const EdgeInsets.only(bottom:8),child:_RewardReveal(duration:MotionPrefs.badgeUnlock,child:PxCard(child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(b.emoji,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(b.title,style:PxText.titleM),Text(b.desc)]))]))))
           ],
           if(s.saveFailed)const Padding(padding:EdgeInsets.only(top:12),child:Text('Progress could not be confirmed saved. Check device storage.')),
           const SizedBox(height:20),
@@ -105,4 +115,18 @@ class _ResultScreenState extends State<ResultScreen>{
   }
   Widget _line(String label,int value)=>Padding(padding:const EdgeInsets.symmetric(vertical:5),
     child:Row(children:[Expanded(child:Text(label)),Text('$value',style:const TextStyle(fontWeight:FontWeight.w800))]));
+}
+
+class _RewardReveal extends StatelessWidget{
+  final Duration duration;
+  final Widget child;
+  const _RewardReveal({required this.duration,required this.child});
+  @override Widget build(BuildContext context){
+    final reduced=MotionPrefs.reduced(context);
+    return TweenAnimationBuilder<double>(tween:Tween(begin:reduced?1:0,end:1),duration:MotionPrefs.movement(context,duration),builder:(context,v,c){
+      return Opacity(opacity:v,child:Transform.translate(offset:Offset(0,12*(1-v)),child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.md),child:Stack(children:[
+        c!,if(!reduced&&v<1)Positioned.fill(child:IgnorePointer(child:FractionallySizedBox(alignment:Alignment(-1+2*v,0),widthFactor:.24,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[Colors.transparent,Colors.white.withValues(alpha:.24),Colors.transparent])))))),
+      ]))));
+    },child:child);
+  }
 }
