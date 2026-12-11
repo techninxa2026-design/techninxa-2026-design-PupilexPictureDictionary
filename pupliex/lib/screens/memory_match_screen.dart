@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
@@ -8,6 +9,7 @@ import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../theme/tokens.dart';
+import '../theme/motion_prefs.dart';
 import '../widgets/pip_mascot.dart';
 import '../theme/px_text.dart';
 import '../widgets/picture_crop.dart';
@@ -63,6 +65,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
     final a=first!;
     setState((){second=i;moves++;});
     if(deck[a].matches(deck[i])){
+      if(store.haptics)unawaited(HapticFeedback.mediumImpact().catchError((Object _){}));
       matched.addAll([a,i]);xp+=10;store.recordAnswer(deck[i].word,true,mode:'memory',earnedXp:10);
       setState((){first=null;second=null;});
       if(matched.length==deck.length)unawaited(_finish());
@@ -120,7 +123,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
       child:TweenAnimationBuilder<double>(key:ValueKey((round,i)),tween:Tween(begin:0,end:face?1:0),
         duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:360),builder:(context,v,_){
           final show=v>=.5;
-          return AnimatedOpacity(opacity:matched.contains(i)&&v>=1 ? .50:1,duration:PxTokens.motion(context,PxTokens.short),child:Transform(alignment:Alignment.center,transform:Matrix4.identity()..setEntry(3,2,.0012)..rotateY(pi*v),
+          return AnimatedOpacity(opacity:matched.contains(i)&&v>=1 ? .50:1,duration:MotionPrefs.fade(context,MotionPrefs.memoryMatch),child:Transform(alignment:Alignment.center,transform:Matrix4.identity()..setEntry(3,2,.0012)..rotateY(pi*v),
             child:Transform(alignment:Alignment.center,transform:Matrix4.identity()..rotateY(show?pi:0),
               child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[
                 // Keep the image mounted and decode it even while hidden.
