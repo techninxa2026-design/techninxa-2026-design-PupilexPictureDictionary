@@ -15,8 +15,7 @@ const _skin=Color(0xffbf906e),_deepSkin=Color(0xff986746),
   _gray=Color(0xffaeb2b3),_teal=Color(0xff438e87),
   _blue=Color(0xff557fa6),_violet=Color(0xff8274ab),
   _trousers=Color(0xff465b69),_shoe=Color(0xff3c4146),
-  _cream=Color(0xffeee3cf),_gold=Color(0xffd8ad56),
-  _white=Color(0xfffaf6ef);
+  _cream=Color(0xffeee3cf),_gold=Color(0xffd8ad56);
 
 List<MeshFace> ageDescriptionFaces(String id)=>ageDescriptionMeshIds.contains(id)
   ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces))
