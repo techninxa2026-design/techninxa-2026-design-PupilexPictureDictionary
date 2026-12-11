@@ -233,7 +233,7 @@ void _calendarEntry(MeshBuilder b,String id,int n){
  }else{
    final marked=switch(n){2=>{1},11=>{1,2,3,4,5,6,7},12=>{1,2,3,4,5},13=>{6,7},
     14=>{15},15=>{16},19=>{15,16,17,18,19,20,21},23=>{2,5},24=>{1,3,5},_=> <int>{}};
-   _calendar(b,id,-1.175,-.89,0,month:6,days:30,first:0,highlights:marked);
+   _calendar(b,id,-1.175,-.89,0,month:n==9?0:6,days:30,first:0,highlights:marked);
    if(n==14||n==15){
      _text(b,id,n==14?'DATE':'TODAY',-.52,-1.10,0,.045,_teal);
    }
