@@ -6,6 +6,9 @@ import 'expanded_worlds.dart';
 import 'fruit_meshes.dart';
 import 'utensil_meshes.dart';
 import 'vegetable_meshes.dart';
+import 'meat_meshes.dart';
+import 'deli_meshes.dart';
+import 'package_meshes.dart';
 
 const meshWorldTopicIds=[kitchenTopicId,livingRoomTopicId,bedroomTopicId,
  bathroomTopicId,classroomTopicId,diningTopicId];
@@ -22,9 +25,15 @@ bool supportsMeshWorld(Topic topic){
  final mesh=meshForTopic(topic.id);
  return mesh!=null&&topic.words.any((w)=>mesh.visibleIds.contains(w.id));
 }
-const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t045'];
-bool supportsMeshCollection(Topic topic)=>(topic.id=='t037'&&topic.words.any((w)=>fruitMeshIds.contains(w.id)))||
- (topic.id=='t045'&&topic.words.any((w)=>utensilMeshIds.contains(w.id)))||
- (topic.id=='t038'&&topic.words.any((w)=>vegetableMeshIds.contains(w.id)));
+/// Shared registry keeps discovery and object rendering in sync.
+const meshCollections=<String,Set<String>>{
+ 't037':fruitMeshIds,'t038':vegetableMeshIds,'t039':meatMeshIds,
+ 't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,
+};
+const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045'];
+bool supportsMeshCollection(Topic topic){
+ final ids=meshCollections[topic.id];
+ return ids!=null&&topic.words.any((w)=>ids.contains(w.id));
+}
 bool supports3DTopic(Topic topic)=>supportsMeshCollection(topic)||supportsMeshWorld(topic);
 bool supportsKitchenWorld(Topic topic)=>topic.id==kitchenTopicId&&supportsMeshWorld(topic);

@@ -6,16 +6,22 @@ import 'world_registry.dart';
 import 'fruit_meshes.dart';
 import 'utensil_meshes.dart';
 import 'vegetable_meshes.dart';
+import 'meat_meshes.dart';
+import 'deli_meshes.dart';
+import 'package_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
  if(word.topicId=='t037')return fruitMeshFaces(word.id);
  if(word.topicId=='t045')return utensilMeshFaces(word.id);
  if(word.topicId=='t038')return vegetableMeshFaces(word.id);
+ if(word.topicId=='t039')return meatMeshFaces(word.id);
+ if(word.topicId=='t040')return deliMeshFaces(word.id);
+ if(word.topicId=='t042')return packageMeshFaces(word.id);
  final world=meshForTopic(word.topicId);
  return world==null?const []:world.sourceFaces.where((f)=>f.wordId==word.id).toList(growable:false);
 }
-bool hasMeshObject(Word word)=>word.topicId=='t037'?fruitMeshIds.contains(word.id):word.topicId=='t045'?utensilMeshIds.contains(word.id):word.topicId=='t038'?vegetableMeshIds.contains(word.id):meshForTopic(word.topicId)?.ids.contains(word.id)??false;
+bool hasMeshObject(Word word)=>meshCollections[word.topicId]?.contains(word.id)??meshForTopic(word.topicId)?.ids.contains(word.id)??false;
 
 String? meshActionLabel(String id)=>switch(id){
  't029_04'=>'Spin fan',
@@ -28,6 +34,10 @@ String? meshActionLabel(String id)=>switch(id){
  't045_030'=>'Roll rolling pin',
  't038_027'=>'Peel husk',
  't038_019'=>'Lift peas',
+ 't042_01'=>'Lift bottle cap',
+ 't042_02'=>'Lift jar lid',
+ 't042_05'=>'Open container',
+ 't040_023'=>'Move claws',
  _=>null,
 };
 
@@ -78,6 +88,15 @@ V3 animatedMeshVertex(MeshFace face,V3 v,String? action,double phase){
  }
  if(action=='t038_019'&&face.color==const Color(0xff4b8247)){
    return V3(v.x,v.y,v.z+.38*math.sin(phase*math.pi));
+ }
+ if((action=='t042_01'&&face.vertices.every((p)=>p.z>=1.39))||
+    (action=='t042_02'&&face.vertices.every((p)=>p.z>=.88))||
+    (action=='t042_05'&&face.vertices.every((p)=>p.z>=.52))){
+   return V3(v.x,v.y,v.z+.40*math.sin(phase*math.pi));
+ }
+ if(action=='t040_023'&&face.vertices.every((p)=>p.y<-.47&&p.x.abs()>.35)){
+   final sign=v.x.sign,a=sign*.24*math.sin(phase*math.pi),x=v.x-sign*.63,y=v.y+.56;
+   return V3(sign*.63+x*math.cos(a)-y*math.sin(a),-.56+x*math.sin(a)+y*math.cos(a),v.z);
  }
  return v;
 }
