@@ -32,15 +32,15 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
       final mine=repo.allWords.where((w)=>(store.progressOf(w.id)?.seen??0)>0||store.isStarred(w.id)).toList();
       final starred=store.starredWords(repo),weak=store.weakWords(repo,limit:50);
       final selection=await PxSheet.show<String>(context,initialSize:.9,builder:(sheet,scroll)=>ListView(
-        controller:scroll,padding:const EdgeInsets.all(20),children:[
+        controller:scroll,padding:const EdgeInsets.all(PxTokens.s20),children:[
           Text(kind.title,style:PxText.titleL),
-          const SizedBox(height:8),
+          const SizedBox(height:PxTokens.s8),
           ListTile(leading:const Icon(Icons.auto_awesome_rounded),title:const Text('My words (smart mix)'),subtitle:Text('${mine.length} explored or saved words'),enabled:mine.isNotEmpty,onTap:mine.isEmpty?null:()=>Navigator.pop(sheet,'@mine')),
           ListTile(leading:const Icon(Icons.star_rounded),title:const Text('Starred'),subtitle:Text('${starred.length} saved words'),enabled:starred.isNotEmpty,onTap:starred.isEmpty?null:()=>Navigator.pop(sheet,'@starred')),
           ListTile(leading:const Icon(Icons.refresh_rounded),title:const Text('Weak words'),subtitle:Text('${weak.length} words to revisit'),enabled:weak.isNotEmpty,onTap:weak.isEmpty?null:()=>Navigator.pop(sheet,'@weak')),
           ListTile(leading:const Icon(Icons.public),title:const Text('All topics'),onTap:()=>Navigator.pop(sheet,'*')),
           const Divider(),const Text('Pick a topic',style:PxText.titleM),
-          for(final t in topics)ListTile(leading:SizedBox(width:64,height:48,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:TopicCover(topic:t))),
+          for(final t in topics)ListTile(leading:SizedBox(width:64,height:48,child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.sm),child:TopicCover(topic:t))),
             title:Text(t.title),subtitle:Text('${t.words.length} words'),onTap:()=>Navigator.pop(sheet,t.id)),
         ],
       ));
@@ -119,7 +119,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
     final b=Theme.of(context).brightness,surface=PxTokens.surface(b);
     return ListView(padding:EdgeInsets.zero,children:[
       ColoredBox(color:PxTokens.indigo,child:Column(children:[
-        Padding(padding:const EdgeInsets.fromLTRB(20,16,20,24),child:Row(children:[
+        Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s16,PxTokens.s20,PxTokens.s24),child:Row(children:[
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('Practice studio',style:PxText.titleL.copyWith(color:Colors.white)),
             Text('See it, say it, remember it.',style:PxText.bodyM.copyWith(color:Colors.white)),
@@ -130,23 +130,23 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
         ])),
         Container(height:28,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
       ])),
-      Padding(padding:const EdgeInsets.fromLTRB(20,0,20,24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      const SizedBox(height:16),
-      Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(gradient:PxTokens.indigoGradient,borderRadius:BorderRadius.circular(28)),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      const SizedBox(height:PxTokens.s16),
+      Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(gradient:PxTokens.indigoGradient,borderRadius:BorderRadius.circular(PxTokens.lg)),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('TODAY’S MISSION',style:PxText.label.copyWith(color:Colors.white)),
           const SizedBox(height:6),Text('Daily challenge',style:PxText.titleL.copyWith(color:Colors.white)),
           const SizedBox(height:5),const Text('A short personalized session.',style:TextStyle(color:Colors.white))
-        ])),const SizedBox(width:12),const SizedBox(width:104,height:94,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(12)),child:ActivityCover(activity:'daily')))]),
-        const SizedBox(height:12),PxButton(label:'Start challenge',icon:Icons.bolt_rounded,color:Colors.white,onTap:opening?null:()=>_open(PracticeKind.daily))
+        ])),const SizedBox(width:PxTokens.s12),const SizedBox(width:104,height:94,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(PxTokens.sm)),child:ActivityCover(activity:'daily')))]),
+        const SizedBox(height:PxTokens.s12),PxButton(label:'Start challenge',icon:Icons.bolt_rounded,color:Colors.white,onTap:opening?null:()=>_open(PracticeKind.daily))
       ])),
       const SizedBox(height:10),
-      InkWell(onTap:opening||due==0?null:()=>_open(PracticeKind.review),borderRadius:BorderRadius.circular(20),child:Padding(padding:const EdgeInsets.symmetric(vertical:12),child:Row(children:[
-        const SizedBox(width:72,height:56,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(10)),child:ActivityCover(activity:'review'))),const SizedBox(width:12),
+      InkWell(onTap:opening||due==0?null:()=>_open(PracticeKind.review),borderRadius:BorderRadius.circular(PxTokens.md),child:Padding(padding:const EdgeInsets.symmetric(vertical:PxTokens.s12),child:Row(children:[
+        const SizedBox(width:72,height:56,child:ClipRRect(borderRadius:BorderRadius.all(Radius.circular(10)),child:ActivityCover(activity:'review'))),const SizedBox(width:PxTokens.s12),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Smart review',style:Theme.of(context).textTheme.titleLarge),Text(due==0?'You’re caught up!':'$due words due today')])),
         if(due>0)const Icon(Icons.chevron_right)
       ]))),
-      if(approvals.ids.isEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text(approvals.invalid?
+      if(approvals.ids.isEmpty)Padding(padding:const EdgeInsets.only(top:PxTokens.s12),child:Text(approvals.invalid?
         'Native illustration configuration is invalid. Visual grading is disabled.':
         'Visual games require reviewed artwork. Listening and spelling are available with an English voice.',style:TextStyle(color:context.subtle,fontSize:12))),
       for(final group in groups.entries)...[
@@ -160,7 +160,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
         }),
         const SizedBox(height:PxTokens.s12),
       ],
-      const SizedBox(height:16),const Text('Microphone practice requires an installed offline English speech recognizer.',style:TextStyle(fontSize:12))
+      const SizedBox(height:PxTokens.s16),const Text('Microphone practice requires an installed offline English speech recognizer.',style:TextStyle(fontSize:12))
       ])),
     ]);
   }
