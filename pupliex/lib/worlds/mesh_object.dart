@@ -30,6 +30,7 @@ import 'routine_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(houseworkIds.contains(word.id))return houseworkFaces(word.id);
  if(roomExtraIds.contains(word.id))return roomExtraFaces(word.id);
  if(apartmentMeshIds.contains(word.id))return apartmentMeshFaces(word.id);
  if(findingHomeIds.contains(word.id))return findingHomeFaces(word.id);
@@ -63,8 +64,8 @@ List<MeshFace> objectFaces(Word word){
 }
 bool hasMeshObject(Word word)=>(meshCollections[word.topicId]?.contains(word.id)??false)||(meshForTopic(word.topicId)?.ids.contains(word.id)??false);
 
-bool hasContextAction(String id)=>hasClassroomAction(id)||hasRecordAction(id)||hasHairAction(id)||hasRoutineAction(id)||hasLifeAction(id)||hasGraduationAction(id)||hasFindingHomeAction(id)||hasGardenAction(id);
-List<MeshFace> contextActionFaces(String id,double phase)=>hasGardenAction(id)?gardenActionFaces(id,phase):hasFindingHomeAction(id)?findingHomeActionFaces(id,phase):hasGraduationAction(id)?graduationActionFaces(id,phase):hasLifeAction(id)?lifeActionFaces(id,phase):hasRoutineAction(id)?routineActionFaces(id,phase):hasHairAction(id)?hairActionFaces(id,phase):hasRecordAction(id)?recordMeshFaces(id,phase:phase):classroomLearningFaces(id,phase:phase);
+bool hasContextAction(String id)=>hasHouseworkAction(id)||hasClassroomAction(id)||hasRecordAction(id)||hasHairAction(id)||hasRoutineAction(id)||hasLifeAction(id)||hasGraduationAction(id)||hasFindingHomeAction(id)||hasGardenAction(id);
+List<MeshFace> contextActionFaces(String id,double phase)=>hasHouseworkAction(id)?houseworkActionFaces(id,phase):hasGardenAction(id)?gardenActionFaces(id,phase):hasFindingHomeAction(id)?findingHomeActionFaces(id,phase):hasGraduationAction(id)?graduationActionFaces(id,phase):hasLifeAction(id)?lifeActionFaces(id,phase):hasRoutineAction(id)?routineActionFaces(id,phase):hasHairAction(id)?hairActionFaces(id,phase):hasRecordAction(id)?recordMeshFaces(id,phase:phase):classroomLearningFaces(id,phase:phase);
 String? meshActionLabel(String id)=>hasContextAction(id)?'Play action':switch(id){
  't029_04'=>'Spin fan',
  't028_023'=>'Open drawer',

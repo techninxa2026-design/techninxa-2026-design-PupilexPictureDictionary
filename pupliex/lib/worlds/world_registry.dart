@@ -45,12 +45,12 @@ bool supportsMeshWorld(Topic topic){
 }
 /// Shared registry keeps discovery and object rendering in sync.
 const meshCollections=<String,Set<String>>{
- 't028':kitchenExtraIds,'t029':diningExtraIds,'t030':livingExtraIds,'t031':bathExtraIds,'t032':bedExtraIds,'t033':childrenExtraIds,'t025':apartmentMeshIds,'t024':findingHomeIds,'t023':housingPlaceIds,'t022':graduationMeshIds,'t020':lifeMeshIds,'t019':routineMeshIds,'t021':feelingMeshIds,'t018':familyMeshIds,'t016':ageDescriptionMeshIds,'t017':hairStudyMeshIds,
+ 't028':kitchenExtraIds,'t029':diningExtraIds,'t030':livingExtraIds,'t031':bathExtraIds,'t032':bedExtraIds,'t033':childrenExtraIds,'t034':houseworkIds,'t025':apartmentMeshIds,'t024':findingHomeIds,'t023':housingPlaceIds,'t022':graduationMeshIds,'t020':lifeMeshIds,'t019':routineMeshIds,'t021':feelingMeshIds,'t018':familyMeshIds,'t016':ageDescriptionMeshIds,'t017':hairStudyMeshIds,
  't037':fruitMeshIds,'t038':vegetableMeshIds,'t039':meatMeshIds,
  't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,'t035':cleaningMeshIds,'t027':gardenMeshIds,'t026':houseMeshIds,
  't001':classroomExtraIds,'t004':studyingMeshIds,'t005':conversationMeshIds,'t003':schoolMeshIds,'t006':phoneMeshIds,'t007':weatherMeshIds,'t014':moneyMeshIds,'t009':colorMeshIds,'t010':positionMeshIds,'t011':{...quantityMeshIds,...measurementMeshIds},'t002':personalMeshIds,'t008':contrastMeshIds,'t015':shoppingMeshIds,'t012':timeMeshIds,'t013':calendarMeshIds,
 };
-const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045','t035','t027','t026','t009','t010','t011','t007','t014','t003','t006','t004','t005','t012','t013','t002','t008','t015','t017','t016','t018','t021','t019','t020','t022','t023','t024','t025','t033'];
+const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045','t035','t027','t026','t009','t010','t011','t007','t014','t003','t006','t004','t005','t012','t013','t002','t008','t015','t017','t016','t018','t021','t019','t020','t022','t023','t024','t025','t033','t034'];
 bool supportsMeshCollection(Topic topic){
  final ids=meshCollections[topic.id];
  return ids!=null&&topic.words.any((w)=>ids.contains(w.id));

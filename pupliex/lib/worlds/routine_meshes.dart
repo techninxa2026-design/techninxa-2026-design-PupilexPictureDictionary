@@ -797,3 +797,156 @@ MeshBuilder _findingHomeScene(String id,double t){
   }
   return b;
 }
+
+ 
+/// Original, context-specific animated housework demonstrations.
+const houseworkIds=<String>{'t034_0A','t034_0B','t034_0C','t034_0D','t034_0E','t034_0F','t034_0G','t034_0H','t034_0I','t034_0J','t034_0K','t034_0L'};
+bool hasHouseworkAction(String id)=>houseworkIds.contains(id);
+List<MeshFace> houseworkFaces(String id)=>hasHouseworkAction(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_housework(id,.5).faces)):const [];
+List<MeshFace> houseworkActionFaces(String id,double phase)=>hasHouseworkAction(id)
+ ?List.unmodifiable(_housework(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _workHand(MeshBuilder b,String id,V3 hand){
+ final elbow=V3(hand.x-.39,-.65,1.22);
+ _rod(b,id,V3(hand.x-.55,-.77,1.55),elbow,.10,_teal);
+ _rod(b,id,elbow,hand,.073,_skin);
+ _oval(b,id,hand.x,hand.y,hand.z,.09,.07,.08,_skin);
+}
+void _workDust(MeshBuilder b,String id,double x,double y,double z,int n){
+ for(var i=0;i<n;i++)_oval(b,id,x+(i%5)*.08,y+(i~/5)*.09,z,.028,.026,.012,_ink);
+}
+void _workCloth(MeshBuilder b,String id,double x,double y,double z,Color c){
+ b.box(x-.21,y-.16,z,.42,.32,.035,c,id:id);
+ for(var i=0;i<5;i++)b.box(x-.19+i*.08,y-.15,z+.035,.04,.30,.008,_cream,id:id);
+}
+void _workPaper(MeshBuilder b,String id,double x,double y,double z){
+ b.box(x-.23,y-.31,z,.46,.62,.028,_white,id:id);
+ for(var i=0;i<5;i++)b.box(x-.19,y-.25+i*.08,z+.029,.34,.018,.007,_ink,id:id);
+ b.box(x-.19,y+.20,z+.03,.34,.045,.008,_blue,id:id);
+}
+void _workBox(MeshBuilder b,String id,double x,Color c){
+ b.box(x-.45,-.45,.125,.90,.90,.10,c,id:id);
+ for(final dx in [-.45,.35])b.box(x+dx,-.45,.225,.10,.90,.60,c,id:id);
+ for(final y in [-.45,.35])b.box(x-.35,y,.225,.70,.10,.60,c,id:id);
+}
+void _workTiles(MeshBuilder b,String id){
+ for(var i=0;i<5;i++)for(var j=0;j<4;j++)b.box(-1.45+i*.58,-1.03+j*.52,.125,.56,.50,.02,_steel,id:id);
+}
+MeshBuilder _housework(String id,double t){
+ final b=MeshBuilder();_base(b,id);
+ final x=-.70+1.40*t,wave=math.sin(math.pi*t);
+ switch(id){
+ case 't034_0A':
+  _table(b,id,0,.20,w:2.15);
+  _workDust(b,id,x+.22,.14,.951,((1-t)*15).ceil());
+  final grip=V3(x-.26,-.39,1.28);
+  _rod(b,id,grip,V3(x,.20,1.02),.045,_wood);
+  for(var i=0;i<9;i++)_oval(b,id,x-.23+i*.057,.20,1.03,.075,.18,.068,_violet);
+  _workHand(b,id,grip);break;
+ case 't034_0B':
+  _workBox(b,id,.79,_blue);
+  for(var i=0;i<3;i++)_workPaper(b,id,-.78,.19,.13+i*.032);
+  final px=-.78+1.57*t,pz=.23+.82*wave+.16*t;
+  _workPaper(b,id,px,.19,pz);
+  _workHand(b,id,V3(px-.20,.18,pz+.08));break;
+ case 't034_0C':
+  b.box(-.76,-.54,.125,1.52,1.08,.16,_steel,id:id);
+  for(final xx in [-.76,.61])b.box(xx,-.54,.285,.15,1.08,1.07,_steel,id:id);
+  b.box(-.61,-.54,.285,1.22,.10,1.07,_ink,id:id);
+  b.box(-.76,-.54,1.355,1.52,1.08,.13,_steel,id:id);
+  b.box(-.61,.54,.29,1.22,.62,.09,_ink,id:id);
+  for(var i=0;i<10;i++)_rod(b,id,V3(-.52+i*.115,-.40,.67),V3(-.52+i*.115,.47,.67),.015,_steel);
+  _workDust(b,id,x*.65+.12,.07,.29,((1-t)*10).ceil());
+  _workCloth(b,id,x*.65,.15,.30,_gold);
+  _workHand(b,id,V3(x*.65,.15,.40));break;
+ case 't034_0D':
+  b.box(-1.10,-.30,.125,2.20,.14,1.78,_wood,id:id);
+  b.box(-1.00,-.15,.235,2.00,.035,1.56,_water,id:id);
+  for(final xx in [-1.1,.99])b.box(xx,-.15,.125,.11,.09,1.78,_cream,id:id);
+  for(final zz in [.125,1.795])b.box(-1.1,-.15,zz,2.2,.09,.11,_cream,id:id);
+  for(var i=0;i<8;i++){
+   final dx=-.88+i*.23;
+   if(dx>x)b.box(dx,-.105,.40,.025,.012,1.12,_white,id:id);
+  }
+  final z=.66+.64*wave,grip=V3(x,.33,z-.31);
+  b.box(x-.24,-.095,z,.48,.07,.09,_ink,id:id);
+  _rod(b,id,V3(x,-.05,z),grip,.055,_steel);
+  _workHand(b,id,grip);break;
+ case 't034_0E':
+  for(var i=0;i<8;i++)b.box(-1.53+i*.39,-1.12,.126,.38,2.24,.015,_wood,id:id);
+  _workDust(b,id,x+.24,-.10,.15,((1-t)*17).ceil());
+  b.box(x-.32,-.16,.23,.64,.32,.10,_wood,id:id);
+  for(var i=0;i<12;i++)for(final yy in [-.11,0.0,.11])
+   _rod(b,id,V3(x-.27+i*.05,yy,.23),V3(x-.30+i*.055,yy+.06,.145),.016,_gold);
+  final grip=V3(x-.36,-.51,1.34);
+  _rod(b,id,V3(x,0,.33),grip,.045,_wood);
+  _workHand(b,id,grip);break;
+ case 't034_0F':
+  b.vessel(-.76,.08,.125,.36,.65,_teal,_ink,id:id,wall:.055);
+  b.vessel(.78,.10,.125,.43,.81,_ink,_cream,id:id,wall:.055);
+  final px=-.76+1.54*t,z=.61+.78*wave;
+  _oval(b,id,px,.10,z,.25,.21,.20,_cream);
+  _rod(b,id,V3(px,.10,z+.12),V3(px,.10,z+.28),.035,_ink);
+  _workHand(b,id,V3(px,.10,z+.31));break;
+ case 't034_0G':
+  _bed(b,id);
+  final length=.32+1.34*t;
+  b.box(-.57,1.00-length,.51,1.14,length,.055,_blue,id:id);
+  for(var i=0;i<7;i++)b.box(-.53+i*.16,1.00-length,.565,.065,length,.008,_teal,id:id);
+  _workHand(b,id,V3(-.45,1.00-length,.63));break;
+ case 't034_0H':
+  _workBox(b,id,.82,_wood);
+  b.box(.37,-.50,.825,.90,.10,.78,_teal,id:id);
+  _oval(b,id,-.95,.47,.28,.16,.16,.16,_gold);
+  b.cylinder(.82,-.05,.23,.13,.32,_blue,id:id,sides:16);
+  final px=-.76+1.58*t,z=.125+.90*wave+.17*t;
+  b.box(px-.15,-.15,z,.30,.30,.30,_red,id:id);
+  _workHand(b,id,V3(px,0,z+.34));break;
+ case 't034_0I':
+  b.box(-1.28,-.87,.125,2.56,1.74,.035,_violet,id:id);
+  for(var i=0;i<12;i++)b.box(-1.23+i*.21,-.85,.16,.065,1.70,.006,_blue,id:id);
+  _workDust(b,id,x+.23,-.05,.175,((1-t)*15).ceil());
+  _oval(b,id,-1.05,.65,.39,.36,.27,.23,_red);
+  for(final yy in [.38,.91])_oval(b,id,-1.05,yy,.32,.18,.065,.18,_ink);
+  final grip=V3(x-.28,-.46,1.21);
+  b.box(x-.25,-.17,.17,.50,.34,.10,_ink,id:id);
+  _rod(b,id,V3(x,0,.27),grip,.052,_steel);
+  for(var i=0;i<12;i++){
+   V3 p(int j){final q=j/12;return V3(-1.05+(grip.x+1.05)*q,.65+(grip.y-.65)*q,.55+(grip.z-.55)*q+.31*math.sin(q*math.pi));}
+   _rod(b,id,p(i),p(i+1),.035,_ink);
+  }
+  _workHand(b,id,grip);break;
+ case 't034_0J':
+  _workTiles(b,id);
+  for(var i=0;i<6;i++){
+   final xx=-1.22+i*.39;
+   if(xx<x)b.box(xx,-.58,.146,.28,.78,.008,_water,id:id);
+  }
+  b.vessel(-1.15,.69,.145,.30,.47,_teal,_water,id:id,wall:.05);
+  b.box(x-.27,-.13,.21,.54,.26,.07,_steel,id:id);
+  for(var i=0;i<13;i++)for(final s in [-1.0,1.0])
+   _rod(b,id,V3(x-.20+i*.033,0,.21),V3(x-.30+i*.05,s*.19,.15),.02,_white);
+  final grip=V3(x-.28,-.46,1.29);
+  _rod(b,id,V3(x,0,.28),grip,.045,_wood);
+  _workHand(b,id,grip);break;
+ case 't034_0K':
+  _table(b,id,0,.20,w:2.15);
+  for(var i=0;i<8;i++){
+   final xx=-.98+i*.27;
+   b.box(xx,-.12,.946,.24,.64,.008,xx<x?_gold:_wood,id:id);
+  }
+  b.cylinder(-.87,.53,.951,.12,.29,_teal,id:id,sides:20);
+  b.cylinder(-.87,.53,1.241,.09,.065,_ink,id:id,sides:16);
+  _workCloth(b,id,x,.20,.956,_cream);
+  _workHand(b,id,V3(x,.20,1.08));break;
+ case 't034_0L':
+  _workTiles(b,id);
+  _workDust(b,id,x+.20,.06,.147,((1-t)*13).ceil());
+  b.box(x-.22,-.13,.22,.44,.26,.095,_red,id:id);
+  for(var i=0;i<8;i++)for(var j=0;j<4;j++)
+   _rod(b,id,V3(x-.19+i*.052,-.10+j*.065,.22),V3(x-.19+i*.052,-.10+j*.065,.146),.012,_cream);
+  for(var i=0;i<6;i++)_oval(b,id,x-.25+i*.085,.21,.17,.045,.042,.025,_white);
+  _workHand(b,id,V3(x,0,.37));break;
+ }
+ return b;
+}
