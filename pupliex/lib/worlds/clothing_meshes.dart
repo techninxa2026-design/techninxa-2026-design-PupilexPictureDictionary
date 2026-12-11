@@ -6,9 +6,11 @@ import 'food_geometry.dart';
 /// Original garment geometry: unoccupied garments, folds, tailoring and accessories.
 const clothingOneIds=<String>{'t049_01','t049_02','t049_03','t049_04','t049_05','t049_06','t049_07','t049_09','t049_010','t049_011','t049_012','t049_013','t049_014','t049_015','t049_116','t049_117','t049_118','t049_119','t049_120','t049_121','t049_122','t049_123','t049_124','t049_125','t049_126','t049_127','t049_128','t049_129'};
 const clothingTwoIds=<String>{'t050_01','t050_02','t050_03','t050_04','t050_05','t050_06','t050_07','t050_08','t050_09','t050_010','t050_011','t050_012','t050_013','t050_014','t050_015','t050_016','t050_017','t050_018','t050_019','t050_020','t050_021','t050_022','t050_023','t050_024','t050_025','t050_026','t050_027'};
-const clothingIds=<String>{...clothingOneIds,...clothingTwoIds};
+const clothingThreeIds=<String>{'t051_01','t051_02','t051_03','t051_04','t051_05','t051_06','t051_07','t051_08','t051_09','t051_010','t051_011','t051_012','t051_013','t051_014','t051_015','t051_016','t051_017','t051_018','t051_019','t051_020','t051_021','t051_022','t051_023','t051_024','t051_025','t051_026','t051_027'};
+const accessoryIds=<String>{'t052_01','t052_02','t052_05','t052_012','t052_013','t052_014','t052_015','t052_016','t052_017','t052_018','t052_019','t052_020','t052_021','t052_022','t052_023','t052_024','t052_16','t052_17','t052_18','t052_19','t052_110','t052_111','t052_125','t052_126','t052_127','t052_129','t052_130','t052_131','t052_132','t052_133','t052_134','t052_135','t052_136','t052_137','t052_138','t052_139','t052_142','t052_143'};
+const clothingIds=<String>{...clothingOneIds,...clothingTwoIds,...clothingThreeIds,...accessoryIds};
 List<MeshFace> clothingFaces(String id)=>clothingIds.contains(id)
- ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_clothing(id).faces)):const [];
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable((clothingThreeIds.contains(id)?_sleepwear(id):accessoryIds.contains(id)?_accessory(id):_clothing(id)).faces)):const [];
 const _navy=Color(0xff344968),_denim=Color(0xff497da2),_pink=Color(0xffc6788b),
  _mint=Color(0xff63a69b),_tan=Color(0xffc6a16e),_ivory=Color(0xfff2eddb),
  _gold=Color(0xffd9b857),_charcoal=Color(0xff3a3c46),_purple=Color(0xff8272a4),
@@ -249,5 +251,271 @@ String? clothingStudyNote(String id)=>switch(id){
  't049_02'=>'This example is a two-piece suit: jacket and trousers.',
  't050_04'=>'Wool is a fiber; its texture is illustrated using a ball of yarn.',
  't050_06'||'t050_027'=>'A baseball cap is a type of cap; categories can overlap.',
+ 't051_013'||'t051_017'=>'Briefs are a category of underwear; styles can overlap.',
+ 't051_024'||'t051_025'=>'Knee-highs and knee socks differ by material and use; examples may look similar.',
+ 't052_012'=>'The outsole is highlighted in gold.',
+ 't052_013'=>'The heel is highlighted in gold.',
+ 't052_014'=>'The laces are highlighted in gold.',
+ 't052_015'=>'The toe area of the shoe is highlighted in gold.',
  _=>null,
 };
+
+
+void _singlet(MeshBuilder b,String id,Color c,{double h=1.1,double w=.44}){
+ _panel(b,id,[Offset(-w,0),Offset(w,0),Offset(w*.90,h*.80),Offset(-w*.90,h*.80)],-.11,.22,c);
+ for(final s in [-1.0,1.0])_strip(b,id,s*w*.69,h*.76,s*w*.69,h,.14,.08,c);
+ _strip(b,id,-w,0,w,0,.06,.14,Color.lerp(c,_ivory,.3)!);
+}
+void _brief(MeshBuilder b,String id,Color c,{double h=.62,double w=.52,bool narrow=false}){
+ final leg=narrow ? .12 : .23;
+ _panel(b,id,[Offset(-w,h),Offset(w,h),Offset(w*.82,h*.58),Offset(leg,0),Offset(-leg,0),Offset(-w*.82,h*.58)],-.12,.24,c);
+ _strip(b,id,-w,h-.045,w,h-.045,.09,.14,Color.lerp(c,_ivory,.35)!);
+ for(final s in [-1.0,1.0])_strip(b,id,s*leg,.025,s*w*.82,h*.58,.045,.14,Color.lerp(c,_ivory,.25)!);
+}
+void _sock(MeshBuilder b,String id,double x,Color c,{double h=.80,double r=.16,bool rib=true}){
+ foodOval(b,id,x,.20,.02,r,.33,.085,c);
+ b.cylinder(x,-.06,.10,r,h,c,id:id,sides:24,topRadius:r*1.06);
+ b.vessel(x,-.06,.10+h,r*1.06,.075,c,_charcoal,id:id,wall:.025,sides:24);
+ if(rib)for(var i=0;i<16;i++){
+  final a=i*math.pi/8;
+  foodRod(b,id,V3(x+r*math.cos(a),-.06+r*math.sin(a),h-.03),V3(x+r*1.06*math.cos(a),-.06+r*1.06*math.sin(a),h+.16),.009,Color.lerp(c,_ivory,.30)!,sides:6);
+ }
+}
+void _sleepPair(MeshBuilder b,String id,Color c,{bool long=false}){
+ final h=long?1.5:1.14;
+ _pants(b,id,c,length:h,leg:.21,cuffs:true,pockets:false);
+ _top(b,id,c,z:h+.12,length:1.02,sleeve:.70,buttons:!long,neck:long?0:3,knit:long,cuff:true,pocket:!long);
+ if(!long)for(var i=0;i<4;i++)_strip(b,id,-.35,h+.33+i*.19,.35,h+.33+i*.19,.035,.17,_ivory);
+}
+void _sleepSlipper(MeshBuilder b,String id,double x,Color c){
+ foodOval(b,id,x,0,.03,.29,.56,.07,_tan);
+ foodOval(b,id,x,.20,.16,.28,.34,.17,c);
+ for(var i=0;i<14;i++){
+  final a=i*math.pi/7;
+  foodOval(b,id,x+.23*math.cos(a),.18+.27*math.sin(a),.36,.035,.035,.035,_ivory,sides:8,rows:4);
+ }
+}
+MeshBuilder _sleepwear(String id){
+ final b=MeshBuilder();
+ switch(id){
+ case 't051_01':_brief(b,id,_purple,h:.56);_singlet(b,id,_purple,h:1.31,w:.42);for(final s in [-1.0,1.0])_strip(b,id,s*.34,.42,s*.34,.65,.12,.15,_purple);break;
+ case 't051_02':_singlet(b,id,_mint);break;
+ case 't051_03':_pants(b,id,_charcoal,length:.78,leg:.18,pockets:false);for(final s in [-1.0,1.0])_strip(b,id,s*.40,.05,s*.40,.60,.045,.16,_mint);break;
+ case 't051_04':_sleepPair(b,id,_denim);break;
+ case 't051_05':_dress(b,id,_pink,h:1.22,width:.76,sleeve:.12);for(var i=0;i<13;i++)_strip(b,id,-.54+i*.09,.03,-.54+i*.09,.12,.035,.21,_ivory);break;
+ case 't051_06':_sleepSlipper(b,id,-.37,_pink);_sleepSlipper(b,id,.37,_pink);break;
+ case 't051_07':_pants(b,id,_mint,length:1.18,leg:.23,pockets:false);_top(b,id,_mint,z:1.16,length:1.04,sleeve:.66,neck:0,cuff:true);for(final x in [-.23,.23])foodOval(b,id,x,.13,.02,.24,.36,.11,_mint);_strip(b,id,0,.72,0,2.10,.035,.18,_gray);break;
+ case 't051_08':_top(b,id,_ivory,length:1.91,width:.60,sleeve:.85,jacket:true,belt:true,pocket:true);break;
+ case 't051_09':_top(b,id,_denim,length:1.63,width:.48,sleeve:.24,buttons:true,neck:3);break;
+ case 't051_010':_singlet(b,id,_ivory,h:1.05);break;
+ case 't051_011':_sleepPair(b,id,_ivory,long:true);break;
+ case 't051_012':_pants(b,id,_denim,length:.65,leg:.27,pockets:false);for(var i=0;i<6;i++)_strip(b,id,-.37+i*.15,.02,-.37+i*.15,.58,.022,.16,_ivory);break;
+ case 't051_013':_brief(b,id,_ivory);_strip(b,id,-.09,.15,.12,.46,.022,.16,_gray);break;
+ case 't051_014':_brief(b,id,_gray,h:.54,w:.48,narrow:true);for(final s in [-1.0,1.0])_strip(b,id,s*.10,.035,s*.49,.46,.075,-.18,_gray);break;
+ case 't051_015':_sock(b,id,-.31,_navy,h:.53);_sock(b,id,.31,_navy,h:.53);break;
+ case 't051_016':_brief(b,id,_pink,h:.36,w:.47,narrow:true);break;
+ case 't051_017':_brief(b,id,_mint,h:.66,w:.50);break;
+ case 't051_018':_brief(b,id,_tan,h:.93,w:.52);for(var i=0;i<5;i++)_strip(b,id,-.35+i*.17,.20,-.35+i*.17,.86,.022,.15,_ivory);break;
+ case 't051_019':
+  _panel(b,id,const [Offset(-.52,.85),Offset(.52,.85),Offset(.47,.54),Offset(-.47,.54)],-.11,.22,_ivory);
+  for(final s in [-1.0,1.0])for(final dx in [.20,.40]){
+   _strip(b,id,s*dx,.54,s*dx,.12,.062,.14,_ivory);
+   b.box(s*dx-.05,.17,.07,.10,.07,.10,_gray,id:id);
+  }break;
+ case 't051_020':
+  _panel(b,id,const [Offset(-.65,.36),Offset(.65,.36),Offset(.63,.47),Offset(-.63,.47)],-.10,.20,_ivory);
+  for(final s in [-1.0,1.0]){
+   foodOval(b,id,s*.31,.06,.38,.30,.16,.22,_ivory);
+   _strip(b,id,s*.42,.66,s*.45,1.15,.08,.11,_ivory);
+  }break;
+ case 't051_021':_singlet(b,id,_pink,h:1.18,w:.40);for(final s in [-1.0,1.0])_strip(b,id,s*.28,.91,s*.28,1.25,.045,.15,_ivory);break;
+ case 't051_022':_dress(b,id,_ivory,h:1.0,width:.50,sleeve:0);for(final s in [-1.0,1.0])_strip(b,id,s*.24,1.72,s*.26,2.06,.05,.11,_ivory);break;
+ case 't051_023':_skirt(b,id,_ivory,h:1.02,width:.57);for(var i=0;i<8;i++)_strip(b,id,-.44+i*.12,.03,-.44+i*.12,.12,.04,.23,_pink);break;
+ case 't051_024':_sock(b,id,-.31,_tan,h:1.05,r:.13,rib:false);_sock(b,id,.31,_tan,h:1.05,r:.13,rib:false);break;
+ case 't051_025':_sock(b,id,-.31,_ivory,h:1.05);_sock(b,id,.31,_ivory,h:1.05);break;
+ case 't051_026':_sock(b,id,-.29,_charcoal,h:1.57,r:.13,rib:false);_sock(b,id,.29,_charcoal,h:1.57,r:.13,rib:false);break;
+ case 't051_027':_pants(b,id,_tan,length:1.58,leg:.14,pockets:false);for(final x in [-.23,.23])foodOval(b,id,x,.12,.02,.16,.22,.09,_tan);break;
+ }
+ return b;
+}
+/// Footwear studies use separate upper, outsole, heel and lacing geometry.
+void _shoe(MeshBuilder b,String id,double x,Color c,{int style=0,int highlight=0,double s=1}){
+ final sole=highlight==1?_gold:_charcoal,heel=highlight==2?_gold:_charcoal;
+ final tall=style==3||style==6,high=style==1||style==2,laces=style==4||style==5||style==6||style==7;
+ foodOval(b,id,x,.03,.04,.32*s,.68*s,.055*s,sole);
+ final heelH=high?(style==2 ? .48 : .28):.075;
+ b.box(x-.14*s,-.53*s,.02,.28*s,.29*s,heelH*s,heel,id:id);
+ foodOval(b,id,x,.30*s,.12*s,.31*s,.37*s,.15*s,highlight==3?_gold:c);
+ if(style!=8)foodOval(b,id,x,-.20*s,.12*s,.31*s,.43*s,.22*s,c);
+ if(tall){
+  b.cylinder(x,-.28*s,.22*s,.29*s,(style==3 ? .95 : .54)*s,c,id:id,sides:28,topRadius:.33*s);
+  b.vessel(x,-.28*s,(style==3?1.17:.76)*s,.33*s,.095*s,c,_charcoal,id:id,wall:.045*s,sides:28);
+ }else if(style==8){
+  for(var j=0;j<2;j++)for(var i=0;i<12;i++){
+   V3 p(int k){final a=k*math.pi/12;return V3(x+.31*s*math.cos(a),(.32-j*.47)*s,.14*s+.28*s*math.sin(a));}
+   foodRod(b,id,p(i),p(i+1),.058*s,c);
+  }
+ }else{
+  b.vessel(x,-.25*s,.38*s,.24*s,.08*s,c,_charcoal,id:id,wall:.038*s,sides:28);
+ }
+ if(laces)for(var i=0;i<5;i++){
+  final y=(.16-i*.095)*s,z=(.43+(tall?i*.041:0))*s;
+  foodRod(b,id,V3(x-.17*s,y,z),V3(x+.17*s,y-.07*s,z),.016*s,highlight==4?_gold:_ivory);
+  foodRod(b,id,V3(x+.17*s,y,z),V3(x-.17*s,y-.07*s,z),.016*s,highlight==4?_gold:_ivory);
+ }
+ if(style==0){b.box(x-.25*s,.01,.40*s,.50*s,.10*s,.045*s,c,id:id);b.box(x-.10*s,.025,.445*s,.20*s,.07*s,.025*s,_gold,id:id);}
+ if(style==5||style==7)foodRod(b,id,V3(x-.29*s,.12*s,.20*s),V3(x+.29*s,-.36*s,.25*s),.035*s,_ivory);
+}
+void _loop(MeshBuilder b,String id,double x,double y,double z,double rx,double rz,double r,Color c,{int n=40}){
+ for(var i=0;i<n;i++){
+  V3 p(int j){final a=j*math.pi*2/n;return V3(x+rx*math.cos(a),y,z+rz*math.sin(a));}
+  foodRod(b,id,p(i),p(i+1),r,c,sides:10);
+ }
+}
+void _bagAccessory(MeshBuilder b,String id,Color c,{double w=1.05,double h=.70,double d=.40,bool tote=false,bool longStrap=false}){
+ _panel(b,id,[Offset(-w/2,0),Offset(w/2,0),Offset(w*.46,h),Offset(-w*.46,h)],-d/2,d,c);
+ b.box(-w*.48,d/2,h*.56,w*.96,.035,h*.37,Color.lerp(c,_ivory,.15)!,id:id);
+ b.box(-.095,d/2+.035,h*.64,.19,.04,.12,_gold,id:id);
+ for(final yy in [-d*.42,d*.42])for(var i=0;i<20;i++){
+  V3 p(int j){final a=j*math.pi/20;return V3(w*.33*math.cos(a),yy,h+(longStrap ? .85 : tote ? .50 : .28)*math.sin(a));}
+  foodRod(b,id,p(i),p(i+1),.044,c);
+ }
+}
+void _beads(MeshBuilder b,String id,Color c,{double r=.085,bool pendant=false}){
+ for(var i=0;i<32;i++){
+  final a=i*math.pi/16;
+  foodOval(b,id,.59*math.cos(a),0,.76+.59*math.sin(a),r,r,r,c,sides:10,rows:6);
+ }
+ if(pendant)foodRod(b,id,const V3(0,0,.16),const V3(0,0,.03),.036,_gold);
+}
+void _tieAccessory(MeshBuilder b,String id,Color c,{double w=.22}){
+ _panel(b,id,[Offset(-w,0.13),const Offset(0,0),Offset(w,.13),const Offset(.08,1.42),const Offset(-.08,1.42)],-.05,.10,c);
+ _panel(b,id,const [Offset(-.14,1.42),Offset(.14,1.42),Offset(.09,1.62),Offset(-.09,1.62)],-.065,.13,c);
+ for(var i=0;i<6;i++)_strip(b,id,-w*.66,.23+i*.19,w*.66,.37+i*.19,.042,.065,_ivory);
+}
+MeshBuilder _accessory(String id){
+ final b=MeshBuilder();
+ switch(id){
+ case 't052_01':
+  b.box(-1.15,-.42,0,2.30,.84,.93,_tan,id:id);b.box(-1.20,-.47,.93,2.40,.94,.08,_ivory,id:id);
+  b.box(-.84,-.32,1.01,.46,.34,.23,_charcoal,id:id);
+  _shoe(b,id,.55,_leather,s:.50);
+  // Clerk behind the counter, with visible uniform and name tag.
+  foodOval(b,id,.42,-.60,.90,.28,.16,.34,_navy);
+  foodOval(b,id,.42,-.60,1.58,.18,.16,.21,_tan);
+  foodOval(b,id,.42,-.64,1.89,.19,.15,.08,_charcoal);
+  b.box(.30,-.42,1.33,.24,.025,.10,_ivory,id:id);
+  for(final s in [-1.0,1.0]){
+   foodRod(b,id,V3(.42+s*.21,-.60,1.43),V3(.42+s*.32,-.34,1.16),.065,_navy);
+   foodOval(b,id,.42+s*.32,-.33,1.10,.065,.08,.07,_tan);
+  }break;
+ case 't052_02':
+  for(final s in [-1.0,1.0]){
+   _strip(b,id,s*.49,.10,s*.27,1.52,.11,.03,_navy);
+   _strip(b,id,s*.27,1.52,s*.08,.10,.11,-.13,_navy);
+   b.box(s*.49-.07,.04,.03,.14,.07,.13,_gray,id:id);
+  }break;
+ case 't052_05':
+  for(final x in [-.60,.60]){
+   b.vessel(x,0,.03,.56,.055,_tan,_tan,id:id,wall:.035,sides:32);
+   b.cylinder(x,0,.085,.34,.40,_navy,id:id,sides:28,topRadius:.29);
+   b.cylinder(x,0,.12,.35,.09,_scarlet,id:id,sides:28);
+  }break;
+ case 't052_012':_shoe(b,id,0,_navy,style:5,highlight:1);break;
+ case 't052_013':_shoe(b,id,0,_navy,style:2,highlight:2);break;
+ case 't052_014':_shoe(b,id,0,_navy,style:4,highlight:4);break;
+ case 't052_015':_shoe(b,id,0,_navy,style:4,highlight:3);break;
+ case 't052_016':for(final x in [-.39,.39])_shoe(b,id,x,_leather,style:1,s:.88);break;
+ case 't052_017':for(final x in [-.39,.39])_shoe(b,id,x,_scarlet,style:2,s:.88);break;
+ case 't052_018':_boot(b,id,-.43,_leather);_boot(b,id,.43,_leather);break;
+ case 't052_019':for(final x in [-.39,.39])_shoe(b,id,x,_leather,s:.88);break;
+ case 't052_020':for(final x in [-.39,.39])_shoe(b,id,x,_charcoal,style:4,s:.88);break;
+ case 't052_021':for(final x in [-.39,.39])_shoe(b,id,x,_tan,style:6,s:.88);break;
+ case 't052_022':for(final x in [-.39,.39])_shoe(b,id,x,_ivory,style:5,s:.88);break;
+ case 't052_023':for(final x in [-.39,.39])_shoe(b,id,x,_denim,style:7,s:.88);break;
+ case 't052_024':for(final x in [-.39,.39])_shoe(b,id,x,_tan,style:8,s:.88);break;
+ case 't052_16':_bagAccessory(b,id,_leather);break;
+ case 't052_17':
+  b.box(-1.1,-.5,0,2.2,1,.52,_tan,id:id);
+  for(final x in [-1.10,1.04])for(final y in [-.5,.44])b.box(x,y,.52,.06,.06,.84,_gray,id:id);
+  b.box(-1.1,-.5,1.36,2.2,1,.028,const Color(0xffb0dce0),id:id);
+  for(var i=0;i<5;i++)_loop(b,id,-.78+i*.39,.04,.69,.10,.12,.017,_gold);
+  break;
+ case 't052_18':
+  _loop(b,id,-.55,0,.52,.24,.27,.046,_gold);
+  _loop(b,id,.27,0,.58,.28,.38,.03,_gold);
+  foodOval(b,id,.27,0,.15,.12,.09,.13,_scarlet);
+  _loop(b,id,.83,0,.45,.15,.19,.033,_gray);break;
+ case 't052_19':_loop(b,id,0,0,.80,.61,.72,.035,_gold);foodOval(b,id,0,0,.03,.16,.08,.17,_purple);break;
+ case 't052_110':_tieAccessory(b,id,_navy);break;
+ case 't052_111':
+  _loop(b,id,0,0,.60,.81,.49,.076,_leather);
+  b.box(-.16,.06,.06,.32,.12,.22,_gold,id:id);
+  b.box(-.105,.19,.105,.21,.04,.12,_charcoal,id:id);break;
+ case 't052_125':
+  _bagAccessory(b,id,_purple,w:.80,h:.55,d:.24);
+  b.box(-.34,.14,.54,.68,.045,.05,_gray,id:id);break;
+ case 't052_126':
+  b.box(-.67,-.32,.03,1.34,.64,.11,_leather,id:id);
+  b.box(-.65,-.30,.14,.62,.60,.08,_tan,id:id);
+  for(var i=0;i<3;i++)b.box(.04,-.25+i*.15,.14,.59,.14,.055,_tan,id:id);
+  b.box(.09,-.12,.20,.48,.25,.025,_ivory,id:id);break;
+ case 't052_127':_bagAccessory(b,id,_navy,longStrap:true,w:1.10,h:.66);break;
+ case 't052_129':_bagAccessory(b,id,_mint,tote:true,w:1.16,h:1.02);break;
+ case 't052_130':_beads(b,id,_ivory,r:.088);break;
+ case 't052_131':
+  for(var i=0;i<20;i++){
+   final a=i*math.pi/10;
+   _loop(b,id,.62*math.cos(a),i.isEven?-.04:.04,.77+.62*math.sin(a),.10,.13,.018,_gold,n:12);
+  }break;
+ case 't052_132':
+  for(var i=0;i<30;i++){
+   final a=i*math.pi/15;foodOval(b,id,.60*math.cos(a),0,.79+.60*math.sin(a),.09,.09,.09,[_scarlet,_mint,_gold,_purple][i%4],sides:10,rows:6);
+  }break;
+ case 't052_133':
+  _loop(b,id,0,0,.91,.51,.66,.025,_gold);
+  foodRod(b,id,const V3(0,0,.25),const V3(0,0,.20),.032,_gold);
+  foodOval(b,id,0,0,.02,.20,.08,.24,_gold);
+  _loop(b,id,0,.09,.26,.15,.18,.017,_tan);break;
+ case 't052_134':
+  _loop(b,id,0,0,.72,.39,.64,.12,_leather);
+  foodRod(b,id,const V3(0,-.14,.80),const V3(0,.14,.80),.33,_gold,sides:32);
+  foodRod(b,id,const V3(0,.145,.80),const V3(0,.165,.80),.28,_ivory,sides:32);
+  foodRod(b,id,const V3(0,.18,.80),const V3(-.12,.18,.96),.018,_charcoal);
+  foodRod(b,id,const V3(0,.18,.80),const V3(.16,.18,.80),.015,_charcoal);break;
+ case 't052_135':_loop(b,id,0,0,.56,.54,.50,.068,_gold);break;
+ case 't052_136':
+  foodOval(b,id,0,0,.10,.42,.12,.40,_gold);
+  for(var i=0;i<6;i++){final a=i*math.pi/3;foodOval(b,id,.26*math.cos(a),.11,.49+.26*math.sin(a),.10,.08,.10,_purple);}
+  foodRod(b,id,const V3(-.31,-.15,.45),const V3(.31,-.15,.45),.024,_gray);break;
+ case 't052_137':
+  for(final x in [-.35,.35]){
+   _loop(b,id,x,0,.72,.12,.15,.025,_gold,n:24);
+   foodOval(b,id,x,0,.12,.15,.08,.20,_purple);
+   foodRod(b,id,V3(x,0,.54),V3(x,0,.50),.025,_gold);
+  }break;
+ case 't052_138':
+  for(final x in [-.35,.35]){
+   foodOval(b,id,x,0,.17,.23,.12,.24,_gold);
+   foodOval(b,id,x,.11,.32,.16,.08,.15,_purple);
+   _loop(b,id,x,-.11,.43,.10,.20,.025,_gray,n:20);
+  }break;
+ case 't052_139':
+  _loop(b,id,0,0,.52,.46,.46,.07,_gold);
+  b.box(-.15,-.11,.93,.30,.22,.09,_gray,id:id);
+  foodOval(b,id,0,0,1.02,.18,.16,.16,_mint);break;
+ case 't052_142':
+  b.box(-.65,-.65,.03,1.30,1.30,.04,_ivory,id:id);
+  for(final x in [-.56,.56])b.box(x-.025,-.56,.071,.05,1.12,.008,_denim,id:id);
+  for(final y in [-.56,.56])b.box(-.56,y-.025,.071,1.12,.05,.008,_denim,id:id);
+  b.face([const V3(-.65,-.65,.075),const V3(.65,-.65,.075),const V3(.65,.65,.16)],_ivory,id:id);break;
+ case 't052_143':
+  _loop(b,id,0,0,.89,.25,.25,.04,_gray);
+  for(final x in [-.15,.15]){
+   _loop(b,id,x,0,.60,.09,.14,.025,_gold,n:24);
+   b.box(x-.045,-.04,.12,.09,.08,.39,_gray,id:id);
+   b.box(x+.045,-.04,.14,.10,.08,.09,_gray,id:id);
+  }break;
+ }
+ return b;
+}
