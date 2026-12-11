@@ -8,6 +8,11 @@ import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../widgets/common.dart';
+import '../theme/tokens.dart';
+import '../theme/px_text.dart';
+import '../widgets/pip_mascot.dart';
+import '../widgets/px_progress.dart';
+import '../worlds/mesh_object.dart';
 import 'flashcards_screen.dart';
 import 'result_screen.dart';
 
@@ -52,6 +57,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
   bool? feedback;
   String transcript='',notice='';
   double? similarity;
+  double soundLevel=0;
   SessionSummary? summary;
   Word get word=>deck[index];
   bool get retry=>index>=initial;
@@ -67,7 +73,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
   void _error(String message){
     if(!mounted||(!busy&&!listening)||finishing)return;
     timeout?.cancel();ticket++;
-    setState((){busy=false;listening=false;notice='On-device English recognition is unavailable or no speech was detected. Try again or skip.';});
+    setState((){busy=false;listening=false;notice='On-device English recognition is unavailable or no speech was detected. Try again or use listen and repeat.';});
     unawaited(_SpeechBridge.speech.cancel().then<void>((_){}).catchError((Object _){}));
   }
   Future<void> _start()async{
@@ -84,11 +90,12 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
       final english=locales.where((l)=>l.localeId.toLowerCase().startsWith('en')).toList();
       if(english.isEmpty){_error('English unavailable');return;}
       final locale=english.firstWhere((l)=>l.localeId.replaceAll('-','_').toLowerCase()=='en_us',orElse:()=>english.first);
-      setState((){busy=false;listening=true;});
+      setState((){busy=false;listening=true;soundLevel=0;});
       timeout=Timer(const Duration(seconds:12),(){if(mounted&&ticket==t)_error('timeout');});
       await _SpeechBridge.speech.listen(listenOptions:stt.SpeechListenOptions(
         localeId:locale.localeId,listenFor:const Duration(seconds:8),pauseFor:const Duration(seconds:3),
         onDevice:true,partialResults:true,cancelOnError:true),
+        onSoundLevelChange:(level){if(mounted&&ticket==t&&listening)setState(()=>soundLevel=level.isFinite?level:0);},
         onResult:(res){
           if(!mounted||ticket!=t||!listening)return;
           setState(()=>transcript=res.recognizedWords);
@@ -149,27 +156,73 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
     return Scaffold(appBar:AppBar(title:const Text('Speak it')),body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
       Wrap(spacing:8,children:[StatPill(emoji:'🎙️',text:retry?'Mistake review':'${index+1}/$initial'),StatPill(emoji:'⚡',text:'$xp XP')]),
       const SizedBox(height:12),const Text('Say the displayed English word. The check compares recognized text, not pronunciation quality.'),
-      const SizedBox(height:16),PxCard(child:Column(children:[
+      const SizedBox(height:12),PxProgressBar(value:initial==0?0:(index/initial).clamp(0.0,1.0).toDouble()),
+      const SizedBox(height:16),Column(children:[
+        if(hasMeshObject(word))SizedBox(height:148,child:MeshObjectPreview(word:word)),
         Text(word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
         const SizedBox(height:10),
         OutlinedButton.icon(onPressed:busy||listening?null:()=>unawaited(speaker.say(word.speech)),icon:const Icon(Icons.volume_up),label:const Text('Listen to example')),
         const SizedBox(height:12),
-        IconButton.filled(tooltip:listening?'Stop listening':'Start microphone',style:IconButton.styleFrom(minimumSize:const Size.square(76)),
+        SizedBox.square(dimension:122,child:CustomPaint(painter:_MicRing(active:listening,level:soundLevel,color:PxTokens.mint),child:Center(child:IconButton.filled(tooltip:listening?'Stop listening':'Start microphone',style:IconButton.styleFrom(minimumSize:const Size.square(96)),
           onPressed:busy||feedback!=null||finishing?null:listening?()=>unawaited(_cancel()):()=>unawaited(_start()),
-          icon:Icon(listening?Icons.stop_rounded:Icons.mic_rounded,size:36)),
+          icon:Icon(listening?Icons.stop_rounded:Icons.mic_rounded,size:40))))),
         const SizedBox(height:8),Text(busy?'Preparing microphone…':listening?'Listening on device…':'Tap the microphone'),
         if(transcript.isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text('Recognized: $transcript',textAlign:TextAlign.center)),
         if(notice.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(notice,textAlign:TextAlign.center))
-      ])),
+      ]),
       if(feedback!=null)...[
         const SizedBox(height:12),Text(feedback!?'Text match accepted':'Text match below 80%',style:Theme.of(context).textTheme.titleLarge),
-        Text('Similarity: ${(similarity!*100).round()}%'),
+        Text('Similarity: ${(similarity!*100).round()}%',style:PxText.titleM),
+        Row(mainAxisAlignment:MainAxisAlignment.center,children:[for(var i=0;i<3;i++)Icon(i<(similarity!>=.9?3:similarity!>=.6?2:1)?Icons.star_rounded:Icons.star_outline_rounded,color:PxTokens.sun,size:32)]),
+        _TranscriptComparison(expected:word.text,heard:transcript),
         const SizedBox(height:12),PxButton(label:'Continue',onTap:finishing?null:()=>unawaited(_advance()))
       ]else...[
+        if(notice.isNotEmpty&&!busy&&!listening)...[
+          const Center(child:PipMascot(mood:PipMood.encourage,size:72,animate:false)),
+          const Text('Listen and repeat',style:PxText.titleL,textAlign:TextAlign.center),
+          const Text('Self-check only: no automatic grade or XP.'),
+          TextButton.icon(onPressed:()=>unawaited(speaker.say(word.speech,slow:true)),icon:const Icon(Icons.volume_up_rounded),label:const Text('Listen slowly')),
+          PxButton(label:'I repeated it',onTap:(){store.markSeen(word);unawaited(_advance(skip:true));}),
+          TextButton(onPressed:()=>unawaited(_start()),child:const Text('Try recognition again')),
+        ],
         const SizedBox(height:16),PxButton(label:'Skip without penalty',outlined:true,onTap:busy||listening||finishing?null:()=>unawaited(_advance(skip:true)))
       ],
       if(finishing)const Center(child:CircularProgressIndicator()),
       const SizedBox(height:12),const Text('Microphone access and installed offline English recognition are required. No recording is stored by Pupilex.',style:TextStyle(fontSize:12))
     ])));
   }
+}
+
+class _MicRing extends CustomPainter{
+ final bool active;final double level;final Color color;
+ const _MicRing({required this.active,required this.level,required this.color});
+ @override void paint(Canvas canvas,Size size){
+  final c=size.center(Offset.zero),r=size.shortestSide*.43;
+  final amplitude=active?((level+2)/12).clamp(.12,1.0).toDouble():0.0;
+  final p=Paint()..strokeWidth=3..strokeCap=StrokeCap.round..color=color.withValues(alpha:active?1:.22);
+  for(var i=0;i<36;i++){
+    final a=i*math.pi/18,d=4+amplitude*(3+4*math.sin(i*1.7).abs());
+    final v=Offset(math.cos(a),math.sin(a));
+    canvas.drawLine(c+v*r,c+v*(r+d),p);
+  }
+ }
+ @override bool shouldRepaint(covariant _MicRing old)=>active!=old.active||level!=old.level||color!=old.color;
+}
+class _TranscriptComparison extends StatelessWidget{
+ final String expected,heard;
+ const _TranscriptComparison({required this.expected,required this.heard});
+ @override Widget build(BuildContext context){
+  final target=speechText(expected).split(' '),actual=speechText(heard).split(' ');
+  final b=Theme.of(context).brightness;
+  return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    Text('Target: $expected',style:PxText.bodyM),
+    const SizedBox(height:8),
+    const Text('Heard:',style:PxText.label),
+    Wrap(spacing:6,runSpacing:6,children:[
+      for(var i=0;i<actual.length;i++)Container(padding:const EdgeInsets.all(8),
+       decoration:BoxDecoration(color:PxTokens.feedback(b,i<target.length&&actual[i]==target[i]),borderRadius:BorderRadius.circular(12)),
+       child:Text(actual[i],style:PxText.bodyM.copyWith(color:PxTokens.ink(b)))),
+    ]),
+  ]);
+ }
 }
