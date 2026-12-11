@@ -27,12 +27,12 @@ const _red=Color(0xffd84948),_yellow=Color(0xfff4ca3d),
  _turquoise=Color(0xff30bdb6),_gray=Color(0xff8f959d),_blue=Color(0xff192c71),
  _beige=Color(0xffdfcba6),_green=Color(0xff369957),_orange=Color(0xfff18c35),
  _white=Color(0xfffaf9f4),_black=Color(0xff171a20),_base=Color(0xffdad7cc);
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> conceptMeshFaces(String id){
  if(!colorMeshIds.contains(id)&&!positionMeshIds.contains(id)&&!quantityMeshIds.contains(id)){
    return const [];
  }
- return _cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces));
+ return studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces));
 }
 MeshBuilder _build(String id){
  final b=MeshBuilder(),n=int.parse(id.split('_').last);
