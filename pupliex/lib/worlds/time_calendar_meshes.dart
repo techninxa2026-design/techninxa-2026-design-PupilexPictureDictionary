@@ -21,10 +21,10 @@ const _paper=Color(0xfffaf4e8),_ink=Color(0xff344657),_teal=Color(0xff398e89),
  _green=Color(0xff528b61),_violet=Color(0xff8269ad),_wood=Color(0xffb88a5b),
  _steel=Color(0xffb4c4ca),_white=Color(0xfff4f7f3),_sky=Color(0xffa4d1dc),
  _night=Color(0xff263550);
-final _cache=<String,List<MeshFace>>{};
+
 bool hasTimeCalendarModel(String id)=>timeMeshIds.contains(id)||calendarMeshIds.contains(id)||measurementMeshIds.contains(id);
 List<MeshFace> timeCalendarFaces(String id)=>hasTimeCalendarModel(id)
- ?_cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 
 void _line(MeshBuilder b,String id,double x,double y,double a,double z,double length,Color c,{double w=.035}){
  final dx=math.cos(a),dy=math.sin(a);
