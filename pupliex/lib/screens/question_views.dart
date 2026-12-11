@@ -78,6 +78,8 @@ class _QuestionViewState extends State<QuestionView>{
   final Map<String,bool> images={};
   late final List<String> tiles;
   final List<int> selectedTiles=[];
+  late final List<GlobalKey> _trayKeys,_slotKeys;
+  final Map<int,Offset> _flightOffsets={};
   String? picked;bool? result;Offset? sceneTap;
   bool terminal=false,audioFailed=false,audioPlayed=false;
   Question get q=>widget.q;
@@ -97,6 +99,8 @@ class _QuestionViewState extends State<QuestionView>{
   @override void initState(){
     super.initState();
     tiles=q.type==QType.spell?builder.scramble(q.word.letters):[];
+    _trayKeys=List.generate(tiles.length,(_)=>GlobalKey());
+    _slotKeys=List.generate(tiles.length,(_)=>GlobalKey());
     if(q.type==QType.listenPick||([QType.spell,QType.typeIt].contains(q.type)&&builder.audioAvailable&&!pictured)){
       WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&active&&context.read<Speaker>().store.autoSpeak)unawaited(_speak());});
     }
@@ -204,22 +208,54 @@ class _QuestionViewState extends State<QuestionView>{
     const SizedBox(height:12)
   ]);
   String get _assembled=>selectedTiles.map((i)=>tiles[i]).join();
+  Offset? _center(GlobalKey key){
+    final box=key.currentContext?.findRenderObject();
+    return box is RenderBox&&box.attached&&box.hasSize?box.localToGlobal(box.size.center(Offset.zero)):null;
+  }
+  void _selectLetter(int i){
+    if(!active||selectedTiles.contains(i)||selectedTiles.length>=tiles.length)return;
+    final source=_center(_trayKeys[i]),target=_center(_slotKeys[selectedTiles.length]);
+    if(builder.store.haptics)unawaited(HapticFeedback.selectionClick().catchError((Object _){}));
+    setState((){
+      _flightOffsets.remove(i);
+      if(!MotionPrefs.reduced(context)&&source!=null&&target!=null)_flightOffsets[i]=source-target;
+      selectedTiles.add(i);
+    });
+  }
+  void _undoLetter(int slot){
+    if(!active||slot>=selectedTiles.length)return;
+    setState((){selectedTiles.removeAt(slot);_flightOffsets.clear();});
+  }
+  Widget _slotLetter(int slot){
+    if(slot>=selectedTiles.length)return const Text('_',style:TextStyle(fontSize:20,fontWeight:FontWeight.w800));
+    final tile=selectedTiles[slot],offset=_flightOffsets[tile];
+    final text=Text(tiles[tile].toUpperCase(),style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800));
+    if(MotionPrefs.reduced(context)||result==false)return text;
+    if(result==true)return TweenAnimationBuilder<double>(key:ValueKey(('correct',slot)),tween:Tween(begin:0,end:1),duration:MotionPrefs.letterFlight+Duration(milliseconds:slot*30),
+      curve:Interval(slot*30/(220+slot*30),1),builder:(context,v,child)=>Transform.scale(scale:1+.12*math.sin(math.pi*v),child:child),child:text);
+    if(offset==null)return text;
+    return TweenAnimationBuilder<double>(key:ValueKey(('flight',tile,slot)),tween:Tween(begin:0,end:1),duration:MotionPrefs.letterFlight,
+      builder:(context,v,child){
+        final arc=Offset(0,-32*math.sin(math.pi*v));
+        return Transform.translate(offset:offset*(1-v)+arc,transformHitTests:false,child:child);
+      },child:text);
+  }
   Widget _spell()=>Column(children:[
     _spellingPrompt(),
     WrongShake(active:result==false,child:Wrap(alignment:WrapAlignment.center,spacing:6,runSpacing:6,children:[
-      for(var i=0;i<tiles.length;i++)SizedBox(width:48,height:54,child:OutlinedButton(
-        style:OutlinedButton.styleFrom(padding:EdgeInsets.zero,backgroundColor:result==null?null:PxTokens.feedback(Theme.of(context).brightness,result!),side:BorderSide(color:result==null?Theme.of(context).colorScheme.outline:result!?PxTokens.correct:PxTokens.wrong)),onPressed:active&&i<selectedTiles.length?()=>setState(()=>selectedTiles.removeAt(i)):null,
-        child:TweenAnimationBuilder<double>(key:ValueKey((i,i<selectedTiles.length?selectedTiles[i]:-1,result)),tween:Tween(begin:0,end:1),duration:PxTokens.motion(context,MotionPrefs.letterFlight+Duration(milliseconds:result==true?i*30:0)),curve:Curves.easeOutBack,builder:(context,v,c)=>Transform.translate(offset:Offset(0,-12*(1-v)),child:c),child:Text(i<selectedTiles.length?tiles[selectedTiles[i]].toUpperCase():'_',style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800)))))
+      for(var i=0;i<tiles.length;i++)SizedBox(key:_slotKeys[i],width:48,height:54,child:OutlinedButton(
+        style:OutlinedButton.styleFrom(padding:EdgeInsets.zero,backgroundColor:result==null?null:PxTokens.feedback(Theme.of(context).brightness,result!),side:BorderSide(color:result==null?Theme.of(context).colorScheme.outline:result!?PxTokens.correct:PxTokens.wrong)),onPressed:active&&i<selectedTiles.length?()=>_undoLetter(i):null,
+        child:_slotLetter(i)))
     ])),
     const SizedBox(height:16),
     Wrap(alignment:WrapAlignment.center,spacing:8,runSpacing:8,children:[
-      for(var i=0;i<tiles.length;i++)SizedBox(width:48,height:54,child:OptionTile(
+      for(var i=0;i<tiles.length;i++)SizedBox(key:_trayKeys[i],width:48,height:54,child:OptionTile(
         key:ValueKey('letter:$i'),padding:EdgeInsets.zero,
-        onTap:active&&!selectedTiles.contains(i)?(){if(builder.store.haptics)unawaited(HapticFeedback.selectionClick().catchError((Object _){}));setState(()=>selectedTiles.add(i));}:null,
+        onTap:active&&!selectedTiles.contains(i)?()=>_selectLetter(i):null,
         child:Center(child:Text(selectedTiles.contains(i)?'':tiles[i].toUpperCase(),style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900)))))
     ]),
     const SizedBox(height:16),PxButton(label:'Check spelling',onTap:canAnswer&&selectedTiles.length==tiles.length?()=>_submit(_assembled==q.word.letters):null),
-    TextButton(onPressed:active&&selectedTiles.isNotEmpty?()=>setState(selectedTiles.clear):null,child:const Text('Clear letters'))
+    TextButton(onPressed:active&&selectedTiles.isNotEmpty?()=>setState((){selectedTiles.clear();_flightOffsets.clear();}):null,child:const Text('Clear letters'))
   ]);
   Widget _typeIt()=>Column(children:[
     _spellingPrompt(),
