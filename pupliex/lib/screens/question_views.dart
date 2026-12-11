@@ -245,12 +245,13 @@ class _QuestionViewState extends State<QuestionView>{
     WrongShake(active:result==false,child:Wrap(alignment:WrapAlignment.center,spacing:6,runSpacing:6,children:[
       for(var i=0;i<tiles.length;i++)SizedBox(key:_slotKeys[i],width:48,height:54,child:OutlinedButton(
         style:OutlinedButton.styleFrom(padding:EdgeInsets.zero,backgroundColor:result==null?null:PxTokens.feedback(Theme.of(context).brightness,result!),side:BorderSide(color:result==null?Theme.of(context).colorScheme.outline:result!?PxTokens.correct:PxTokens.wrong)),onPressed:active&&i<selectedTiles.length?()=>_undoLetter(i):null,
-        child:_slotLetter(i)))
+        child:Semantics(label:i<selectedTiles.length?'Slot ${i+1}, ${tiles[selectedTiles[i]].toUpperCase()}, remove letter':'Empty slot ${i+1}',excludeSemantics:true,child:_slotLetter(i))))
     ])),
     const SizedBox(height:16),
     Wrap(alignment:WrapAlignment.center,spacing:8,runSpacing:8,children:[
       for(var i=0;i<tiles.length;i++)SizedBox(key:_trayKeys[i],width:48,height:54,child:OptionTile(
         key:ValueKey('letter:$i'),padding:EdgeInsets.zero,
+        semanticLabel:selectedTiles.contains(i)?'Letter ${i+1}, used':'Letter ${tiles[i].toUpperCase()}, tile ${i+1}',
         onTap:active&&!selectedTiles.contains(i)?()=>_selectLetter(i):null,
         child:Center(child:Text(selectedTiles.contains(i)?'':tiles[i].toUpperCase(),style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900)))))
     ]),
