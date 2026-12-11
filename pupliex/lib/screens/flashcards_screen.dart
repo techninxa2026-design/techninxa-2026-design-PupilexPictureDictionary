@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
 import '../illustrations/vector_art.dart';
+import '../worlds/mesh_object.dart';
 import 'result_screen.dart';
 
 List<Word> distinctPracticeWords(Iterable<Word> words,{int limit=10,math.Random? random}){
@@ -25,7 +26,8 @@ List<Word> distinctPracticeWords(Iterable<Word> words,{int limit=10,math.Random?
 class FlashcardsScreen extends StatefulWidget{
   final List<Word> words;
   final Set<String> approved;
-  const FlashcardsScreen({super.key,required this.words,required this.approved});
+  final bool meshOnly;
+  const FlashcardsScreen({super.key,required this.words,required this.approved,this.meshOnly=false});
   @override State<FlashcardsScreen> createState()=>_FlashcardsScreenState();
 }
 class _FlashcardsScreenState extends State<FlashcardsScreen>{
@@ -47,7 +49,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
   }
   bool get retry=>index>=firstCount;
   Word get word=>deck[index];
-  bool get picture=>(word.hasPic||hasVectorArt(word))&&widget.approved.contains(word.id);
+  bool get picture=>(widget.meshOnly?hasMeshObject(word):word.hasPic||hasVectorArt(word))&&widget.approved.contains(word.id);
   @override void dispose(){watch.stop();unawaited(speaker.stop());unawaited(store.flush());super.dispose();}
   Future<void> _hear()async{
     final w=word,id=w.id,turn=index;
@@ -104,7 +106,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
                 child:PxCard(child:ConstrainedBox(constraints:const BoxConstraints(minHeight:210),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
                   if(back)...[Text(w.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
                     const SizedBox(height:8),Text(w.kind,style:TextStyle(color:context.subtle))]
-                  else if(picture)PictureCrop(key:ValueKey(w.id),topic:repo.topicOfWord(w),word:w,aspect:1.5,
+                  else if(picture)PictureCrop(key:ValueKey(w.id),topic:repo.topicOfWord(w),word:w,aspect:1.5,meshOnly:widget.meshOnly,
                     onReady:(ok){if(mounted&&index<deck.length&&word.id==w.id&&ready!=ok)setState(()=>ready=ok);})
                   else Icon(Icons.record_voice_over_rounded,size:70,color:Theme.of(context).colorScheme.primary),
                   const SizedBox(height:12),Text(back?'Tap to hide':'Tap to reveal',style:TextStyle(color:context.subtle))
