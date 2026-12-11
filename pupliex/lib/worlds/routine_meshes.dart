@@ -435,3 +435,213 @@ MeshBuilder _lifeScene(String id,double t){
   }
   return b;
 }
+
+ // Graduation scenes are original contextual study illustrations.
+const graduationWordIds=<String>{
+  't022_01','t022_02','t022_03','t022_04','t022_05','t022_06','t022_07',
+  't022_08','t022_09','t022_010','t022_011','t022_112','t022_114','t022_115',
+  't022_116','t022_117',
+};
+const graduationActionIds=<String>{
+  't022_0B','t022_0C','t022_0D','t022_0E','t022_1F','t022_1G','t022_1H','t022_1J',
+};
+const graduationMeshIds=<String>{...graduationWordIds,...graduationActionIds};
+bool hasGraduationAction(String id)=>graduationActionIds.contains(id);
+List<MeshFace> graduationMeshFaces(String id)=>graduationMeshIds.contains(id)
+  ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_graduationScene(id,.5).faces)):const [];
+List<MeshFace> graduationActionFaces(String id,double phase)=>hasGraduationAction(id)
+  ?List.unmodifiable(_graduationScene(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+
+void _gown(MeshBuilder b,String id,double x,double y,double z,double scale){
+  // Flared robe with front gold stole and broad sleeves.
+  final top=z+1.13*scale,bottom=z+.22*scale;
+  for(var i=0;i<12;i++){
+    final a=i*math.pi/6,c=(i+1)*math.pi/6;
+    V3 point(double angle,double radius,double height)=>V3(
+      x+radius*scale*math.cos(angle),y+radius*.65*scale*math.sin(angle),height);
+    b.face([point(a,.24,top),point(c,.24,top),point(c,.38,bottom),point(a,.38,bottom)],_ink,id:id);
+  }
+  for(final s in [-1.0,1.0]){
+    _rod(b,id,V3(x+s*.20*scale,y,top),V3(x+s*.39*scale,y,z+.62*scale),.13*scale,_ink);
+    _rod(b,id,V3(x+s*.07*scale,y+.17*scale,top),V3(x+s*.13*scale,y+.24*scale,z+.45*scale),.035*scale,_gold);
+  }
+}
+void _graduate(MeshBuilder b,String id,double x,double y,double z,{double scale=.8,bool diploma=false}){
+  _person(b,id,x,y,z,scale:scale,shirt:_ink,arm:diploma?.7:0);
+  _gown(b,id,x,y,z,scale);
+  if(scale>=.7){
+    _cap(b,id,x,y,z+1.67*scale);
+  }else{
+    b.box(x-.19,y-.19,z+1.73*scale,.38,.38,.035,_ink,id:id);
+    b.cylinder(x,y,z+1.62*scale,.13,.08,_ink,id:id,sides:12);
+  }
+  if(diploma)_scroll(b,id,x,y+.34,z+1.15*scale);
+}
+void _stage(MeshBuilder b,String id){
+  b.box(-1.32,-.81,.125,2.64,1.56,.29,_wood,id:id);
+  for(var i=0;i<3;i++)b.box(-.48,.75+i*.13,.125,.96,.14,.23-i*.065,_steel,id:id);
+  for(final x in [-1.27,1.02]){
+    b.box(x,-.81,.415,.25,.10,1.64,_violet,id:id);
+  }
+  b.box(-1.32,-.83,1.91,2.64,.14,.16,_violet,id:id);
+}
+void _podium(MeshBuilder b,String id,double x,double y,double z){
+  b.box(x-.38,y-.28,z,.76,.56,.08,_wood,id:id);
+  b.box(x-.27,y-.19,z+.08,.54,.38,.86,_wood,id:id);
+  b.box(x-.42,y-.29,z+.94,.84,.58,.12,_wood,id:id);
+  b.box(x-.20,y+.196,z+.28,.40,.02,.36,_gold,id:id);
+  _rod(b,id,V3(x+.24,y-.12,z+1.06),V3(x+.12,y+.02,z+1.32),.022,_ink);
+  _oval(b,id,x+.12,y+.02,z+1.32,.05,.065,.035,_ink);
+}
+void _camera(MeshBuilder b,String id,double x,double y,double z){
+  b.box(x-.25,y-.10,z-.15,.50,.20,.30,_ink,id:id);
+  _oval(b,id,x,y+.16,z,.145,.12,.145,_steel);
+  _oval(b,id,x,y+.265,z,.105,.026,.105,_blue);
+  b.box(x-.17,y-.065,z+.15,.18,.13,.055,_ink,id:id);
+}
+void _chair(MeshBuilder b,String id,double x,double y){
+  for(final dx in [-.14,.14])for(final dy in [-.13,.13]){
+    b.box(x+dx-.023,y+dy-.023,.125,.046,.046,.28,_wood,id:id);
+  }
+  b.box(x-.18,y-.16,.405,.36,.32,.055,_blue,id:id);
+  b.box(x-.18,y-.17,.46,.36,.06,.34,_blue,id:id);
+}
+void _danceTiles(MeshBuilder b,String id){
+  for(var i=0;i<5;i++)for(var j=0;j<4;j++){
+    b.box(-1.25+i*.5,-.9+j*.45,.125,.49,.44,.045,(i+j).isEven?_violet:_white,id:id);
+  }
+}
+void _turnPerson(MeshBuilder b,String id,double x,double y,double z,double angle,
+    {Color shirt=_teal,double arm=0,double scale=.85}){
+  final p=MeshBuilder();
+  _person(p,id,0,0,0,scale:scale,shirt:shirt,arm:arm);
+  final c=math.cos(angle),s=math.sin(angle);
+  for(final face in p.faces){
+    b.face(face.vertices.map((v)=>V3(x+v.x*c-v.y*s,y+v.x*s+v.y*c,z+v.z)).toList(),face.color,id:id);
+  }
+}
+MeshBuilder _graduationScene(String id,double t){
+  final b=MeshBuilder();_base(b,id);
+  final wave=math.sin(t*math.pi),beat=math.sin(t*math.pi*2);
+  switch(id){
+    case 't022_01':
+      for(var i=0;i<4;i++)_graduate(b,id,-1.05+i*.70,-.42,.125,scale:.64);
+      for(var i=0;i<3;i++)_graduate(b,id,-.7+i*.70,.49,.125,scale:.64);
+      break;
+    case 't022_02':
+      _gown(b,id,0,0,.16,1.48);
+      _rod(b,id,const V3(-.40,0,1.86),const V3(.40,0,1.86),.032,_wood);
+      _rod(b,id,const V3(0,0,1.86),const V3(0,0,2.08),.028,_steel);
+      break;
+    case 't022_03':
+      _cap(b,id,0,0,.125);
+      break;
+    case 't022_04':
+      _stage(b,id);
+      break;
+    case 't022_05':
+      _podium(b,id,0,0,.125);
+      break;
+    case 't022_06':
+      _graduate(b,id,0,0,.125,scale:1,diploma:true);
+      break;
+    case 't022_07':
+      _document(b,id,0,0,.125,w:1.65,d:1.18,seal:true,ribbon:true,signature:true);
+      _scroll(b,id,0,-.79,.25);
+      break;
+    case 't022_08':
+      _stage(b,id);_graduate(b,id,-.45,-.22,.415,scale:.78);
+      _podium(b,id,-.45,.13,.415);
+      // Honor cord, manuscript and fellow graduates distinguish the student speaker.
+      _book(b,id,-.45,.13,1.475);
+      _graduate(b,id,.65,-.20,.415,scale:.60);
+      break;
+    case 't022_09':
+      _stage(b,id);_person(b,id,0,-.28,.415,scale:.9,shirt:_violet,arm:.55);
+      _podium(b,id,0,.17,.415);
+      _graduate(b,id,.93,-.34,.415,scale:.55);
+      break;
+    case 't022_010':
+      for(var row=0;row<2;row++)for(var i=0;i<3;i++){
+        final x=-.78+i*.78,y=-.50+row*.88;
+        _chair(b,id,x,y);_person(b,id,x,y,.30,scale:.57,seated:true,shirt:i.isEven?_teal:_violet);
+      }
+      break;
+    case 't022_011':
+      _person(b,id,-.43,0,.125,arm:1.05,shirt:_blue);
+      _camera(b,id,-.43,.47,1.43);
+      _graduate(b,id,.71,-.32,.125,scale:.70);
+      break;
+    case 't022_112':
+      _person(b,id,-.65,-.25,.125,shirt:_white,arm:.6);
+      b.cylinder(-.65,-.25,1.78,.20,.16,_white,id:id,sides:12);
+      _table(b,id,.49,.28,height:.78,w:1.45);
+      for(var i=0;i<3;i++)_plate(b,id,.02+i*.45,.28,.865);
+      break;
+    case 't022_114':
+      _table(b,id,0,0,height:.72,w:1.05);
+      _plate(b,id,0,0,.805);
+      _person(b,id,-.92,.13,.125,scale:.73,shirt:_violet,arm:.4);
+      _person(b,id,.92,.13,.125,scale:.73,shirt:_blue,arm:.4);
+      _person(b,id,0,-.67,.125,scale:.73,shirt:_red,arm:.4);
+      break;
+    case 't022_115':
+      for(final x in [-1.16,1.16])b.box(x-.035,-.23,.125,.07,.07,1.68,_wood,id:id);
+      b.box(-1.12,-.25,1.12,2.24,.04,.61,_violet,id:id);
+      for(var i=0;i<7;i++)b.box(-.88+i*.27,-.20,1.22,.12,.025,.08,_gold,id:id);
+      _cap(b,id,0,-.19,1.47);
+      break;
+    case 't022_116':
+      _danceTiles(b,id);
+      break;
+    case 't022_117':
+      _person(b,id,0,-.35,.125,shirt:_violet,arm:.5);
+      _table(b,id,0,.29,height:.83,w:1.64);
+      for(final x in [-.48,.48]){
+        b.cylinder(x,.29,.915,.24,.035,_ink,id:id,sides:24);
+        b.cylinder(x,.29,.95,.09,.015,_red,id:id,sides:14);
+      }
+      for(var i=0;i<4;i++)b.box(-.12+i*.08,.18,.92,.035,.19,.025,_steel,id:id);
+      break;
+    case 't022_0B':
+      // Hands move from apart to contact and separate.
+      _person(b,id,0,0,.125,arm:.5+1.5*wave,shirt:_blue);
+      break;
+    case 't022_0C':
+      _person(b,id,0,0,.125,arm:.40+.20*wave,shirt:_violet);
+      for(final s in [-1.0,1.0]){
+        _oval(b,id,s*.068,.192,1.65-.30*t,.025,.018,.062,_water);
+      }
+      break;
+    case 't022_0D':
+      _person(b,id,-.58,0,.125,shirt:_blue,arm:.25+.8*wave);
+      _camera(b,id,-.58,.27+.20*wave,1.04+.39*wave);
+      _graduate(b,id,.77,-.25,.125,scale:.70);
+      if(t>.40&&t<.60)_oval(b,id,-.58,.56,1.60,.19,.10,.16,_gold);
+      break;
+    case 't022_0E':
+      _person(b,id,0,-.31,.125,shirt:_violet,arm:.3+.7*wave);
+      _podium(b,id,0,.14,.125);
+      _book(b,id,0,.14,1.185,lift:.12*wave);
+      break;
+    case 't022_1F':
+      // Cheek kiss greeting: face one another, approach briefly, then separate.
+      _turnPerson(b,id,-.62+.43*wave,0,.125,-math.pi/2,shirt:_teal,scale:.8);
+      _turnPerson(b,id,.62-.43*wave,.12,.125,math.pi/2,shirt:_violet,scale:.8);
+      break;
+    case 't022_1G':
+      _turnPerson(b,id,-.69+.36*wave,0,.125,-math.pi/2,arm:wave,shirt:_blue);
+      _turnPerson(b,id,.69-.36*wave,0,.125,math.pi/2,arm:wave,shirt:_red);
+      break;
+    case 't022_1H':
+      _person(b,id,0,0,.125+.045*wave,recline:.08*beat,arm:.35+.3*wave);
+      _oval(b,id,0,.187,1.55,.075,.024,.025+.04*wave,_ink);
+      break;
+    case 't022_1J':
+      _danceTiles(b,id);
+      _person(b,id,-.52+.22*beat,0,.17,arm:.55+.30*beat,step:beat,shirt:_red);
+      _person(b,id,.52-.22*beat,.23,.17,arm:.55-.30*beat,step:-beat,shirt:_blue);
+      break;
+  }
+  return b;
+}
