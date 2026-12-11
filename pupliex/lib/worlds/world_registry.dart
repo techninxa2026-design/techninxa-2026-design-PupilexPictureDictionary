@@ -45,7 +45,7 @@ bool supportsMeshWorld(Topic topic){
 }
 /// Shared registry keeps discovery and object rendering in sync.
 const meshCollections=<String,Set<String>>{
- 't028':kitchenExtraIds,'t029':diningExtraIds,'t025':apartmentMeshIds,'t024':findingHomeIds,'t023':housingPlaceIds,'t022':graduationMeshIds,'t020':lifeMeshIds,'t019':routineMeshIds,'t021':feelingMeshIds,'t018':familyMeshIds,'t016':ageDescriptionMeshIds,'t017':hairStudyMeshIds,
+ 't028':kitchenExtraIds,'t029':diningExtraIds,'t030':livingExtraIds,'t031':bathExtraIds,'t032':bedExtraIds,'t025':apartmentMeshIds,'t024':findingHomeIds,'t023':housingPlaceIds,'t022':graduationMeshIds,'t020':lifeMeshIds,'t019':routineMeshIds,'t021':feelingMeshIds,'t018':familyMeshIds,'t016':ageDescriptionMeshIds,'t017':hairStudyMeshIds,
  't037':fruitMeshIds,'t038':vegetableMeshIds,'t039':meatMeshIds,
  't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,'t035':cleaningMeshIds,'t027':gardenMeshIds,'t026':houseMeshIds,
  't001':classroomExtraIds,'t004':studyingMeshIds,'t005':conversationMeshIds,'t003':schoolMeshIds,'t006':phoneMeshIds,'t007':weatherMeshIds,'t014':moneyMeshIds,'t009':colorMeshIds,'t010':positionMeshIds,'t011':{...quantityMeshIds,...measurementMeshIds},'t002':personalMeshIds,'t008':contrastMeshIds,'t015':shoppingMeshIds,'t012':timeMeshIds,'t013':calendarMeshIds,
