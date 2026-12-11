@@ -47,8 +47,8 @@ List<MeshFace> objectFaces(Word word){
 }
 bool hasMeshObject(Word word)=>(meshCollections[word.topicId]?.contains(word.id)??false)||(meshForTopic(word.topicId)?.ids.contains(word.id)??false);
 
-bool hasContextAction(String id)=>hasClassroomAction(id)||hasRecordAction(id);
-List<MeshFace> contextActionFaces(String id,double phase)=>hasRecordAction(id)?recordMeshFaces(id,phase:phase):classroomLearningFaces(id,phase:phase);
+bool hasContextAction(String id)=>hasClassroomAction(id)||hasRecordAction(id)||hasHairAction(id);
+List<MeshFace> contextActionFaces(String id,double phase)=>hasHairAction(id)?hairActionFaces(id,phase):hasRecordAction(id)?recordMeshFaces(id,phase:phase):classroomLearningFaces(id,phase:phase);
 String? meshActionLabel(String id)=>hasContextAction(id)?'Play action':switch(id){
  't029_04'=>'Spin fan',
  't028_023'=>'Open drawer',
