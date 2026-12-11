@@ -65,8 +65,8 @@ void main(){
    expect(t.takeException(),isNull);
  });
  testWidgets('Mapped thumbnails use true 3D and unmapped room vocabulary has no fake image',(t)async{
-   final word=_word('t032_08'),missing=_word('t032_010');
-   final topic=Topic(id:bedroomTopicId,unitId:'housing',title:'Bedroom',emoji:'',pages:const [],words:[word,missing]);
+   final word=_word('t031_02'),missing=_word('t031_017');
+   final topic=Topic(id:bathroomTopicId,unitId:'housing',title:'Bathroom',emoji:'',pages:const [],words:[word,missing]);
    await t.pumpWidget(MaterialApp(home:Scaffold(body:Row(children:[
      WordThumb(topic:topic,word:word),WordThumb(topic:topic,word:missing)]))));
    expect(find.byType(MeshObjectPreview),findsOneWidget);
