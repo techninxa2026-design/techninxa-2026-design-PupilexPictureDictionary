@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../theme/motion_prefs.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../core/models.dart';
@@ -51,9 +53,13 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  void _snap(double size){
    if(!panel.isAttached)return;
    if(MediaQuery.disableAnimationsOf(context)){panel.jumpTo(size);}
-   else{unawaited(panel.animateTo(size,duration:const Duration(milliseconds:280),curve:Curves.easeOutCubic));}
+   else{unawaited(panel.animateTo(size,duration:MotionPrefs.feedbackSheet,curve:MotionPrefs.sheetCurve));}
  }
- void _resetZoom(){focus.stop();transform.value=Matrix4.identity();}
+ void _resetZoom(){focus.stop();zoom=null;transform.value=Matrix4.identity();}
+ @override void didChangeDependencies(){
+   super.didChangeDependencies();
+   if(MotionPrefs.reduced(context)&&focus.isAnimating){focus.stop();final end=zoom?.end;if(end!=null)transform.value=end;}
+ }
  void _focus(String id){
    final point=mesh?.visiblePoint(id);
    if(point==null||viewport.isEmpty||artRect.isEmpty)return;
@@ -76,12 +82,12 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  Word? get target=>recalling?recall[round]:null;
  @override void initState(){
    super.initState();speaker=context.read<Speaker>();mesh=meshForTopic(widget.topic.id);
-   focus.addListener(()=>transform.value=zoom!.transform(PxTokens.curveEnter.transform(focus.value)));
+   focus.addListener((){final tween=zoom;if(tween!=null)transform.value=tween.transform(PxTokens.curveEnter.transform(focus.value));});
    words={for(final w in widget.topic.words)w.id:w};
    visibleIds=mesh?.visibleIds??words.values.where(hasMeshObject).map((w)=>w.id).toSet();
    final initial=widget.initialWord;
    if(initial!=null&&words.containsKey(initial.id)){
-     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){_choose(initial.id);setState(()=>reveal=true);}});
+     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){_choose(initial.id,userInitiated:false);setState(()=>reveal=true);}});
    }
  }
  @override void dispose(){ticket++;focus.dispose();panel.dispose();transform.dispose();unawaited(speaker.stop());super.dispose();}
@@ -92,7 +98,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    if(!mounted||current!=ticket)return;
    if(!speaker.available)setState(()=>voiceError=true);
  }
- void _choose(String id){
+ void _choose(String id,{bool userInitiated=true}){
    final w=words[id];if(w==null||finished)return;
    if(recalling){
      if(correct)return;
@@ -105,8 +111,9 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    // A tap is an explicit pronunciation request. No competing click cue.
    setState((){selected=w;reveal=false;feedback=null;section=0;page=w.page;if(visibleIds.contains(id))discovered.add(id);});
    _panelTop();_focus(id);_snap(.42);
-   context.read<ProgressStore>().markSeen(w);
-   speaker.tap();
+   final store=context.read<ProgressStore>();
+   store.markSeen(w);
+   if(userInitiated&&store.haptics)unawaited(HapticFeedback.lightImpact().catchError((Object _){}));
    unawaited(_say(w));
  }
  void _beginRecall(){
@@ -209,7 +216,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
      padding:const EdgeInsets.symmetric(horizontal:2),separatorBuilder:(_,_)=>const SizedBox(width:8),
      itemBuilder:(context,i){final w=entries[i];final active=selected?.id==w.id;
        return Semantics(label:w.display,selected:active,button:true,child:InkWell(
-         key:ValueKey('hotspot:${w.id}'),borderRadius:BorderRadius.circular(24),onTap:()=>_choose(w.id),
+         key:ValueKey('hotspot:${w.id}'),borderRadius:BorderRadius.circular(24),enableFeedback:false,onTap:()=>_choose(w.id),
          child:Container(width:48,alignment:Alignment.center,decoration:BoxDecoration(shape:BoxShape.circle,
            color:active?PxTokens.indigo:PxTokens.tonal(Theme.of(context).brightness)),
            child:Text('${numbers[w.id]}',style:PxText.label.copyWith(color:active?Colors.white:PxTokens.ink(Theme.of(context).brightness))))));
