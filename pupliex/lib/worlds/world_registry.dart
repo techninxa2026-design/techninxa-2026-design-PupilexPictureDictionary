@@ -12,6 +12,7 @@ import 'package_meshes.dart';
 import 'cleaning_meshes.dart';
 import 'garden_meshes.dart';
 import 'house_meshes.dart';
+import 'concept_meshes.dart';
 
 const meshWorldTopicIds=[kitchenTopicId,livingRoomTopicId,bedroomTopicId,
  bathroomTopicId,classroomTopicId,diningTopicId];
@@ -32,8 +33,9 @@ bool supportsMeshWorld(Topic topic){
 const meshCollections=<String,Set<String>>{
  't037':fruitMeshIds,'t038':vegetableMeshIds,'t039':meatMeshIds,
  't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,'t035':cleaningMeshIds,'t027':gardenMeshIds,'t026':houseMeshIds,
+ 't009':colorMeshIds,'t010':positionMeshIds,'t011':quantityMeshIds,
 };
-const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045','t035','t027','t026'];
+const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045','t035','t027','t026','t009','t010','t011'];
 bool supportsMeshCollection(Topic topic){
  final ids=meshCollections[topic.id];
  return ids!=null&&topic.words.any((w)=>ids.contains(w.id));
