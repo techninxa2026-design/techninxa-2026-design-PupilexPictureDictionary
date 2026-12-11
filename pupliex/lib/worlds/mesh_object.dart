@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/models.dart';
-import '../widgets/motion.dart';
 import 'mesh_world.dart';
 import 'world_registry.dart';
 
@@ -77,12 +76,12 @@ class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTi
  }
  @override void didChangeDependencies(){
    super.didChangeDependencies();
-   if(reduceMotion(context)){turn.stop();return;}
+   if(MediaQuery.disableAnimationsOf(context)){turn.stop();return;}
    if(!started){started=true;turn.forward(from:0);}
  }
  @override void dispose(){turn.dispose();super.dispose();}
  @override Widget build(BuildContext context){
-   final reduced=reduceMotion(context);
+   final reduced=MediaQuery.disableAnimationsOf(context);
    return SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(20,0,20,20),child:Column(
     mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      Text('Inspect the 3D object',style:Theme.of(context).textTheme.titleLarge),
