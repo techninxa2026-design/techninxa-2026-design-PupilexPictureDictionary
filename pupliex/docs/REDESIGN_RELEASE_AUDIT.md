@@ -108,6 +108,14 @@ Paths below are relative to lib/. **Mapped** = a source implementation is presen
 - The user-approved curved dock and original 3D art take precedence over the original floating pill and page-scan artwork. Section 7.3 decorative periodic loops conflict with Section 8's only-catalogue rule; retained the non-repeating interpretation. Resource approval and offline constraints remain intact.
 - Release remains on hold: CI on the new head, full feature acceptance, reviewed golden baselines, actual Android build, full dataset/3D coverage and device QA still required.
 
+### Phase G continuation — spelling and navigation
+
+- CI run 48746267120 on 48c3007 completed: 121 tests passed, one skipped, zero failures. Analyzer exited successfully with 433 informational findings permitted; APK build and upload again skipped.
+- `question_views.dart`: letter glyph now travels from measured tray position to measured destination slot along a 220ms arc; immediate selection/undo and grading stay unchanged. Reduced motion bypasses the flight. Correct spelling uses a 30ms staggered bounce. The letter itself travels, not the whole keycap body.
+- `app_shell.dart`: one shared selection pill moves across the existing four destinations and center cradle using the normalized soft spring over 320ms. Reduced motion jumps to final position. Existing tab state and navigation are preserved.
+- `phase5_session_test.dart` and `phase6_navigation_test.dart`: added normal/reduced-motion spelling selection and undo coverage, and an indicator alignment assertion. New head CI pending; no runtime success claimed.
+- Remaining motion gaps: scene hotspot looping and selection haptic, feedback spring trajectory, full list entrance coverage, universal artwork decode transitions and exact full-keycap flight. Release hold remains in effect.
+
 ### Original audit observations
 
 - Previous CI run 48744369845: analyzer completed (with informational findings permitted), 97 tests passed, 1 skipped, 1 failed. Failure was a dark-mode regression test attempting to tap off-screen (y=645 on 600dp viewport). Test now scrolls to a hit-testable chip; the updated head still needs a completed run.
