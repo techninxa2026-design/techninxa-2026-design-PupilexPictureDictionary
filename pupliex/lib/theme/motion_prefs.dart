@@ -27,7 +27,7 @@ abstract final class MotionPrefs {
       MediaQuery.disableAnimationsOf(context);
 
   static bool canRepeat(BuildContext context) =>
-      !reduced(context) && TickerMode.of(context);
+      !reduced(context) && TickerMode.valuesOf(context).enabled;
 
   static Duration movement(BuildContext context, Duration normal) =>
       reduced(context) ? Duration.zero : normal;
