@@ -28,6 +28,7 @@ import 'routine_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(lifeMeshIds.contains(word.id))return lifeMeshFaces(word.id);
  if(routineMeshIds.contains(word.id))return routineMeshFaces(word.id);
  if(feelingMeshIds.contains(word.id))return feelingMeshFaces(word.id);
  if(familyMeshIds.contains(word.id))return familyMeshFaces(word.id);
@@ -55,8 +56,8 @@ List<MeshFace> objectFaces(Word word){
 }
 bool hasMeshObject(Word word)=>(meshCollections[word.topicId]?.contains(word.id)??false)||(meshForTopic(word.topicId)?.ids.contains(word.id)??false);
 
-bool hasContextAction(String id)=>hasClassroomAction(id)||hasRecordAction(id)||hasHairAction(id)||hasRoutineAction(id);
-List<MeshFace> contextActionFaces(String id,double phase)=>hasRoutineAction(id)?routineActionFaces(id,phase):hasHairAction(id)?hairActionFaces(id,phase):hasRecordAction(id)?recordMeshFaces(id,phase:phase):classroomLearningFaces(id,phase:phase);
+bool hasContextAction(String id)=>hasClassroomAction(id)||hasRecordAction(id)||hasHairAction(id)||hasRoutineAction(id)||hasLifeAction(id);
+List<MeshFace> contextActionFaces(String id,double phase)=>hasLifeAction(id)?lifeActionFaces(id,phase):hasRoutineAction(id)?routineActionFaces(id,phase):hasHairAction(id)?hairActionFaces(id,phase):hasRecordAction(id)?recordMeshFaces(id,phase:phase):classroomLearningFaces(id,phase:phase);
 String? meshActionLabel(String id)=>hasContextAction(id)?'Play action':switch(id){
  't029_04'=>'Spin fan',
  't028_023'=>'Open drawer',
