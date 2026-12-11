@@ -6,6 +6,7 @@ import 'package:pupliex/core/audio.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'data_test.dart' show fixture;
+import 'package:pupliex/screens/settings_screen.dart';
 
 class OnboardingTestVoice extends Speaker {
   OnboardingTestVoice(super.store);
@@ -37,8 +38,12 @@ void main(){
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip,'dark'));
-    await tester.tap(find.widgetWithText(ChoiceChip,'dark'));
+    final settings=find.byType(SettingsScreen);
+    expect(settings,findsOneWidget);
+    final dark=find.descendant(of:settings,matching:find.widgetWithText(ChoiceChip,'dark'));
+    await tester.scrollUntilVisible(dark,120,scrollable:find.descendant(of:settings,matching:find.byType(Scrollable)).first);
+    await tester.ensureVisible(dark);await tester.pumpAndSettle();
+    await tester.tap(dark);
     await tester.pumpAndSettle();
     expect(store.themeMode,ThemeMode.dark);
     await store.flush();
