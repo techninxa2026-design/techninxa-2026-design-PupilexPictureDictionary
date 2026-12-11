@@ -90,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>{
                           curve:Curves.easeOutBack,child:AnimatedContainer(duration:PxTokens.motion(context,PxTokens.short),width:64,height:64,
                             alignment:Alignment.center,decoration:BoxDecoration(shape:BoxShape.circle,color:PxTokens.tonal(b),
                               border:Border.all(color:avatar==a?PxTokens.indigo:PxTokens.outline(b),width:avatar==a?3:1)),
-                            child:Text(a,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling)))))),
+                            child:Text(a,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling))))))),
                   ]);
                 }),
               ],
