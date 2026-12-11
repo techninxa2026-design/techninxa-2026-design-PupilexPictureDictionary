@@ -11,6 +11,7 @@ import 'deli_meshes.dart';
 import 'package_meshes.dart';
 import 'cleaning_meshes.dart';
 import 'garden_meshes.dart';
+import 'house_meshes.dart';
 
 const meshWorldTopicIds=[kitchenTopicId,livingRoomTopicId,bedroomTopicId,
  bathroomTopicId,classroomTopicId,diningTopicId];
@@ -30,9 +31,9 @@ bool supportsMeshWorld(Topic topic){
 /// Shared registry keeps discovery and object rendering in sync.
 const meshCollections=<String,Set<String>>{
  't037':fruitMeshIds,'t038':vegetableMeshIds,'t039':meatMeshIds,
- 't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,'t035':cleaningMeshIds,'t027':gardenMeshIds,
+ 't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,'t035':cleaningMeshIds,'t027':gardenMeshIds,'t026':houseMeshIds,
 };
-const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045','t035','t027'];
+const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045','t035','t027','t026'];
 bool supportsMeshCollection(Topic topic){
  final ids=meshCollections[topic.id];
  return ids!=null&&topic.words.any((w)=>ids.contains(w.id));
