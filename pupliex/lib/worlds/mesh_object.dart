@@ -16,6 +16,10 @@ bool hasMeshObject(Word word)=>word.topicId=='t037'?fruitMeshIds.contains(word.i
 String? meshActionLabel(String id)=>switch(id){
  't029_04'=>'Spin fan',
  't028_023'=>'Open drawer',
+ 't032_03'=>'Pull drawer',
+ 't031_06'=>'Turn faucet',
+ 't030_016'=>'Open drapes',
+ 't001_110'=>'Move clock hands',
  _=>null,
 };
 
@@ -28,6 +32,27 @@ V3 animatedMeshVertex(MeshFace face,V3 v,String? action,double phase){
  }
  if(action=='t028_023'&&face.vertices.every((p)=>p.y>=1.259)){
    return V3(v.x,v.y+.42*math.sin(phase*math.pi),v.z);
+ }
+ if(action=='t032_03'){
+   return V3(v.x,v.y+.42*math.sin(phase*math.pi),v.z);
+ }
+ if(action=='t031_06'){
+   // Both vanity and bathtub spouts rotate about their vertical mounts.
+   final tub=face.vertices.every((p)=>p.x<2);
+   final top=tub?1.27:1.35;
+   if(face.vertices.every((p)=>p.z>=top)){
+     final cx=tub?1.10:4.15,cy=tub ? .47 : .24;
+     final a=.65*math.sin(phase*math.pi),x=v.x-cx,y=v.y-cy;
+     return V3(cx+x*math.cos(a)-y*math.sin(a),cy+x*math.sin(a)+y*math.cos(a),v.z);
+   }
+ }
+ if(action=='t030_016'&&face.vertices.every((p)=>p.z<3.59)){
+   final left=face.vertices.every((p)=>p.y<3.65);
+   return V3(v.x,v.y+(left?-.20:.20)*math.sin(phase*math.pi),v.z);
+ }
+ if(action=='t001_110'&&face.vertices.every((p)=>p.y>=.154)){
+   final x=v.x-3.3975,z=v.z-3.7775,a=phase*math.pi*2;
+   return V3(3.3975+x*math.cos(a)-z*math.sin(a),v.y,3.7775+x*math.sin(a)+z*math.cos(a));
  }
  return v;
 }
