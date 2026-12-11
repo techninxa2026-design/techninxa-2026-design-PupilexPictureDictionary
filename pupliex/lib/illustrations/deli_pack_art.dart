@@ -66,17 +66,17 @@ extension _DeliPackDraw on _D{
  void dpBread(String k,double p){
   final col=k=='whiteBread'?const Color(0xfff6e9cf):k=='ryeBread'?const Color(0xffb78d5c):_bread;
   path(Path()..moveTo(18,46)..quadraticBezierTo(5,16,48,15)..lineTo(91,21)..quadraticBezierTo(124,22,118,53)..lineTo(118,92)..quadraticBezierTo(82,108,18,88)..close(),_crust,ink);
-  for(var i=0;i<4;i++)arc(Rect.fromLTWH(36.0+i*15,20+i*1.0,28,75),-1.3,2.1,const Color(0xff82532e),1.5);
+  for(var i=0;i<4;i++){arc(Rect.fromLTWH(36.0+i*15,20+i*1.0,28,75),-1.3,2.1,const Color(0xff82532e),1.5);}
   final x=25+28*p;
   path(Path()..moveTo(x,54)..quadraticBezierTo(x-18,30,x+10,29)..quadraticBezierTo(x+27,16,x+45,29)..quadraticBezierTo(x+68,30,x+57,52)..lineTo(x+57,92)..quadraticBezierTo(x+25,108,x,91)..close(),_crust,ink);
   path(Path()..moveTo(x+5,53)..quadraticBezierTo(x-9,34,x+13,34)..quadraticBezierTo(x+27,23,x+42,34)..quadraticBezierTo(x+60,36,x+52,52)..lineTo(x+52,87)..quadraticBezierTo(x+25,99,x+5,87)..close(),col);
-  for(var i=0;i<22;i++)oval(x+9+i*17%38,42+i*13%43,k=='ryeBread'?3:1.7,1.5,k=='ryeBread'?_crust:const Color(0x559b794e));
+  for(var i=0;i<22;i++){oval(x+9+i*17%38,42+i*13%43,k=='ryeBread'?3:1.7,1.5,k=='ryeBread'?_crust:const Color(0x559b794e));}
  }
  void dpCheese(String k,double p){
   final col=k=='cheddar'?const Color(0xffdf943b):k=='american'?const Color(0xffedbb57):k=='swiss'?const Color(0xffe7ce8c):const Color(0xfff0dfb0);
   poly([16,54,88,27,124,43,52,69],col,ink);poly([16,54,52,69,52,103,16,86],Color.lerp(col,wood,.2)!,ink);poly([52,69,124,43,124,78,52,103],col,ink);
-  if(k=='swiss'){for(var i=0;i<7;i++)oval(58+i*23%54,67+i*11%22,9+i%3*3,6,const Color(0xffb99b63),wood);oval(60,43,13,7,wood);}
-  else if(k=='jack'){for(var i=0;i<12;i++)dot(58+i*19%61,66+i*11%26,.8,const Color(0xffa88e64));}
+  if(k=='swiss'){for(var i=0;i<7;i++){oval(58+i*23%54,67+i*11%22,9+i%3*3,6,const Color(0xffb99b63),wood);}oval(60,43,13,7,wood);}
+  else if(k=='jack'){for(var i=0;i<12;i++){dot(58+i*19%61,66+i*11%26,.8,const Color(0xffa88e64));}}
   final x=12+22*p;poly([x,28,x+57,13,x+86,27,x+29,43],col,wood);
   line(x+29,43,x+29,49,wood,2);line(x+29,49,x+86,33,wood,2);
  }
@@ -85,7 +85,7 @@ extension _DeliPackDraw on _D{
   final rind=k=='pastrami'?const Color(0xff523d30):const Color(0xff85563c);
   box(12,29,salami?88:93,55,rind,salami?24:17,ink);
   oval(65,29,44,55,col,ink);
-  for(var i=0;i<4;i++){final x=57.0+i*9+12*p,y=71.0+i*4;oval(x,y,50,27,rind,ink);oval(x+4,y+3,42,21,col);if(salami){for(var j=0;j<7;j++)dot(x+10+j*11%30,y+7+j*7%13,1.5,_bread);}else{for(var j=0;j<3;j++)line(x+8,y+7+j*5,x+39,y+8+j*5,const Color(0x55995448),1);}}
+  for(var i=0;i<4;i++){final x=57.0+i*9+12*p,y=71.0+i*4;oval(x,y,50,27,rind,ink);oval(x+4,y+3,42,21,col);if(salami){for(var j=0;j<7;j++){dot(x+10+j*11%30,y+7+j*7%13,1.5,_bread);}}else{for(var j=0;j<3;j++){line(x+8,y+7+j*5,x+39,y+8+j*5,const Color(0x55995448),1);}}}
  }
  void dpSalad(String k,double p){
   oval(9,28,122,67,_seaSilver,ink);oval(15,32,110,55,const Color(0xfff9f3e6),ink);
@@ -109,17 +109,17 @@ extension _DeliPackDraw on _D{
   c.restore();poly([52,40,70,17,85,40],_seaDark,ink);poly([58,66,80,83,85,65],_seaDark,ink);
   dot(27,51,4,paper,ink);dot(27,51,1.7,ink);arc(const Rect.fromLTWH(28,43,20,29),-.7,1.7,_seaDark,1.5);
   if(k=='catfish'){for(var i=0;i<3;i++){line(19,64,3,65+i*8,_seaDark,1.5);line(22,61,4,55-i*7,_seaDark,1.5);}}
-  if(k=='freshFish'){for(var i=0;i<6;i++)poly([17+i*19,93,23+i*19,85,34+i*19,92,28+i*19,101],const Color(0xffc4e3ef),_seaSilver);}
+  if(k=='freshFish'){for(var i=0;i<6;i++){poly([17+i*19,93,23+i*19,85,34+i*19,92,28+i*19,101],const Color(0xffc4e3ef),_seaSilver);}}
   if(p>0)arc(const Rect.fromLTWH(85,26,40,60),-.7,1.2,const Color(0xfff8f7ef),2);
  }
  void dpFillet(String k,double p){
   if(k=='salmonSteak'){
     for(var i=0;i<2;i++){final x=26.0+i*45,y=45.0+i*15;oval(x-14,y-18,66,57,_seaDark,ink);oval(x-10,y-14,58,49,_salmonPink,ink);
-    for(var j=0;j<3;j++)arc(Rect.fromLTWH(x-5+j*5,y-9+j*4,48.0-j*10,39.0-j*8),.25,5.3,paper,1.8);dot(x+19,y+10,5,paper,wood);}
+    for(var j=0;j<3;j++){arc(Rect.fromLTWH(x-5+j*5,y-9+j*4,48.0-j*10,39.0-j*8),.25,5.3,paper,1.8);}dot(x+19,y+10,5,paper,wood);}
   }else{
     for(var i=0;i<3;i++){final x=13.0+i*13,y=28.0+i*19;
     path(Path()..moveTo(x,y+16)..quadraticBezierTo(x+35,y-15,x+105,y)..quadraticBezierTo(x+94,y+37,x+25,y+44)..close(),k=='frozenFish'?_seaSilver:const Color(0xfff4ded0),ink);
-    for(var j=0;j<5;j++)line(x+27+j*12,y+11,x+36+j*10,y+28,const Color(0xffc6aa9c),1);}
+    for(var j=0;j<5;j++){line(x+27+j*12,y+11,x+36+j*10,y+28,const Color(0xffc6aa9c),1);}}
     if(k=='frozenFish'){box(7,15,126,92,const Color(0x55c1e4f4),6,_seaSilver);for(var i=0;i<6;i++){final x=17+i*20;line(x,30,x,47,paper,1.5);line(x-6,34,x+6,43,paper,1.5);line(x+6,34,x-6,43,paper,1.5);}}
   }
  }
@@ -132,14 +132,14 @@ extension _DeliPackDraw on _D{
       poly([70+sign*42,9,70+sign*49,1,70+sign*52,18],paper);
     }
     oval(lob?47:34,35,lob?46:72,lob?50:45,col,ink);
-    if(lob){for(var i=0;i<4;i++)oval(50+i*2,70+i*8,40-i*4,15,col,ink);poly([58,101,42,116,70,113,98,116,82,101],col,ink);line(59,38,32,3,_crust,1.5);line(81,38,108,3,_crust,1.5);}
+    if(lob){for(var i=0;i<4;i++){oval(50+i*2,70+i*8,40-i*4,15,col,ink);}poly([58,101,42,116,70,113,98,116,82,101],col,ink);line(59,38,32,3,_crust,1.5);line(81,38,108,3,_crust,1.5);}
     dot(56,41,3,ink);dot(84,41,3,ink);
     return;
   }
   if(k=='shrimp'){
     for(var i=0;i<3;i++)dpAt(8+i*40.0,24+i%2*18.0,.58,(){
       final shape=Path()..moveTo(12,38)..cubicTo(12,-2,91,-9,98,37)..quadraticBezierTo(102,70,66,84)..lineTo(49,62)..quadraticBezierTo(80,51,70,29)..quadraticBezierTo(47,12,36,40)..close();
-      path(shape,_salmonPink,ink);for(var j=0;j<5;j++)arc(Rect.fromLTWH(16.0+j*12,12,32,58),-1,2.1,const Color(0xffba674b),1.6);
+      path(shape,_salmonPink,ink);for(var j=0;j<5;j++){arc(Rect.fromLTWH(16.0+j*12,12,32,58),-1,2.1,const Color(0xffba674b),1.6);}
       poly([66,82,91,95,68,100,52,88],red,ink);dot(22,27,3,ink);
     });return;
   }
@@ -149,7 +149,7 @@ extension _DeliPackDraw on _D{
     else if(k=='mussels'){c.save();c.translate(x,y);c.rotate(-.38+i*.27);path(Path()..moveTo(0,-31)..quadraticBezierTo(29,-11,15,23)..quadraticBezierTo(0,39,-17,18)..quadraticBezierTo(-27,-9,0,-31)..close(),const Color(0xff394954),ink);line(-7,-20,6,20,_seaSilver,1.2);c.restore();}
     else{final col=k=='oysters'?const Color(0xffa9a38e):const Color(0xffdfc4a1);
       path(Path()..moveTo(x,y+23)..quadraticBezierTo(x-37,y+4,x-21,y-21)..quadraticBezierTo(x,y-42,x+22,y-18)..quadraticBezierTo(x+34,y+8,x,y+23)..close(),col,ink);
-      for(var j=0;j<7;j++)line(x,y+20,x-19+j*6,y-18,wood,1.1);
+      for(var j=0;j<7;j++){line(x,y+20,x-19+j*6,y-18,wood,1.1);}
       if(p>.3&&k=='oysters')oval(x-12,y-15,24,28,paper,wood);
     }
   }
@@ -167,13 +167,13 @@ extension _DeliPackDraw on _D{
   box(29,28,82,78,jam?const Color(0xff9b4356):const Color(0xffc2dbe4),15,ink);oval(29,21,82,17,_seaSilver,ink);
   oval(30,18-13*p,80,19,jam?gold:_seaSilver,ink);box(30,21-13*p,80,8,jam?gold:_seaSilver,2,ink);
   box(33,49,74,34,paper,3,ink);
-  if(jam){for(var i=0;i<3;i++)dot(56+i*15,65+i%2*7,9,red);leaf(70,55);}
-  else shine(39,36,8,54);
+  if(jam){for(var i=0;i<3;i++){dot(56+i*15,65+i%2*7,9,red);}leaf(70,55);}
+  else {shine(39,36,8,54);}
  }
  void dpCan(bool soup,double p){
   box(35,24,70,79,soup?const Color(0xffdc8050):_seaSilver,5,ink);oval(35,17,70,19,_seaSilver,ink);oval(35,93,70,15,_seaSilver,ink);
   if(soup){box(36,42,68,40,paper,0);oval(50,50,40,23,red,ink);oval(55,54,30,15,_salmonPink);}
-  else{for(var i=0;i<7;i++)line(39,39+i*7,101,39+i*7,const Color(0xff758b98),1);}
+  else{for(var i=0;i<7;i++){line(39,39+i*7,101,39+i*7,const Color(0xff758b98),1);}}
   if(p>.01){oval(35,17-10*p,70,19,_seaSilver,ink);arc(Rect.fromLTWH(56,19-10*p,26,8),0,6.2,ink,1.7);}
  }
  void dpCarton(bool eggs,double p){
@@ -185,14 +185,14 @@ extension _DeliPackDraw on _D{
  }
  void dpTub(bool cottage,double p){
   poly([22,37,118,37,102,104,38,104],cottage?blue:_seaSilver,ink);
-  oval(22,26,96,29,paper,ink);if(cottage)for(var i=0;i<20;i++)dot(35+i*17%70,36+i*11%13,3,_bread);
+  oval(22,26,96,29,paper,ink);if(cottage)for(var i=0;i<20;i++){dot(35+i*17%70,36+i*11%13,3,_bread);}
   oval(22+12*p,24-12*p,96,25,const Color(0xffa5b9c8),ink);if(p>.35)oval(23,34,88,19,cottage?paper:_seaSilver,ink);
   box(42,66,58,20,paper,3);
  }
  void dpBox(bool cereal,double p){
   final col=cereal?gold:blue;
   poly([27,29,87,29,112,17,52,17],paper,ink);box(27,29,60,79,col,2,ink);poly([87,29,112,17,112,96,87,108],Color.lerp(col,ink,.2)!,ink);
-  if(cereal){oval(36,55,43,32,paper,ink);for(var i=0;i<11;i++)dot(45+i*13%28,62+i*7%18,3,wood);}
+  if(cereal){oval(36,55,43,32,paper,ink);for(var i=0;i<11;i++){dot(45+i*13%28,62+i*7%18,3,wood);}}
   else{box(36,48,42,31,paper,3,ink);line(42,56,72,56,_seaDark,2);}
   if(p>.05)poly([27,29,45,11-7*p,90,11-7*p,87,29],paper,ink);
  }
@@ -218,8 +218,8 @@ extension _DeliPackDraw on _D{
  }
  void dpRoll(bool towel,double p){
   box(41,23,56,83,paper,2,ink);oval(41,15,56,23,paper,ink);oval(58,20,22,12,wood,ink);
-  if(towel){poly([97,29,112+15*p,49,112+15*p,112,97,106],paper,ink);for(var i=0;i<6;i++)line(101,49+i*9,108+15*p,49+i*9,_seaSilver,1);}
-  else{for(var i=0;i<10;i++)line(45,35+i*7,94,35+i*7,_seaSilver,1);}
+  if(towel){poly([97,29,112+15*p,49,112+15*p,112,97,106],paper,ink);for(var i=0;i<6;i++){line(101,49+i*9,108+15*p,49+i*9,_seaSilver,1);}}
+  else{for(var i=0;i<10;i++){line(45,35+i*7,94,35+i*7,_seaSilver,1);}}
  }
  void dpTube(bool paste,double p){
   c.save();c.translate(70,60);c.rotate(-.5);
