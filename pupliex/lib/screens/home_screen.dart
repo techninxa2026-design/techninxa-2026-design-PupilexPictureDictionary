@@ -165,7 +165,7 @@ class _StreakStatState extends State<_StreakStat> with SingleTickerProviderState
   @override void didChangeDependencies(){super.didChangeDependencies();_playIfVisible();}
   void _playIfVisible(){
     if(MotionPrefs.reduced(context)){motion.stop();motion.value=1;}
-    if(!pending||!TickerMode.of(context))return;
+    if(!pending||!TickerMode.valuesOf(context).enabled)return;
     pending=false;
     if(!MotionPrefs.reduced(context))motion.forward(from:0);
     final store=context.read<ProgressStore>();
