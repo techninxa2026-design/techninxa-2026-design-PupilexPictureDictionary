@@ -220,7 +220,7 @@ void _calendarEntry(MeshBuilder b,String id,int n){
  if(n==8){
    for(var m=1;m<=12;m++){
      final col=(m-1)%4,row=(m-1)~/4;
-     _calendar(b,id,-1.36+col*.69,.52-row*.55,0,month:m,days:[31,28,31,30,31,30,31,31,30,31,30,31][m-1],s:.28);
+     _calendar(b,id,-1.36+col*.69,.52-row*.55,0,month:m,days:DateTime.utc(2026,m+1,0).day,first:DateTime.utc(2026,m,1).weekday-1,s:.28);
    }
  }else if(n>=125&&n<=136){
    final month=n-124,year=2026;
@@ -262,20 +262,28 @@ void _measure(MeshBuilder b,String id,int n){
    for(final x in [-1.23,1.23]){b.box(x-.035,.22,.145,.07,.07,.70,_ink,id:id);}
    _text(b,id,'1 MI',-.42,.36,.16,.055,_ink);
  }else{
-   final depth=n==115,vertical=n==114;
-   b.box(-.65,-.39,.05,1.3,.78,.75,_teal,id:id);
+   final depth=n==115,vertical=n==114,width=n==117;
+   if(depth){
+     b.box(-.65,-.39,.05,1.3,.78,.08,_teal,id:id);
+     for(final x in [-.65,.57]){b.box(x,-.39,.13,.08,.78,.67,_teal,id:id);}
+     b.box(-.57,-.39,.13,1.14,.08,.67,_teal,id:id);
+     b.box(-.57,.31,.13,1.14,.08,.67,_teal,id:id);
+   }else{b.box(-.65,-.39,.05,1.3,.78,.75,_teal,id:id);}
    final x=vertical?-.86:-.65,y=n==117? .56:-.56,z=.83;
    if(vertical){
      b.box(x,y,.05,.045,.045,.75,_red,id:id);
      for(final h in [.05,.76]){b.box(x-.09,y-.07,h,.23,.18,.035,_red,id:id);}
    }else if(depth){
+     b.box(0,0,.13,.035,.035,.67,_red,id:id);
+     for(final h in [.13,.76]){b.box(-.10,-.06,h,.23,.15,.035,_red,id:id);}
+   }else if(width){
      b.box(.88,-.39,z,.035,.78,.035,_red,id:id);
      for(final yy in [-.39,.39]){b.box(.78,yy-.02,z,.23,.04,.045,_red,id:id);}
    }else{
      b.box(-.65,y,z,1.30,.035,.035,_red,id:id);
      for(final xx in [-.65,.65]){b.box(xx-.02,y-.09,z,.04,.21,.04,_red,id:id);}
    }
-   _text(b,id,n==114?'H':n==115?'D':n==116?'L':'W',-.12,-.12,.80,.09,_white);
+   _text(b,id,n==114?'H':n==115?'D':n==116?'L':'W',-.12,-.12,depth? .14:.80,.09,_white);
  }
 }
 MeshBuilder _build(String id){
