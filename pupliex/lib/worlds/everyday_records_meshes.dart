@@ -18,8 +18,7 @@ bool hasRecordAction(String id)=>_actions.contains(id);
 const _paper=Color(0xfff9f2df),_ink=Color(0xff364655),_teal=Color(0xff40978d),
  _blue=Color(0xff5087b9),_red=Color(0xffd1725d),_gold=Color(0xffe8bc58),
  _green=Color(0xff679665),_wood=Color(0xffb28a61),_steel=Color(0xffb2c3c9),
- _violet=Color(0xff876ead),_white=Color(0xfff4f5ef),_glass=Color(0xffa7d4de),
- _skin=Color(0xffbf8e69);
+ _white=Color(0xfff4f5ef),_glass=Color(0xffa7d4de);
 List<MeshFace> recordMeshFaces(String id,{double? phase}){
  if(!hasRecordModel(id)){return const [];}
  if(phase!=null&&hasRecordAction(id)){return _build(id,phase.clamp(0.0,1.0).toDouble()).faces;}
@@ -80,11 +79,11 @@ void _field(MeshBuilder b,String id,String label,String value,double x,double y,
  _text(b,id,value,x+.04,y+.045,.139,.024,_ink);
 }
 void _form(MeshBuilder b,String id,String focus){
- _card(b,id,title:'SAMPLE FORM',d:2.15);
+ _card(b,id,title:'SAMPLE FORM',d:2.60);
  final fields=[('FIRST','ALEX'),('MIDDLE','Q'),('LAST','EXAMPLE'),('ADDRESS','DEMO STREET'),('APT','B'),('CITY','DEMO CITY'),('STATE','DEMO REGION')];
  for(var i=0;i<fields.length;i++){
    final (k,v)=fields[i];
-   _field(b,id,k,v,-1.27,.48-i*.23,w:2.54,focus:focus==k||focus=='NAME'&&i<3);
+   _field(b,id,k,v,-1.27,.66-i*.31,w:2.54,focus:focus==k||focus=='NAME'&&i<3);
  }
 }
 void _pen(MeshBuilder b,String id,double x,double y,double z){
@@ -150,6 +149,7 @@ void _personal(MeshBuilder b,String id,double t){
    _card(b,id,title:'SAMPLE SIGNATURE');
    _line(b,id,-1.10,-.16,.14,2.20,_steel);
    _signature(b,id,n==18?1:t);
+   if(id=='t002_0D'&&t==1){_pen(b,id,.70,-.58,.22);}
  }else if(id=='t002_0A'){
    _card(b,id,title:'SPELL YOUR NAME');
    const letters='ALEX';
@@ -174,9 +174,9 @@ void _tag(MeshBuilder b,String id,String value,{double x=0,double y=0,double z=.
 }
 void _parcel(MeshBuilder b,String id,double x,double y,double z,{Color c=_wood}){
  b.box(x-.42,y-.32,z,.84,.64,.68,c,id:id);
- b.box(x-.075,y-.32,z+.68,.15,.64,.025,_cream(),id:id);
+ b.box(x-.075,y-.32,z+.68,.15,.64,.025,_cream,id:id);
 }
-Color _cream()=>const Color(0xffe7d9bf);
+const _cream=Color(0xffe7d9bf);
 void _barcode(MeshBuilder b,String id,double x,double y,double z){
  b.box(x,y,z,1.34,.64,.025,_white,id:id);
  // Stylized, intentionally invalid barcode; not usable for payment or stock.
@@ -203,7 +203,7 @@ void _receipt(MeshBuilder b,String id,int focus){
 void _cash(MeshBuilder b,String id,double x,double y,double z){
  for(var i=0;i<3;i++){
    b.box(x-.56+i*.025,y-.26,z+i*.028,1.12,.52,.025,_green,id:id);
-   b.box(x-.49+i*.025,y-.20,z+.025+i*.028,.98,.40,.009,_cream(),id:id);
+   b.box(x-.49+i*.025,y-.20,z+.025+i*.028,.98,.40,.009,_cream,id:id);
    b.cylinder(x+i*.025,y,z+.035+i*.028,.12,.012,_teal,id:id,sides:16);
  }
  for(var i=0;i<3;i++){b.cylinder(x+.43,y+.32,z+i*.05,.13,.045,_gold,id:id,sides:20);}
@@ -211,7 +211,7 @@ void _cash(MeshBuilder b,String id,double x,double y,double z){
 void _counter(MeshBuilder b,String id,double t,bool exchange){
  b.box(-1.45,-.82,.04,2.9,1.64,.13,_steel,id:id);
  b.box(-1.37,-.20,.17,2.74,.42,.85,_wood,id:id);
- b.box(-1.42,-.25,1.02,2.84,.52,.09,_paper,id:id);
+ b.box(-1.42,-.78,1.02,2.84,1.56,.09,_paper,id:id);
  // Returning one parcel across the counter; exchange adds a different parcel
  // moving in the opposite direction. No rigid generic movement substitution.
  _parcel(b,id,-.70,-.63+1.16*t,1.12,c:_red);
