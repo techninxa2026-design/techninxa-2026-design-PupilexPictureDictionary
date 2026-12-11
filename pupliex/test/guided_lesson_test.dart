@@ -41,7 +41,7 @@ void main(){
     addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
     await t.pumpWidget(Pupilex(repo:repo,progress:store,speaker:voice));await t.pumpAndSettle();
     final start=find.text('Start learning');
-    await t.ensureVisible(start);await t.pumpAndSettle();await t.tap(start);await t.pumpAndSettle();
+    await t.scrollUntilVisible(start,160,scrollable:find.byType(Scrollable).first);await t.ensureVisible(start);await t.pumpAndSettle();await t.tap(start);await t.pumpAndSettle();
     expect(find.byType(GuidedLessonScreen),findsOneWidget);
     final lesson=t.widget<GuidedLessonScreen>(find.byType(GuidedLessonScreen));
     expect(lesson.words.length,5);expect(voice.spoken,[lesson.words.first.speech]);
