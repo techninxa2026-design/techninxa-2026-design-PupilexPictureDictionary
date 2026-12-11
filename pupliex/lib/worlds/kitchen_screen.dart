@@ -10,7 +10,6 @@ import '../widgets/motion.dart';
 import 'kitchen_world.dart';
 import 'mesh_world.dart';
 
-bool kitchenWorldSupportsWord(Word word)=>word.topicId==kitchenTopicId&&kitchenWorld.visibleIds.contains(word.id);
 bool supportsKitchenWorld(Topic topic)=>topic.id==kitchenTopicId&&
  topic.words.any((w)=>kitchenWorld.visibleIds.contains(w.id));
 
@@ -36,7 +35,7 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
  Word? get target=>recalling?recall[round]:null;
  @override void initState(){
    super.initState();speaker=context.read<Speaker>();
-   words={for(final w in widget.topic.words)if(kitchenWorld.visibleIds.contains(w.id))w.id:w};
+   words={for(final w in widget.topic.words)w.id:w};
    final initial=widget.initialWord;
    if(initial!=null&&words.containsKey(initial.id)){
      WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)_choose(initial.id);});
@@ -60,7 +59,7 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
      return;
    }
    // A tap is an explicit pronunciation request. No competing click cue.
-   setState((){selected=w;reveal=false;feedback=null;discovered.add(id);});
+   setState((){selected=w;reveal=false;feedback=null;if(kitchenWorld.visibleIds.contains(id))discovered.add(id);});
    context.read<ProgressStore>().markSeen(w);
    speaker.tap();
    unawaited(_say(w));
@@ -87,9 +86,9 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
  Future<void> _objectList()async{
    // Accessible alternative is opt-in and only available in discovery.
    final id=await showModalBottomSheet<String>(context:context,builder:(sheet)=>SafeArea(child:Column(children:[
-     const Padding(padding:EdgeInsets.all(16),child:Text('Object names')),
+     const Padding(padding:EdgeInsets.all(16),child:Text('All kitchen vocabulary')),
      Expanded(child:ListView(children:[for(final w in words.values)
-       ListTile(title:Text(w.display),leading:const Icon(Icons.volume_up_outlined),
+       ListTile(title:Text(w.display),subtitle:kitchenWorld.visibleIds.contains(w.id)?null:const Text('Audio and text · model not ready'),leading:const Icon(Icons.volume_up_outlined),
          onTap:()=>Navigator.pop(sheet,w.id))])),
    ])));
    if(mounted&&id!=null)_choose(id);
@@ -97,15 +96,16 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
  @override Widget build(BuildContext context){
    final scheme=Theme.of(context).colorScheme,theme=Theme.of(context);
    final cue=target??selected;
+   final total=words.keys.where(kitchenWorld.visibleIds.contains).length;
    return Scaffold(appBar:AppBar(title:Text(widget.topic.title),
-      actions:[if(!recalling&&!finished)IconButton(tooltip:'Object names',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.accessibility_new_rounded))]),
+      actions:[if(!recalling&&!finished)IconButton(tooltip:'All kitchen vocabulary',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.accessibility_new_rounded))]),
      body:SafeArea(child:Column(children:[
        Padding(padding:const EdgeInsets.fromLTRB(18,4,18,8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
          Row(children:[Expanded(child:Text(finished?'Well explored!':recalling?'Find by sound':'Discover by touch',
-           style:theme.textTheme.titleLarge)),Text(recalling?'${round+1}/${recall.length}':'${discovered.length}/${words.length}',
+           style:theme.textTheme.titleLarge)),Text(recalling?'${round+1}/${recall.length}':'${discovered.length}/${total}',
            style:TextStyle(color:scheme.primary,fontWeight:FontWeight.w700))]),
          const SizedBox(height:7),
-         MotionProgress(value:recalling?(round+(correct?1:0))/recall.length:words.isEmpty?0:discovered.length/words.length,minHeight:6),
+         MotionProgress(value:recalling?(round+(correct?1:0))/recall.length:total==0?0:discovered.length/total,minHeight:6),
          const SizedBox(height:6),
          Text(finished?'You practiced recognizing objects from their names.':recalling?'Listen, then tap the matching object.':'Tap an object to hear its name. Pinch to look closer.',style:TextStyle(color:context.subtle)),
        ])),
@@ -124,7 +124,7 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
                    child:TweenAnimationBuilder<double>(key:ValueKey(selected?.id),tween:Tween(begin:0.0,end:1.0),
                      duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:320),
                      builder:(context,v,_)=>RepaintBoundary(child:CustomPaint(
-                       painter:WorldMeshPainter(kitchenWorld,selected:selected?.id,pulse:v),child:const SizedBox.expand()))))))))))),
+                       painter:WorldMeshPainter(kitchenWorld,selected:selected?.id,pulse:v),child:const SizedBox.expand())))))))))),
          Positioned(right:8,top:8,child:IconButton.filledTonal(tooltip:'Reset zoom',onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.center_focus_strong_rounded))),
        ]))),
        Padding(padding:const EdgeInsets.fromLTRB(18,10,18,12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
@@ -134,6 +134,7 @@ class _KitchenWorldScreenState extends State<KitchenWorldScreen>{
            const SizedBox(height:10),PxButton(label:'Explore again',icon:Icons.explore_outlined,onTap:_explore),
          ]else...[
            if(cue!=null)...[
+             if(!kitchenWorld.visibleIds.contains(cue.id))const Text('This component is not visible in the current 3D world. Audio and text only.'),
              Text(reveal?cue.display:recalling?'Listen to the clue':'What is this object?',style:theme.textTheme.titleLarge),
              const SizedBox(height:4),
              Wrap(spacing:8,runSpacing:2,children:[
