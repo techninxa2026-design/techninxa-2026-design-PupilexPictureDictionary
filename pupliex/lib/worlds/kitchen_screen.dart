@@ -27,7 +27,7 @@ class KitchenWorldScreen extends MeshWorldScreen{
 class _MeshWorldScreenState extends State<MeshWorldScreen>{
  late final MeshWorld? mesh;
  bool get collection=>mesh==null;
- Set<String> get visibleIds=>mesh?.visibleIds??words.values.where(hasMeshObject).map((w)=>w.id).toSet();
+ late final Set<String> visibleIds;
  late final Speaker speaker;
  late final Map<String,Word> words;
  final discovered=<String>{};
@@ -42,6 +42,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
  @override void initState(){
    super.initState();speaker=context.read<Speaker>();mesh=meshForTopic(widget.topic.id);
    words={for(final w in widget.topic.words)w.id:w};
+   visibleIds=mesh?.visibleIds??words.values.where(hasMeshObject).map((w)=>w.id).toSet();
    final initial=widget.initialWord;
    if(initial!=null&&words.containsKey(initial.id)){
      WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)_choose(initial.id);});
