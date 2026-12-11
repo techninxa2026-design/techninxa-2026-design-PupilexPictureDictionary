@@ -85,22 +85,24 @@ class _PathTopic extends StatelessWidget{
         ],
       )),
     ));
-    return CustomPaint(painter:_PathConnector(left:left,last:last,color:PxTokens.outline(b)),
+    return CustomPaint(painter:_PathConnector(left:left,first:index==0,last:last,color:PxTokens.outline(b)),
       child:Padding(padding:const EdgeInsets.symmetric(vertical:14),child:Row(children:[
         if(left)...[node,const SizedBox(width:12),info]else...[info,const SizedBox(width:12),node],
       ])));
   }
 }
 class _PathConnector extends CustomPainter{
-  final bool left,last;final Color color;
-  const _PathConnector({required this.left,required this.last,required this.color});
+  final bool left,first,last;final Color color;
+  const _PathConnector({required this.left,required this.first,required this.last,required this.color});
   @override void paint(Canvas canvas,Size size){
-    if(last||size.width<100)return;
+    if(size.width<100)return;
     final a=left?44.0:size.width-44,b=size.width-a;
-    final p=Path()..moveTo(a,size.height/2)..cubicTo(a,size.height*.88,b,size.height*.74,b,size.height);
+    final p=Path();
+    if(!first){p.moveTo(a,0);p.lineTo(a,size.height/2);}
+    if(!last){p.moveTo(a,size.height/2);p.cubicTo(a,size.height*.88,b,size.height*.74,b,size.height);}
     canvas.drawPath(p,Paint()..color=color..style=PaintingStyle.stroke..strokeWidth=3..strokeCap=StrokeCap.round);
   }
-  @override bool shouldRepaint(covariant _PathConnector old)=>old.left!=left||old.last!=last||old.color!=color;
+  @override bool shouldRepaint(covariant _PathConnector old)=>old.left!=left||old.first!=first||old.last!=last||old.color!=color;
 }
 class TopicTile extends StatelessWidget{
   final Topic topic;
