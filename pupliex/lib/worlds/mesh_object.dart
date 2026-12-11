@@ -18,9 +18,13 @@ import 'money_meshes.dart';
 import 'school_phone_meshes.dart';
 import 'classroom_learning_meshes.dart';
 import 'time_calendar_meshes.dart';
+import 'everyday_records_meshes.dart';
+import 'everyday_contrast_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(hasRecordModel(word.id))return recordMeshFaces(word.id);
+ if(contrastMeshIds.contains(word.id))return contrastMeshFaces(word.id);
  if(hasTimeCalendarModel(word.id))return timeCalendarFaces(word.id);
  if(isClassroomStudyOnly(word.id))return classroomLearningFaces(word.id);
  if(word.topicId=='t003'||word.topicId=='t006')return schoolPhoneFaces(word.id);
@@ -41,7 +45,9 @@ List<MeshFace> objectFaces(Word word){
 }
 bool hasMeshObject(Word word)=>(meshCollections[word.topicId]?.contains(word.id)??false)||(meshForTopic(word.topicId)?.ids.contains(word.id)??false);
 
-String? meshActionLabel(String id)=>hasClassroomAction(id)?'Play action':switch(id){
+bool hasContextAction(String id)=>hasClassroomAction(id)||hasRecordAction(id);
+List<MeshFace> contextActionFaces(String id,double phase)=>hasRecordAction(id)?recordMeshFaces(id,phase:phase):classroomLearningFaces(id,phase:phase);
+String? meshActionLabel(String id)=>hasContextAction(id)?'Play action':switch(id){
  't029_04'=>'Spin fan',
  't028_023'=>'Open drawer',
  't032_03'=>'Pull drawer',
@@ -130,7 +136,7 @@ class MeshObjectPainter extends CustomPainter{
  const MeshObjectPainter(this.faces,{this.angle=0,this.action,this.actionPhase=0,this.actionBounds});
  @override void paint(Canvas canvas,Size size){
    if(faces.isEmpty||size.isEmpty)return;
-   final dynamicFaces=action!=null&&hasClassroomAction(action!)?classroomLearningFaces(action!,phase:actionPhase):faces;
+   final dynamicFaces=action!=null&&hasContextAction(action!)?contextActionFaces(action!,actionPhase):faces;
    // Keep a stable camera over the action; include its start, midpoint and end bounds.
    final verts=(actionBounds??faces).expand((f)=>f.vertices);
    var minX=double.infinity,minY=double.infinity,minZ=double.infinity;
@@ -207,8 +213,8 @@ class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTi
        value:turn.value,onChanged:(v){turn.stop();turn.value=v;},label:actionMode?'Object action':'Model rotation')),
      if(actionLabel!=null)OutlinedButton.icon(onPressed:(){
        turn.stop();
-       if(hasClassroomAction(widget.word.id)){
-         actionBounds??=List.unmodifiable([for(final phase in [0.0,.25,.5,.75,1.0])...classroomLearningFaces(widget.word.id,phase:phase)]);
+       if(hasContextAction(widget.word.id)){
+         actionBounds??=List.unmodifiable([for(final phase in [0.0,.25,.5,.75,1.0])...contextActionFaces(widget.word.id,phase)]);
        }
        setState(()=>actionMode=!actionMode);
        turn.value=0;
