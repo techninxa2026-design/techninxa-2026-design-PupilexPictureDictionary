@@ -25,7 +25,9 @@ class KitchenWorldScreen extends MeshWorldScreen{
  const KitchenWorldScreen({super.key,required super.topic,super.initialWord});
 }
 class _MeshWorldScreenState extends State<MeshWorldScreen>{
- late final MeshWorld mesh;
+ late final MeshWorld? mesh;
+ bool get collection=>mesh==null;
+ Set<String> get visibleIds=>mesh?.visibleIds??words.values.where(hasMeshObject).map((w)=>w.id).toSet();
  late final Speaker speaker;
  late final Map<String,Word> words;
  final discovered=<String>{};
@@ -38,7 +40,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
  bool get recalling=>recall.isNotEmpty&&!finished;
  Word? get target=>recalling?recall[round]:null;
  @override void initState(){
-   super.initState();speaker=context.read<Speaker>();mesh=meshForTopic(widget.topic.id)!;
+   super.initState();speaker=context.read<Speaker>();mesh=meshForTopic(widget.topic.id);
    words={for(final w in widget.topic.words)w.id:w};
    final initial=widget.initialWord;
    if(initial!=null&&words.containsKey(initial.id)){
@@ -63,7 +65,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
      return;
    }
    // A tap is an explicit pronunciation request. No competing click cue.
-   setState((){selected=w;reveal=false;feedback=null;if(mesh.visibleIds.contains(id))discovered.add(id);});
+   setState((){selected=w;reveal=false;feedback=null;if(visibleIds.contains(id))discovered.add(id);});
    context.read<ProgressStore>().markSeen(w);
    speaker.tap();
    unawaited(_say(w));
@@ -92,10 +94,24 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
    final id=await showModalBottomSheet<String>(context:context,builder:(sheet)=>SafeArea(child:Column(children:[
      Padding(padding:const EdgeInsets.all(16),child:Text('All vocabulary · ${widget.topic.title}')),
      Expanded(child:ListView(children:[for(final w in words.values)
-       ListTile(title:Text(w.display),subtitle:mesh.visibleIds.contains(w.id)?null:const Text('Audio and text · model not ready'),leading:const Icon(Icons.volume_up_outlined),
+       ListTile(title:Text(w.display),subtitle:visibleIds.contains(w.id)?null:const Text('Audio and text · model not ready'),leading:const Icon(Icons.volume_up_outlined),
          onTap:()=>Navigator.pop(sheet,w.id))])),
    ])));
    if(mounted&&id!=null)_choose(id);
+ }
+ Widget _collection(){
+   final items=words.values.where((w)=>visibleIds.contains(w.id)).toList();
+   return GridView.builder(padding:const EdgeInsets.all(8),
+     gridDelegate:const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent:150,mainAxisSpacing:8,crossAxisSpacing:8),
+     itemCount:items.length,itemBuilder:(context,index){
+       final w=items[index],active=selected?.id==items[index].id,scheme=Theme.of(context).colorScheme;
+       return Semantics(button:true,label:recalling?'Object ${index+1}':w.display,
+         child:Material(color:scheme.surfaceContainerLow,borderRadius:BorderRadius.circular(16),clipBehavior:Clip.antiAlias,
+           child:InkWell(key:ValueKey('model:${w.id}'),onTap:()=>_choose(w.id),enableFeedback:false,
+             child:AnimatedContainer(duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:180),
+               decoration:BoxDecoration(border:Border.all(color:active?scheme.primary:scheme.outlineVariant,width:active?3:1),borderRadius:BorderRadius.circular(16)),
+               child:MeshObjectPreview(word:w)))));
+     });
  }
  Widget _scene()=>ClipRRect(
    borderRadius:BorderRadius.circular(20),
@@ -115,7 +131,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
                  onTapUp:(details){
                    final p=Offset(details.localPosition.dx/box.maxWidth*MeshWorld.canvasSize.width,
                      details.localPosition.dy/box.maxHeight*MeshWorld.canvasSize.height);
-                   final id=mesh.pick(p);
+                   final id=mesh!.pick(p);
                    if(id!=null)_choose(id);
                  },
                  child:TweenAnimationBuilder<double>(
@@ -124,7 +140,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
                    duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:320),
                    builder:(context,v,_)=>RepaintBoundary(
                      child:CustomPaint(
-                       painter:WorldMeshPainter(mesh,selected:selected?.id,pulse:v),
+                       painter:WorldMeshPainter(mesh!,selected:selected?.id,pulse:v),
                        child:const SizedBox.expand(),
                      ),
                    ),
@@ -140,7 +156,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
  @override Widget build(BuildContext context){
    final scheme=Theme.of(context).colorScheme,theme=Theme.of(context);
    final cue=target??selected;
-   final total=words.keys.where(mesh.visibleIds.contains).length;
+   final total=words.keys.where(visibleIds.contains).length;
    return Scaffold(appBar:AppBar(title:Text(widget.topic.title),
       actions:[if(!recalling&&!finished&&selected!=null&&hasMeshObject(selected!))IconButton(tooltip:'Inspect 3D object',onPressed:()=>unawaited(inspectMeshObject(context,selected!)),icon:const Icon(Icons.threed_rotation_rounded)),if(!recalling&&!finished)IconButton(tooltip:'All vocabulary',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.accessibility_new_rounded))]),
      body:SafeArea(child:Column(children:[
@@ -151,14 +167,14 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
          const SizedBox(height:7),
          MotionProgress(value:recalling?(round+(correct?1:0))/recall.length:total==0?0:discovered.length/total,minHeight:6),
          const SizedBox(height:6),
-         Text(finished?'You practiced recognizing objects from their names.':recalling?'Listen, then tap the matching object.':'Tap an object to hear its name. Pinch to look closer.',style:TextStyle(color:context.subtle)),
+         Text(finished?'You practiced recognizing objects from their names.':recalling?'Listen, then tap the matching object.':collection?'Tap a model to hear its name.':'Tap an object to hear its name. Pinch to look closer.',style:TextStyle(color:context.subtle)),
        ])),
        Expanded(
          child: Padding(
            padding: const EdgeInsets.symmetric(horizontal:10),
            child: Stack(children:[
-             Positioned.fill(child:_scene()),
-             Positioned(right:8,top:8,child:IconButton.filledTonal(
+             Positioned.fill(child:collection?_collection():_scene()),
+             if(!collection)Positioned(right:8,top:8,child:IconButton.filledTonal(
                tooltip:'Reset zoom',onPressed:()=>transform.value=Matrix4.identity(),
                icon:const Icon(Icons.center_focus_strong_rounded))),
            ]),
@@ -171,7 +187,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
            const SizedBox(height:10),PxButton(label:'Explore again',icon:Icons.explore_outlined,onTap:_explore),
          ]else...[
            if(cue!=null)...[
-             if(!mesh.visibleIds.contains(cue.id))const Text('This component is not visible in the current 3D world. Audio and text only.'),
+             if(!visibleIds.contains(cue.id))const Text('This component is not visible in the current 3D world. Audio and text only.'),
              Text(reveal?cue.display:recalling?'Listen to the clue':'What is this object?',style:theme.textTheme.titleLarge),
              const SizedBox(height:4),
              Wrap(spacing:8,runSpacing:2,children:[
@@ -180,7 +196,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>{
                TextButton(onPressed:()=>setState(()=>reveal=!reveal),child:Text(reveal?'Hide word':'Show word')),
              ]),
              if(voiceError)Text('Voice unavailable. Show the word or retry listening.',style:TextStyle(color:context.subtle)),
-           ]else const Text('Choose any object in the room to begin.'),
+           ]else Text(collection?'Choose any model to begin.':'Choose any object in the room to begin.'),
            if(feedback!=null)Semantics(liveRegion:true,child:Text(feedback!,style:TextStyle(fontWeight:FontWeight.w700,color:correct?scheme.primary:scheme.onSurface))),
            const SizedBox(height:8),
            if(recalling)...[
