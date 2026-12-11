@@ -172,4 +172,36 @@ void main(){
     });
   }
 
+  for(final reduced in [false,true]){
+    testWidgets('Feedback sheet settles and respects motion preference (reduced=$reduced)',(t)async{
+      await setup();
+      final q=make(1).single;
+      await t.pumpWidget(host(()=>[q],reduced:reduced));
+      await tap(t,find.text('Open practice'));
+      await tap(t,find.byTooltip('Play pronunciation'));
+      final choice=find.text(q.word.display);
+      await t.ensureVisible(choice);await t.pumpAndSettle();
+      await t.tap(choice);await t.pump();
+      final slide=find.byKey(const ValueKey('feedback:slide'));
+      final content=find.byKey(const ValueKey('feedback:content'));
+      double y()=>t.widget<FractionalTranslation>(slide).translation.dy;
+      double opacity()=>t.widget<Opacity>(content).opacity;
+      if(reduced){
+        expect(y(),closeTo(0,.001));expect(opacity(),1);
+      }else{
+        expect(y(),greaterThan(.9));expect(opacity(),0);
+        await t.pump(const Duration(milliseconds:60));
+        expect(y(),lessThan(1));expect(opacity(),0);
+        await t.pump(const Duration(milliseconds:100));
+        expect(opacity(),greaterThan(0));expect(opacity(),lessThan(1));
+        await t.pump(const Duration(milliseconds:120));
+        expect(y(),closeTo(0,.001));expect(opacity(),1);
+      }
+      expect(store.xp,10);
+      expect(find.text('Nice!'),findsOneWidget);
+      expect(t.takeException(),isNull);
+      await t.pumpWidget(const SizedBox());await t.pump();await cleanup();
+    });
+  }
+
 }
