@@ -9,6 +9,7 @@ const ageDescriptionMeshIds=<String>{
   't016_08','t016_09','t016_010','t016_011','t016_012','t016_013',
   't016_014','t016_015','t016_016','t016_017','t016_018','t016_019',
   't016_020','t016_021','t016_022',
+  't016_023','t016_024','t016_025','t016_027',
 };
 const _skin=Color(0xffbf906e),_deepSkin=Color(0xff986746),
   _lightSkin=Color(0xffdbad8c),_hair=Color(0xff40342d),
@@ -171,6 +172,107 @@ void _comparison(MeshBuilder b,String id,double target,{double build=1,bool comp
   b.face([const V3(-.66,.42,.11),const V3(-.42,.42,.11),const V3(-.54,.23,.11)],_gold,id:id);
 }
 
+
+ // These are contextual examples, not rules for identifying people by appearance.
+String? ageContextNote(String id)=>switch(id){
+  't016_023'=>'A personal opinion about appearance, not an objective trait.',
+  't016_024'=>'An affectionate opinion; people may find different things cute.',
+  't016_025'=>'A wheelchair and ramp are examples of mobility access, not every disability.',
+  't016_027'=>'Hearing aids and visual communication are examples, not universal signs of deafness.',
+  _=>null,
+};
+const _rose=Color(0xffc86b78),_metal=Color(0xff94b0b5);
+void _heartOpinion(MeshBuilder b,String id,double x,double y,double z){
+  _oval(b,id,x-.09,y,z+.045,.11,.055,.11,_rose);
+  _oval(b,id,x+.09,y,z+.045,.11,.055,.11,_rose);
+  b.face([V3(x-.18,y+.04,z+.045),V3(x+.18,y+.04,z+.045),V3(x,y+.04,z-.19)],_rose,id:id);
+}
+void _opinionBubble(MeshBuilder b,String id,double x,double y,double z){
+  _oval(b,id,x,y,z,.34,.10,.28,_cream);
+  b.face([V3(x-.12,y,z-.17),V3(x+.04,y,z-.17),V3(x-.17,y,z-.37)],_cream,id:id);
+  _heartOpinion(b,id,x,y+.11,z+.02);
+}
+void _appearanceScene(MeshBuilder b,String id,{required bool affectionate}){
+  b.box(-1.18,-.62,0,2.36,1.24,.075,_cream,id:id);
+  _person(b,id,-.52,-.12,2.0,head:.137,shirt:_blue,skin:_deepSkin);
+  // One fictional observer reacts, so the artwork does not grade faces.
+  if(affectionate){
+    _person(b,id,.54,.05,1.22,head:.22,toddler:true,shirt:_violet);
+    // Soft toy held close to the child gives the affection a concrete context.
+    _oval(b,id,.54,.32,.69,.13,.075,.15,_gold);
+    _oval(b,id,.54,.32,.88,.13,.075,.12,_gold);
+    for(final s in [-1.0,1.0]){
+      _oval(b,id,.54+s*.10,.32,.97,.055,.05,.055,_gold);
+      _oval(b,id,.54+s*.055,.395,.89,.018,.014,.018,_hair);
+    }
+    _opinionBubble(b,id,-.27,.12,2.16);
+  }else{
+    _person(b,id,.54,.05,1.92,head:.137,shirt:_violet,skin:_lightSkin);
+    _opinionBubble(b,id,.54,.12,2.25);
+    // Directional pointer on floor links the speaker's opinion to the other adult.
+    b.box(-.31,.43,.078,.58,.035,.02,_gold,id:id);
+    b.face([const V3(-.46,.45,.10),const V3(-.28,.55,.10),const V3(-.28,.35,.10)],_gold,id:id);
+  }
+}
+void _wheel(MeshBuilder b,String id,double x,double y,double z,double radius){
+  // Hollow tyre and rim around a horizontal axle; independent spokes.
+  for(var i=0;i<24;i++){
+    final a=i*math.pi/12,c=(i+1)*math.pi/12;
+    V3 p(double angle,double r,double side)=>V3(x+side,y+r*math.cos(angle),z+r*math.sin(angle));
+    for(final side in [-.045,.045]){
+      b.face([p(a,radius,side),p(c,radius,side),p(c,radius*.82,side),p(a,radius*.82,side)],_shoe,id:id);
+    }
+    b.face([p(a,radius,-.045),p(c,radius,-.045),p(c,radius,.045),p(a,radius,.045)],_shoe,id:id);
+    b.face([p(a,radius*.82,-.045),p(c,radius*.82,-.045),p(c,radius*.82,.045),p(a,radius*.82,.045)],_metal,id:id);
+    if(i%4==0)_limb(b,id,V3(x,y,z),p(a,radius*.82,0),.016,.016,_metal);
+  }
+  _limb(b,id,V3(x-.075,y,z),V3(x+.075,y,z),.055,.055,_metal);
+}
+void _mobilityScene(MeshBuilder b,String id){
+  b.box(-1.26,-.82,0,2.52,1.64,.075,_cream,id:id);
+  // Seated adult with functional footplate and side wheels.
+  b.box(-.32,-.23,.66,.64,.55,.07,_shoe,id:id);
+  b.box(-.32,-.26,.73,.64,.07,.49,_blue,id:id);
+  for(final s in [-1.0,1.0]){
+    final x=s*.39;
+    _wheel(b,id,x,-.06,.48,.40);
+    _wheel(b,id,x,.43,.22,.14);
+    _limb(b,id,V3(x,-.06,.48),V3(x,.43,.22),.038,.038,_metal);
+    _limb(b,id,V3(x,-.06,.48),V3(x,-.06,.79),.038,.038,_metal);
+    _limb(b,id,V3(x,-.17,.93),V3(x,.28,.93),.034,.034,_shoe);
+    _limb(b,id,V3(s*.14,0,.77),V3(s*.14,.35,.77),.10,.09,_trousers);
+    _limb(b,id,V3(s*.14,.35,.77),V3(s*.14,.45,.34),.09,.065,_trousers);
+    _oval(b,id,s*.14,.51,.32,.09,.14,.065,_shoe);
+    _limb(b,id,V3(s*.18,-.05,1.17),V3(s*.30,.12,.96),.073,.065,_teal);
+    _limb(b,id,V3(s*.30,.12,.96),V3(s*.28,.32,.95),.06,.046,_skin);
+  }
+  b.box(-.25,.35,.23,.50,.26,.055,_metal,id:id);
+  _oval(b,id,0,-.06,1.05,.23,.15,.30,_teal);
+  _oval(b,id,0,-.06,1.52,.19,.17,.23,_skin);
+  _oval(b,id,0,-.09,1.69,.20,.16,.08,_hair);
+  for(final s in [-1.0,1.0])_oval(b,id,s*.063,.10,1.56,.023,.015,.022,_hair);
+  // Access ramp beside the chair, a separate example of inclusive design.
+  b.box(.72,-.69,.075,.51,.41,.29,_metal,id:id);
+  b.face([const V3(.72,-.28,.365),const V3(1.23,-.28,.365),const V3(1.23,.75,.075),const V3(.72,.75,.075)],_metal,id:id);
+  b.face([const V3(.72,-.28,.075),const V3(.72,-.28,.365),const V3(.72,.75,.075)],_metal,id:id);
+  b.face([const V3(1.23,-.28,.075),const V3(1.23,.75,.075),const V3(1.23,-.28,.365)],_metal,id:id);
+}
+void _hearingScene(MeshBuilder b,String id){
+  // A neutral adult with a visible behind-the-ear hearing aid, paired with a
+  // conversation partner and visual message card. No diagnosis from looks.
+  b.box(-1.23,-.57,0,2.46,1.14,.075,_cream,id:id);
+  _person(b,id,-.52,0,2.0,head:.137,shirt:_teal);
+  _person(b,id,.54,0,1.92,head:.137,skin:_deepSkin,shirt:_violet);
+  // Enlarged ear device on the outside of the head, with curved tubing.
+  _oval(b,id,-.76,-.055,1.76,.054,.062,.10,_gold);
+  _limb(b,id,const V3(-.76,-.005,1.83),const V3(-.77,.06,1.84),.018,.018,_gold);
+  _limb(b,id,const V3(-.77,.06,1.84),const V3(-.74,.10,1.76),.018,.012,_metal);
+  // Visual communication board between two people.
+  b.box(-.21,.31,.88,.42,.055,.45,_cream,id:id);
+  for(var i=0;i<3;i++)b.box(-.15,.37,1.00+i*.085,.30,.018,.025,_blue,id:id);
+  _limb(b,id,const V3(.38,.08,1.07),const V3(.18,.30,1.10),.055,.045,_deepSkin);
+}
+
 MeshBuilder _build(String id){
   final b=MeshBuilder();
   switch(id){
@@ -216,6 +318,10 @@ MeshBuilder _build(String id){
     case 't016_020': _comparison(b,id,2.0,build:1.32,compareHeight:false);break;
     case 't016_021': _comparison(b,id,2.0,build:1.0,compareHeight:false);break;
     case 't016_022': _comparison(b,id,2.0,build:.73,compareHeight:false);break;
+    case 't016_023': _appearanceScene(b,id,affectionate:false);break;
+    case 't016_024': _appearanceScene(b,id,affectionate:true);break;
+    case 't016_025': _mobilityScene(b,id);break;
+    case 't016_027': _hearingScene(b,id);break;
   }
   return b;
 }
