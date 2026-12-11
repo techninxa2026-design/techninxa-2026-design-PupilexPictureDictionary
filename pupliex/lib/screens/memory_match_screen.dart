@@ -86,26 +86,26 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
   @override void dispose(){flipTimer?.cancel();tick?.cancel();watch.stop();unawaited(store.flush());super.dispose();}
   @override Widget build(BuildContext context){
     if(summary!=null)return Scaffold(appBar:AppBar(title:const Text('Memory match results')),body:SafeArea(child:ListView(
-      padding:const EdgeInsets.all(20),children:[
+      padding:const EdgeInsets.all(PxTokens.s20),children:[
         const Center(child:PipMascot(mood:PipMood.cheer,size:100,animate:false)),
         Text('All six pairs matched!',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height:16),PxCard(gradient:PX.hero,child:Text('+$xp XP',textAlign:TextAlign.center,style:PxText.numeral.copyWith(color:Colors.white))),
-        const SizedBox(height:12),Wrap(spacing:8,children:[StatPill(emoji:'🎯',text:'$moves moves'),StatPill(emoji:'⏱️',text:'${watch.elapsed.inSeconds}s')]),
+        const SizedBox(height:PxTokens.s16),PxCard(gradient:PX.hero,child:Text('+$xp XP',textAlign:TextAlign.center,style:PxText.numeral.copyWith(color:Colors.white))),
+        const SizedBox(height:PxTokens.s12),Wrap(spacing:8,children:[StatPill(emoji:'🎯',text:'$moves moves'),StatPill(emoji:'⏱️',text:'${watch.elapsed.inSeconds}s')]),
         for(final b in summary!.badges)ListTile(leading:Text(b.emoji),title:Text(b.title),subtitle:Text(b.desc)),
         if(summary!.saveFailed)const Text('Progress could not be confirmed saved.'),
-        const SizedBox(height:20),PxButton(label:'Play again',onTap:()=>setState(_reset)),
-        const SizedBox(height:8),PxButton(label:'Done',outlined:true,onTap:()=>Navigator.pop(context))
+        const SizedBox(height:PxTokens.s20),PxButton(label:'Play again',outlined:true,onTap:()=>setState(_reset)),
+        const SizedBox(height:PxTokens.s8),PxButton(label:'Done',onTap:()=>Navigator.pop(context))
       ])));
     return Scaffold(appBar:AppBar(title:const Text('Memory match')),body:SafeArea(child:deck.isEmpty?
       const Center(child:EmptyState(emoji:'🧩',title:'Six reviewed pictures required',message:'Choose a topic with six distinct approved images.')):
-      ListView(padding:const EdgeInsets.all(16),children:[
+      ListView(padding:const EdgeInsets.all(PxTokens.s16),children:[
         Wrap(spacing:8,runSpacing:8,children:[StatPill(emoji:'🎯',text:'$moves moves'),StatPill(emoji:'⏱️',text:'${watch.elapsed.inSeconds}s'),
           StatPill(emoji:'🧩',text:'${matched.length~/2}/6')]),
-        const SizedBox(height:12),
+        const SizedBox(height:PxTokens.s12),
         if(failed)const Text('An illustration failed to load. Leave this round and check the resource pack.')
         else if(!ready)const Text('Loading the six reviewed illustrations…')
         else const Text('Turn over two cards to match a picture with its word.'),
-        const SizedBox(height:12),
+        const SizedBox(height:PxTokens.s12),
         LayoutBuilder(builder:(context,c){
           final cols=c.maxWidth>=540?4:3;
           return GridView.count(crossAxisCount:cols,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
