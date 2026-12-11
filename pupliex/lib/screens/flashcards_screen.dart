@@ -42,12 +42,12 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
   final missed=<Word>[];
   int index=0,firstCount=0,correct=0,recovered=0,xp=0,combo=0,skipped=0,bestCombo=0;
   bool flipped=false,ready=false,audioReady=false,busy=false,finishing=false,cueBeforeReveal=false;
-  int round=0;
+  int round=0,startingLevel=1;
   late Stopwatch watch;
   SessionSummary? summary;
   @override void initState(){super.initState();store=context.read<ProgressStore>();repo=context.read<Repository>();speaker=context.read<Speaker>();_reset();}
   void _reset(){
-    deck=distinctPracticeWords(widget.words);firstCount=deck.length;index=0;correct=0;recovered=0;xp=0;combo=0;bestCombo=0;
+    startingLevel=store.level;deck=distinctPracticeWords(widget.words);firstCount=deck.length;index=0;correct=0;recovered=0;xp=0;combo=0;bestCombo=0;
     missed.clear();skipped=0;flipped=false;ready=false;audioReady=false;cueBeforeReveal=false;busy=false;finishing=false;summary=null;round++;
     watch=Stopwatch()..start();
   }
@@ -81,7 +81,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
       final badges=store.checkBadges(repo:repo);await speaker.stop();await store.flush();
       if(!mounted)return;
       setState(()=>summary=SessionSummary(planned:firstCount,attempted:firstCount-skipped,correct:correct,skipped:skipped,
-        recovered:recovered,xp:xp,bestCombo:bestCombo,elapsedSeconds:watch.elapsed.inSeconds,badges:badges,saveFailed:store.saveError!=null));
+        recovered:recovered,xp:xp,bestCombo:bestCombo,elapsedSeconds:watch.elapsed.inSeconds,badges:badges,saveFailed:store.saveError!=null,levelBefore:startingLevel,levelAfter:store.level,levelFraction:store.levelFraction));
       return;
     }
     await speaker.stop();if(!mounted)return;
