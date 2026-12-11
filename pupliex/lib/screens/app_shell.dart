@@ -78,7 +78,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
         bottomNavigationBar:BottomAppBar(
           key:const ValueKey('curved-bottom-navigation'),color:bg,elevation:5,
           surfaceTintColor:Colors.transparent,shape:const _CurvedNavShape(),notchMargin:7,
-          height:largeText?100:78,padding:const EdgeInsets.fromLTRB(4,8,4,4),
+          height:largeText?100:78,padding:const EdgeInsets.fromLTRB(PxTokens.s4,PxTokens.s8,PxTokens.s4,PxTokens.s4),
           child:LayoutBuilder(builder:(context,c){
             final cell=(c.maxWidth-76)/4;
             final left=cell*tab+(tab>=2?76:0)+(cell-48)/2;
@@ -105,7 +105,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
         enableFeedback:false,onTap:()=>unawaited(select(i)),
         child:ConstrainedBox(constraints:const BoxConstraints(minHeight:48),
           child:Column(mainAxisAlignment:MainAxisAlignment.start,children:[
-            const SizedBox(height:4),
+            const SizedBox(height:PxTokens.s4),
             SizedBox(width:48,height:30,child:Icon(selected?filled[i]:icons[i],size:24,color:Colors.white)),
             const SizedBox(height:2),
             Flexible(child:Text(labels[i],textAlign:TextAlign.center,softWrap:true,maxLines:2,

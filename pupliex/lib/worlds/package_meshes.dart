@@ -9,9 +9,9 @@ const packageMeshIds=<String>{
  't042_016','t042_017','t042_018','t042_019','t042_020','t042_021','t042_022',
  't042_023','t042_024',
 };
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> packageMeshFaces(String id)=>packageMeshIds.contains(id)?
- _cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+ studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 const _metal=Color(0xffb9c7ca),_paper=Color(0xffe9ddc6),_card=Color(0xffb5976e),
  _teal=Color(0xff4d9b93),_yellow=Color(0xffe8bd52),_purple=Color(0xff9976a9),
  _white=Color(0xfff6f6f1),_glass=Color(0xff9fc7b9);

@@ -9,6 +9,7 @@ import '../theme/tokens.dart';
 import '../theme/px_text.dart';
 import '../widgets/pip_mascot.dart';
 import '../widgets/px_sheet.dart';
+import '../widgets/px_tile.dart';
 
 class SettingsScreen extends StatefulWidget{
   const SettingsScreen({super.key});
@@ -18,6 +19,7 @@ class _SettingsScreenState extends State<SettingsScreen>{
   late final TextEditingController name;
   late final Speaker speaker;
   late double rate,pitch;
+  static const avatars={'🦊':'Fox','🐼':'Panda','🐱':'Cat','🐸':'Frog','🐯':'Tiger','🦉':'Owl','🐶':'Dog','🐨':'Koala','🐰':'Rabbit','🐧':'Penguin','🦁':'Lion','🐻':'Bear'};
   bool saving=false,resetting=false;
   @override void initState(){
     super.initState();final p=context.read<ProgressStore>();
@@ -37,6 +39,7 @@ class _SettingsScreenState extends State<SettingsScreen>{
     setState(()=>resetting=true);
     try{
       final confirmed=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
+        scrollable:true,
         title:const Text('Reset all learning progress?'),
         content:const Column(mainAxisSize:MainAxisSize.min,children:[PipMascot(size:72,mood:PipMood.encourage,animate:false),Text('This permanently clears local XP, mastery, saved words, streaks and achievements. Your profile and preferences remain.')]),
         actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
@@ -52,28 +55,30 @@ class _SettingsScreenState extends State<SettingsScreen>{
     return Scaffold(backgroundColor:surface,appBar:AppBar(title:const Text('Settings'),backgroundColor:PxTokens.indigo,foregroundColor:Colors.white),body:SafeArea(top:false,child:ListView(
       padding:EdgeInsets.zero,children:[
         ColoredBox(color:PxTokens.indigo,child:Column(children:[
-          Padding(padding:const EdgeInsets.all(20),child:Row(children:[
-            Text(p.avatar,style:const TextStyle(fontSize:40),textScaler:TextScaler.noScaling),const SizedBox(width:14),
+          Padding(padding:const EdgeInsets.all(PxTokens.s20),child:Row(children:[
+            Semantics(label:'Current avatar: ${avatars[p.avatar]??p.avatar}',child:ExcludeSemantics(child:Text(p.avatar,style:const TextStyle(fontSize:40),textScaler:TextScaler.noScaling))),const SizedBox(width:14),
             Expanded(child:Text(p.name.isEmpty?'Explorer':p.name,style:PxText.titleL.copyWith(color:Colors.white))),
           ])),
           Container(height:28,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
         ])),
-        Padding(padding:const EdgeInsets.fromLTRB(20,0,20,24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         const SectionTitle('Your profile'),TextField(controller:name,maxLength:40,decoration:const InputDecoration(labelText:'Name')),
-        Wrap(spacing:8,runSpacing:8,children:[for(final a in ['🦊','🐼','🐱','🐸','🐯','🦉','🐶','🐨','🐰','🐧','🦁','🐻'])
-          ChoiceChip(label:Text(a,style:const TextStyle(fontSize:24)),selected:p.avatar==a,onSelected:(_)=>p.updateSettings(avatar:a))]),
+        Wrap(spacing:8,runSpacing:8,children:[for(final a in avatars.entries)
+          Semantics(label:'${a.value} avatar',selected:p.avatar==a.key,child:ChoiceChip(
+            label:ExcludeSemantics(child:Text(a.key,style:const TextStyle(fontSize:24))),selected:p.avatar==a.key,
+            materialTapTargetSize:MaterialTapTargetSize.padded,visualDensity:VisualDensity.standard,onSelected:(_)=>p.updateSettings(avatar:a.key)))]),
         const SectionTitle('Daily XP goal'),
         Wrap(spacing:8,runSpacing:8,children:[for(final g in <int>{30,60,100,150,p.dailyGoal})
-          ChoiceChip(label:Text('$g XP'),selected:p.dailyGoal==g,onSelected:(_)=>p.updateSettings(goal:g))]),
+          PxChip(label:'$g XP',selected:p.dailyGoal==g,onSelected:(_)=>p.updateSettings(goal:g))]),
         const SectionTitle('Appearance'),
         Wrap(spacing:8,runSpacing:8,children:[for(final t in ThemeMode.values)
-          ChoiceChip(label:Text(t.name),selected:p.themeMode==t,onSelected:(_)=>p.updateSettings(theme:t))]),
+          PxChip(label:t.name,selected:p.themeMode==t,onSelected:(_)=>p.updateSettings(theme:t))]),
         const SectionTitle('Voice and sound'),
         Text('Pronunciation speed: ${rate<=.2?'Slow':rate<=.35?'Clear and steady':'Faster'}'),
         const Text('Adjust the voice, then listen to the preview.'),
-        Slider(value:rate,min:.1,max:ProgressStore.maxSpeechRate,divisions:8,onChanged:(v)=>setState(()=>rate=v),onChangeEnd:(v)=>p.updateSettings(rate:v)),
+        Slider(semanticFormatterCallback:(v)=>'Pronunciation speed ${v.toStringAsFixed(2)}',value:rate,min:.1,max:ProgressStore.maxSpeechRate,divisions:8,onChanged:(v)=>setState(()=>rate=v),onChangeEnd:(v)=>p.updateSettings(rate:v)),
         Text('Voice pitch: ${pitch.toStringAsFixed(2)}'),
-        Slider(value:pitch,min:.5,max:2,divisions:15,onChanged:(v)=>setState(()=>pitch=v),onChangeEnd:(v)=>p.updateSettings(pitch:v)),
+        Slider(semanticFormatterCallback:(v)=>'Voice pitch ${v.toStringAsFixed(2)}',value:pitch,min:.5,max:2,divisions:15,onChanged:(v)=>setState(()=>pitch=v),onChangeEnd:(v)=>p.updateSettings(pitch:v)),
         OutlinedButton.icon(icon:const Icon(Icons.volume_up),label:const Text('Preview English voice'),onPressed:()async{
           p.updateSettings(rate:rate,pitch:pitch);await speaker.say('Hello, this is Pupilex');
           if(!context.mounted)return;if(!speaker.available)showSnack(context,'English voice unavailable.');
@@ -81,10 +86,10 @@ class _SettingsScreenState extends State<SettingsScreen>{
         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Automatic pronunciation'),value:p.autoSpeak,onChanged:(v)=>p.updateSettings(autoSpeak:v)),
         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Learning sound effects'),subtitle:const Text('Gentle taps and answer sounds. Android touch sounds are controlled by your device.'),value:p.soundEffects,onChanged:(v)=>p.updateSettings(soundEffects:v)),
         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Haptic feedback'),value:p.haptics,onChanged:(v)=>p.updateSettings(haptics:v)),
-        const SizedBox(height:12),PxButton(label:saving?'Saving…':'Save settings',onTap:saving?null:()=>unawaited(_save())),
+        const SizedBox(height:PxTokens.s12),PxButton(label:saving?'Saving…':'Save settings',onTap:saving?null:()=>unawaited(_save())),
         const SectionTitle('Local data'),
         const Text('Vocabulary resources and learning progress are stored locally. Android supplies speech recognition and text-to-speech.'),
-        const SizedBox(height:12),OutlinedButton.icon(onPressed:resetting?null:()=>unawaited(_reset()),
+        const SizedBox(height:PxTokens.s12),OutlinedButton.icon(onPressed:resetting?null:()=>unawaited(_reset()),
           icon:const Icon(Icons.delete_outline,color:PX.bad),label:const Text('Reset learning progress')),
         ])),
       ])));

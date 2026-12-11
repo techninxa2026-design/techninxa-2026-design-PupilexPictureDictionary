@@ -52,34 +52,34 @@ class _OnboardingScreenState extends State<OnboardingScreen>{
     return PopScope(canPop:page==0,onPopInvokedWithResult:(didPop,result){if(!didPop&&page>0)move(page-1);},
       child:Scaffold(body:SafeArea(child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:PxTokens.column),
         child:Column(children:[
-          Padding(padding:const EdgeInsets.fromLTRB(16,8,16,4),child:Row(children:[
+          Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s16,PxTokens.s8,PxTokens.s16,PxTokens.s4),child:Row(children:[
             if(page>0)IconButton(tooltip:'Previous onboarding page',onPressed:saving?null:()=>move(page-1),icon:const Icon(Icons.arrow_back_rounded))
             else const SizedBox(width:48),
             Expanded(child:Semantics(label:'Page ${page+1} of 3',child:ExcludeSemantics(child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[
               for(var i=0;i<3;i++)AnimatedContainer(duration:PxTokens.motion(context,PxTokens.standard),
-                margin:const EdgeInsets.symmetric(horizontal:4),height:8,width:i==page?28:8,
+                margin:const EdgeInsets.symmetric(horizontal:PxTokens.s4),height:8,width:i==page?28:8,
                 decoration:BoxDecoration(color:i==page?PxTokens.indigo:PxTokens.outline(b),borderRadius:BorderRadius.circular(PxTokens.pill))),
             ])))),
             const SizedBox(width:48),
           ])),
           Expanded(child:PageView(controller:pages,onPageChanged:(i)=>setState(()=>page=i),physics:saving?const NeverScrollableScrollPhysics():null,children:[
-            for(var i=0;i<3;i++)TickerMode(enabled:page==i,child:ListView(key:PageStorageKey('onboarding-$i'),padding:const EdgeInsets.fromLTRB(24,12,24,20),children:[
+            for(var i=0;i<3;i++)TickerMode(enabled:page==i,child:ListView(key:PageStorageKey('onboarding-$i'),padding:const EdgeInsets.fromLTRB(PxTokens.s24,PxTokens.s12,PxTokens.s24,PxTokens.s20),children:[
               Center(child:TweenAnimationBuilder<double>(key:ValueKey((i,i==2?nod:0)),tween:Tween(begin:1,end:0),
                 duration:PxTokens.motion(context,PxTokens.short),builder:(context,v,c)=>Transform.rotate(angle:i==2 ? .15*v : 0,child:c),
                 child:PipMascot(size:100,mood:moods[i],animate:page==i))),
-              const SizedBox(height:12),
+              const SizedBox(height:PxTokens.s12),
               Text(['See it. Hear it. Own it.','Make it yours','Set your daily goal'][i],textAlign:TextAlign.center,style:PxText.display.copyWith(color:ink)),
-              const SizedBox(height:12),
+              const SizedBox(height:PxTokens.s12),
               if(i==0)...[
                 Text('Explore pictures, hear the words and remember what you learn.',textAlign:TextAlign.center,style:PxText.bodyL.copyWith(color:PxTokens.secondary(b))),
-                const SizedBox(height:20),const _WelcomeScene(),
+                const SizedBox(height:PxTokens.s20),const _WelcomeScene(),
               ],
               if(i==1)...[
                 TextField(controller:name,maxLength:40,textCapitalization:TextCapitalization.words,
                   decoration:InputDecoration(labelText:'Your name (optional)',prefixIcon:const Icon(Icons.person_outline),filled:true,
                     constraints:const BoxConstraints(minHeight:56),border:OutlineInputBorder(borderRadius:BorderRadius.circular(PxTokens.md)))),
-                const SizedBox(height:12),
-                Text('Choose your avatar',style:PxText.titleM.copyWith(color:ink)),const SizedBox(height:12),
+                const SizedBox(height:PxTokens.s12),
+                Text('Choose your avatar',style:PxText.titleM.copyWith(color:ink)),const SizedBox(height:PxTokens.s12),
                 LayoutBuilder(builder:(context,c){
                   final width=(c.maxWidth-24)/4;
                   return Wrap(spacing:8,runSpacing:12,alignment:WrapAlignment.center,children:[
@@ -94,22 +94,22 @@ class _OnboardingScreenState extends State<OnboardingScreen>{
                 }),
               ],
               if(i==2)...[
-                for(final g in goals)Padding(padding:const EdgeInsets.only(bottom:8),child:Semantics(selected:goal==g.$2,button:true,
+                for(final g in goals)Padding(padding:const EdgeInsets.only(bottom:PxTokens.s8),child:Semantics(selected:goal==g.$2,button:true,
                   child:Material(color:PxTokens.tonal(b),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(PxTokens.md),
                     side:BorderSide(color:goal==g.$2?PxTokens.indigo:PxTokens.outline(b),width:goal==g.$2?2:1)),
                     child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:saving?null:()=>chooseGoal(g.$2),
-                      child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[
+                      child:Padding(padding:const EdgeInsets.all(PxTokens.s12),child:Row(children:[
                         Icon(goal==g.$2?Icons.check_circle_rounded:Icons.radio_button_unchecked,color:ink),
-                        const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                        const SizedBox(width:PxTokens.s12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                           Text(g.$1,style:PxText.titleM.copyWith(color:ink)),
                           Text('${g.$2} XP · ${g.$3}',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
                         ])),
                       ])))))),
-                const SizedBox(height:8),Text('No account required. Your learning data stays on your device.',textAlign:TextAlign.center,style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
+                const SizedBox(height:PxTokens.s8),Text('No account required. Your learning data stays on your device.',textAlign:TextAlign.center,style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
               ],
             ])),
           ])),
-          Padding(padding:const EdgeInsets.fromLTRB(24,8,24,16),child:SizedBox(width:double.infinity,child:PxButton(
+          Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s24,PxTokens.s8,PxTokens.s24,PxTokens.s16),child:SizedBox(width:double.infinity,child:PxButton(
             label:page==2?(saving?'Saving…':'Start learning'):'Continue',icon:Icons.arrow_forward_rounded,
             onTap:saving?null:page==2?()=>unawaited(finish()):()=>move(page+1)))),
         ]),
@@ -158,7 +158,7 @@ class _WelcomeSceneState extends State<_WelcomeScene>{
               ))))),
           ),
         ])))),
-      const SizedBox(height:8),
+      const SizedBox(height:PxTokens.s8),
       Text(word?.display??(topic==null?'Explore the sample scene':'Tap an object to hear its name'),textAlign:TextAlign.center),
     ]);
   }

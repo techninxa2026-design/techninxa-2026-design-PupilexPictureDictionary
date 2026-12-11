@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../worlds/kitchen_screen.dart';
 import '../worlds/mesh_object.dart';
+import '../worlds/classroom_learning_meshes.dart';
+import '../worlds/time_calendar_meshes.dart';
 import '../illustrations/vector_art.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
@@ -43,7 +45,7 @@ class PictureApprovals{
   /// The old crop approval manifest is intentionally ignored. This registry
   /// describes independently drawn art, never coordinates from the book.
   static Future<PictureApprovals> load(Repository repo,{AssetBundle? bundle})async=>
-    PictureApprovals._(repo.allWords.where((w)=>vectorQuizEligible(w)&&hasMeshObject(w)).map((w)=>w.id).toSet());
+    PictureApprovals._(repo.allWords.where((w)=>vectorQuizEligible(w)&&hasMeshObject(w)&&!isClassroomStudyOnly(w.id)&&!hasTimeCalendarModel(w.id)).map((w)=>w.id).toSet());
 
 }
 
@@ -180,15 +182,15 @@ class _TopicScreenState extends State<TopicScreen>{
       foregroundColor:Colors.white,titleTextStyle:PxText.titleM.copyWith(color:Colors.white),surfaceTintColor:Colors.transparent),
       body:SafeArea(top:false,child:Column(children:[
         ColoredBox(color:PxTokens.indigo,child:Column(children:[
-          Padding(padding:const EdgeInsets.fromLTRB(20,8,20,16),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+          Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s8,PxTokens.s20,PxTokens.s16),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             Text('${stats.seen}/${stats.total} explored · $count illustrated',style:PxText.bodyM.copyWith(color:Colors.white)),
             const SizedBox(height:10),PxProgressBar(value:p.topicFraction(topic),color:PxTokens.mint),
           ])),
-          Container(height:22,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(28)))),
+          Container(height:22,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(PxTokens.lg)))),
         ])),
-        SingleChildScrollView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:16),
+        SingleChildScrollView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:PxTokens.s16),
           child:Row(children:[for(final entry in [(0,'Scene',Icons.image_outlined),(1,'Words',Icons.list_rounded),(2,'Cards',Icons.style_outlined),(3,'Practice',Icons.play_arrow_rounded)])
-            Padding(padding:const EdgeInsets.only(right:8),child:Semantics(selected:tab==entry.$1,button:true,
+            Padding(padding:const EdgeInsets.only(right:PxTokens.s8),child:Semantics(selected:tab==entry.$1,button:true,
               child:TextButton.icon(onPressed:()=>_setTab(entry.$1),icon:Icon(entry.$3),label:Text(entry.$2),
                 style:TextButton.styleFrom(foregroundColor:tab==entry.$1?Colors.white:ink,
                   backgroundColor:tab==entry.$1?PxTokens.indigo:Colors.transparent,
@@ -197,27 +199,27 @@ class _TopicScreenState extends State<TopicScreen>{
         const Divider(height:12),
         Expanded(child:switch(tab){
           0=>_sceneContent(),1=>_wordList(),2=>_cards(),
-          _=>ListView(padding:const EdgeInsets.fromLTRB(20,12,20,24),children:[
-            Text('Practice your vocabulary',style:PxText.titleL.copyWith(color:ink)),const SizedBox(height:12),_activities(),
+          _=>ListView(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s12,PxTokens.s20,PxTokens.s24),children:[
+            Text('Practice your vocabulary',style:PxText.titleL.copyWith(color:ink)),const SizedBox(height:PxTokens.s12),_activities(),
           ]),
         }),
-        if(topic.words.isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(16,6,16,10),child:PxButton(
+        if(topic.words.isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s16,6,PxTokens.s16,10),child:PxButton(
           label:'Practice this topic',icon:Icons.play_arrow_rounded,onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,topic:topic))))
       ])));
   }
   Widget _sceneContent(){
     final available=(widget.meshOnly?topic.words.where(hasMeshObject):vectorWords(topic)).toList(),room=!widget.meshOnly&&available.any(vectorSceneContains);
-    return ListView(padding:const EdgeInsets.fromLTRB(16,4,16,24),children:[
+    return ListView(padding:const EdgeInsets.fromLTRB(PxTokens.s16,PxTokens.s4,PxTokens.s16,PxTokens.s24),children:[
       if(topic.words.isEmpty)...[
-        AspectRatio(aspectRatio:16/9,child:ClipRRect(borderRadius:BorderRadius.circular(28),child:TopicCover(topic:topic))),
-        const SizedBox(height:12),
+        AspectRatio(aspectRatio:16/9,child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.lg),child:TopicCover(topic:topic))),
+        const SizedBox(height:PxTokens.s12),
         const Text('Reference preview',style:PxText.titleM),
         const Text('No extracted vocabulary or authorized source pages are available for this topic. The image above is a contextual preview, not the original dictionary page.'),
       ]else if(available.isEmpty)EmptyState(emoji:'🎨',title:'New illustration not available yet',
         message:'This topic remains available for vocabulary, listening and spelling. No scanned picture is used.')
       else...[
         Text(room?'Look around':'Illustrated vocabulary',style:Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height:4),Text(room?'Tap an object to discover its name.':'Choose an illustration to study it.',style:TextStyle(color:context.subtle)),
+        const SizedBox(height:PxTokens.s4),Text(room?'Tap an object to discover its name.':'Choose an illustration to study it.',style:TextStyle(color:context.subtle)),
         if(room)...[
           const SizedBox(height:10),
           AspectRatio(aspectRatio:1.6,child:InteractiveViewer(transformationController:transform,minScale:1,maxScale:4,
@@ -226,17 +228,17 @@ class _TopicScreenState extends State<TopicScreen>{
             onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset'))]),
           if(selected!=null)...[
             _wordCard(selected!),
-            Padding(padding:const EdgeInsets.only(top:8),child:FilledButton.tonalIcon(onPressed:()=>_choose(selected!,cards:true),icon:const Icon(Icons.touch_app_outlined),label:const Text('Explore this object'))),
+            Padding(padding:const EdgeInsets.only(top:PxTokens.s8),child:FilledButton.tonalIcon(onPressed:()=>_choose(selected!,cards:true),icon:const Icon(Icons.touch_app_outlined),label:const Text('Explore this object'))),
           ],
           const SectionTitle('All illustrated vocabulary')
-        ]else const SizedBox(height:12),
+        ]else const SizedBox(height:PxTokens.s12),
         LayoutBuilder(builder:(context,c){
           final cols=c.maxWidth>=520?3:2,width=(c.maxWidth-10*(cols-1))/cols;
           return Wrap(spacing:10,runSpacing:10,children:[
             for(final w in available)SizedBox(width:width,child:PxCard(padding:const EdgeInsets.all(10),radius:16,onTap:()=>_choose(w,cards:true),
               child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-                AspectRatio(aspectRatio:1.35,child:ClipRRect(borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff4f1e9),child:hasMeshObject(w)?MeshObjectPreview(word:w):VectorWordArt(word:w)))),
-                const SizedBox(height:4),if(!hasMeshObject(w))Text(w.display,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800))
+                AspectRatio(aspectRatio:1.35,child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.sm),child:ColoredBox(color:const Color(0xfff4f1e9),child:hasMeshObject(w)?MeshObjectPreview(word:w):VectorWordArt(word:w)))),
+                const SizedBox(height:PxTokens.s4),if(!hasMeshObject(w))Text(w.display,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800))
                 else const Icon(Icons.volume_up_outlined,size:18)
               ])))
           ]);
@@ -245,7 +247,7 @@ class _TopicScreenState extends State<TopicScreen>{
       if(available.length<topic.words.length)...[
         const SectionTitle('Words without new artwork'),
         Text((topic.words.length-available.length).toString()+' entries can be learned by reading and listening.'),
-        const SizedBox(height:8),PxButton(label:'Browse all words',outlined:true,onTap:()=>_setTab(1))
+        const SizedBox(height:PxTokens.s8),PxButton(label:'Browse all words',outlined:true,onTap:()=>_setTab(1))
       ],
       if(topic.words.isNotEmpty)...[const SectionTitle('More activities'),_activities()]
     ]);
@@ -254,14 +256,14 @@ class _TopicScreenState extends State<TopicScreen>{
   Widget _cards(){
     if(topic.words.isEmpty)return const Center(child:EmptyState(emoji:'📖',title:'Reference topic',message:'No extracted vocabulary is available for this topic.'));
     final w=selected??topic.words.first,index=topic.words.indexWhere((e)=>e.id==w.id);
-    return ListView(padding:const EdgeInsets.fromLTRB(16,4,16,24),children:[
+    return ListView(padding:const EdgeInsets.fromLTRB(PxTokens.s16,PxTokens.s4,PxTokens.s16,PxTokens.s24),children:[
       Row(children:[
         IconButton(tooltip:'Previous word',onPressed:index>0?()=>_choose(topic.words[index-1]):null,icon:const Icon(Icons.chevron_left_rounded)),
         Expanded(child:Text('Word '+(index+1).toString()+' of '+topic.words.length.toString(),textAlign:TextAlign.center)),
         IconButton(tooltip:'Next word',onPressed:index+1<topic.words.length?()=>_choose(topic.words[index+1]):null,icon:const Icon(Icons.chevron_right_rounded))
       ]),
       if(widget.meshOnly?hasMeshObject(w):hasVectorArt(w))...[
-        PxCard(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        PxCard(padding:const EdgeInsets.all(PxTokens.s12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           if(hasMeshObject(w))...[
             AspectRatio(aspectRatio:1.4,child:MeshObjectPreview(word:w)),
             OutlinedButton.icon(onPressed:()=>unawaited(inspectMeshObject(context,w)),icon:const Icon(Icons.threed_rotation_rounded),label:const Text('Inspect 3D object')),
@@ -280,18 +282,18 @@ class _TopicScreenState extends State<TopicScreen>{
           ],
         ])),
         const SizedBox(height:10)
-      ]else const Padding(padding:EdgeInsets.all(8),child:Text('Original drawing is not yet available for this word.')),
+      ]else const Padding(padding:EdgeInsets.all(PxTokens.s8),child:Text('Original drawing is not yet available for this word.')),
       _wordCard(w),
-      if(!widget.meshOnly&&vectorSceneContains(w))Padding(padding:const EdgeInsets.only(top:8),child:OutlinedButton.icon(
+      if(!widget.meshOnly&&vectorSceneContains(w))Padding(padding:const EdgeInsets.only(top:PxTokens.s8),child:OutlinedButton.icon(
         onPressed:()=>_setTab(0),icon:const Icon(Icons.open_in_full_rounded),label:const Text('Find in scene')))
     ]);
   }
   Widget _wordList(){
     if(topic.words.isEmpty)return const Center(child:EmptyState(emoji:'📘',title:'Reference topic',message:'No extracted words are available.'));
-    return ListView.builder(padding:const EdgeInsets.fromLTRB(16,0,16,20),itemCount:topic.words.length+1,
+    return ListView.builder(padding:const EdgeInsets.fromLTRB(PxTokens.s16,0,PxTokens.s16,PxTokens.s20),itemCount:topic.words.length+1,
       itemBuilder:(context,i){
-        if(i==topic.words.length)return Padding(padding:const EdgeInsets.only(top:12),child:_activities());
-        final w=topic.words[i];return Padding(padding:const EdgeInsets.only(bottom:8),child:VocabularyRow(word:w,topic:topic,onOpen:()=>_choose(w,cards:true)));
+        if(i==topic.words.length)return Padding(padding:const EdgeInsets.only(top:PxTokens.s12),child:_activities());
+        final w=topic.words[i];return Padding(padding:const EdgeInsets.only(bottom:PxTokens.s8),child:VocabularyRow(word:w,topic:topic,onOpen:()=>_choose(w,cards:true)));
       });
   }
   Widget _activities(){
@@ -310,10 +312,10 @@ class VocabularyRow extends StatelessWidget{
   const VocabularyRow({super.key,required this.word,required this.topic,required this.onOpen});
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),b=Theme.of(context).brightness;
-    return Material(color:Colors.transparent,child:InkWell(borderRadius:BorderRadius.circular(20),onTap:onOpen,
+    return Material(color:Colors.transparent,child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:onOpen,
       child:Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Row(children:[
         WordThumb(topic:topic,word:word,size:56),
-        const SizedBox(width:12),
+        const SizedBox(width:PxTokens.s12),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(word.display,style:PxText.titleM.copyWith(color:PxTokens.ink(b))),
           Text(word.kind+' · '+(hasMeshObject(word)?'3D model':'Audio and text'),

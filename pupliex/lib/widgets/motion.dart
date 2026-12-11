@@ -11,7 +11,7 @@ class PageArrival extends StatefulWidget {
   @override State<PageArrival> createState()=>_PageArrivalState();
 }
 class _PageArrivalState extends State<PageArrival> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller=AnimationController(vsync:this,duration:const Duration(milliseconds:300),value:1);
+  late final AnimationController _controller=AnimationController(vsync:this,duration:PxTokens.standard,value:1);
   bool _entered=false;
   void _sync({bool replay=false}){
     if(!widget.active||MediaQuery.disableAnimationsOf(context)||!TickerMode.valuesOf(context).enabled){
@@ -28,8 +28,26 @@ class _PageArrivalState extends State<PageArrival> with SingleTickerProviderStat
     animation:_controller,child:widget.child,builder:(context,child){
       final value=MediaQuery.disableAnimationsOf(context)?1.0:Curves.easeOutCubic.transform(_controller.value);
       return Opacity(opacity:.82+.18*value,
-        child:Transform.translate(offset:Offset(0,9*(1-value)),child:child));
+        child:Transform.translate(offset:Offset(0,PxTokens.s16*(1-value)),child:child));
     });
+}
+
+/// Finite per-item entrance: first eight items, 40ms stagger, 320ms travel.
+class StaggeredArrival extends StatelessWidget {
+  final int index;
+  final Widget child;
+  const StaggeredArrival({super.key,required this.index,required this.child});
+  @override Widget build(BuildContext context){
+    if(index<0||index>=8||MotionPrefs.reduced(context)||!TickerMode.valuesOf(context).enabled){
+      return child;
+    }
+    final delay=PxTokens.stagger*index;
+    final total=delay+PxTokens.standard;
+    return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),duration:total,
+      curve:Interval(delay.inMilliseconds/total.inMilliseconds,1,curve:PxTokens.curveEnter),
+      child:child,builder:(context,v,child)=>Opacity(opacity:v,alwaysIncludeSemantics:true,
+        child:Transform.translate(offset:Offset(0,PxTokens.s16*(1-v)),transformHitTests:false,child:child)));
+  }
 }
 
 /// Finite reveal for prominent illustrations, never an endless floating loop.

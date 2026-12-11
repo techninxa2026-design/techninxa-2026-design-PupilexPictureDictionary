@@ -9,9 +9,27 @@ import 'vegetable_meshes.dart';
 import 'meat_meshes.dart';
 import 'deli_meshes.dart';
 import 'package_meshes.dart';
+import 'cleaning_meshes.dart';
+import 'garden_meshes.dart';
+import 'house_meshes.dart';
+import 'concept_meshes.dart';
+import 'weather_meshes.dart';
+import 'money_meshes.dart';
+import 'school_phone_meshes.dart';
+import 'classroom_learning_meshes.dart';
+import 'time_calendar_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
+ if(hasTimeCalendarModel(word.id))return timeCalendarFaces(word.id);
+ if(isClassroomStudyOnly(word.id))return classroomLearningFaces(word.id);
+ if(word.topicId=='t003'||word.topicId=='t006')return schoolPhoneFaces(word.id);
+ if(word.topicId=='t014')return moneyMeshFaces(word.id);
+ if(word.topicId=='t007')return weatherMeshFaces(word.id);
+ if(const ['t009','t010','t011'].contains(word.topicId))return conceptMeshFaces(word.id);
+ if(word.topicId=='t026')return houseMeshFaces(word.id);
+ if(word.topicId=='t027')return gardenMeshFaces(word.id);
+ if(word.topicId=='t035')return cleaningMeshFaces(word.id);
  if(word.topicId=='t037')return fruitMeshFaces(word.id);
  if(word.topicId=='t045')return utensilMeshFaces(word.id);
  if(word.topicId=='t038')return vegetableMeshFaces(word.id);
@@ -21,9 +39,9 @@ List<MeshFace> objectFaces(Word word){
  final world=meshForTopic(word.topicId);
  return world==null?const []:world.sourceFaces.where((f)=>f.wordId==word.id).toList(growable:false);
 }
-bool hasMeshObject(Word word)=>meshCollections[word.topicId]?.contains(word.id)??meshForTopic(word.topicId)?.ids.contains(word.id)??false;
+bool hasMeshObject(Word word)=>(meshCollections[word.topicId]?.contains(word.id)??false)||(meshForTopic(word.topicId)?.ids.contains(word.id)??false);
 
-String? meshActionLabel(String id)=>switch(id){
+String? meshActionLabel(String id)=>hasClassroomAction(id)?'Play action':switch(id){
  't029_04'=>'Spin fan',
  't028_023'=>'Open drawer',
  't032_03'=>'Pull drawer',
@@ -106,12 +124,15 @@ V3 animatedMeshVertex(MeshFace face,V3 v,String? action,double phase){
 /// scene continues to use the exact depth and object-ID raster buffers.
 class MeshObjectPainter extends CustomPainter{
  final List<MeshFace> faces;
+ final List<MeshFace>? actionBounds;
  final double angle,actionPhase;
  final String? action;
- const MeshObjectPainter(this.faces,{this.angle=0,this.action,this.actionPhase=0});
+ const MeshObjectPainter(this.faces,{this.angle=0,this.action,this.actionPhase=0,this.actionBounds});
  @override void paint(Canvas canvas,Size size){
    if(faces.isEmpty||size.isEmpty)return;
-   final verts=faces.expand((f)=>f.vertices);
+   final dynamicFaces=action!=null&&hasClassroomAction(action!)?classroomLearningFaces(action!,phase:actionPhase):faces;
+   // Keep a stable camera over the action; include its start, midpoint and end bounds.
+   final verts=(actionBounds??faces).expand((f)=>f.vertices);
    var minX=double.infinity,minY=double.infinity,minZ=double.infinity;
    var maxX=-double.infinity,maxY=-double.infinity,maxZ=-double.infinity;
    for(final v in verts){
@@ -127,7 +148,7 @@ class MeshObjectPainter extends CustomPainter{
    Offset project(V3 v)=>Offset(size.width/2+(v.x-v.y)*.866*scale,size.height/2+((v.x+v.y)*.5-v.z)*scale);
    const camera=V3(1,1,1),light=V3(-.4,.65,1.8);
    final polygons=<({Path path,Color color,double depth})>[];
-   for(final f in faces){
+   for(final f in dynamicFaces){
      final v=f.vertices.map((p)=>rotate(animatedMeshVertex(f,p,action,actionPhase))).toList(growable:false);
      final normal=(v[1]-v[0]).cross(v[2]-v[0]).normal;
      if(normal.dot(camera)<=.0001)continue;
@@ -141,7 +162,7 @@ class MeshObjectPainter extends CustomPainter{
    final paint=Paint()..isAntiAlias=true;
    for(final p in polygons){canvas.drawPath(p.path,paint..color=p.color);}
  }
- @override bool shouldRepaint(covariant MeshObjectPainter old)=>old.angle!=angle||old.faces!=faces||old.action!=action||old.actionPhase!=actionPhase;
+ @override bool shouldRepaint(covariant MeshObjectPainter old)=>old.angle!=angle||old.faces!=faces||old.action!=action||old.actionPhase!=actionPhase||old.actionBounds!=actionBounds;
 }
 class MeshObjectPreview extends StatelessWidget{
  final Word word;
@@ -160,6 +181,7 @@ class MeshObjectInspector extends StatefulWidget{
 class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTickerProviderStateMixin{
  late final AnimationController turn;
  late final List<MeshFace> faces;
+ List<MeshFace>? actionBounds;
  bool started=false,actionMode=false;
  @override void initState(){
    super.initState();faces=objectFaces(widget.word);
@@ -180,11 +202,14 @@ class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTi
      const SizedBox(height:12),
      SizedBox(height:220,child:ClipRRect(borderRadius:BorderRadius.circular(18),child:ColoredBox(
        color:const Color(0xffeaf1f3),child:AnimatedBuilder(animation:turn,builder:(_,__)=>RepaintBoundary(
-         child:CustomPaint(painter:MeshObjectPainter(faces,angle:actionMode?0:turn.value*math.pi*2,action:actionMode?widget.word.id:null,actionPhase:turn.value),child:const SizedBox.expand())))))),
+         child:CustomPaint(painter:MeshObjectPainter(faces,angle:actionMode?0:turn.value*math.pi*2,action:actionMode?widget.word.id:null,actionPhase:turn.value,actionBounds:actionMode?actionBounds:null),child:const SizedBox.expand())))))),
      AnimatedBuilder(animation:turn,builder:(_,__)=>Slider(
        value:turn.value,onChanged:(v){turn.stop();turn.value=v;},label:actionMode?'Object action':'Model rotation')),
      if(actionLabel!=null)OutlinedButton.icon(onPressed:(){
        turn.stop();
+       if(hasClassroomAction(widget.word.id)){
+         actionBounds??=List.unmodifiable([for(final phase in [0.0,.25,.5,.75,1.0])...classroomLearningFaces(widget.word.id,phase:phase)]);
+       }
        setState(()=>actionMode=!actionMode);
        turn.value=0;
        if(!reduced)turn.forward();

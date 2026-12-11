@@ -15,25 +15,26 @@ import 'topic_screen.dart';
 import 'word_card.dart';
 
 class SearchScreen extends StatefulWidget{
-  const SearchScreen({super.key});
+  final bool initialSaved;
+  const SearchScreen({super.key,this.initialSaved=false});
   @override State<SearchScreen> createState()=>_SearchScreenState();
 }
 class _SearchScreenState extends State<SearchScreen>{
   final field=TextEditingController();
   String query='';
-  bool saved=false;
+  late bool saved=widget.initialSaved;
   @override void dispose(){field.dispose();super.dispose();}
   Future<void> _details(Word w)async{
     FocusManager.instance.primaryFocus?.unfocus();
     final repo=context.read<Repository>(),p=context.read<ProgressStore>(),speaker=context.read<Speaker>();
     p.markSeen(w);
     final open=await PxSheet.show<bool>(context,initialSize:.9,builder:(sheet,scroll)=>ListView(
-      controller:scroll,padding:const EdgeInsets.fromLTRB(20,8,20,24),children:[
+      controller:scroll,padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s8,PxTokens.s20,PxTokens.s24),children:[
         Center(child:WordThumb(topic:repo.topicOfWord(w),word:w,size:110)),
         Text(repo.topicOfWord(w).title,style:PxText.label,textAlign:TextAlign.center),
         WordCard(word:w,onSpeak:()=>unawaited(speaker.say(w.speech)),onSlow:()=>unawaited(speaker.say(w.speech,slow:true))),
-        const SizedBox(height:12),
-        PxButton(label:'Explore in topic',onTap:()=>Navigator.pop(sheet,true)),
+        const SizedBox(height:PxTokens.s12),
+        PxButton(label:'Explore in topic',variant:PxButtonVariant.tonal,onTap:()=>Navigator.pop(sheet,true)),
       ],
     ));
     if(mounted&&open==true)openTopic(context,repo.topicOfWord(w),word:w);
@@ -41,33 +42,33 @@ class _SearchScreenState extends State<SearchScreen>{
   @override Widget build(BuildContext context){
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>(),b=Theme.of(context).brightness;
     final q=normalizedText(query),surface=PxTokens.surface(b),ink=PxTokens.ink(b);
-    final results=saved?p.starredWords(repo).where((w)=>normalizedText(w.text).contains(q)).toList():q.isEmpty?<Word>[]:repo.search(q,limit:150);
+    final results=saved?p.starredWords(repo).where((w)=>normalizedText(w.text).contains(q)).toList():q.isEmpty?<Word>[]:repo.search(q,limit:repo.wordCount);
     return Scaffold(backgroundColor:surface,body:SafeArea(child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:PxTokens.column),child:Column(children:[
       ColoredBox(color:PxTokens.indigo,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        Padding(padding:const EdgeInsets.fromLTRB(8,8,20,12),child:Row(children:[
+        Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s8,PxTokens.s8,PxTokens.s20,PxTokens.s12),child:Row(children:[
           IconButton(tooltip:'Back',onPressed:()=>Navigator.maybePop(context),icon:const Icon(Icons.arrow_back_rounded,color:Colors.white)),
-          Expanded(child:Text('Search dictionary',style:PxText.titleL.copyWith(color:Colors.white))),
+          Expanded(child:Text(saved?'Saved vocabulary':'Search dictionary',style:PxText.titleL.copyWith(color:Colors.white))),
         ])),
-        Padding(padding:const EdgeInsets.fromLTRB(20,0,20,12),child:TextField(controller:field,onChanged:(v)=>setState(()=>query=v),
+        Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s12),child:TextField(controller:field,onChanged:(v)=>setState(()=>query=v),
           textInputAction:TextInputAction.search,style:PxText.bodyM.copyWith(color:PxTokens.inkLight),
           decoration:InputDecoration(hintText:'Search vocabulary',hintStyle:PxText.bodyM.copyWith(color:PxTokens.secondaryLight),
             fillColor:Colors.white,filled:true,prefixIcon:const Icon(Icons.search_rounded,color:PxTokens.indigo),
             suffixIcon:query.isEmpty?null:IconButton(tooltip:'Clear search',onPressed:(){field.clear();setState(()=>query='');},icon:const Icon(Icons.close_rounded,color:PxTokens.inkLight)),
-            border:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(28)),
-            enabledBorder:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(28)),
-            focusedBorder:OutlineInputBorder(borderSide:const BorderSide(color:PxTokens.mint,width:2),borderRadius:BorderRadius.circular(28))))),
+            border:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
+            enabledBorder:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
+            focusedBorder:OutlineInputBorder(borderSide:const BorderSide(color:PxTokens.mint,width:2),borderRadius:BorderRadius.circular(PxTokens.lg))))),
         Container(height:24,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
       ])),
-      Padding(padding:const EdgeInsets.symmetric(horizontal:20),child:Row(children:[
+      Padding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s20),child:Row(children:[
         Expanded(child:Text(q.isEmpty&&!saved?'Find a word':'${results.length} matches',style:PxText.titleM.copyWith(color:ink))),
         FilterChip(label:const Text('Saved'),selected:saved,onSelected:(v)=>setState(()=>saved=v),avatar:const Icon(Icons.star_border_rounded)),
       ])),
-      Expanded(child:results.isEmpty?ListView(padding:const EdgeInsets.all(24),children:[
+      Expanded(child:results.isEmpty?ListView(padding:const EdgeInsets.all(PxTokens.s24),children:[
         const Center(child:PipMascot(size:100,mood:PipMood.think,animate:false)),
         Text(q.isEmpty&&!saved?'What would you like to learn?':'No matching words',style:PxText.titleL.copyWith(color:ink),textAlign:TextAlign.center),
         Text(q.isEmpty&&!saved?'Type a word to search the dictionary.':'Try another spelling or search term.',textAlign:TextAlign.center),
       ]):ListView.separated(key:const ValueKey('search-results'),keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,
-        padding:const EdgeInsets.fromLTRB(20,8,20,24),itemCount:results.length,separatorBuilder:(_,_)=>const Divider(height:1),
+        padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s8,PxTokens.s20,PxTokens.s24),itemCount:results.length,separatorBuilder:(_,_)=>const Divider(height:1),
         itemBuilder:(context,i){final w=results[i],t=repo.topicOfWord(w),title=w.display;
           final start=q.isEmpty?-1:title.toLowerCase().indexOf(q);
           final end=start<0?0:(start+q.length).clamp(0,title.length).toInt();

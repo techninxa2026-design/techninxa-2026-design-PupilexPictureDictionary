@@ -8,6 +8,8 @@ import 'package:pupliex/main.dart';
 import 'package:pupliex/screens/home_screen.dart';
 import 'package:pupliex/screens/library_screen.dart';
 import 'package:pupliex/screens/topic_screen.dart';
+import 'package:pupliex/screens/search_screen.dart';
+import 'package:pupliex/screens/practice_hub_screen.dart';
 import 'phase3_engine_test.dart' show makeRepo;
 
 class TestVoice extends Speaker{
@@ -124,4 +126,44 @@ void main(){
     await t.tap(find.byKey(const ValueKey('nav:Library')));await t.pumpAndSettle(const Duration(milliseconds:100),EnginePhase.sendSemanticsUpdate,const Duration(seconds:12));expect(t.takeException(),isNull);
     await unmount(t);
   });
+  testWidgets('Every practice mode remains visible in bento layout; listening opens original scope picker',(t)async{
+    await setup();await mount(t);
+    await t.tap(find.byKey(const ValueKey('nav:Practice')));await t.pumpAndSettle();
+    final scroll=find.descendant(of:find.byType(PracticeHubScreen),matching:find.byType(Scrollable)).first;
+    for(final k in PracticeKind.values.where((k)=>k!=PracticeKind.daily&&k!=PracticeKind.review)){
+      final tile=find.byKey(ValueKey('practice:mode:${k.name}'));
+      await t.scrollUntilVisible(tile,200,scrollable:scroll);
+      expect(tile,findsOneWidget);
+      expect(t.getSize(tile).height,greaterThanOrEqualTo(48));
+    }
+    final listen=find.byKey(const ValueKey('practice:mode:listen'));
+    await t.scrollUntilVisible(listen,-200,scrollable:scroll);
+    await t.ensureVisible(listen);await t.pumpAndSettle();
+    await t.tap(listen);await t.pumpAndSettle();
+    expect(find.text('My words (smart mix)'),findsOneWidget);
+    expect(find.text('Pick a topic'),findsOneWidget);
+    expect(find.text('Starred'),findsOneWidget);
+    expect(find.text('Weak words'),findsOneWidget);
+    expect(t.takeException(),isNull);
+    await unmount(t);
+  });
+  testWidgets('Progress gives access to all saved words beyond the first twenty',(t)async{
+    await setup();
+    for(final word in repo.allWords){store.toggleStar(word);}
+    await mount(t);
+    await t.tap(find.byKey(const ValueKey('nav:Progress')));await t.pumpAndSettle();
+    final all=find.text('View all ${repo.wordCount} saved words');
+    await t.scrollUntilVisible(all,300,scrollable:find.byType(Scrollable).first);
+    await t.ensureVisible(all);await t.pumpAndSettle();
+    await t.tap(all);await t.pumpAndSettle();
+    expect(find.byType(SearchScreen),findsOneWidget);
+    expect(find.text('${repo.wordCount} matches'),findsOneWidget);
+    expect(find.text('Saved vocabulary'),findsOneWidget);
+    await t.enterText(find.byType(TextField),'take a walk');await t.pumpAndSettle();
+    expect(find.text('1 matches'),findsOneWidget);
+    expect(store.starredWords(repo).length,repo.wordCount);
+    expect(t.takeException(),isNull);
+    await unmount(t);
+  });
+
 }

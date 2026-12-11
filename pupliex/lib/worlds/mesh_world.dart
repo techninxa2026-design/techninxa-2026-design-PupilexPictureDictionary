@@ -21,6 +21,33 @@ class MeshFace {
   final int layer;
   MeshFace(this.vertices,this.color,{this.wordId,this.layer=1});
 }
+/// Shared LRU for immutable study geometry. Bound both entry count and face
+/// count so browsing the full dictionary does not retain thousands of meshes.
+/// Active painters keep their own references; eviction never invalidates them.
+class MeshGeometryCache {
+  final int maxEntries,maxFaces;
+  final _entries=<String,List<MeshFace>>{};
+  int _faces=0;
+  MeshGeometryCache({this.maxEntries=128,this.maxFaces=90000})
+    :assert(maxEntries>0),assert(maxFaces>0);
+  int get entries=>_entries.length;
+  int get faceCount=>_faces;
+  List<MeshFace> putIfAbsent(String id,List<MeshFace> Function() build){
+    final hit=_entries.remove(id);
+    if(hit!=null){_entries[id]=hit;return hit;}
+    final value=build();
+    if(value.length>maxFaces){return value;}
+    while(_entries.isNotEmpty&&(_entries.length>=maxEntries||_faces+value.length>maxFaces)){
+      final oldest=_entries.keys.first;
+      _faces-=_entries.remove(oldest)!.length;
+    }
+    _entries[id]=value;
+    _faces+=value.length;
+    return value;
+  }
+}
+final studyGeometryCache=MeshGeometryCache();
+
 class MeshBuilder {
   final faces=<MeshFace>[];
   void face(List<V3> v,Color c,{String? id,int layer=1})=>faces.add(MeshFace(v,c,wordId:id,layer:layer));

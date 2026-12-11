@@ -35,19 +35,19 @@ class _UnitScreenState extends State<UnitScreen>{
               IconButton(tooltip:path?'Switch to list':'Switch to learning path',onPressed:()=>setState(()=>path=!path),icon:Icon(path?Icons.view_list_rounded:Icons.route_rounded)),
             ]),
           SliverToBoxAdapter(child:ColoredBox(color:bg,child:Column(children:[
-            Padding(padding:const EdgeInsets.fromLTRB(20,16,20,24),child:Row(children:[
+            Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s16,PxTokens.s20,PxTokens.s24),child:Row(children:[
               Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text(unit.emoji,style:const TextStyle(fontSize:48),textScaler:TextScaler.noScaling),
-                const SizedBox(height:8),Text(unit.title,style:PxText.display.copyWith(color:fg)),
-                const SizedBox(height:8),Text('$done of ${topics.length} topics mastered',style:PxText.bodyM.copyWith(color:fg)),
+                const SizedBox(height:PxTokens.s8),Text(unit.title,style:PxText.display.copyWith(color:fg)),
+                const SizedBox(height:PxTokens.s8),Text('$done of ${topics.length} topics mastered',style:PxText.bodyM.copyWith(color:fg)),
               ])),
-              const SizedBox(width:16),PxRing(value:fraction,size:88,color:PxTokens.mint,child:Padding(
+              const SizedBox(width:PxTokens.s16),PxRing(value:fraction,size:88,color:PxTokens.mint,child:Padding(
                 padding:const EdgeInsets.all(10),child:FittedBox(child:Text('${(fraction*100).round()}%',style:PxText.titleM.copyWith(color:fg))))),
             ])),
             Container(height:28,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
           ]))),
-          SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(20,0,20,12),child:Text(path?'Your learning path':'All topics',style:PxText.titleL.copyWith(color:ink)))),
-          SliverPadding(padding:const EdgeInsets.fromLTRB(20,0,20,28),sliver:SliverList.builder(
+          SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s12),child:Text(path?'Your learning path':'All topics',style:PxText.titleL.copyWith(color:ink)))),
+          SliverPadding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,28),sliver:SliverList.builder(
             itemCount:topics.length,itemBuilder:(context,i)=>path?_PathTopic(
               topic:topics[i],index:i,last:i==topics.length-1,recommended:i==next,
             ):TopicTile(topic:topics[i]))),
@@ -71,8 +71,8 @@ class _PathTopic extends StatelessWidget{
         if(complete)const Positioned(right:0,bottom:0,child:CircleAvatar(radius:13,backgroundColor:PxTokens.correct,child:Icon(Icons.check_rounded,color:PxTokens.inkLight,size:18))),
       ])),
     ));
-    final info=Expanded(child:InkWell(borderRadius:BorderRadius.circular(20),onTap:()=>openTopic(context,topic),
-      child:Padding(padding:const EdgeInsets.symmetric(vertical:12,horizontal:10),child:Column(
+    final info=Expanded(child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:()=>openTopic(context,topic),
+      child:Padding(padding:const EdgeInsets.symmetric(vertical:PxTokens.s12,horizontal:10),child:Column(
         mainAxisSize:MainAxisSize.min,crossAxisAlignment:left?CrossAxisAlignment.start:CrossAxisAlignment.end,children:[
           if(recommended)Row(mainAxisAlignment:left?MainAxisAlignment.start:MainAxisAlignment.end,children:[
             const PipMascot(size:26,mood:PipMood.happy,animate:false),
@@ -87,7 +87,7 @@ class _PathTopic extends StatelessWidget{
     ));
     return CustomPaint(painter:_PathConnector(left:left,first:index==0,last:last,color:PxTokens.outline(b)),
       child:Padding(padding:const EdgeInsets.symmetric(vertical:14),child:Row(children:[
-        if(left)...[node,const SizedBox(width:12),info]else...[info,const SizedBox(width:12),node],
+        if(left)...[node,const SizedBox(width:PxTokens.s12),info]else...[info,const SizedBox(width:PxTokens.s12),node],
       ])));
   }
 }
@@ -109,17 +109,17 @@ class TopicTile extends StatelessWidget{
   const TopicTile({super.key,required this.topic});
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),stats=p.topicStats(topic),b=Theme.of(context).brightness;
-    return Material(color:Colors.transparent,child:InkWell(borderRadius:BorderRadius.circular(20),onTap:()=>openTopic(context,topic),
-      child:Padding(padding:const EdgeInsets.symmetric(vertical:12),child:Row(children:[
-        ClipRRect(borderRadius:BorderRadius.circular(20),child:SizedBox(width:88,height:78,child:TopicCover(topic:topic))),
-        const SizedBox(width:12),
+    return Material(color:Colors.transparent,child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:()=>openTopic(context,topic),
+      child:Padding(padding:const EdgeInsets.symmetric(vertical:PxTokens.s12),child:Row(children:[
+        ClipRRect(borderRadius:BorderRadius.circular(PxTokens.md),child:SizedBox(width:88,height:78,child:TopicCover(topic:topic))),
+        const SizedBox(width:PxTokens.s12),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(topic.title,style:PxText.titleM.copyWith(color:PxTokens.ink(b))),
           Text(stats.total==0?'Reference topic':'${stats.total} words · ${topic.words.where(hasMeshObject).length} 3D models',
             style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
-          if(stats.total>0)...[const SizedBox(height:8),PxProgressBar(value:p.topicFraction(topic))],
+          if(stats.total>0)...[const SizedBox(height:PxTokens.s8),PxProgressBar(value:p.topicFraction(topic))],
         ])),
-        const SizedBox(width:8),const Icon(Icons.chevron_right_rounded),
+        const SizedBox(width:PxTokens.s8),const Icon(Icons.chevron_right_rounded),
       ])),
     ));
   }

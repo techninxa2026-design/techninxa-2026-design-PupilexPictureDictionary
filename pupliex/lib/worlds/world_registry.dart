@@ -9,6 +9,15 @@ import 'vegetable_meshes.dart';
 import 'meat_meshes.dart';
 import 'deli_meshes.dart';
 import 'package_meshes.dart';
+import 'cleaning_meshes.dart';
+import 'garden_meshes.dart';
+import 'house_meshes.dart';
+import 'concept_meshes.dart';
+import 'weather_meshes.dart';
+import 'money_meshes.dart';
+import 'school_phone_meshes.dart';
+import 'classroom_learning_meshes.dart';
+import 'time_calendar_meshes.dart';
 
 const meshWorldTopicIds=[kitchenTopicId,livingRoomTopicId,bedroomTopicId,
  bathroomTopicId,classroomTopicId,diningTopicId];
@@ -28,9 +37,10 @@ bool supportsMeshWorld(Topic topic){
 /// Shared registry keeps discovery and object rendering in sync.
 const meshCollections=<String,Set<String>>{
  't037':fruitMeshIds,'t038':vegetableMeshIds,'t039':meatMeshIds,
- 't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,
+ 't040':deliMeshIds,'t042':packageMeshIds,'t045':utensilMeshIds,'t035':cleaningMeshIds,'t027':gardenMeshIds,'t026':houseMeshIds,
+ 't001':classroomExtraIds,'t004':studyingMeshIds,'t005':conversationMeshIds,'t003':schoolMeshIds,'t006':phoneMeshIds,'t007':weatherMeshIds,'t014':moneyMeshIds,'t009':colorMeshIds,'t010':positionMeshIds,'t011':{...quantityMeshIds,...measurementMeshIds},'t012':timeMeshIds,'t013':calendarMeshIds,
 };
-const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045'];
+const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045','t035','t027','t026','t009','t010','t011','t007','t014','t003','t006','t004','t005','t012','t013'];
 bool supportsMeshCollection(Topic topic){
  final ids=meshCollections[topic.id];
  return ids!=null&&topic.words.any((w)=>ids.contains(w.id));

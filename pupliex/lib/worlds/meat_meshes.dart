@@ -9,9 +9,9 @@ const meatMeshIds=<String>{
  't039_016','t039_017','t039_018','t039_019','t039_020','t039_021','t039_022',
  't039_023','t039_024','t039_025',
 };
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> meatMeshFaces(String id)=>meatMeshIds.contains(id)?
- _cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+ studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 const _pink=Color(0xffd98a80),_deep=Color(0xff8e4546),_bone=Color(0xfff5e9d6);
 void _cut(MeshBuilder b,String id,double x,double y,double z,double w,double d,double h,Color col,{bool bone=false}){
  final points=[Offset(x-w*.43,y-d*.38),Offset(x+w*.18,y-d*.5),Offset(x+w*.48,y-d*.18),

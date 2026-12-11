@@ -48,14 +48,14 @@ extension _BedBathDraw on _D {
  }
  void towel(double x,double y,double w,double h,Color col){
   box(x,y,w,h,col,5,ink);
-  for(var i=0;i<3;i++)line(x+4,y+h-7-i*4,x+w-4,y+h-7-i*4,Color.lerp(col,ink,.25)!,1.2);
+  for(var i=0;i<3;i++){line(x+4,y+h-7-i*4,x+w-4,y+h-7-i*4,Color.lerp(col,ink,.25)!,1.2);}
   line(x+w*.55,y+4,x+w*.55,y+h-9,Color.lerp(col,paper,.35)!,1.2);
  }
  void wovenBin(bool laundry,double p){
   final col=laundry?_cream:_metal;
   poly([24,33,116,33,103,108,37,108],col,ink);
   for(var i=0;i<7;i++){line(30+i*12,39,42+i*9,101,laundry?wood:_steel,1.2);}
-  for(var i=0;i<6;i++)line(28+i*2,44+i*10,112-i*2,44+i*10,laundry?_copper:_steel,1);
+  for(var i=0;i<6;i++){line(28+i*2,44+i*10,112-i*2,44+i*10,laundry?_copper:_steel,1);}
   oval(24,23,92,22,wood,ink);oval(31,27,78,13,_darkGlass);
   if(laundry){
    box(36,20-13*p,33,25,blue,6,ink);box(66,19-8*p,35,25,_pink,6,ink);
@@ -66,8 +66,8 @@ extension _BedBathDraw on _D {
  void matDrawing(bool rubber){
   final col=rubber?_water:_plum;
   poly([24,26,109,26,128,98,9,98],col,ink);
-  if(rubber){for(var i=0;i<6;i++){for(var j=0;j<4;j++)dot(29+j*23,37+i*10,2,_steel);}}
-  else{poly([32,34,102,34,116,89,20,89],_linen,ink);for(var i=0;i<8;i++)line(15+i*15,98,12+i*15,106,_plum,2);}
+  if(rubber){for(var i=0;i<6;i++){for(var j=0;j<4;j++){dot(29+j*23,37+i*10,2,_steel);}}}
+  else{poly([32,34,102,34,116,89,20,89],_linen,ink);for(var i=0;i<8;i++){line(15+i*15,98,12+i*15,106,_plum,2);}}
  }
  void blinds(double p,{bool shade=false}){
   box(21,11,98,101,wood,4,ink);box(27,17,86,89,_water,2);
@@ -94,7 +94,7 @@ extension _BedBathDraw on _D {
    case 'bathMat':matDrawing(false);break;
    case 'drain':
     oval(23,23,94,78,_steel,ink);oval(29,29,82,66,_metal,ink);
-    for(var i=0;i<3;i++){for(var j=0;j<3;j++)dot(48+j*22,43+i*17,5,_darkGlass);}
+    for(var i=0;i<3;i++){for(var j=0;j<3;j++){dot(48+j*22,43+i*17,5,_darkGlass);}}
     if(p>.03){arc(const Rect.fromLTWH(13,12,114,100),p*6.28,3.5,_water,3);}
     break;
    case 'hotWater':case 'coldWater':
@@ -106,12 +106,12 @@ extension _BedBathDraw on _D {
     dot(22,30,8,_steel,ink);dot(118,30,8,_steel,ink);
     line(22,30,118,30,_steel,7);towel(37,34,66,69,teal);break;
    case 'tile':
-    for(var i=0;i<3;i++){for(var j=0;j<3;j++)box(23+j*32,12+i*32,30,30,i==1&&j==1?_water:const Color(0xffd7ebe8),2,_steel);}
+    for(var i=0;i<3;i++){for(var j=0;j<3;j++){box(23+j*32,12+i*32,30,30,i==1&&j==1?_water:const Color(0xffd7ebe8),2,_steel);}}
     break;
    case 'showerhead':
     c.drawPath(Path()..moveTo(35,100)..lineTo(35,26)..quadraticBezierTo(35,15,49,15)..lineTo(80,15)..lineTo(91,28),stroke(_steel,7));
-    c.save();c.translate(94,36);c.rotate(-.35);oval(-23,-13,46,21,_metal,ink);oval(-22,0,44,11,_darkGlass,ink);for(var i=0;i<5;i++)dot(-15+i*7,5,1.5,paper);c.restore();
-    if(p>.03){for(var i=0;i<5;i++)waterDrops(72+i*10,48,p,count:4);}
+    c.save();c.translate(94,36);c.rotate(-.35);oval(-23,-13,46,21,_metal,ink);oval(-22,0,44,11,_darkGlass,ink);for(var i=0;i<5;i++){dot(-15+i*7,5,1.5,paper);}c.restore();
+    if(p>.03){for(var i=0;i<5;i++){waterDrops(72+i*10,48,p,count:4);}}
     break;
    case 'blinds':blinds(p);break;
    case 'bathTowel':towel(32,13,76,96,blue);break;
@@ -126,7 +126,7 @@ extension _BedBathDraw on _D {
    case 'toothbrush':
     c.save();c.translate(70,60);c.rotate(.45);
     box(-6,-17,12,64,teal,6,ink);box(-9,-48,18,32,blue,5,ink);
-    for(var i=0;i<5;i++)line(7,-44+i*6,19,-44+i*6,paper,3);
+    for(var i=0;i<5;i++){line(7,-44+i*6,19,-44+i*6,paper,3);}
     c.restore();break;
    case 'brushHolder':
     box(38,48,64,59,_water,9,ink);oval(38,42,64,15,_steel,ink);
@@ -134,14 +134,14 @@ extension _BedBathDraw on _D {
     break;
    case 'sink':kitchen('sink',p);break;
    case 'soap':case 'soapDish':
-    if(k=='soapDish'){oval(20,43,100,57,_metal,ink);oval(27,47,86,44,_porcelain,ink);for(var i=0;i<6;i++)line(38+i*12,74,38+i*12,85,_steel,1.8);}
+    if(k=='soapDish'){oval(20,43,100,57,_metal,ink);oval(27,47,86,44,_porcelain,ink);for(var i=0;i<6;i++){line(38+i*12,74,38+i*12,85,_steel,1.8);}}
     box(38,42,64,36,_pink,13,ink);shine(45,48,32,5);
-    if(p>.03){for(var i=0;i<5;i++)dot(30+i*19,28+(i%2)*7-p*6,6,const Color(0x6699d4eb),_water);}
+    if(p>.03){for(var i=0;i<5;i++){dot(30+i*19,28+(i%2)*7-p*6,6,const Color(0x6699d4eb),_water);}}
     break;
    case 'scale':
     box(18,27,104,72,_metal,10,ink);box(26,35,88,56,_darkGlass,6);
     box(49,37,42,20,_porcelain,3,ink);text(p>.03?'65.0':'0.0',55,39,12,ink);
-    for(var i=0;i<5;i++)line(29,64+i*4,111,64+i*4,_steel,1.3);
+    for(var i=0;i<5;i++){line(29,64+i*4,111,64+i*4,_steel,1.3);}
     break;
   }
  }
@@ -154,21 +154,21 @@ extension _BedBathDraw on _D {
   final showAll=layer=='bed',frame=showAll||layer=='bedFrame';
   if(showAll||layer=='headboard'){
    box(22,13,86,51,wood,7,ink);
-   for(var i=0;i<4;i++)box(30+i*19,21,14,32,_cream,3,ink);
+   for(var i=0;i<4;i++){box(30+i*19,21,14,32,_cream,3,ink);}
   }
   if(layer=='headboard'){box(22,54,7,38,wood,3,ink);box(101,54,7,38,wood,3,ink);return;}
   if(frame){poly([19,52,92,39,126,73,48,87],wood,ink);poly([48,87,126,73,126,83,48,98],_copper,ink);line(23,60,23,88,wood,6);line(50,96,50,111,wood,6);line(123,82,123,104,wood,6);}
-  if(layer=='bedFrame'){for(var i=0;i<5;i++)line(28+i*13,52-i*2,54+i*13,83-i*2,_cream,3);return;}
+  if(layer=='bedFrame'){for(var i=0;i<5;i++){line(28+i*13,52-i*2,54+i*13,83-i*2,_cream,3);}return;}
   if(showAll||layer=='boxSpring'){
    poly([19,47,92,34,126,68,48,82],_linen,ink);poly([48,82,126,68,126,81,48,95],_steel,ink);
-   for(var i=0;i<7;i++)line(52+i*10,84-i*1.8,52+i*10,91-i*1.8,paper,1.2);
+   for(var i=0;i<7;i++){line(52+i*10,84-i*1.8,52+i*10,91-i*1.8,paper,1.2);}
   }
   if(layer=='boxSpring')return;
   if(showAll||layer=='mattress'||layer=='fittedSheet'||layer=='dustRuffle'){
    final col=layer=='fittedSheet'?_water:_porcelain;
    poly([19,37,92,24,126,58,48,72],col,ink);poly([48,72,126,58,126,70,48,84],_linen,ink);
-   for(var i=0;i<4;i++){for(var j=0;j<3;j++)dot(37+i*17+j*7,40-i*2+j*7,1.2,_steel);}
-   if(layer=='dustRuffle'){poly([48,72,126,58,126,93,48,108],_plum,ink);for(var i=0;i<8;i++)line(53+i*9,73-i*1.6,53+i*9,102-i*1.6,_linen,1.3);}
+   for(var i=0;i<4;i++){for(var j=0;j<3;j++){dot(37+i*17+j*7,40-i*2+j*7,1.2,_steel);}}
+   if(layer=='dustRuffle'){poly([48,72,126,58,126,93,48,108],_plum,ink);for(var i=0;i<8;i++){line(53+i*9,73-i*1.6,53+i*9,102-i*1.6,_linen,1.3);}}
   }
   if(showAll){
    final fold=15*p;
@@ -183,8 +183,8 @@ extension _BedBathDraw on _D {
   poly([24,38-lift,99,24,121,69,45,85],col,ink);
   poly([45,85,121,69,121,79,45,96],Color.lerp(col,ink,.2)!,ink);
   poly([24,38-lift,45,85,45,96,24,49-lift],Color.lerp(col,ink,.12)!,ink);
-  if(k=='bedspread'){for(var i=0;i<5;i++){for(var j=0;j<3;j++)dot(43+i*13+j*3,46-i*2+j*8,2,gold);}}
-  else if(k=='blanket'){for(var i=0;i<4;i++)line(33+i*12,42-i*2,52+i*12,79-i*2,_cream,1.4);}
+  if(k=='bedspread'){for(var i=0;i<5;i++){for(var j=0;j<3;j++){dot(43+i*13+j*3,46-i*2+j*8,2,gold);}}}
+  else if(k=='blanket'){for(var i=0;i<4;i++){line(33+i*12,42-i*2,52+i*12,79-i*2,_cream,1.4);}}
   else{line(31,43-lift,101,30,_steel,1);line(48,82,116,68,_steel,1);}
  }
  void bedroom(String k,double p){
@@ -216,17 +216,17 @@ extension _BedBathDraw on _D {
    case 'clockRadio':
     box(20,38,100,52,_darkGlass,7,ink);box(28,47,62,31,ink,4);
     text(p>.03?'07:01':'07:00',35,51,18,const Color(0xffb0efb8));
-    for(var i=0;i<4;i++)line(98,49+i*7,112,49+i*7,_steel,2);
+    for(var i=0;i<4;i++){line(98,49+i*7,112,49+i*7,_steel,2);}
     box(53,32,33,8,_metal,3,ink);break;
    case 'lamp':case 'lampshade':
     if(p>.03)poly([48,43,92,43,125,106,15,106],const Color(0x55f1cd60));
     if(k=='lamp'){oval(41,96,58,13,wood,ink);line(70,48,70,97,_copper,6);oval(58,64,24,28,_plum,ink);}
     poly([50,15,90,15,108,54,32,54],p>.03?gold:_cream,ink);oval(32,48,76,10,p>.03?gold:_linen,ink);
-    for(var i=0;i<5;i++)line(52+i*9,18,41+i*14,48,wood,1);break;
+    for(var i=0;i<5;i++){line(52+i*9,18,41+i*14,48,wood,1);}break;
    case 'lightSwitch':
     box(43,14,54,92,_porcelain,7,ink);dot(70,23,2,_steel);dot(70,97,2,_steel);
     box(56,41,28,39,_metal,4,ink);poly([59,44,81,44,81,p>.03?61:77,59,p>.03?61:77],p>.03?gold:paper,ink);
-    if(p>.03)for(var i=0;i<4;i++)line(104,35+i*15,117,29+i*18,gold,2);
+    if(p>.03)for(var i=0;i<4;i++){line(104,35+i*15,117,29+i*18,gold,2);}
     break;
    case 'outlet':
     box(38,13,64,94,_porcelain,7,ink);
@@ -239,16 +239,16 @@ extension _BedBathDraw on _D {
    case 'rug':matDrawing(false);break;
    case 'floor':
     poly([14,23,108,23,132,102,8,102],_cream,ink);
-    for(var i=0;i<6;i++)line(13,30+i*12,129,30+i*12,wood,1.2);
-    for(var i=0;i<5;i++)line(20+i*18,24,12+i*24,102,_copper,1.5);
+    for(var i=0;i<6;i++){line(13,30+i*12,129,30+i*12,wood,1.2);}
+    for(var i=0;i<5;i++){line(20+i*18,24,12+i*24,102,_copper,1.5);}
     break;
   }
  }
 }
 void paintBedBath(_D d,Word w,double phase){
  final p=phase.clamp(0.0,1.0).toDouble(),bath=bathArt[w.id],bed=bedroomArt[w.id];
- if(bath!=null)d.bath(bath,p);
- else if(bed!=null)d.bedroom(bed,p);
+ if(bath!=null){d.bath(bath,p);}
+ else if(bed!=null){d.bedroom(bed,p);}
 }
 const bathroomNodes=<VectorNode>[
  VectorNode('t031_010',Rect.fromLTWH(26,22,163,157)),
@@ -287,8 +287,8 @@ class _BedBathBackground extends CustomPainter{
    d.oval(224,343,391,146,const Color(0xffc5afd6));d.oval(242,358,355,119,_linen);
    d.box(15,305,202,13,wood,3);d.box(587,301,191,10,wood,3);
   }
-  for(var i=0;i<6;i++)d.line(0,322+i*32,800,322+i*32,bath?_steel:wood,1);
-  if(bath){for(var i=0;i<9;i++)d.line(400+(i-4)*53,316,(i-1)*116,500,_steel,1);}
+  for(var i=0;i<6;i++){d.line(0,322+i*32,800,322+i*32,bath?_steel:wood,1);}
+  if(bath){for(var i=0;i<9;i++){d.line(400+(i-4)*53,316,(i-1)*116,500,_steel,1);}}
   c.restore();
  }
  @override bool shouldRepaint(covariant _BedBathBackground old)=>old.bath!=bath;

@@ -40,7 +40,7 @@ class OptionTile extends StatelessWidget{
       builder:(context,v,child)=>Transform.scale(scale:correctionPulse&&!MotionPrefs.reduced(context)?1+.045*math.sin(math.pi*v):1,child:child),
       child:AnimatedOpacity(opacity:state==OptState.dim ? .45 : 1,duration:PxTokens.motion(context,PxTokens.short),child:WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
       child:AnimatedContainer(duration:MotionPrefs.fade(context,state==OptState.correct?MotionPrefs.optionCorrect:state==OptState.wrong?MotionPrefs.wrongShake:PxTokens.short),
-        padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(20),
+        padding:padding,decoration:BoxDecoration(color:fill,borderRadius:BorderRadius.circular(PxTokens.md),
           boxShadow:state==OptState.idle?[BoxShadow(color:color,offset:const Offset(0,4))]:const [],
           border:Border.all(color:color,width:state==OptState.idle?1.3:2)),
         child:Stack(alignment:Alignment.center,children:[
@@ -137,7 +137,7 @@ class _QuestionViewState extends State<QuestionView>{
   Widget _audio({bool big=true})=>Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
     IconButton.filled(tooltip:'Play pronunciation',style:IconButton.styleFrom(minimumSize:Size.square(big?76:48)),
       onPressed:active?()=>unawaited(_speak()):null,icon:Icon(Icons.volume_up_rounded,size:big?38:24)),
-    if(audioFailed)const Padding(padding:EdgeInsets.only(top:8),child:Text('Voice unavailable. Tap to retry.',textAlign:TextAlign.center))
+    if(audioFailed)const Padding(padding:EdgeInsets.only(top:PxTokens.s8),child:Text('Voice unavailable. Tap to retry.',textAlign:TextAlign.center))
   ]));
   bool get _valid{
     final choices=[QType.pictureQuiz,QType.wordToPicture,QType.listenPick].contains(q.type);
@@ -173,9 +173,9 @@ class _QuestionViewState extends State<QuestionView>{
       const SizedBox(height:6),Text(switch(q.type){QType.pictureQuiz=>'What can you see?',QType.wordToPicture=>'Find the matching picture',QType.listenPick=>'What did you hear?',QType.spell=>'Build the word',QType.typeIt=>'Write the word',QType.sceneHunt=>'Explore the scene',QType.trueFalse=>'Is this correct?'},style:Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height:14),body,
       if(broken||(active&&(!ready||!cueReady)&&q.type!=QType.sceneHunt))...[
-        const SizedBox(height:12),PxButton(label:'Skip without penalty',outlined:true,onTap:active?_skip:null)
+        const SizedBox(height:PxTokens.s12),PxButton(label:'Skip without penalty',outlined:true,onTap:active?_skip:null)
       ],
-      if(result!=null)Padding(padding:const EdgeInsets.only(top:12),child:Semantics(liveRegion:true,
+      if(result!=null)Padding(padding:const EdgeInsets.only(top:PxTokens.s12),child:Semantics(liveRegion:true,
         child:Text(result!?'Correct!':'Not quite. The answer is ${q.word.display}.',
           style:TextStyle(fontWeight:FontWeight.w800,color:context.textColor)))),
     ]);
@@ -186,13 +186,13 @@ class _QuestionViewState extends State<QuestionView>{
       onTap:canAnswer?()=>_submit(o.id==q.word.id,choice:o.id):null,
       child:Center(child:Text(o.display,textAlign:TextAlign.center,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w800)))))
   ]);
-  Widget _pictureQuiz()=>Column(children:[_picture(q.word,ring:true),const SizedBox(height:16),_textChoices()]);
-  Widget _listenPick()=>Column(children:[_audio(),const SizedBox(height:16),const Text('Listen, then choose the written word.',textAlign:TextAlign.center),
-    const SizedBox(height:16),_textChoices()]);
+  Widget _pictureQuiz()=>Column(children:[_picture(q.word,ring:true),const SizedBox(height:PxTokens.s16),_textChoices()]);
+  Widget _listenPick()=>Column(children:[_audio(),const SizedBox(height:PxTokens.s16),const Text('Listen, then choose the written word.',textAlign:TextAlign.center),
+    const SizedBox(height:PxTokens.s16),_textChoices()]);
   Widget _wordToPicture()=>Column(children:[
     Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
     if(builder.audioAvailable)_audio(big:false),
-    const SizedBox(height:12),
+    const SizedBox(height:PxTokens.s12),
     LayoutBuilder(builder:(context,c){
       final cols=c.maxWidth>=260?2:1;
       return GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:q.options.length,
@@ -204,8 +204,8 @@ class _QuestionViewState extends State<QuestionView>{
   ]);
   Widget _spellingPrompt()=>Column(children:[
     if(pictured)_picture(q.word,ring:true),
-    if(builder.audioAvailable)...[const SizedBox(height:12),_audio(big:!pictured)],
-    const SizedBox(height:12)
+    if(builder.audioAvailable)...[const SizedBox(height:PxTokens.s12),_audio(big:!pictured)],
+    const SizedBox(height:PxTokens.s12)
   ]);
   String get _assembled=>selectedTiles.map((i)=>tiles[i]).join();
   Offset? _center(GlobalKey key){
@@ -237,7 +237,17 @@ class _QuestionViewState extends State<QuestionView>{
     return TweenAnimationBuilder<double>(key:ValueKey(('flight',tile,slot)),tween:Tween(begin:0,end:1),duration:MotionPrefs.letterFlight,
       builder:(context,v,child){
         final arc=Offset(0,-32*math.sin(math.pi*v));
-        return Transform.translate(offset:offset*(1-v)+arc,transformHitTests:false,child:child);
+        if(v>=1)return child!;
+        final b=Theme.of(context).brightness;
+        return Transform.translate(offset:offset*(1-v)+arc,transformHitTests:false,
+          child:OverflowBox(maxWidth:PxTokens.target,maxHeight:PxTokens.buttonHeight,
+            child:SizedBox(key:const ValueKey('spelling:flying-keycap'),width:PxTokens.target,height:54,
+              child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.outline(b),
+                borderRadius:BorderRadius.circular(PxTokens.sm)),
+                child:Padding(padding:const EdgeInsets.only(bottom:PxTokens.keycap),
+                  child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.surface(b),
+                    border:Border.all(color:PxTokens.outline(b)),borderRadius:BorderRadius.circular(PxTokens.sm)),
+                    child:Center(child:child)))))));
       },child:text);
   }
   Widget _spell()=>Column(children:[
@@ -247,7 +257,7 @@ class _QuestionViewState extends State<QuestionView>{
         style:OutlinedButton.styleFrom(padding:EdgeInsets.zero,backgroundColor:result==null?null:PxTokens.feedback(Theme.of(context).brightness,result!),side:BorderSide(color:result==null?Theme.of(context).colorScheme.outline:result!?PxTokens.correct:PxTokens.wrong)),onPressed:active&&i<selectedTiles.length?()=>_undoLetter(i):null,
         child:Semantics(label:i<selectedTiles.length?'Slot ${i+1}, ${tiles[selectedTiles[i]].toUpperCase()}, remove letter':'Empty slot ${i+1}',excludeSemantics:true,child:_slotLetter(i))))
     ])),
-    const SizedBox(height:16),
+    const SizedBox(height:PxTokens.s16),
     Wrap(alignment:WrapAlignment.center,spacing:8,runSpacing:8,children:[
       for(var i=0;i<tiles.length;i++)SizedBox(key:_trayKeys[i],width:48,height:54,child:OptionTile(
         key:ValueKey('letter:$i'),padding:EdgeInsets.zero,
@@ -255,7 +265,7 @@ class _QuestionViewState extends State<QuestionView>{
         onTap:active&&!selectedTiles.contains(i)?()=>_selectLetter(i):null,
         child:Center(child:Text(selectedTiles.contains(i)?'':tiles[i].toUpperCase(),style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900)))))
     ]),
-    const SizedBox(height:16),PxButton(label:'Check spelling',onTap:canAnswer&&selectedTiles.length==tiles.length?()=>_submit(_assembled==q.word.letters):null),
+    const SizedBox(height:PxTokens.s16),PxButton(label:'Check spelling',onTap:canAnswer&&selectedTiles.length==tiles.length?()=>_submit(_assembled==q.word.letters):null),
     TextButton(onPressed:active&&selectedTiles.isNotEmpty?()=>setState((){selectedTiles.clear();_flightOffsets.clear();}):null,child:const Text('Clear letters'))
   ]);
   Widget _typeIt()=>Column(children:[
@@ -265,7 +275,7 @@ class _QuestionViewState extends State<QuestionView>{
       textInputAction:TextInputAction.done,onChanged:(_)=>setState((){}),
       onSubmitted:(_)=>_checkTyped(),decoration:InputDecoration(labelText:'Type your answer',helperText:'Starts with ${q.word.letters[0].toUpperCase()}'),
       style:const TextStyle(fontSize:22,fontWeight:FontWeight.w700))),
-    const SizedBox(height:16),PxButton(label:'Check answer',onTap:canAnswer&&input.text.trim().isNotEmpty?_checkTyped:null)
+    const SizedBox(height:PxTokens.s16),PxButton(label:'Check answer',onTap:canAnswer&&input.text.trim().isNotEmpty?_checkTyped:null)
   ]);
   void _checkTyped(){if(canAnswer&&input.text.trim().isNotEmpty)_submit(normalizedText(input.text)==normalizedText(q.word.text));}
   Widget _scene(){
@@ -274,8 +284,8 @@ class _QuestionViewState extends State<QuestionView>{
     final page=builder.repo.topicOfWord(q.word).pages[q.word.page];
     return Column(children:[
       Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
-      const SizedBox(height:8),const Text('Pinch to zoom. Tap the matching object.',textAlign:TextAlign.center),const SizedBox(height:12),
-      ClipRRect(borderRadius:BorderRadius.circular(20),child:AspectRatio(aspectRatio:page.aspect,child:LayoutBuilder(builder:(context,c){
+      const SizedBox(height:PxTokens.s8),const Text('Pinch to zoom. Tap the matching object.',textAlign:TextAlign.center),const SizedBox(height:PxTokens.s12),
+      ClipRRect(borderRadius:BorderRadius.circular(PxTokens.md),child:AspectRatio(aspectRatio:page.aspect,child:LayoutBuilder(builder:(context,c){
         final w=c.maxWidth,h=c.maxHeight;
         return InteractiveViewer(transformationController:transform,maxScale:4,child:GestureDetector(
           behavior:HitTestBehavior.opaque,onTapUp:canAnswer?(d){
@@ -298,9 +308,9 @@ class _QuestionViewState extends State<QuestionView>{
     if(mesh==null)return TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty'));
     return Column(children:[
       Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
-      const SizedBox(height:8),const Text('Tap the matching 3D object. Pinch to zoom.',textAlign:TextAlign.center),
-      const SizedBox(height:12),
-      ClipRRect(borderRadius:BorderRadius.circular(20),child:ColoredBox(color:const Color(0xffeaf1f3),
+      const SizedBox(height:PxTokens.s8),const Text('Tap the matching 3D object. Pinch to zoom.',textAlign:TextAlign.center),
+      const SizedBox(height:PxTokens.s12),
+      ClipRRect(borderRadius:BorderRadius.circular(PxTokens.md),child:ColoredBox(color:const Color(0xffeaf1f3),
         child:AspectRatio(aspectRatio:MeshWorld.canvasSize.aspectRatio,child:InteractiveViewer(
           transformationController:transform,maxScale:4,
           child:LayoutBuilder(builder:(context,c)=>GestureDetector(
@@ -319,7 +329,7 @@ class _QuestionViewState extends State<QuestionView>{
   }
   Widget _nativeScene()=>Column(children:[
     Text(q.word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
-    const SizedBox(height:8),const Text('Tap the matching object. Pinch to zoom.',textAlign:TextAlign.center),const SizedBox(height:12),
+    const SizedBox(height:PxTokens.s8),const Text('Tap the matching object. Pinch to zoom.',textAlign:TextAlign.center),const SizedBox(height:PxTokens.s12),
     AspectRatio(aspectRatio:1.6,child:InteractiveViewer(transformationController:transform,maxScale:4,
       child:VectorRoom(topic:builder.repo.topicOfWord(q.word),selectedId:result==null?null:q.word.id,revealLabels:false,
         onSelect:canAnswer?(word)=>_submit(word.id==q.word.id,choice:word.id):null))),
@@ -327,10 +337,10 @@ class _QuestionViewState extends State<QuestionView>{
     TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty'))
   ]);
   Widget _trueFalse()=>Column(children:[
-    _picture(q.word,ring:true),const SizedBox(height:16),
+    _picture(q.word,ring:true),const SizedBox(height:PxTokens.s16),
     Text('This is “${q.shown!.text}”',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
-    const SizedBox(height:16),
-    Row(children:[for(final v in [false,true])Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),
+    const SizedBox(height:PxTokens.s16),
+    Row(children:[for(final v in [false,true])Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s4),
       child:OptionTile(state:_option(v.toString(),v==q.statementTrue),correctionPulse:result==false&&v==q.statementTrue,onTap:canAnswer?()=>_submit(v==q.statementTrue,choice:v.toString()):null,
         child:Center(child:Text(v?'True':'False',style:const TextStyle(fontWeight:FontWeight.w800))))))])
   ]);

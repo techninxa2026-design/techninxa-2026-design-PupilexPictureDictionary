@@ -9,9 +9,9 @@ const deliMeshIds=<String>{
  't040_016','t040_017','t040_018','t040_019','t040_020','t040_021','t040_022',
  't040_023','t040_024','t040_025','t040_026','t040_027','t040_028','t040_029','t040_030',
 };
-final _cache=<String,List<MeshFace>>{};
+
 List<MeshFace> deliMeshFaces(String id)=>deliMeshIds.contains(id)?
- _cache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
+ studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_build(id).faces)):const [];
 const _shell=Color(0xffb7a08b),_fish=Color(0xff6d8995),_silver=Color(0xffc4d3d1);
 void _bread(MeshBuilder b,String id,Color crumb){
  for(var i=0;i<5;i++){

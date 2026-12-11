@@ -40,7 +40,7 @@ void main(){
     await tester.pumpAndSettle();
     final settings=find.byType(SettingsScreen);
     expect(settings,findsOneWidget);
-    final dark=find.descendant(of:settings,matching:find.widgetWithText(ChoiceChip,'dark'));
+    final dark=find.descendant(of:settings,matching:find.text('dark'));
     final visibleDark=dark.hitTestable();
     await tester.scrollUntilVisible(visibleDark,120,scrollable:find.descendant(of:settings,matching:find.byType(Scrollable)).first);
     await tester.pumpAndSettle();
