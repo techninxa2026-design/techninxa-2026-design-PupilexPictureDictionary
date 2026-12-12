@@ -2750,3 +2750,173 @@ MeshBuilder _animalStudy(String id){final b=MeshBuilder(),n=int.parse(id.split('
  return b;
 }
 String? animalStudyNote(String id)=>animalStudyIds.contains(id)?'Stylized original animal vocabulary model; anatomy, size, markings and colors are simplified, not a species identification guide.':null;
+
+const jobAHIds=<String>{'t103_01','t103_02','t103_03','t103_04','t103_05','t103_06','t103_07','t103_08','t103_09','t103_011','t103_012','t103_013','t103_014','t103_015','t103_016','t103_117','t103_118','t103_119','t103_120','t103_121','t103_122','t103_123','t103_124','t103_125','t103_126','t103_127','t103_128','t103_129','t103_130','t103_131','t103_132'};
+const jobHWIds=<String>{'t104_033','t104_035','t104_036','t104_037','t104_039','t104_040','t104_041','t104_042','t104_043','t104_044','t104_045','t104_046','t104_047','t104_048','t104_149','t104_150','t104_151','t104_152','t104_153','t104_154','t104_155','t104_156','t104_157','t104_159','t104_160','t104_161','t104_162','t104_163','t104_164'};
+const jobSkillIds=<String>{'t105_0A','t105_0B','t105_0C','t105_0D','t105_0E','t105_0F','t105_0G','t105_0I','t105_0J','t105_0K','t105_0L'};
+const jobSearchIds=<String>{'t106_0A','t106_0B','t106_0C','t106_0D','t106_0E','t106_0F','t106_0G','t106_0H'};
+const jobSafetyIds=<String>{'t111_01','t111_02','t111_03','t111_04','t111_05','t111_06','t111_07','t111_08','t111_09','t111_010','t111_011','t111_012','t111_013','t111_014','t111_015','t111_016','t111_017','t111_018','t111_019','t111_020','t111_021','t111_022','t111_023','t111_024'};
+const occupationIds=<String>{...jobAHIds,...jobHWIds,...jobSkillIds,...jobSearchIds,...jobSafetyIds};
+const occupationActionIds=<String>{'t105_0A','t105_0B','t105_0C','t105_0D','t105_0E','t105_0F','t105_0G','t105_0I','t105_0J','t105_0K','t105_0L','t106_0A','t106_0B','t106_0C','t106_0D','t106_0E','t106_0F','t106_0G','t106_0H'};
+bool hasOccupationAction(String id)=>occupationActionIds.contains(id);
+List<MeshFace> occupationFaces(String id)=>occupationIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_occupation(id,.35).faces)):const [];
+List<MeshFace> occupationActionFaces(String id,double t)=>hasOccupationAction(id)?List.unmodifiable(_occupation(id,t.isFinite?t.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _jobTable(MeshBuilder b,String id){
+ b.box(-.61,-.39,.67,1.22,.78,.09,_wood,id:id);
+ for(final x in [-.53,.53])for(final y in [-.31,.31])_rod(b,id,V3(x,y,.08),V3(x,y,.67),.035,_stone);
+}
+void _jobHelmet(MeshBuilder b,String id,{double x=0,double y=0,double z=.45,double s=1,Color c=_gold}){
+ _oval(b,id,x,y,z,.41*s,.38*s,.30*s,c);
+ b.cylinder(x,y,z-.15*s,.46*s,.07*s,c,id:id,sides:32);
+ _rod(b,id,V3(x-.34*s,y,z+.10*s),V3(x+.34*s,y,z+.10*s),.025*s,c);
+}
+void _jobGlasses(MeshBuilder b,String id,int n){
+ for(final x in [-.29,.29]){
+ _oval(b,id,x,0,.53,.28,.08,.22,n==11?_glass:_stone);
+ _oval(b,id,x,.067,.53,.24,.022,.18,_glass);
+ _rod(b,id,V3(x+(x<0?-.27:.27),0,.57),V3(x+(x<0?-.30:.30),-.49,.57),.028,_ink);
+ }
+ _rod(b,id,const V3(-.06,.01,.57),const V3(.06,.01,.57),.028,_ink);
+ if(n==9)_officeLoop(b,id,0,-.13,.55,.65,.44,.027,_ink);
+ if(n==11)b.box(-.59,-.04,.20,1.18,.09,.64,_glass,id:id);
+}
+void _jobVest(MeshBuilder b,String id,bool back){
+ final c=back?_ink:_gold;
+ b.box(-.36,-.13,.24,.72,.26,.93,c,id:id);
+ for(final q in [-1.0,1.0])b.box(q*.24-.09,-.14,1.17,.18,.28,.27,c,id:id);
+ if(!back){for(final x in [-.22,.19])b.box(x,.14,.25,.075,.025,.92,_silverCity,id:id);b.box(-.36,.143,.43,.72,.025,.10,_silverCity,id:id);}
+ else{for(var j=0;j<4;j++)b.box(-.36,.14,.35+j*.15,.72,.026,.08,_stone,id:id);}
+}
+void _jobHazard(MeshBuilder b,String id,int n){
+ foodPrism(b,id,const [Offset(0,.78),Offset(-.79,-.63),Offset(.79,-.63)],.08,.07,_gold);
+ if(n==1){foodPrism(b,id,const [Offset(.14,.48),Offset(-.29,-.06),Offset(-.04,-.06),Offset(-.18,-.48),Offset(.33,.10),Offset(.07,.10)],.16,.025,_ink);}
+ if(n==2){for(var i=0;i<3;i++)_oval(b,id,-.15+i*.15,0,.24,.17,.31,.08,_red);_oval(b,id,0,.10,.32,.13,.20,.07,_gold);}
+ if(n==3){_oval(b,id,0,.08,.23,.25,.23,.075,_white);for(final x in [-.09,.09])_oval(b,id,x,.13,.31,.055,.055,.023,_ink);for(final q in [-1.0,1.0])_studyLine(b,id,-.34,q*.27,.34,-q*.27,c:_ink,r:.035,z:.23);}
+ if(n==4){for(final x in [-.28,.28]){_rod(b,id,V3(x,-.08,.22),V3(x+.21,.21,.22),.058,_ink);_oval(b,id,x+.11,-.25,.23,.05,.06,.026,_red);}_studyLine(b,id,-.43,-.43,.43,-.43,c:_ink,z:.21);}
+ if(n==5||n==6){for(var i=0;i<3;i++){final a=i*math.pi*2/3;if(n==5)_officeLoop(b,id,.23*math.cos(a),.23*math.sin(a),.21,.15,.15,.029,_ink);else foodPrism(b,id,[Offset(.12*math.cos(a),.12*math.sin(a)),Offset(.43*math.cos(a-.42),.43*math.sin(a-.42)),Offset(.43*math.cos(a+.42),.43*math.sin(a+.42))],.16,.035,_ink);}b.cylinder(0,0,.16,.075,.05,_ink,id:id,sides:24);}
+ if(n==7||n==8){_studyLine(b,id,0,.34,0,-.12,c:_ink,r:.05,z:.22);_oval(b,id,0,-.29,.22,.06,.06,.035,_ink);if(n==7)b.box(-.40,-.42,.21,.80,.075,.025,_red,id:id);}
+}
+void _jobSafety(MeshBuilder b,String id,int n){
+ if(n<=8){_jobHazard(b,id,n);return;}
+ switch(n){
+ case 9:case 10:case 11:_jobGlasses(b,id,n);break;
+ case 12:_oval(b,id,0,0,.58,.39,.24,.34,_white);for(final x in [-.27,.27])_rod(b,id,V3(x,.14,.47),V3(x,.27,.47),.14,_stone);_officeLoop(b,id,0,-.10,.60,.49,.32,.027,_ink);break;
+ case 13:for(final x in [-.26,.26]){b.cylinder(x,0,.08,.11,.30,_gold,id:id,sides:24,topRadius:.07);_oval(b,id,x,0,.40,.07,.07,.06,_gold);}break;
+ case 14:for(var i=0;i<30;i++){final a=i*math.pi/30,q=(i+1)*math.pi/30;_rod(b,id,V3(.49*math.cos(a),0,.56+.58*math.sin(a)),V3(.49*math.cos(q),0,.56+.58*math.sin(q)),.056,_ink);}for(final x in [-.49,.49])_oval(b,id,x,0,.45,.16,.25,.25,_gold);break;
+ case 15:case 16:_jobVest(b,id,n==16);break;
+ case 17:for(final x in [-.32,.32]){_oval(b,id,x,0,.44,.23,.10,.34,_glass);for(var j=0;j<4;j++)_rod(b,id,V3(x-.17+j*.105,0,.67),V3(x-.17+j*.105,0,1.03-.05*(j-1).abs()),.043,_glass);_rod(b,id,V3(x-.19,0,.48),V3(x-.33,0,.69),.045,_glass);}break;
+ case 18:_oval(b,id,0,0,.55,.45,.38,.40,_white);for(var i=0;i<14;i++){final a=i*math.pi/7;_rod(b,id,V3(.44*math.cos(a),.37*math.sin(a),.50),const V3(0,0,.96),.011,_stone);}break;
+ case 19:_jobHelmet(b,id);break;
+ case 20:case 21:_oval(b,id,0,.15,.30,.32,.53,.23,_ink);b.box(-.27,-.39,.34,.54,.47,n==20 ? .59:.23,_ink,id:id);b.box(-.27,-.38,.08,.54,.99,.12,_stone,id:id);if(n==21)_oval(b,id,0,.44,.37,.33,.26,.14,_silverCity);break;
+ case 22:b.cylinder(0,0,.08,.29,.92,_red,id:id,sides:32);_oval(b,id,0,0,1.00,.29,.29,.18,_red);_rod(b,id,const V3(0,0,1.13),const V3(.28,0,1.22),.048,_ink);_rod(b,id,const V3(.28,0,1.22),const V3(.47,0,.47),.027,_ink);b.box(-.18,.29,.48,.36,.021,.26,_white,id:id);break;
+ case 23:case 24:_ground(b,id);_person(b,id,-.48,0,s:1.04,c:_navy);if(n==24)_jobHelmet(b,id,x:-.48,z:1.42,s:.51);b.box(.32,-.25,.08,.68,.50,.62,_wood,id:id);if(n==23)b.box(.18,.39,.08,.72,.09,.09,_red,id:id);else _jobHazard(b,id,8);break;
+ }
+}
+void _jobContext(MeshBuilder p,String id,int key){
+ switch(key){
+ case 1:_officeKeys(p,id,cols:4,rows:5);_officePage(p,id,.70,0,.08,w:.52,d:.72);break;
+ case 2:_lessonSubjects(p,id,12);break;
+ case 3:_desk(p,id);_officePhone(p,id);break;
+ case 4:_officePage(p,id,0,0,.08,w:1.05,d:.80);_studyLine(p,id,-.40,-.30,.41,.30);_studyLine(p,id,-.40,.30,.41,-.30);break;
+ case 5:_craftEasel(p,id,true);break;
+ case 6:_factoryBelt(p,id);break;
+ case 7:_vBody(p,id);_toolWrench(p,id,false);break;
+ case 8:for(var i=0;i<3;i++)_bread(p,id,-.45+i*.45,0,.08);break;
+ case 9:_constructionModel(p,id,11);break;
+ case 11:_oval(p,id,0,0,.25,.52,.39,.17,meatRed);_oval(p,id,.10,.09,.42,.19,.17,.035,fat);break;
+ case 12:_childStroller(p,id);_baby(p,id,0,0,.61,s:.60);break;
+ case 13:_constructionModel(p,id,17);_toolHandle(p,id,h:.75);break;
+ case 14:_atm(p,id);_cash(p,id,.72,.05,.08);break;
+ case 15:_recBoat(p,id,3);break;
+ case 16:_computer(p,id,0,0,.08);_officeKeys(p,id,y:.40,cols:8,rows:3,s:.70);break;
+ case 117:break;
+ case 118:_travelBag(p,id,0,0,.08);_parcel(p,id);break;
+ case 119:case 120:_travelSeat(p,id,0,0,.08,s:1.20);_jobGlasses(p,id,10);if(key==120)_rod(p,id,const V3(.58,0,.26),const V3(.58,0,1.22),.047,_stone);break;
+ case 121:_factoryModel(p,id,16);break;
+ case 122:_hotelBed(p,id);_jobGlasses(p,id,9);break;
+ case 123:_officeCircuit(p,id,18);_toolWrench(p,id,false);break;
+ case 124:_car(p,id,c:_red,kind:2,length:2.10,height:.54);_constructionLadder(p,id,-.73,.20,1.13);break;
+ case 125:for(var i=0;i<3;i++)_botFlower(p,id,[10,11,15][i],x:-.45+i*.45,s:.65);break;
+ case 126:_farmRows(p,id,4);break;
+ case 127:_officeType(p,id);_craftYarn(p,id);break;
+ case 128:break;
+ case 129:_computer(p,id,0,0,.08);_craftCard(p,id,129);break;
+ case 130:_shop(p,id,'hair',_purple);break;
+ case 131:_hotelBed(p,id);_cup(p,id,.70,0,.08);break;
+ case 132:_childTable(p,id);_cup(p,id,0,0,.93);break;
+ case 33:_hotelCart(p,id,true);break;
+ case 35:_childTable(p,id);_toolHandle(p,id,h:1.35);p.vessel(.65,0,.08,.32,.45,_navy,_white,id:id,wall:.04,sides:24);break;
+ case 36:_paper(p,id,0,0,.08,lines:6);_lessonChart(p,id);break;
+ case 37:_constructionMachine(p,id,6);break;
+ case 39:_ground(p,id);_person(p,id,0,0,s:1.20,c:_pink);break;
+ case 40:_factoryModel(p,id,11);_parcel(p,id);break;
+ case 41:_musicStudy(p,id,8);break;
+ case 42:_hotelBed(p,id);_jobVest(p,id,false);break;
+ case 43:_craftEasel(p,id,false);_toolHandle(p,id,h:.72);p.box(-.23,-.10,.72,.46,.20,.31,_white,id:id);break;
+ case 44:_vBody(p,id,c:_navy);p.box(-.25,-.12,.83,.50,.24,.09,_red,id:id);break;
+ case 45:_envelope(p,id,0,0,.08,mode:3);_travelBag(p,id,.67,.05,.08,s:.65);break;
+ case 46:_officePrinter(p,id,2);break;
+ case 47:_travelCounter(p,id);break;
+ case 48:_toolWrench(p,id,true);_officeTower(p,id,1);break;
+ case 149:_electronicsModel(p,id,4);_paper(p,id,.60,.03,.08,w:.50,h:.70);break;
+ case 150:_shop(p,id,'department',_navy);break;
+ case 151:_car(p,id,c:_green,kind:2,length:2.12,height:.57);p.box(-1.02,-.32,.49,.79,.64,.60,_stone,id:id);break;
+ case 152:_officeType(p,id);_officePhone(p,id);break;
+ case 153:p.vessel(0,0,.08,.55,.10,_white,_white,id:id,wall:.04,sides:32);_cup(p,id,0,0,.19,s:.65);break;
+ case 154:_jobVest(p,id,true);_jobHelmet(p,id,z:1.55,c:_green);break;
+ case 155:_shelf(p,id);for(var i=0;i<4;i++)p.box(-.70+i*.38,.20,.23,.31,.28,.29,_wood,id:id);break;
+ case 156:_shop(p,id,'market',_green);break;
+ case 157:_openBook(p,id);_lessonPencil(p,id,.39,.32,.15);break;
+ case 159:_officePhone(p,id);_computer(p,id,.62,0,.08,s:.63);break;
+ case 160:_vRoute(p,id);_travelBag(p,id,.66,.17,.08,s:.62);break;
+ case 161:_vTruck(p,id,0);break;
+ case 162:_farmCow(p,id);_jobGlasses(p,id,10);break;
+ case 163:_jobGlasses(p,id,11);_toolHandle(p,id,h:.83);p.box(-.64,-.30,.08,1.28,.60,.14,_stone,id:id);break;
+ case 164:_lessonWriting(p,id,1);break;
+ }
+}
+void _occupationRole(MeshBuilder b,String id,int n,bool second){
+ _ground(b,id,w:2.8,d:2.0);
+ _person(b,id,-.79,-.10,s:1.16,c:second?_green:_navy);
+ final p=MeshBuilder();
+ if(!second&&n==117){p.vessel(0,0,.08,.43,.36,_stone,_wood,id:id,wall:.05,sides:28);_rod(p,id,const V3(.42,0,.25),const V3(.82,0,.25),.045,_wood);}
+ else if(!second&&n==128){p.box(-.31,-.23,.08,.62,.46,1.12,_white,id:id);p.box(-.23,.24,.71,.46,.02,.23,_glass,id:id);_rod(p,id,const V3(.31,0,.99),const V3(.58,.10,.42),.03,_ink);}
+ else _jobContext(p,id,n);
+ _place(b,p,id,.48,.08,.08,s:.63);
+}
+void _occupationSkill(MeshBuilder b,String id,double t){
+ final n=id.codeUnitAt(id.length-1)-65;
+ _ground(b,id,w:2.8,d:2.0);_person(b,id,-.77+.13*t,0,s:1.04,c:_green);
+ final p=MeshBuilder();
+ switch(n){
+ case 0:_factoryBelt(p,id);break;
+ case 1:_hotelBed(p,id);break;
+ case 2:p.vessel(0,0,.08,.45,.32,_stone,_wood,id:id,wall:.05,sides:24);break;
+ case 3:_constructionModel(p,id,11);break;
+ case 4:_vTruck(p,id,0);break;
+ case 5:_constructionMachine(p,id,6);break;
+ case 6:_officeTower(p,id,1);_toolWrench(p,id,false);break;
+ case 8:_craftYarn(p,id,project:true);break;
+ case 9:_lessonSubjects(p,id,8);break;
+ case 10:_person(p,id,0,0,s:.92);_person(p,id,.67,0,s:.92,c:_pink);break;
+ case 11:_childStroller(p,id);_baby(p,id,0,0,.64,s:.62);break;
+ }
+ _place(b,p,id,.49+.20*t,.08,.08,s:.65);
+ _rod(b,id,V3(-.54+.13*t,.12,.91),V3(-.25+.30*t,.23,.71+.14*t),.042,_skin);
+}
+void _jobSearch(MeshBuilder b,String id,double t){
+ final n=id.codeUnitAt(id.length-1)-65;
+ _ground(b,id);_person(b,id,-.77+.19*t,.16,s:1.01);
+ if(n==0||n==7){_person(b,id,.72,.16,s:1.0,c:_green);if(n==7){_jobTable(b,id);_officePage(b,id,0,.14,.77,w:.50,d:.55);}}
+ if(n==1||n==2){_travelBoard(b,id,x:.39,z:.48,s:.80);if(n==2)_paper(b,id,.39,.07,.78,w:.57,h:.40,lines:2);}
+ if(n==3||n==6){_jobTable(b,id);_officePage(b,id,.35,0,.77,w:.79,d:.66,lines:n==3?13:5);if(n==6)_lessonPencil(b,id,.12+.23*t,.18,.83,s:.66);}
+ if(n==4){final p=MeshBuilder();_officePhone(p,id);_place(b,p,id,.41,.11,.63+.15*t,s:.65);}
+ if(n==5){_jobTable(b,id);_vRoute(b,id,schedule:true);}
+}
+MeshBuilder _occupation(String id,double t){final b=MeshBuilder();
+ if(id.startsWith('t105_'))_occupationSkill(b,id,t);
+ else if(id.startsWith('t106_'))_jobSearch(b,id,t);
+ else{final n=int.parse(id.split('_').last);if(id.startsWith('t111_'))_jobSafety(b,id,n);else _occupationRole(b,id,n,id.startsWith('t104_'));}
+ return b;
+}
+String? occupationStudyNote(String id)=>occupationIds.contains(id)?'Original contextual job vocabulary. A person’s occupation cannot be inferred from their appearance; work equipment and hazard symbols are simplified, not safety instructions.':null;

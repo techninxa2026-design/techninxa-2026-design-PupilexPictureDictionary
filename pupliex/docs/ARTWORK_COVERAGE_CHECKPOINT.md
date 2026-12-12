@@ -304,3 +304,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Animal collections (candidate)
 
 105 original animal models across t099–t102. t101_014 “guinea” is incomplete and excluded pending source reconciliation. Candidate 2481/2786, pending exact-head CI and species/semantic/device review.
+
+### Occupations, Job Skills, Job Search and Safety (candidate)
+
+103 original contextual job and workplace models. Candidate 2584/2786. Exact-head CI and semantic/device review required.
