@@ -216,3 +216,7 @@ PR48 passed exact-head Android and visual workflows and merged. Added 42 clothin
 ### Clothing — Laundry (candidate)
 
 PR49 passed both exact-head workflows and merged, giving 1258/2786 on main. All 28 t054 source IDs mapped with original contextual laundry models and eight distinct animated actions. Registry, shared geometry cache, study-only exclusion, contextual notes and four regression tests integrated. Candidate 1286/2786; 1500 remaining; Clothing unit 213/218 (five damaged source labels remain). Exact-head CI and semantic/device review required. Next Human Body and Personal Hygiene.
+
+### Health — Human Body (candidate)
+
+PR50 merged at 5ca12c6a1623f8f80ce76029f38e767a1c4067f3. Added all 53 t056 body vocabulary IDs from owner source inventory. Simplified original 3D region-highlight figures, isolated head/hand/foot and mouth studies, organ models, tissue and skeletal geometry. Neutral non-explicit anatomical examples; contextual notes distinguish educational from clinical use. Shared registry/cache, study-only exclusion and three targeted regression tests. Candidate 1339/2786, 1447 remaining. Main 1286/2786. Exact-head CI, anatomical accuracy review and real-device validation outstanding. Next hygiene and symptoms.
