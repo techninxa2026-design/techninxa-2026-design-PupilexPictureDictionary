@@ -1564,3 +1564,98 @@ MeshBuilder _academic(String id){
  return b;
 }
 String? academicStudyNote(String id)=>academicIds.contains(id)?'Schematic learning model, not to scale. Mathematical marks and astronomical lighting are simplified; laboratory equipment is not an operating guide.':null;
+
+
+/// Schematic original botanical models; species vary naturally.
+const treePlantIds=<String>{'t097_02','t097_04','t097_05','t097_06','t097_07','t097_08','t097_09','t097_010','t097_011','t097_012','t097_013','t097_014','t097_015','t097_016','t097_017','t097_018'};
+const flowerIds=<String>{'t098_01','t098_02','t098_03','t098_04','t098_05','t098_06','t098_07','t098_08','t098_010','t098_011','t098_012','t098_015','t098_016','t098_017','t098_020','t098_021','t098_022','t098_025','t098_026','t098_027'};
+const botanicalIds=<String>{...treePlantIds,...flowerIds};
+List<MeshFace> botanicalFaces(String id)=>botanicalIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_botanical(id).faces)):const [];
+void _leafShape(MeshBuilder b,String id,V3 a,V3 tip,double width,Color c,{int lobes=0}){
+ final dx=tip.x-a.x,dy=tip.y-a.y,dz=tip.z-a.z,len=math.sqrt(dx*dx+dy*dy+dz*dz);
+ final wx=dy.abs()+dx.abs()<.001?1.0:-dy/math.sqrt(dx*dx+dy*dy),wy=dy.abs()+dx.abs()<.001?0.0:dx/math.sqrt(dx*dx+dy*dy);
+ for(var i=0;i<12;i++){final t=i/12,q=(i+1)/12;
+  V3 p(double k,double sign){final w=width*math.sin(k*math.pi)*(lobes==0?1:.65+.35*math.cos(k*math.pi*lobes*2));return V3(a.x+dx*k+wx*w*sign,a.y+dy*k+wy*w*sign,a.z+dz*k+.04*math.sin(k*math.pi));}
+  if(len>0){b.face([p(t,-1),p(q,-1),p(q,1),p(t,1)],c,id:id);b.face([p(t,1),p(q,1),p(q,-1),p(t,-1)],c,id:id);}
+ }
+ _rod(b,id,a,tip,.009,_green);
+}
+void _plantRoots(MeshBuilder b,String id,double z,{Color c=_wood}){
+ for(var i=0;i<7;i++){final a=i*math.pi*2/7;
+ final p=V3(.32*math.cos(a),.32*math.sin(a),z-.30),q=V3(.59*math.cos(a),.59*math.sin(a),z-.49);
+ _rod(b,id,V3(0,0,z),p,.049,c);_rod(b,id,p,q,.025,c);
+ for(final v in [-.32,.32])_rod(b,id,p,V3(.46*math.cos(a+v),.46*math.sin(a+v),z-.43),.014,c);}
+}
+void _plantStem(MeshBuilder b,String id,{double h=1.08,int leaves=3,Color c=_green}){
+ _rod(b,id,const V3(0,0,.05),V3(0,0,h),.034,c);
+ for(var i=0;i<leaves;i++){final a=i*2.399,z=.28+i*.20;_leafShape(b,id,V3(0,0,z),V3(.39*math.cos(a),.39*math.sin(a),z+.19),.11,_green);}
+}
+void _treeSpecies(MeshBuilder b,String id,int n){
+ final trunk=n==8?_white:_wood;
+ final h=n==7?2.40:n==15?1.90:n==10?1.82:1.26;
+ _rod(b,id,const V3(0,0,.05),V3(0,0,h),n==7 ? .17:.095,trunk);
+ if(n==8)for(var i=0;i<8;i++)b.box(-.08,.086,.12+i*.14,.16,.02,.038,_ink,id:id);
+ if(n==7||n==10){
+  for(var i=0;i<5;i++){final z=.50+i*h*.20,r=(.63-i*.095)*(n==7 ? .74:1.0);b.cylinder(0,0,z,r,.65,_green,id:id,sides:22,topRadius:.025);}
+ }else if(n==15){
+  for(var i=0;i<9;i++){final a=i*math.pi*2/9;for(var j=0;j<5;j++){final d=.18+j*.16;_leafShape(b,id,V3(d*math.cos(a),d*math.sin(a),h+.18*math.sin(j*.65)),V3((d+.29)*math.cos(a+.20),(d+.29)*math.sin(a+.20),h+.12-j*.045),.10,_green);}}
+ }else if(n==14){
+  for(var i=0;i<9;i++){final a=i*math.pi*2/9;_rod(b,id,const V3(0,0,1.13),V3(.45*math.cos(a),.45*math.sin(a),1.68),.038,_wood);
+  for(var j=0;j<5;j++)_leafShape(b,id,V3(.45*math.cos(a),.45*math.sin(a),1.68-j*.15),V3(.60*math.cos(a),.60*math.sin(a),1.49-j*.17),.075,_green);}
+ }else{
+  for(var i=0;i<7;i++){final a=i*2.399,rr=n==17 ? .50:n==18 ? .66:.43,zz=h+.19*math.sin(i);
+  _rod(b,id,const V3(0,0,.84),V3(rr*math.cos(a),rr*math.sin(a),zz),.048,trunk);
+  _oval(b,id,rr*math.cos(a),rr*math.sin(a),zz+.16,n==17 ? .32:.42,n==18 ? .41:.32,n==17 ? .47:.34,n==13?_gold:_green);
+  if(n==9||n==16){for(var j=0;j<3;j++)_oval(b,id,rr*math.cos(a)+.16*math.cos(j*2.1),rr*math.sin(a)+.16*math.sin(j*2.1),zz+.42,.065,.065,.045,n==9?_pink:_white);}
+  }
+ }
+}
+void _botFlower(MeshBuilder b,String id,int n,{double x=0,double y=0,double z=.95,double s=1}){
+ final p=MeshBuilder();
+ _plantStem(p,id,h:z,leaves:2);
+ final petals=n==10?16:n==11?6:n==12?5:n==15?18:n==16?9:n==17?6:n==20?6:n==21?5:n==22?5:n==25?6:n==26?6:8;
+ final color=n==10||n==26?_gold:n==11||n==15||n==12?_red:n==16||n==21?_white:n==17?_pink:_purple;
+ for(var i=0;i<petals;i++){
+ final a=i*math.pi*2/petals,r=n==15 ? .22:n==11 ? .16:.30;
+ final h=n==11 ? .18:n==25 ? .12:n==20 ? .14:.01;
+ _oval(p,id,r*math.cos(a),r*math.sin(a),z+h,.14,.13,n==11 ? .25:n==25 ? .20:.07,color);
+ if(n==15||n==16)_oval(p,id,.12*math.cos(a),.12*math.sin(a),z+.12,.10,.08,.08,color);
+ if(n==20&&i%2==0)_oval(p,id,.24*math.cos(a),.24*math.sin(a),z+.18,.09,.09,.19,_purple);
+ }
+ _oval(p,id,0,0,z+.075,n==10 ? .22:.10,n==10 ? .22:.10,.07,n==10?_wood:_gold);
+ if(n==10)for(var i=0;i<25;i++){final a=i*2.399,r=.18*math.sqrt(i/25);_oval(p,id,r*math.cos(a),r*math.sin(a),z+.14,.018,.018,.016,_gold);}
+ if(n==12)_rod(p,id,const V3(0,0,.95),V3(0,0,z+.40),.025,_gold);
+ 
+ if(n==26){b.vessel(x,y,z*s+.09,.17*s,.16*s,_gold,_gold,id:id,wall:.025*s,sides:24);}
+ _place(b,p,id,x,y,0,s:s);
+}
+MeshBuilder _botanical(String id){
+ final b=MeshBuilder(),n=int.parse(id.split('_').last);
+ if(id.startsWith('t097_')){
+ switch(n){
+ case 2:_rod(b,id,const V3(-.60,0,.10),const V3(.51,0,1.23),.095,_wood);for(var i=0;i<4;i++){final x=-.40+i*.24,z=.30+i*.24;_rod(b,id,V3(x,0,z),V3(x-.22,.20,z+.39),.037,_wood);_leafShape(b,id,V3(x-.22,.20,z+.39),V3(x-.35,.32,z+.64),.13,_green);}break;
+ case 4:_rod(b,id,const V3(0,0,.06),const V3(0,0,1.42),.32,_wood);for(var i=0;i<5;i++)b.vessel(0,0,1.43,.10+i*.043,.012,_gold,_wood,id:id,wall:.012,sides:24);break;
+ case 5:_plantRoots(b,id,.66);_rod(b,id,const V3(0,0,.66),const V3(0,0,1.15),.09,_wood);break;
+ case 6:_leafShape(b,id,const V3(0,-.69,.12),const V3(0,.69,.12),.38,_green);for(var i=0;i<5;i++)for(final q in [-1.0,1.0])_studyLine(b,id,0,-.43+i*.18,q*.27,-.26+i*.18,c:_gold,r:.009,z:.16);break;
+ case 11:
+ for(var j=0;j<8;j++)for(var i=0;i<7;i++){final a=i*math.pi*2/7+j*.35,r=.14+.23*math.sin((j+1)*math.pi/9);_oval(b,id,r*math.cos(a),r*math.sin(a),.14+j*.12,.13,.10,.09,_wood);}break;
+ case 12:for(var i=0;i<9;i++){final a=-.6+i*.15;_rod(b,id,const V3(0,0,.10),V3(.65*math.sin(a),.20*math.cos(i),1.25-.04*i),.014,_green);}break;
+ default:_treeSpecies(b,id,n);
+ }return b;}
+ switch(n){
+ case 1:_oval(b,id,0,0,.31,.38,.22,.27,_wood);_studyLine(b,id,-.26,0,.26,0,c:_gold,z:.57,r:.014);break;
+ case 2:_plantStem(b,id,h:.72,leaves:2);b.cylinder(0,0,.05,.33,.20,_wood,id:id,sides:24);break;
+ case 3:_plantRoots(b,id,.67,c:_gold);_rod(b,id,const V3(0,0,.67),const V3(0,0,1.20),.035,_green);break;
+ case 4:_plantStem(b,id,h:1.36,leaves:4,c:_gold);break;
+ case 5:_leafShape(b,id,const V3(0,-.60,.13),const V3(.15,.63,.13),.38,_green);break;
+ case 6:_plantStem(b,id,h:1.10);_oval(b,id,0,0,1.24,.14,.14,.26,_pink);break;
+ case 7:_botFlower(b,id,7);break;
+ case 8:_oval(b,id,0,0,.23,.34,.57,.095,_pink);_studyLine(b,id,0,-.42,0,.42,c:_red,z:.33,r:.012);break;
+ case 27:
+ for(var i=0;i<5;i++){final a=i*math.pi*2/5;_botFlower(b,id,[10,11,15,21,22][i],x:.33*math.cos(a),y:.33*math.sin(a),z:1.18,s:.83);}
+ b.vessel(0,0,.05,.27,.55,_wall,_white,id:id,wall:.04,sides:28);break;
+ default:_botFlower(b,id,n);
+ }
+ return b;
+}
+String? botanicalStudyNote(String id)=>botanicalIds.contains(id)?'Simplified botanical study model; colors, sizes and shapes naturally vary by species and cultivar.':null;

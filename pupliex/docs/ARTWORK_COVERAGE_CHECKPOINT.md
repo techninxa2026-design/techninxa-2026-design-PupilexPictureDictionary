@@ -272,3 +272,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Mathematics, Science and Universe (candidate)
 
 70 original source inventory mappings (28/16/26), including 3D geometric shapes, highlighted mathematical relationships, lab apparatus and schematic astronomy. Candidate 2004/2786; 86 to 75%. Exact-head CI, upstream merges, scientific/semantic and device review required.
+
+### Trees, Plants and Flowers (candidate)
+
+36 original source-matched botanical models (16/20), including highlighted plant structures, tree forms and flower structures. Candidate 2040/2786. Species identification and semantic/device review required; CI and upstream merges pending.
