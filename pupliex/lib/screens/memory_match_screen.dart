@@ -68,12 +68,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
       if(store.haptics)unawaited(HapticFeedback.mediumImpact().catchError((Object _){}));
       matched.addAll([a,i]);xp+=10;store.recordAnswer(deck[i].word,true,mode:'memory',earnedXp:10);
       setState((){first=null;second=null;});
-      if(matched.length==deck.length){
-        watch.stop();tick?.cancel();
-        // Give the final pair the same locked green pulse as earlier matches.
-        if(MotionPrefs.reduced(context)){unawaited(_finish());}
-        else{flipTimer=Timer(MotionPrefs.memoryMatch,(){if(mounted)unawaited(_finish());});}
-      }
+      if(matched.length==deck.length)unawaited(_finish());
     }else{
       flipTimer=Timer(const Duration(milliseconds:750),(){if(mounted)setState((){first=null;second=null;});});
     }
@@ -83,7 +78,10 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
     setState(()=>finishing=true);watch.stop();tick?.cancel();flipTimer?.cancel();
     // Matching is recognition, not an independent first-attempt recall test.
     store.finishSession(perfect:false,memoryWin:true);
-    final badges=store.checkBadges(repo:repo);await store.flush();
+    final badges=store.checkBadges(repo:repo);
+    // Persist completion immediately, even if the route closes during the final pulse.
+    final reveal=Future<void>.delayed(MotionPrefs.movement(context,MotionPrefs.memoryMatch));
+    await store.flush();await reveal;
     if(!mounted)return;
     setState(()=>summary=SessionSummary(planned:6,attempted:6,correct:6,skipped:0,recovered:0,xp:xp,
       elapsedSeconds:watch.elapsed.inSeconds,badges:badges,saveFailed:store.saveError!=null,memoryMoves:moves,levelBefore:startingLevel,levelAfter:store.level,levelFraction:store.levelFraction));
