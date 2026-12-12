@@ -4,6 +4,7 @@ import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../theme/tokens.dart';
+import '../widgets/motion.dart';
 import '../theme/px_text.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/px_tile.dart';
@@ -133,18 +134,8 @@ class UnitTile extends StatelessWidget{
 class IllustratedUnitCard extends StatelessWidget{
   final Unit unit;
   const IllustratedUnitCard({super.key,required this.unit});
-  @override Widget build(BuildContext context)=>SizedBox(height:MediaQuery.textScalerOf(context).scale(15)>23?260:200,child:UnitTile(unit:unit));
-}
-
-class _LibraryEntrance extends StatelessWidget {
+  @override Widget build(BuildContext context)=>SizedBox(height:MediaQuery.textScalerOf(context).scale(15)>23?260:20class _LibraryEntrance extends StatelessWidget {
   final int index;final Widget child;
   const _LibraryEntrance({required this.index,required this.child});
-  @override Widget build(BuildContext context){
-    if(MediaQuery.disableAnimationsOf(context)||index>=8)return child;
-    final delay=index*40;
-    return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),
-      duration:Duration(milliseconds:320+delay),curve:Interval(delay/(320+delay),1,curve:PxTokens.curveEnter),
-      builder:(context,v,child)=>Opacity(opacity:v.clamp(0.0,1.0).toDouble(),
-        child:Transform.translate(offset:Offset(0,16*(1-v)),child:child)),child:child);
-  }
+  @override Widget build(BuildContext context)=>StaggeredArrival(index:index,child:child);
 }
