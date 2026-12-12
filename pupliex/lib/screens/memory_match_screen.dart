@@ -19,8 +19,6 @@ import '../theme/px_text.dart';
 import '../widgets/picture_crop.dart';
 import '../v3/transition/reviewed_bindings.dart';
 
-import '../illustrations/vector_art.dart';
-import '../worlds/mesh_object.dart';
 import 'flashcards_screen.dart';
 import 'result_screen.dart';
 
@@ -54,15 +52,7 @@ List<MatchTile> memoryDeck(
       if(chosen.length==6) {break;}
     }
   } else {
-    chosen = distinctPracticeWords(
-    words.where(
-      (w) =>
-          (meshOnly ? hasMeshObject(w) : w.hasPic || hasVectorArt(w)) &&
-          approved.contains(w.id),
-    ),
-    limit: 6,
-    random: rng,
-  );
+    chosen = const <Word>[];
   }
   if (chosen.length != 6) return [];
   return [

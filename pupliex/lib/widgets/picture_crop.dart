@@ -5,10 +5,7 @@ import '../v3/pilot/pilot_catalog.dart';
 import '../v3/pilot/pilot_widgets.dart';
 
 import '../core/models.dart';
-import '../illustrations/vector_art.dart';
-import '../worlds/mesh_object.dart';
 import '../theme/tokens.dart';
-import 'motion.dart';
 
 /// Returns the normalized source rectangle, preserving the original page ratio.
 Rect cropBounds(
@@ -117,38 +114,14 @@ class PictureCrop extends StatelessWidget {
         ),
       );
     }
-    final available = meshOnly ? hasMeshObject(word) : hasVectorArt(word);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (context.mounted) onReady?.call(available);
+      if (context.mounted) onReady?.call(false);
     });
-    return Semantics(
-      image: true,
-      label: available ? 'Vocabulary illustration' : 'Illustration unavailable',
-      child: AspectRatio(
-        aspectRatio: aspect,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(radius),
-          child: ColoredBox(
-            color: const Color(0xfff4f1e9),
-            child: available
-                ? ArtReveal(
-                    key: ValueKey((word.id, meshOnly)),
-                    child: meshOnly
-                        ? MeshObjectPreview(word: word)
-                        : VectorWordArt(word: word),
-                  )
-                : const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Text(
-                        'Illustration not available yet',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Color(0xff535d54)),
-                      ),
-                    ),
-                  ),
-          ),
-        ),
+    return AspectRatio(
+      aspectRatio: aspect,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: const Center(child: Text('Picture unavailable', textAlign: TextAlign.center)),
       ),
     );
   }
@@ -175,17 +148,9 @@ class WordThumb extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: ColoredBox(
           color: const Color(0xfff7f2e8),
-          child: reviewed != null
-              ? (asset == null ? const Icon(Icons.volume_up_outlined) : Center(child: PilotImage(catalog:reviewed.catalog,asset:asset,role:ImageRole.thumb,answerFree:true)))
-              : hasMeshObject(word)
-              ? MeshObjectPreview(word: word)
-              : const Tooltip(
-                  message: 'Audio and text only',
-                  child: Icon(
-                    Icons.volume_up_outlined,
-                    color: Color(0xff486277),
-                  ),
-                ),
+          child: asset != null
+              ? Center(child: PilotImage(catalog: reviewed!.catalog, asset: asset, role: ImageRole.thumb, answerFree: true))
+              : const Tooltip(message: 'Audio and text only', child: Icon(Icons.volume_up_outlined)),
         ),
       ),
     ),
@@ -214,9 +179,7 @@ class ScenePreview extends StatelessWidget {
     borderRadius: BorderRadius.circular(16),
     child: ColoredBox(
       color: tint ?? Theme.of(context).colorScheme.surfaceContainerLow,
-      child: reviewed != null
-        ? (asset == null ? const Center(child: Text('Scene unavailable')) : Center(child: PilotImage(catalog:reviewed.catalog,asset:asset,role:maxDecodeWidth<=1280?ImageRole.low:ImageRole.normal)))
-        : VectorTopicPreview(topic: topic),
+      child: asset == null ? const Center(child: Text('Scene unavailable')) : Center(child: PilotImage(catalog: reviewed!.catalog, asset: asset, role: maxDecodeWidth <= 1280 ? ImageRole.low : ImageRole.normal)),
     ),
   );
   }

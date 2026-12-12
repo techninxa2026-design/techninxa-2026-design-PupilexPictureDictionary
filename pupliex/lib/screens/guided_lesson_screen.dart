@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/audio.dart';
-import '../worlds/kitchen_screen.dart';
-import '../worlds/mesh_object.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
@@ -55,10 +53,6 @@ Topic? recommendedWorld(Repository repo, ProgressStore store) {
 }
 
 void openGuidedLesson(BuildContext context, Topic topic) {
-  if (context.read<Reviewed2DTransition?>() == null && supports3DTopic(topic)) {
-    openTopic(context, topic);
-    return;
-  }
   final store = context.read<ProgressStore>(),
       words = planGuidedWords(topic, context.read<ProgressStore>());
   if (words.isEmpty) {
@@ -160,7 +154,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
     final reviewed=context.watch<Reviewed2DTransition?>();
     final theme = Theme.of(context),
         scheme = theme.colorScheme,
-        illustrated = reviewed != null ? reviewed.wordImage(word.id)!=null : hasMeshObject(word);
+        illustrated = reviewed?.wordImage(word.id) != null;
     final last = index == widget.words.length - 1;
     final reduce = reduceMotion(context);
     return Scaffold(
@@ -242,7 +236,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
                           child: AspectRatio(
                             aspectRatio: 1.4,
                             child: illustrated
-                                ? (reviewed != null ? PictureCrop(topic:widget.topic,word:word,aspect:1.4) : MeshObjectPreview(word: word))
+                                ? PictureCrop(topic: widget.topic, word: word, aspect: 1.4)
                                 : const Center(
                                     child: Icon(
                                       Icons.graphic_eq_rounded,

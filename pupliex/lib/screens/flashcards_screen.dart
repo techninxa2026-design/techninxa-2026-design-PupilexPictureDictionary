@@ -17,8 +17,6 @@ import '../widgets/px_progress.dart';
 import '../widgets/picture_crop.dart';
 import '../v3/transition/reviewed_bindings.dart';
 
-import '../illustrations/vector_art.dart';
-import '../worlds/mesh_object.dart';
 import 'result_screen.dart';
 
 List<Word> distinctPracticeWords(
@@ -136,10 +134,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
     if (reviewed != null) {
       return reviewed.wordImage(word.id, gradedCapability:'recognition') != null;
     }
-    return (widget.meshOnly
-          ? hasMeshObject(word)
-          : word.hasPic || hasVectorArt(word)) &&
-      widget.approved.contains(word.id);
+    return false;
   }
   @override
   void dispose() {
