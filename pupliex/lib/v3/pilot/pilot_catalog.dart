@@ -149,7 +149,7 @@ final class PilotCatalog {
   final Map<String,Json> rights;
   final bool reviewOnly;
   PilotCatalog._(this.directory,this.assets,this.scenes,this.rights,this.reviewOnly);
-  static Future<PilotCatalog> open(Directory directory,{bool allowReviewCandidates=false,PackManifest? signedManifest,Map<String,List<int>> trustedKeys=const {},String appVersion='0.1.0'}) async {
+  static Future<PilotCatalog> open(Directory directory,{bool allowReviewCandidates=false,PackManifest? signedManifest,Map<String,List<int>> trustedKeys=const {},String appVersion='0.1.0',bool requirePilotScope=true}) async {
     requireData(await FileSystemEntity.type(directory.path,followLinks:false)==FileSystemEntityType.directory,'Unsafe pack root');
     final path='${directory.path}${Platform.pathSeparator}manifest.json';
     final file=File(path);
@@ -197,7 +197,11 @@ final class PilotCatalog {
       requireData(!scenes.containsKey(scene.id)&&asset?.type=='scene'&&asset?.revision==scene.revision&&scene.regions.every((r)=>senseIds.contains(r.senseId)),'Invalid scene relationship');
       scenes[scene.id]=scene;
     }
-    requireData(senseIds.length==100&&scenes.length==5&&assets.length==105,'Pilot scope mismatch');
+    if(requirePilotScope) {
+      requireData(senseIds.length==100&&scenes.length==5&&assets.length==105,'Pilot scope mismatch');
+    } else {
+      requireData(!reviewOnly&&senseIds.isNotEmpty&&scenes.isNotEmpty&&assets.length<=20000,'Full catalog requires reviewed signed nonempty content');
+    }
     return PilotCatalog._(directory,Map.unmodifiable(assets),Map.unmodifiable(scenes),Map.unmodifiable(rights),reviewOnly);
   }
   bool eligible(PilotAsset asset,String capability)=>!reviewOnly&&identical(assets[asset.id],asset)&&asset.eligible(capability);

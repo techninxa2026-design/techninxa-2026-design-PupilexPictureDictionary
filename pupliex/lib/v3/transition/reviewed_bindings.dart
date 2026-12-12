@@ -104,7 +104,7 @@ final class Reviewed2DTransition {
     final verified = PackManifest.parse(signedManifest.toJson());
     await verified.verify(trustedKeys, appVersion);
     final catalog = await PilotCatalog.open(directory, signedManifest: verified,
-      trustedKeys: trustedKeys, appVersion: appVersion);
+      trustedKeys: trustedKeys, appVersion: appVersion, requirePilotScope: false);
     requireData(!catalog.reviewOnly, 'Review-only pilot cannot replace learning');
     final signedFile = verified.files.where((f) => f.path == 'legacy_bindings.json').toList();
     requireData(signedFile.length == 1 && signedFile.single.bytes <= 4 * 1024 * 1024, 'Missing signed legacy mappings');
