@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,7 +11,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('Legacy v1 fixture restores and round-trips without data loss', () async {
-    final raw = File('test/fixtures/v3/legacy_progress_v1.json').readAsStringSync();
+    final fixture = File('test/fixtures/v3/legacy_progress_v1.json');
+    final raw = fixture.readAsStringSync();
     final original = jsonDecode(raw) as Map<String, dynamic>;
     SharedPreferences.setMockInitialValues({_key: raw});
     final now = DateTime(2026, 12, 11, 12);
@@ -23,7 +23,7 @@ void main() {
     expect(store.dailyGoal, 60);
     expect(store.ttsRate, 0.24);
     expect(store.ttsPitch, 1.2);
-    expect(store.themeMode, ThemeMode.dark);
+    expect(store.themeMode.name, 'dark');
     expect(store.haptics, isFalse);
     expect(store.autoSpeak, isFalse);
     expect(store.soundEffects, isFalse);
@@ -53,10 +53,11 @@ void main() {
     store.dispose();
 
     final restored = await ProgressStore.load(clock: () => now);
-    expect(restored.progressOf('fixture-known')!.toJson(),
-        original['words']['fixture-known']);
-    expect(restored.progressOf('fixture-unmapped')!.toJson(),
-        original['words']['fixture-unmapped']);
+    final words = original['words'] as Map<String, dynamic>;
+    final known = restored.progressOf('fixture-known')!.toJson();
+    final unmapped = restored.progressOf('fixture-unmapped')!.toJson();
+    expect(known, words['fixture-known']);
+    expect(unmapped, words['fixture-unmapped']);
     expect(restored.xp, 410);
     restored.dispose();
   });

@@ -64,7 +64,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Check new Phase 0 test formatting
+        run: dart format --output=none --set-exit-if-changed test/v3_phase_0_baseline_test.dart
       - name: Check formatter without modifying the frozen application
+        if: always()
         run: dart format --output=none --set-exit-if-changed lib test quality_tests visual_tests
       - name: Strict whole-app analyzer
         if: always()

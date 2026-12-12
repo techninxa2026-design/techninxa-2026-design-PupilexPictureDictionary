@@ -9,13 +9,13 @@ Status: **OPEN / BLOCKED; DO NOT MERGE**. The V3 plan (19 pages, pp. 8–13 and 
 | 62 original F-IDs, original acceptance, source/tap paths and V3 adaptation | PASS (traceability only) | complete matrix below; full individual acceptance is not certified |
 | Snapshot actual visual behavior | PASS (capture only) | main run 48956804895 artifact 16609620592, 12 current 412x915 fixture images inspected; all 12 SHA-256 verified in freeze job; archived frozen-v3-pre-redevelopment-screens (90 days); original goldens retained |
 | Versioned design schema | PASS (structural contract only) | docs/v3/schema_v1.json, DATA_CONTRACT.md; JSON Schema 2020-12 shape/version checks executed in job 150584350794; Phase A implements data/migration |
-| Progress migration fixture | COMMITTED / verification in progress | synthetic v1 fixture and Dart round-trip/recovery tests; no actual V3 migration yet |
-| Executable baseline regression | PASS at frozen main | main run 48956804931: 365 passed, one skipped, zero failed. New candidate exact-head run required |
-| Formatter and analyzer | FAIL / legacy debt | strict formatter failed on initial Phase 0 run; frozen main analyzer had 1628 infos accepted under --no-fatal-infos; strict checks are not waived |
+| Progress migration fixture | PASS on initial candidate, final-head retest required | synthetic v1 fixture and Dart round-trip/recovery tests passed step 6 in job 150584350766; no actual V3 migration yet |
+| Executable baseline regression | PASS at frozen main | main run 48956804931: 365 passed, one skipped, zero failed. Initial candidate full suite also passed step 7 in job 150584350766; final exact-head run required |
+| Formatter and analyzer | FAIL / legacy debt | initial candidate formatter found 190/190 files needing formatting, analyzer reported 1629 informational findings (1628 at frozen main plus one new test Material import, removed in follow-up); strict checks are not waived |
 | Golden comparisons | FAIL | 12/12 old golden mismatches reproduced at run 48959242809, strict-goldens job 150584350487 |
 | Actual corpus and independent content rights | BLOCKED | authorized local JSON absent in GitHub checkout and current mounted input; no approved per-item rights records; content gate exits 2 |
 | Signed-off release scope | BLOCKED | proposal only: English UI, en→bn, en→es, bn→en; no owner sign-off or validated licensed release denominator |
-| Android build gate | IN PROGRESS | exact-head fixture debug build job scheduled; no content-ready APK/AAB or signing |
+| Android build gate | IN PROGRESS | initial candidate fixture debug build step in progress; no content-ready APK/AAB or signing |
 | Merge | BLOCKED | no main change; no release or Phase A until relevant gates pass and real approvals obtained |
 
 ## Observed inventory
@@ -102,9 +102,12 @@ Executed evidence refers to the completed **frozen-main** suite 48956804931; the
 - test/fixtures/v3/legacy_progress_v1.json and test/v3_phase_0_baseline_test.dart: lossless baseline fixture, v1 writer/recovery assertions; synthetic only.
 - scripts/v3_phase_0_inventory.py: read-only count/hash and schema checks, fail closed when required content unavailable.
 - .github/workflows/v3-phase-0.yml: explicit rollback tag, capture, strict formatter/analyzer, full tests, strict goldens, fixture Android build, content gate.
-- docs/V3_PHASE_0.md: this report; candidate CI/PR links below.
+- docs/V3_PHASE_0.md: this report; candidate CI/PR links below. Draft PR #88 is open; main is unchanged.
 
 ## Commands / evidence / risks
 From pupliex: `flutter pub get`; `dart format --output=none --set-exit-if-changed lib test quality_tests visual_tests`; `flutter analyze --fatal-infos`; `flutter test test/v3_phase_0_baseline_test.dart --reporter expanded`; `flutter test --reporter expanded --timeout 60s`; `flutter test visual_tests/redesign_golden_test.dart --reporter expanded`; `flutter build apk --debug --no-pub`; `python -m pip install jsonschema==4.25.1`; `python scripts/v3_phase_0_inventory.py --require-content`; local authorized corpus only: `flutter test quality_tests/full_corpus_acceptance_test.dart`. The local inventory emits counts/hash only; do not upload copyrighted data or real progress. Required schema/rights semantic checks beyond structural shape must be implemented in Phase A and later content phases. No auto-rebaseline, no suppression of formatter/analyzer or failed test outcomes.
 
 Evidence run 48959242809 head 0dd24b8aa1e86895ca9af77dbcb35061d26d1bbd: freeze and 12 image hash checks pass; structural schema pass, required scope gate fails; strict golden gate fails 12/12; other results must be read from job completion, not assumed. Final PR exact head must pass all relevant gates. Existing P0/P1 A01–A18 tracked in V3 PDF; Phase 0 preserves runtime as baseline, does not pretend later phase remediation is implemented. Release policy/physical device, full authorized corpus, and content sign-off are unverified. No force push, no app reset, no signing-key change. 
+
+## PR and follow-up evidence
+[Draft PR #88](https://github.com/techninxa2026-design/techninxa-2026-design-PupilexPictureDictionary/pull/88) — **not merged**. Initial tested candidate: 0dd24b8aa1e86895ca9af77dbcb35061d26d1bbd (run 48959242809). Both legacy-state test step and full regression step completed successfully in job 150584350766. Source-quality job 150584350769 reported `Formatted 190 files (190 changed)` in check-only mode and `1629 issues found`; analyzer exit failed. The new test's unnecessary deprecated Material import was removed and long expressions simplified; no runtime files modified. Previous report head c75478c41507cfb68ccb23ed49817576c122377e triggered run 48959522767; the latest follow-up commit requires its own CI and results, and must not be described as green until complete. Approval and rights blockers remain regardless of technical test results.
