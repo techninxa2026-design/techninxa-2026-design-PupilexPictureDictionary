@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/v3/data/models.dart';
 import 'package:pupliex/v3/pilot/pilot_catalog.dart';
@@ -72,7 +72,7 @@ void main(){
       addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
       final handle=t.ensureSemantics();addTearDown(handle.dispose);
       final pages=catalog.scenes.values.take(2).toList();
-      await t.pumpWidget(MaterialApp(builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(textScaler:TextScaler.linear(2)),child:child!),home:Scaffold(body:SingleChildScrollView(child:PilotSceneExplorer(catalog:catalog,pages:pages,lowMemory:true)))));
+      await t.pumpWidget(MaterialApp(builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(textScaler:const TextScaler.linear(2)),child:child!),home:Scaffold(body:SingleChildScrollView(child:PilotSceneExplorer(catalog:catalog,pages:pages,lowMemory:true)))));
       final scene=pages.first,r=scene.regions.first;
       final sceneFinder=find.byKey(ValueKey('pilot-scene:${scene.id}'));
       await t.ensureVisible(sceneFinder);await t.pump();

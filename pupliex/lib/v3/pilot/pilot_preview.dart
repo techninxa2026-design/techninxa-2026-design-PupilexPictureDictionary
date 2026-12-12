@@ -1,16 +1,26 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'pilot_catalog.dart';
 import 'pilot_widgets.dart';
 
 /// Local review only. No score writes or course activation; route is debug only.
-class PilotPreviewScreen extends StatefulWidget {
+class PilotPreviewScreen extends StatelessWidget {
   const PilotPreviewScreen({super.key});
   @override
-  State<PilotPreviewScreen> createState()=>_PilotPreviewScreenState();
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor:const Color(0xff087c9d))),
+    home: _PilotReviewPage(onExit:()=>Navigator.of(context).pop()),
+  );
 }
-class _PilotPreviewScreenState extends State<PilotPreviewScreen> {
+class _PilotReviewPage extends StatefulWidget {
+  final VoidCallback onExit;
+  const _PilotReviewPage({required this.onExit});
+  @override
+  State<_PilotReviewPage> createState()=>_PilotPreviewScreenState();
+}
+class _PilotPreviewScreenState extends State<_PilotReviewPage> {
   PilotCatalog? catalog;
   String? error;
   bool busy=false,low=false;
@@ -28,7 +38,7 @@ class _PilotPreviewScreenState extends State<PilotPreviewScreen> {
   @override
   Widget build(BuildContext context){
     final c=catalog;
-    return Scaffold(appBar:AppBar(title:const Text('2D pilot review')),body:SafeArea(child:Column(children:[
+    return Scaffold(appBar:AppBar(leading:IconButton(tooltip:'Back to Pupilex',onPressed:widget.onExit,icon:const Icon(Icons.arrow_back)),title:const Text('2D pilot review')),body:SafeArea(child:Column(children:[
       Padding(padding:const EdgeInsets.all(12),child:Column(children:[
         const Text('Development preview — unapproved art, no learning scores. Choose the compiled folder.',textAlign:TextAlign.center),
         FilledButton(onPressed:busy?null:_open,child:Text(busy?'Opening…':'Open local pilot')),
