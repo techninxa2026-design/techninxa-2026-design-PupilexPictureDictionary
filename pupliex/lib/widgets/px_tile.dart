@@ -61,7 +61,7 @@ class PxChip extends StatelessWidget{
     return Semantics(selected:selected,child:FilterChip(
       label:Text(label,style:PxText.label.copyWith(color:PxTokens.ink(b))),
       avatar:icon==null?null:Icon(icon,size:18,color:PxTokens.ink(b)),
-      selected:selected,onSelected:onSelected==null?null:(v){HapticPrefs.play(context,PxHaptic.selection);onSelected!(v);},enableFeedback:false,
+      selected:selected,onSelected:onSelected==null?null:(v){HapticPrefs.play(context,PxHaptic.selection);onSelected!(v);},
       showCheckmark:true,checkmarkColor:PxTokens.ink(b),
       backgroundColor:PxTokens.tonal(b),
       selectedColor:Color.alphaBlend(PxTokens.indigo.withValues(alpha:.16),PxTokens.surface(b)),
