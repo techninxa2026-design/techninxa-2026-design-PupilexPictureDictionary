@@ -82,7 +82,7 @@ void main(){
           await tap(t,find.byTooltip('Play pronunciation'));
           await tap(t,find.text(question.word.display));
           expect(find.text('Recovered!'),findsOneWidget);
-          expect(store.xp,5);
+          expect(store.xp,0); // retries are unscored by the locked learning engine
           expect(t.takeException(),isNull);
           await clear(t);
         }finally{handle.dispose();}
