@@ -23,5 +23,10 @@
   "startMicrophone": "Activar micrófono",
   "stopListening": "Dejar de escuchar",
   "recognitionUnavailable": "Reconocimiento no disponible. Reintenta o escribe la respuesta.",
-  "recognitionNote": "El reconocimiento sin conexión compara el texto reconocido, no la calidad de la pronunciación."
+  "recognitionNote": "El reconocimiento sin conexión compara el texto reconocido, no la calidad de la pronunciación.",
+  "appInterfaceLanguage": "Idioma de la interfaz",
+  "navHome": "Inicio",
+  "navLibrary": "Biblioteca",
+  "navPractice": "Práctica",
+  "navProgress": "Progreso"
 }

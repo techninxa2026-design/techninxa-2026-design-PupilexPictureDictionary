@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../l10n/ui_locale.dart';
 
 import '../../core/audio.dart';
 import '../../screens/speak_screen.dart' show DeviceSpeechRecognition;
@@ -24,7 +24,6 @@ import 'language_rules.dart';
 import 'tts_locale_voice.dart';
 
 const _profileId = 'multilingual-local';
-const _uiKey = 'pupilex.v3.course.uiLocale';
 
 String languageName(String tag) => switch(tag.split('-').first) {
   'en'=>'English', 'bn'=>'বাংলা', 'es'=>'Español', _=>tag,
@@ -46,34 +45,14 @@ class LanguageCoursesScreen extends StatefulWidget {
 
 class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
   late Future<({MultilingualEngine? engine,V3Database? database})> _load;
-  Locale _locale = const Locale('en');
-  bool _localeBusy=false;
   @override
   void initState() {
     super.initState();
     _load = _open();
-    unawaited(_restoreLocale());
-  }
-  Future<void> _restoreLocale() async {
-    final prefs=await SharedPreferences.getInstance();
-    final value=prefs.getString(_uiKey);
-    if(mounted && !_localeBusy && ['en','bn','es'].contains(value)) {
-      setState(()=>_locale=Locale(value!));
-    }
-  }
-  Future<void> _setLocale(String? value) async {
-    if(value==null||_localeBusy) return;
-    setState(()=>_localeBusy=true);
-    try {
-      final prefs=await SharedPreferences.getInstance();
-      if(await prefs.setString(_uiKey,value)&&mounted) setState(()=>_locale=Locale(value));
-    } finally {
-      if(mounted) setState(()=>_localeBusy=false);
-    }
   }
   Future<({MultilingualEngine? engine,V3Database? database})> _open() async {
-    const keyId=String.fromEnvironment('PUPILEX_CONTENT_KEY_ID');
-    const key=String.fromEnvironment('PUPILEX_CONTENT_PUBLIC_KEY');
+    const keyId=String.fromEnvironment('PUPILEX_COURSE_KEY_ID');
+    const key=String.fromEnvironment('PUPILEX_COURSE_PUBLIC_KEY');
     if(keyId.isEmpty&&key.isEmpty) return (engine:null,database:null);
     final foundation=context.read<V3Foundation>();
     final trust=reviewedBuildTrust(keyId,key);
@@ -91,16 +70,15 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
     return (engine:engine,database:db);
   }
   @override
-  Widget build(BuildContext context)=>Localizations.override(
-    context:context,locale:_locale,delegates:AppLocalizations.localizationsDelegates,
-    child:Builder(builder:(context) {
+  Widget build(BuildContext context) {
+      final locale=context.watch<UiLocaleController>();
       final l=AppLocalizations.of(context);
       return Scaffold(appBar:AppBar(title:Text(l.courseTitle)),body:SafeArea(
         child:ListView(padding:const EdgeInsets.all(16),children:[
-          Text(l.interfaceLanguage),
-          DropdownButton<String>(isExpanded:true,value:_locale.languageCode,
+          Text(l.appInterfaceLanguage),
+          DropdownButton<String>(isExpanded:true,value:locale.locale.languageCode,
             items:[for(final lang in ['en','bn','es']) DropdownMenuItem(value:lang,child:Text(languageName(lang)))],
-            onChanged:_localeBusy?null:_setLocale),
+            onChanged:locale.saving?null:(value) async {if(value!=null) await locale.choose(value);}),
           const SizedBox(height:16),
           FutureBuilder(future:_load,builder:(context,snapshot){
             if(snapshot.connectionState!=ConnectionState.done) return const Center(child:CircularProgressIndicator());
@@ -118,16 +96,13 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
                   subtitle:Text('${engine.words(course.id).length}'),
                   trailing:const Icon(Icons.chevron_right),
                   onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder:(_)=>Localizations.override(context:context,locale:_locale,
-                      delegates:AppLocalizations.localizationsDelegates,
-                      child:CourseVocabularyScreen(engine:engine,database:db,course:course)),
+                    builder:(_)=>CourseVocabularyScreen(engine:engine,database:db,course:course),
                   ))),
             ]);
           }),
         ]),
       ));
-    }),
-  );
+  }
 }
 
 class CourseVocabularyScreen extends StatefulWidget {
@@ -164,9 +139,7 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
             title:LexemeText(word.target),
             subtitle:LexemeText(word.source),
             onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
-              Localizations.override(context:context,locale:Localizations.localeOf(context),
-                delegates:AppLocalizations.localizationsDelegates,
-                child:CourseWordScreen(engine:widget.engine,database:widget.database,course:widget.course,word:word)))),
+              CourseWordScreen(engine:widget.engine,database:widget.database,course:widget.course,word:word))),
           );
         })),
       ])));

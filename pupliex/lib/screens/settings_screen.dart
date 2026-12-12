@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import '../v3/pilot/pilot_preview.dart';
 import '../v3/data/foundation.dart';
 import '../v3/multilingual/course_screen.dart';
+import '../l10n/ui_locale.dart';
+import '../l10n/generated/app_localizations.dart';
 
 import 'package:provider/provider.dart';
 
@@ -238,6 +240,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'Learning',
                     icon: Icons.school_outlined,
                     children: [
+                      if (context.watch<UiLocaleController?>() case final locale?)
+                        Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                          Text(Localizations.of<AppLocalizations>(context,AppLocalizations)?.appInterfaceLanguage??'Interface language'),
+                          DropdownButton<String>(
+                            key:const ValueKey('app-interface-language'),
+                            isExpanded:true,
+                            value:locale.locale.languageCode,
+                            items:[for(final lang in UiLocaleController.supported) DropdownMenuItem(value:lang,child:Text(languageName(lang)))],
+                            onChanged:locale.saving?null:(code) async {
+                              if(code==null) return;
+                              final saved=await locale.choose(code);
+                              if(!saved&&context.mounted) showSnack(context,'Language preference could not be saved.');
+                            },
+                          ),
+                        ]),
                       if (context.read<V3Foundation?>() != null)
                         OutlinedButton.icon(
                           onPressed: () => openLanguageCourses(context),

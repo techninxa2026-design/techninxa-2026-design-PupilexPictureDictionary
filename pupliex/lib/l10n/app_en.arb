@@ -23,5 +23,10 @@
   "startMicrophone": "Start microphone",
   "stopListening": "Stop listening",
   "recognitionUnavailable": "Recognition unavailable. Try again or type the answer.",
-  "recognitionNote": "Offline recognition compares recognized text, not pronunciation quality."
+  "recognitionNote": "Offline recognition compares recognized text, not pronunciation quality.",
+  "appInterfaceLanguage": "Interface language",
+  "navHome": "Home",
+  "navLibrary": "Library",
+  "navPractice": "Practice",
+  "navProgress": "Progress"
 }

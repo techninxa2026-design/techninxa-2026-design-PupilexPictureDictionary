@@ -8,6 +8,7 @@ import '../theme/haptic_prefs.dart';
 import 'package:provider/provider.dart';
 
 import '../core/progress_store.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../theme/tokens.dart';
 import '../theme/px_text.dart';
 import '../theme/motion_prefs.dart';
@@ -228,7 +229,8 @@ class _AppShellState extends State<AppShell>
                       MotionPrefs.navChange,
                     ),
                     curve: const _NavSpring(),
-                    left: left,
+                    left: Directionality.of(context)==TextDirection.ltr?left:null,
+                    right: Directionality.of(context)==TextDirection.rtl?left:null,
                     top: 4,
                     width: pillWidth,
                     height: 30,
@@ -263,13 +265,15 @@ class _AppShellState extends State<AppShell>
 
   Widget _destination(int i) {
     final selected = tab == i;
+    final l=Localizations.of<AppLocalizations>(context,AppLocalizations);
+    final label=l==null?labels[i]:[l.navHome,l.navLibrary,l.navPractice,l.navProgress][i];
     return Expanded(
       child: Semantics(
         button: true,
         selected: selected,
-        label: labels[i],
+        label: label,
         child: Tooltip(
-          message: labels[i],
+          message: label,
           child: InkWell(
             key: ValueKey('nav:${labels[i]}'),
             borderRadius: BorderRadius.circular(22),
@@ -297,7 +301,7 @@ class _AppShellState extends State<AppShell>
                         opacity: selected ? 1 : 0,
                         duration: MotionPrefs.fade(context, PxTokens.short),
                         child: Text(
-                          labels[i],
+                          label,
                           textAlign: TextAlign.center,
                           softWrap: true,
                           maxLines: 2,

@@ -23,5 +23,10 @@
   "startMicrophone": "মাইক্রোফোন চালু করুন",
   "stopListening": "শোনা বন্ধ করুন",
   "recognitionUnavailable": "কথা শনাক্ত করা যায়নি। আবার চেষ্টা করুন বা উত্তর লিখুন।",
-  "recognitionNote": "অফলাইন শনাক্তকরণ শুধু শনাক্ত করা লেখা মেলায়, উচ্চারণের মান নয়।"
+  "recognitionNote": "অফলাইন শনাক্তকরণ শুধু শনাক্ত করা লেখা মেলায়, উচ্চারণের মান নয়।",
+  "appInterfaceLanguage": "ইন্টারফেসের ভাষা",
+  "navHome": "হোম",
+  "navLibrary": "লাইব্রেরি",
+  "navPractice": "অনুশীলন",
+  "navProgress": "অগ্রগতি"
 }
