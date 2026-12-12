@@ -19,7 +19,6 @@ import '../theme/px_text.dart';
 import '../widgets/picture_crop.dart';
 import '../v3/transition/reviewed_bindings.dart';
 
-import 'flashcards_screen.dart';
 import 'result_screen.dart';
 
 class MatchTile {

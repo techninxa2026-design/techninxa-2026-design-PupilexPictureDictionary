@@ -431,7 +431,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
             Column(
               children: [
                 if (context.watch<Reviewed2DTransition?>() != null)
-                  PictureCrop(topic:repo.topicOfWord(word),word:word,aspect:1.6)
+                  PictureCrop(topic:repo.topicOfWord(word),word:word,aspect:1.6),
                 Text(
                   word.display,
                   textAlign: TextAlign.center,

@@ -10,7 +10,6 @@ import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/quiz.dart';
 import '../core/repository.dart';
-import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
 import '../v3/transition/reviewed_bindings.dart';

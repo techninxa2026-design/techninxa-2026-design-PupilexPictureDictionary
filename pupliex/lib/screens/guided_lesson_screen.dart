@@ -38,7 +38,7 @@ Topic? recommendedWorld(Repository repo, ProgressStore store) {
   if (topics.isEmpty) return null;
   final last = repo.topicOrNull(store.lastTopicId);
   final kitchen = repo.topicOrNull('t028');
-  if (last == null && kitchen != null && supportsKitchenWorld(kitchen)) {
+  if (last == null && kitchen != null && kitchen.words.isNotEmpty) {
     return kitchen;
   }
   if (last != null &&
