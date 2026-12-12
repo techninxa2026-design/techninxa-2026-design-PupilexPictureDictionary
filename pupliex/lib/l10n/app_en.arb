@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "courseTitle": "Language courses",
+  "interfaceLanguage": "Course interface language",
+  "noCourses": "No reviewed language course is installed.",
+  "courseUnavailable": "The signed course pack is unavailable or could not be verified.",
+  "retry": "Retry",
+  "searchWords": "Search both languages",
+  "practice": "Practice",
+  "listen": "Listen",
+  "slow": "Slow voice",
+  "voiceUnavailable": "Voice unavailable for this language.",
+  "answer": "Type the target word",
+  "checkAnswer": "Check answer",
+  "correctAnswer": "Correct!",
+  "wrongAnswer": "Not quite. Review the target word.",
+  "showAnswer": "Show answer",
+  "saveFailed": "Progress could not be saved. Retry.",
+  "nextWords": "Show more",
+  "plural": "Plural",
+  "contextExamples": "Examples",
+  "courseDirection": "Language direction"
+}

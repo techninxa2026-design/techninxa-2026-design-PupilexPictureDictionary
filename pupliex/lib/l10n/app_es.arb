@@ -1,0 +1,23 @@
+{
+  "@@locale": "es",
+  "courseTitle": "Cursos de idiomas",
+  "interfaceLanguage": "Idioma de la interfaz del curso",
+  "noCourses": "No hay ningún curso de idiomas revisado instalado.",
+  "courseUnavailable": "El paquete firmado del curso no está disponible o no se pudo verificar.",
+  "retry": "Reintentar",
+  "searchWords": "Buscar en ambos idiomas",
+  "practice": "Practicar",
+  "listen": "Escuchar",
+  "slow": "Voz lenta",
+  "voiceUnavailable": "No hay voz disponible para este idioma.",
+  "answer": "Escribe la palabra en el idioma de aprendizaje",
+  "checkAnswer": "Comprobar respuesta",
+  "correctAnswer": "¡Correcto!",
+  "wrongAnswer": "No del todo. Revisa la palabra en el idioma de aprendizaje.",
+  "showAnswer": "Mostrar respuesta",
+  "saveFailed": "No se pudo guardar el progreso. Reintenta.",
+  "nextWords": "Mostrar más",
+  "plural": "Plural",
+  "contextExamples": "Ejemplos",
+  "courseDirection": "Dirección del curso"
+}

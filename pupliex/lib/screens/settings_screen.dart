@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import '../v3/pilot/pilot_preview.dart';
+import '../v3/data/foundation.dart';
+import '../v3/multilingual/course_screen.dart';
 
 import 'package:provider/provider.dart';
 
@@ -236,6 +238,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'Learning',
                     icon: Icons.school_outlined,
                     children: [
+                      if (context.read<V3Foundation?>() != null)
+                        OutlinedButton.icon(
+                          onPressed: () => openLanguageCourses(context),
+                          icon: const Icon(Icons.language),
+                          label: const Text('Language courses'),
+                        ),
                       const Text('Daily XP goal', style: PxText.titleM),
                       const SizedBox(height: 8),
                       Wrap(

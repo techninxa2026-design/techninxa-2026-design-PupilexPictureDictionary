@@ -1,0 +1,23 @@
+{
+  "@@locale": "bn",
+  "courseTitle": "ভাষার কোর্স",
+  "interfaceLanguage": "কোর্সের ইন্টারফেসের ভাষা",
+  "noCourses": "পর্যালোচিত কোনো ভাষার কোর্স ইনস্টল করা নেই।",
+  "courseUnavailable": "স্বাক্ষরিত কোর্স প্যাকটি নেই অথবা যাচাই করা যায়নি।",
+  "retry": "আবার চেষ্টা করুন",
+  "searchWords": "দুই ভাষায় খুঁজুন",
+  "practice": "অনুশীলন",
+  "listen": "শুনুন",
+  "slow": "ধীরে শুনুন",
+  "voiceUnavailable": "এই ভাষার কণ্ঠস্বর পাওয়া যাচ্ছে না।",
+  "answer": "শেখার ভাষার শব্দটি লিখুন",
+  "checkAnswer": "উত্তর যাচাই করুন",
+  "correctAnswer": "সঠিক!",
+  "wrongAnswer": "সঠিক হয়নি। শেখার ভাষার শব্দটি দেখুন।",
+  "showAnswer": "উত্তর দেখুন",
+  "saveFailed": "অগ্রগতি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+  "nextWords": "আরও দেখুন",
+  "plural": "বহুবচন",
+  "contextExamples": "উদাহরণ",
+  "courseDirection": "ভাষার দিক"
+}

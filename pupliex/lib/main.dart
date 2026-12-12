@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'v3/pilot/pilot_preview.dart';
+import 'l10n/generated/app_localizations.dart';
 
 import 'package:provider/provider.dart';
 import 'package:path_provider/path_provider.dart';
@@ -184,6 +185,9 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
       selector: (_, p) => (theme: p.themeMode, onboarded: p.onboarded),
       builder: (context, p, _) => MaterialApp(
         title: 'Pupilex – Picture Dictionary',
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
         debugShowCheckedModeBanner: false,
         theme: pupilexTheme(Brightness.light),
         darkTheme: pupilexTheme(Brightness.dark),
