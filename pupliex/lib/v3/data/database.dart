@@ -87,7 +87,7 @@ final class V3Database implements V3Repository {
     'CREATE TABLE events(id TEXT PRIMARY KEY,profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),sense_id TEXT NOT NULL REFERENCES senses(id),skill TEXT NOT NULL,session_id TEXT NOT NULL,first_attempt INTEGER NOT NULL CHECK(first_attempt IN (0,1)),timestamp INTEGER NOT NULL,earned_xp INTEGER NOT NULL CHECK(earned_xp>=0),due_at INTEGER NOT NULL,payload TEXT NOT NULL)',
     'CREATE UNIQUE INDEX first_event ON events(profile_id,course_id,sense_id,skill,session_id) WHERE first_attempt=1',
     'CREATE TABLE activity(profile_id TEXT NOT NULL REFERENCES profiles(id),day TEXT NOT NULL,PRIMARY KEY(profile_id,day))',
-    'CREATE TABLE legacy_import(profile_id TEXT PRIMARY KEY REFERENCES profiles(id),sha256 TEXT NOT NULL,raw TEXT NOT NULL,recovery TEXT,imported_at INTEGER NOT NULL)',
+    'CREATE TABLE legacy_import(profile_id TEXT PRIMARY KEY REFERENCES profiles(id),sha256 TEXT NOT NULL UNIQUE,raw TEXT NOT NULL,recovery TEXT,imported_at INTEGER NOT NULL)',
     'CREATE TABLE legacy_words(profile_id TEXT NOT NULL REFERENCES profiles(id),word_id TEXT NOT NULL,sense_id TEXT REFERENCES senses(id),payload TEXT NOT NULL,PRIMARY KEY(profile_id,word_id))',
     'CREATE TABLE installed_packs(id TEXT NOT NULL,version TEXT NOT NULL,path TEXT NOT NULL,manifest TEXT NOT NULL,PRIMARY KEY(id,version))',
     'CREATE TABLE active_packs(id TEXT PRIMARY KEY,version TEXT NOT NULL,FOREIGN KEY(id,version) REFERENCES installed_packs(id,version))',
@@ -456,6 +456,7 @@ final class V3Database implements V3Repository {
         );
         return false;
       }
+      requireData((await tx.query('legacy_import',where:'sha256=?',whereArgs:[hash])).isEmpty,'Legacy source already imported under another profile');
       requireData(
         (await tx.query(
           'profiles',

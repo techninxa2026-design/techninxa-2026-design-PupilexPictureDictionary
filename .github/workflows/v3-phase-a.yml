@@ -64,6 +64,11 @@ jobs:
       - name: Unmodified golden baseline
         if: always()
         run: flutter test visual_tests/redesign_golden_test.dart --reporter expanded
+      - name: Compare rendered current baseline with frozen pre-V3 captures
+        if: always()
+        run: |
+          cd visual_tests/failures
+          sha256sum -c ../../docs/v3/baseline_screens.sha256
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

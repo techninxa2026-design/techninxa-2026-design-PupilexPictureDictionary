@@ -1,4 +1,4 @@
-name: V3 Phase A source formatting and dependency lock
+name: V3 Phase A source formatting, catalog validation and dependency lock
 on:
   push:
     branches: [development/v3-phase-a-data-foundation]

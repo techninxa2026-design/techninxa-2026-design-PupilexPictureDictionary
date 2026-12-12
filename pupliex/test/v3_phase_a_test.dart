@@ -51,9 +51,7 @@ Json fixtureCatalog() {
   };
   return {
     'schemaVersion': 1,
-    'rights': [
-      {'rightsId': 'fixture-rights', 'reviewStatus': 'pending'},
-    ],
+    'rights':[{'rightsId':'fixture-rights','creator':'Synthetic test author','sourceUrl':'urn:test:fixture','license':'test only','licenseVersion':'1','attribution':'fixture only','modificationsAllowed':false,'commercialUse':false,'redistribution':false,'modelRelease':'notApplicable','propertyRelease':'notApplicable','evidenceRef':'test fixture only','reviewStatus':'pending','reviewerId':null,'reviewedAt':null}],
     'categories': [
       {
         'categoryId': 'test',
@@ -94,14 +92,7 @@ Json fixtureCatalog() {
           'capabilities': ['recognition'],
         },
     ],
-    'packs': [
-      {
-        'packId': 'fixture-pack',
-        'version': '1.0.0',
-        'locale': 'en',
-        'licenseRightsIds': ['fixture-rights'],
-      },
-    ],
+    'packs':[{'packId':'fixture-pack','version':'1.0.0','locale':'en','compatibility':'v3-exchange-1','bytes':1,'files':[{'path':'content.json','bytes':1,'sha256':crypto.sha256.convert([0]).toString()}],'licenseRightsIds':['fixture-rights'],'minimumAppVersion':'0.1.0','dependencies':<Json>[],'signature':{'algorithm':'Ed25519','keyId':'fixture-not-trusted','value':base64Encode(List.filled(64,0))}}],
     'media': <Json>[],
     'scenes': <Json>[],
   };
@@ -165,6 +156,21 @@ void main() {
     root = fixtureCatalog();
     (root['lexemes'] as List).removeWhere((x) => x['locale'] == 'bn');
     expect(() => Catalog.parse(root), throwsA(isA<DataViolation>()));
+  });
+
+  test('catalog rejects missing rights, unsafe paths, missing dependencies and private data',(){
+    Json root=fixtureCatalog();
+    (root['rights'] as List).first['reviewStatus']='approved';
+    expect(()=>Catalog.parse(root),throwsA(isA<DataViolation>()));
+    root=fixtureCatalog();
+    (root['packs'] as List).first['files'][0]['path']='../bad';
+    expect(()=>Catalog.parse(root),throwsA(isA<DataViolation>()));
+    root=fixtureCatalog();
+    (root['packs'] as List).first['dependencies']=[{'packId':'missing','version':'1.0.0'}];
+    expect(()=>Catalog.parse(root),throwsA(isA<DataViolation>()));
+    root=fixtureCatalog();
+    root['profiles']=[{'profileId':'private'}];
+    expect(()=>Catalog.parse(root),throwsA(isA<DataViolation>()));
   });
 
   test(

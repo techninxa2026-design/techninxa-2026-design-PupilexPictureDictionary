@@ -1,4 +1,5 @@
 import 'models.dart';
+import 'pack_manifest.dart';
 
 /// Import shape plus cross-record integrity checks. Review status is data, not
 /// proof of a license: a signed reviewed pack is required before release.
@@ -31,6 +32,29 @@ final class Catalog {
     }
 
     final rights = unique('rights', 'rightsId', (j) => j);
+    for (final row in rights.values) {
+      for (final field in ['creator','sourceUrl','license','licenseVersion','attribution','evidenceRef']) {
+        requiredText(row[field],field);
+      }
+      for (final field in ['modificationsAllowed','commercialUse','redistribution']) {
+        requireData(row[field] is bool,'Missing rights permission $field');
+      }
+      for (final field in ['modelRelease','propertyRelease']) {
+        requireData({'notApplicable','verified','missing'}.contains(row[field]),'Invalid release status');
+      }
+      requireData({'pending','approved','rejected'}.contains(row['reviewStatus']),'Invalid rights review');
+      if(row['reviewStatus']=='approved') {
+        requireData(row['commercialUse']==true && row['redistribution']==true && row['modelRelease']!='missing' && row['propertyRelease']!='missing','Contradictory rights approval');
+        requiredText(row['reviewerId'],'rights reviewer');
+        nonnegative(row['reviewedAt'],'reviewedAt');
+      }
+    }
+    // Catalog packs may never import someone else's profile or progress.
+    for (final key in ['profiles','progress','events','migrations','savedSenses']) {
+      if(root.containsKey(key)) {
+        requireData(records(root,key).isEmpty,'Private data in content catalog');
+      }
+    }
     final categories = unique('categories', 'categoryId', (j) => j);
     final concepts = unique('concepts', 'conceptId', Concept.fromJson);
     final senses = unique('senses', 'senseId', Sense.fromJson);
@@ -41,13 +65,12 @@ final class Catalog {
     final scenes = unique('scenes', 'sceneId', (j) => j);
     final packs = <String, Json>{};
     for (final p in records(root, 'packs')) {
-      final id = stableId(p['packId']),
-          version = requiredText(p['version'], 'version');
-      requireData(!packs.containsKey('$id@$version'), 'Duplicate pack version');
-      packs['$id@$version'] = p;
-      localeTag(p['locale']);
-      for (final id in stringList(p['licenseRightsIds'], 'licenseRightsIds')) {
-        requireData(rights.containsKey(id), 'Unknown pack rights');
+      final manifest=PackManifest.parse(p);
+      final key='${manifest.id}@${manifest.version}';
+      requireData(!packs.containsKey(key),'Duplicate pack version');
+      packs[key]=p;
+      for(final id in manifest.rightsIds) {
+        requireData(rights.containsKey(id),'Unknown pack rights');
       }
     }
     void right(Object? id) =>
@@ -72,12 +95,15 @@ final class Catalog {
       }
     }
 
+    graph(packs,(j)=>PackManifest.parse(j).dependencies.entries.map((e)=>'${e.key}@${e.value}').toList());
     graph(
       categories,
       (j) => j['parentId'] == null ? [] : [stableId(j['parentId'])],
     );
     for (final c in categories.values) {
       right(c['rightsId']);
+      requiredText(c['titleKey'],'category title');
+      nonnegative(c['order'],'category order');
     }
     final legacy = <String, String>{};
     for (final c in concepts.values) {
@@ -113,6 +139,16 @@ final class Catalog {
     }
     for (final m in media.values) {
       right(m['rightsId']);
+      requireData({'photo','illustration','sequence','scene','audio'}.contains(m['type']),'Invalid media type');
+      requireData(m['senseId']!=null || m['type']=='scene','Missing media sense');
+      requiredText(m['altTextKey'],'alt text');
+      for(final field in ['acquired','mapped']) {requireData(m[field] is bool,'Invalid media status');}
+      for(final field in ['visualReview','rightsReview','gradedReview']) {requireData({'pending','approved','rejected'}.contains(m[field]),'Invalid media review');}
+      final capabilities=stringList(m['gradedCapabilities'],'graded capabilities');
+      if(m['gradedReview']=='approved') {
+        requireData(m['acquired']==true&&m['mapped']==true&&m['visualReview']=='approved'&&m['rightsReview']=='approved'&&rights[m['rightsId']]?['reviewStatus']=='approved'&&capabilities.isNotEmpty,'Ungrounded graded approval');
+        requiredText(m['reviewerId'],'media reviewer');nonnegative(m['reviewedAt'],'reviewedAt');
+      } else {requireData(capabilities.isEmpty,'Ungraded asset declares graded capabilities');}
       requireData(
         m['senseId'] == null || senses.containsKey(m['senseId']),
         'Unknown media sense',
@@ -135,8 +171,8 @@ final class Catalog {
           RegExp(r'^[0-9a-f]{64}$').hasMatch(requiredText(v['sha256'], 'hash')),
           'Invalid asset hash',
         );
-        nonnegative(v['bytes'], 'bytes');
-        requiredText(v['path'], 'path');
+        requireData(nonnegative(v['bytes'], 'bytes')>0,'Empty media');
+        safePackPath(v['path']);
       }
     }
     for (final scene in scenes.values) {
@@ -199,6 +235,8 @@ final class Catalog {
         c != null && c.lessonIds.contains(l['lessonId']),
         'Orphan lesson',
       );
+      requireData(stringList(l['objectives'],'objectives').isNotEmpty,'Missing lesson objectives');
+      stringList(l['capabilities'],'capabilities');
       final ids = stringList(l['orderedSenseIds'], 'orderedSenseIds');
       requireData(ids.isNotEmpty, 'Empty lesson');
       for (final id in ids) {
