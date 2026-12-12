@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'core/repository.dart';
 import 'theme/app_theme.dart';
 import 'theme/tokens.dart';
@@ -15,10 +17,20 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     // Independent local reads can run together; keep resource validation before mounting.
-    final (repo,progress)=await (Repository.load(),ProgressStore.load()).wait;
-    final speaker=Speaker(progress);
-    final approvals=await PictureApprovals.load(repo);
-    runApp(Pupilex(repo:repo,progress:progress,speaker:speaker,approvals:approvals));
+    final (repo, progress) = await (
+      Repository.load(),
+      ProgressStore.load(),
+    ).wait;
+    final speaker = Speaker(progress);
+    final approvals = await PictureApprovals.load(repo);
+    runApp(
+      Pupilex(
+        repo: repo,
+        progress: progress,
+        speaker: speaker,
+        approvals: approvals,
+      ),
+    );
     // The audio adapter serializes initialization and playback. Do not block
     // the first frame on a slow or missing platform voice.
     unawaited(speaker.init());
@@ -29,17 +41,42 @@ Future<void> main() async {
 
 class ResourceSetup extends StatelessWidget {
   const ResourceSetup({super.key});
-  @override Widget build(BuildContext context)=>MaterialApp(
-    debugShowCheckedModeBanner:false,title:'Pupilex',theme:pupilexTheme(Brightness.light),
-    home:Scaffold(body:SafeArea(child:Center(child:SingleChildScrollView(
-      padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[
-        const Icon(Icons.folder_open_rounded,size:64,color:PxTokens.indigo),
-        const SizedBox(height:16),
-        Text('Set up your picture dictionary',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height:12),
-        const Text('The authorized local vocabulary dataset is missing or could not be loaded. Install the local JSON dataset and rebuild. Native vector illustrations are compiled with the application.',textAlign:TextAlign.center),
-      ]),
-    )))));
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    title: 'Pupilex',
+    theme: pupilexTheme(Brightness.light),
+    home: Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.folder_open_rounded,
+                  size: 64,
+                  color: PxTokens.indigo,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Set up your picture dictionary',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'The authorized local vocabulary dataset is missing or could not be loaded. Install the local JSON dataset and rebuild. Native vector illustrations are compiled with the application.',
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class Pupilex extends StatefulWidget {
@@ -47,27 +84,61 @@ class Pupilex extends StatefulWidget {
   final ProgressStore progress;
   final Speaker speaker;
   final PictureApprovals approvals;
-  const Pupilex({super.key,required this.repo,required this.progress,required this.speaker,this.approvals=const PictureApprovals.empty()});
-  @override State<Pupilex> createState()=>_PupilexState();
-}
-class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
-  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
-  @override void didChangeAppLifecycleState(AppLifecycleState state){
-    if(state==AppLifecycleState.inactive||state==AppLifecycleState.paused||state==AppLifecycleState.detached){
-      unawaited(widget.progress.flush());unawaited(widget.speaker.stop());
-    }
-  }
-  @override void dispose(){WidgetsBinding.instance.removeObserver(this);unawaited(widget.speaker.stop());super.dispose();}
-  @override Widget build(BuildContext context)=>MultiProvider(providers:[
-    Provider<Repository>.value(value:widget.repo),
-    ChangeNotifierProvider<ProgressStore>.value(value:widget.progress),
-    Provider<Speaker>.value(value:widget.speaker),
-    Provider<PictureApprovals>.value(value:widget.approvals),
-  ],child:Selector<ProgressStore,({ThemeMode theme,bool onboarded})>(
-    selector:(_,p)=>(theme:p.themeMode,onboarded:p.onboarded),builder:(context,p,_)=>MaterialApp(
-    title:'Pupilex – Picture Dictionary',debugShowCheckedModeBanner:false,
-    theme:pupilexTheme(Brightness.light),darkTheme:pupilexTheme(Brightness.dark),
-    themeMode:p.theme,home:SplashGate(child:p.onboarded?const AppShell():const OnboardingScreen()),
-  )));
+  const Pupilex({
+    super.key,
+    required this.repo,
+    required this.progress,
+    required this.speaker,
+    this.approvals = const PictureApprovals.empty(),
+  });
+  @override
+  State<Pupilex> createState() => _PupilexState();
 }
 
+class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      unawaited(widget.progress.flush());
+      unawaited(widget.speaker.stop());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(widget.speaker.stop());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MultiProvider(
+    providers: [
+      Provider<Repository>.value(value: widget.repo),
+      ChangeNotifierProvider<ProgressStore>.value(value: widget.progress),
+      Provider<Speaker>.value(value: widget.speaker),
+      Provider<PictureApprovals>.value(value: widget.approvals),
+    ],
+    child: Selector<ProgressStore, ({ThemeMode theme, bool onboarded})>(
+      selector: (_, p) => (theme: p.themeMode, onboarded: p.onboarded),
+      builder: (context, p, _) => MaterialApp(
+        title: 'Pupilex – Picture Dictionary',
+        debugShowCheckedModeBanner: false,
+        theme: pupilexTheme(Brightness.light),
+        darkTheme: pupilexTheme(Brightness.dark),
+        themeMode: p.theme,
+        home: SplashGate(
+          child: p.onboarded ? const AppShell() : const OnboardingScreen(),
+        ),
+      ),
+    ),
+  );
+}

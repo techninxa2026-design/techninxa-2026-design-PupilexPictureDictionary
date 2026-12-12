@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../core/audio.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
@@ -26,369 +28,1053 @@ import 'search_screen.dart';
 import 'settings_screen.dart';
 import 'topic_screen.dart';
 
-Word? wordOfDay(Repository repo,DateTime date){
-  if(repo.allWords.isEmpty)return null;
-  final day=DateTime.utc(date.year,date.month,date.day).difference(DateTime.utc(2000)).inDays;
-  return repo.allWords[day%repo.allWords.length];
+Word? wordOfDay(Repository repo, DateTime date) {
+  if (repo.allWords.isEmpty) return null;
+  final day = DateTime.utc(
+    date.year,
+    date.month,
+    date.day,
+  ).difference(DateTime.utc(2000)).inDays;
+  return repo.allWords[day % repo.allWords.length];
 }
+
 /// Consecutive recorded activity days, distinct from the existing goal-reward
 /// streak. Reads already persisted XP/goal history; no scoring or schema change.
-int homeActivityStreak(ProgressStore store,DateTime now){
-  bool active(DateTime date){
-    final key=dayKey(date);
-    return (store.xpByDay[key]??0)>0||store.goalDays.contains(key);
+int homeActivityStreak(ProgressStore store, DateTime now) {
+  bool active(DateTime date) {
+    final key = dayKey(date);
+    return (store.xpByDay[key] ?? 0) > 0 || store.goalDays.contains(key);
   }
-  var day=DateTime(now.year,now.month,now.day);
-  if(!active(day))day=DateTime(day.year,day.month,day.day-1);
-  var count=0;
-  while(active(day)){
+
+  var day = DateTime(now.year, now.month, now.day);
+  if (!active(day)) day = DateTime(day.year, day.month, day.day - 1);
+  var count = 0;
+  while (active(day)) {
     count++;
-    day=DateTime(day.year,day.month,day.day-1);
+    day = DateTime(day.year, day.month, day.day - 1);
   }
   return count;
 }
-class HomeScreen extends StatelessWidget{
+
+class HomeScreen extends StatelessWidget {
   final VoidCallback onLibrary;
   final VoidCallback? onProgress;
   final DateTime? asOf;
-  const HomeScreen({super.key,required this.onLibrary,this.onProgress,this.asOf});
-  @override Widget build(BuildContext context){
-    final repo=context.read<Repository>(),p=context.watch<ProgressStore>();
-    final now=asOf??DateTime.now(),featured=recommendedWorld(repo,p),today=wordOfDay(repo,now);
-    final last=repo.topicOrNull(p.lastTopicId);
-    final resume=last!=null&&last.words.isNotEmpty?last:featured;
-    final due=p.dueWords(repo,limit:repo.wordCount).length,b=Theme.of(context).brightness,ink=PxTokens.ink(b);
-    final surface=PxTokens.surface(b);
-    return ColoredBox(color:surface,child:Center(child:ConstrainedBox(
-      constraints:const BoxConstraints(maxWidth:PxTokens.column),
-      child:CustomScrollView(key:const PageStorageKey('home'),slivers:[
-        SliverToBoxAdapter(child:DecoratedBox(decoration:const BoxDecoration(gradient:PxTokens.indigoGradient),child:Column(
-          crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-            Padding(padding:EdgeInsets.fromLTRB(20,MediaQuery.paddingOf(context).top+12,20,20),
-              child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-                _Enter(index:0,child:Row(children:[
-                  Semantics(label:'Your avatar',child:Container(width:44,height:44,alignment:Alignment.center,
-                    decoration:BoxDecoration(color:Colors.white.withValues(alpha:.16),shape:BoxShape.circle),
-                    child:Text(p.avatar,style:const TextStyle(fontSize:24),textScaler:TextScaler.noScaling))),
-                  const SizedBox(width:PxTokens.s12),
-                  Expanded(child:Text(p.name.isEmpty?'Hi, Explorer':'Hi, ${p.name}',style:PxText.titleM.copyWith(color:Colors.white))),
-                  IconButton(tooltip:'Settings',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SettingsScreen())),
-                    icon:const Icon(Icons.settings_outlined,color:Colors.white)),
-                ])),
-                const SizedBox(height:PxTokens.s16),
-                Text('Discover words.',style:PxText.display.copyWith(color:Colors.white)),
-                const SizedBox(height:PxTokens.s4),
-                Text('A little learning every day.',style:PxText.bodyM.copyWith(color:Colors.white)),
-                const SizedBox(height:PxTokens.s16),
-                Material(color:Colors.white,borderRadius:BorderRadius.circular(PxTokens.lg),child:InkWell(
-                  borderRadius:BorderRadius.circular(PxTokens.lg),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen())),
-                  child:Padding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s16,vertical:14),child:Row(children:[
-                    const Icon(Icons.search_rounded,color:PxTokens.indigo),const SizedBox(width:PxTokens.s12),
-                    Expanded(child:Text('Search vocabulary',style:PxText.bodyM.copyWith(color:PxTokens.secondaryLight))),
-                    const Icon(Icons.arrow_forward_rounded,color:PxTokens.indigo,size:20),
-                  ])))),
-                const SizedBox(height:PxTokens.s16),
-                Wrap(spacing:PxTokens.s8,runSpacing:PxTokens.s8,children:[
-                  _HeaderPill(child:_StreakStat(streak:homeActivityStreak(p,now))),
-                  _HeaderPill(child:_HeaderStat(icon:Icons.flag_rounded,label:'${p.streak} goal streak')),
-                  _HeaderPill(child:_HeaderStat(icon:Icons.bolt_rounded,label:'${p.xp} XP')),
-                  _HeaderPill(child:_HeaderStat(icon:Icons.star_rounded,label:'Level ${p.level} · ${p.levelTitle}')),
-                ]),
-                const SizedBox(height:PxTokens.s16),
-                _Enter(index:1,child:_GoalHero(topic:resume,continuing:last!=null&&last.id==resume?.id)),
-              ]),
-            ),
-            Container(height:28,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
-          ],
-        ))),
-        SliverPadding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,30),sliver:SliverList(delegate:SliverChildListDelegate([
-          if(featured!=null)...[
-            _Enter(index:1,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-              Text(p.lastTopicId==featured.id?'YOUR CURRENT TOPIC':'YOUR NEXT LESSON',style:PxText.label.copyWith(color:PxTokens.secondary(b))),
-              const SizedBox(height:PxTokens.s8),
-              Material(color:PxTokens.tonal(b),borderRadius:BorderRadius.circular(PxTokens.lg),clipBehavior:Clip.antiAlias,
-                child:InkWell(onTap:()=>openGuidedLesson(context,featured),child:AspectRatio(aspectRatio:16/9,child:TopicCover(topic:featured)))),
-              const SizedBox(height:PxTokens.s12),
-              Row(children:[
-                Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                  Text(featured.title,style:PxText.titleL.copyWith(color:ink)),
-                  Text('${p.topicStats(featured).mastered} of ${featured.words.length} mastered',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
-                  const SizedBox(height:PxTokens.s8),PxProgressBar(value:p.topicFraction(featured)),
-                ])),
-                const SizedBox(width:PxTokens.s16),
-                IconButton.filledTonal(tooltip:'Open lesson',onPressed:()=>openGuidedLesson(context,featured),icon:const Icon(Icons.play_arrow_rounded,size:28)),
-              ]),
-
-            ])),
-            const SizedBox(height:22),
-          ],
-          Text('Practice today',style:PxText.titleL.copyWith(color:ink)),
-          const SizedBox(height:PxTokens.s8),
-          LayoutBuilder(builder:(context,constraints){
-            final sideBySide=constraints.maxWidth>=320&&MediaQuery.textScalerOf(context).scale(15)<=20;
-            final review=_Enter(index:2,child:_ActivityTile(title:'Review vocabulary',value:'$due',pulse:due>0,subtitle:due==0?'You’re caught up!':'Words due',icon:Icons.refresh_rounded,color:PxTokens.mint,
-              onTap:due==0?null:()=>unawaited(launchPractice(context,PracticeKind.review))));
-            final challenge=_Enter(index:3,child:_ActivityTile(title:'Daily challenge',value:'10',shine:true,subtitle:'Questions',icon:Icons.bolt_rounded,color:PxTokens.sun,
-              onTap:()=>unawaited(launchPractice(context,PracticeKind.daily))));
-            return sideBySide
-              ? Row(key:const ValueKey('home-practice-bento'),crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(child:review),const SizedBox(width:PxTokens.s12),Expanded(child:challenge)])
-              : Column(key:const ValueKey('home-practice-stacked'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[review,const SizedBox(height:PxTokens.s12),challenge]);
-          }),
-          if(today!=null)...[
-            const SizedBox(height:PxTokens.s24),
-            _Enter(index:4,child:_DailyWord(word:today,topic:repo.topicOfWord(today))),
-          ],
-          const SizedBox(height:PxTokens.s24),
-          _Enter(index:5,child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:onProgress,child:Padding(
-            padding:const EdgeInsets.symmetric(vertical:PxTokens.s8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Row(children:[Expanded(child:Text('This week',style:PxText.titleL.copyWith(color:ink))),const Icon(Icons.chevron_right_rounded)]),
-              const SizedBox(height:PxTokens.s16),_WeekStrip(now:now),
-            ])))),
-          const SizedBox(height:PxTokens.s24),
-          _Enter(index:6,child:Row(children:[
-            Expanded(child:Text('Browse the dictionary',style:PxText.titleL.copyWith(color:ink))),
-            TextButton(onPressed:onLibrary,child:const Text('See all')),
-          ])),
-          const SizedBox(height:PxTokens.s12),
-          SizedBox(height:MediaQuery.textScalerOf(context).scale(15)>23?244:170,child:ListView.separated(
-            key:const PageStorageKey('home-units'),scrollDirection:Axis.horizontal,itemCount:repo.units.length,
-            separatorBuilder:(_,_)=>const SizedBox(width:PxTokens.s16),itemBuilder:(context,i)=>_UnitCard(unit:repo.units[i]),
-          )),
-          const SizedBox(height:PxTokens.s12),
-          PxButton(label:'All learning worlds',variant:PxButtonVariant.tonal,icon:Icons.grid_view_rounded,onTap:onLibrary),
-        ]))),
-      ]),
-    )));
+  const HomeScreen({
+    super.key,
+    required this.onLibrary,
+    this.onProgress,
+    this.asOf,
+  });
+  @override
+  Widget build(BuildContext context) {
+    final repo = context.read<Repository>(), p = context.watch<ProgressStore>();
+    final now = asOf ?? DateTime.now(),
+        featured = recommendedWorld(repo, p),
+        today = wordOfDay(repo, now);
+    final last = repo.topicOrNull(p.lastTopicId);
+    final resume = last != null && last.words.isNotEmpty ? last : featured;
+    final due = p.dueWords(repo, limit: repo.wordCount).length,
+        b = Theme.of(context).brightness,
+        ink = PxTokens.ink(b);
+    final surface = PxTokens.surface(b);
+    return ColoredBox(
+      color: surface,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: PxTokens.column),
+          child: CustomScrollView(
+            key: const PageStorageKey('home'),
+            slivers: [
+              SliverToBoxAdapter(
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: PxTokens.indigoGradient,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          MediaQuery.paddingOf(context).top + 12,
+                          20,
+                          20,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _Enter(
+                              index: 0,
+                              child: Row(
+                                children: [
+                                  Semantics(
+                                    label: 'Your avatar',
+                                    child: Container(
+                                      width: 44,
+                                      height: 44,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(
+                                          alpha: .16,
+                                        ),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Text(
+                                        p.avatar,
+                                        style: const TextStyle(fontSize: 24),
+                                        textScaler: TextScaler.noScaling,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: PxTokens.s12),
+                                  Expanded(
+                                    child: Text(
+                                      p.name.isEmpty
+                                          ? 'Hi, Explorer'
+                                          : 'Hi, ${p.name}',
+                                      style: PxText.titleM.copyWith(
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Settings',
+                                    onPressed: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => const SettingsScreen(),
+                                      ),
+                                    ),
+                                    icon: const Icon(
+                                      Icons.settings_outlined,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: PxTokens.s16),
+                            Text(
+                              'Discover words.',
+                              style: PxText.display.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: PxTokens.s4),
+                            Text(
+                              'A little learning every day.',
+                              style: PxText.bodyM.copyWith(color: Colors.white),
+                            ),
+                            const SizedBox(height: PxTokens.s16),
+                            Material(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(PxTokens.lg),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(
+                                  PxTokens.lg,
+                                ),
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const SearchScreen(),
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: PxTokens.s16,
+                                    vertical: 14,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.search_rounded,
+                                        color: PxTokens.indigo,
+                                      ),
+                                      const SizedBox(width: PxTokens.s12),
+                                      Expanded(
+                                        child: Text(
+                                          'Search vocabulary',
+                                          style: PxText.bodyM.copyWith(
+                                            color: PxTokens.secondaryLight,
+                                          ),
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.arrow_forward_rounded,
+                                        color: PxTokens.indigo,
+                                        size: 20,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: PxTokens.s16),
+                            Wrap(
+                              spacing: PxTokens.s8,
+                              runSpacing: PxTokens.s8,
+                              children: [
+                                _HeaderPill(
+                                  child: _StreakStat(
+                                    streak: homeActivityStreak(p, now),
+                                  ),
+                                ),
+                                _HeaderPill(
+                                  child: _HeaderStat(
+                                    icon: Icons.flag_rounded,
+                                    label: '${p.streak} goal streak',
+                                  ),
+                                ),
+                                _HeaderPill(
+                                  child: _HeaderStat(
+                                    icon: Icons.bolt_rounded,
+                                    label: '${p.xp} XP',
+                                  ),
+                                ),
+                                _HeaderPill(
+                                  child: _HeaderStat(
+                                    icon: Icons.star_rounded,
+                                    label: 'Level ${p.level} · ${p.levelTitle}',
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: PxTokens.s16),
+                            _Enter(
+                              index: 1,
+                              child: _GoalHero(
+                                topic: resume,
+                                continuing:
+                                    last != null && last.id == resume?.id,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: surface,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(32),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  PxTokens.s20,
+                  0,
+                  PxTokens.s20,
+                  30,
+                ),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    if (featured != null) ...[
+                      _Enter(
+                        index: 1,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              p.lastTopicId == featured.id
+                                  ? 'YOUR CURRENT TOPIC'
+                                  : 'YOUR NEXT LESSON',
+                              style: PxText.label.copyWith(
+                                color: PxTokens.secondary(b),
+                              ),
+                            ),
+                            const SizedBox(height: PxTokens.s8),
+                            Material(
+                              color: PxTokens.tonal(b),
+                              borderRadius: BorderRadius.circular(PxTokens.lg),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () =>
+                                    openGuidedLesson(context, featured),
+                                child: AspectRatio(
+                                  aspectRatio: 16 / 9,
+                                  child: TopicCover(topic: featured),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: PxTokens.s12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        featured.title,
+                                        style: PxText.titleL.copyWith(
+                                          color: ink,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${p.topicStats(featured).mastered} of ${featured.words.length} mastered',
+                                        style: PxText.bodyM.copyWith(
+                                          color: PxTokens.secondary(b),
+                                        ),
+                                      ),
+                                      const SizedBox(height: PxTokens.s8),
+                                      PxProgressBar(
+                                        value: p.topicFraction(featured),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: PxTokens.s16),
+                                IconButton.filledTonal(
+                                  tooltip: 'Open lesson',
+                                  onPressed: () =>
+                                      openGuidedLesson(context, featured),
+                                  icon: const Icon(
+                                    Icons.play_arrow_rounded,
+                                    size: 28,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                    ],
+                    Text(
+                      'Practice today',
+                      style: PxText.titleL.copyWith(color: ink),
+                    ),
+                    const SizedBox(height: PxTokens.s8),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final sideBySide =
+                            constraints.maxWidth >= 320 &&
+                            MediaQuery.textScalerOf(context).scale(15) <= 20;
+                        final review = _Enter(
+                          index: 2,
+                          child: _ActivityTile(
+                            title: 'Review vocabulary',
+                            value: '$due',
+                            pulse: due > 0,
+                            subtitle: due == 0
+                                ? 'You’re caught up!'
+                                : 'Words due',
+                            icon: Icons.refresh_rounded,
+                            color: PxTokens.mint,
+                            onTap: due == 0
+                                ? null
+                                : () => unawaited(
+                                    launchPractice(
+                                      context,
+                                      PracticeKind.review,
+                                    ),
+                                  ),
+                          ),
+                        );
+                        final challenge = _Enter(
+                          index: 3,
+                          child: _ActivityTile(
+                            title: 'Daily challenge',
+                            value: '10',
+                            shine: true,
+                            subtitle: 'Questions',
+                            icon: Icons.bolt_rounded,
+                            color: PxTokens.sun,
+                            onTap: () => unawaited(
+                              launchPractice(context, PracticeKind.daily),
+                            ),
+                          ),
+                        );
+                        return sideBySide
+                            ? Row(
+                                key: const ValueKey('home-practice-bento'),
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(child: review),
+                                  const SizedBox(width: PxTokens.s12),
+                                  Expanded(child: challenge),
+                                ],
+                              )
+                            : Column(
+                                key: const ValueKey('home-practice-stacked'),
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  review,
+                                  const SizedBox(height: PxTokens.s12),
+                                  challenge,
+                                ],
+                              );
+                      },
+                    ),
+                    if (today != null) ...[
+                      const SizedBox(height: PxTokens.s24),
+                      _Enter(
+                        index: 4,
+                        child: _DailyWord(
+                          word: today,
+                          topic: repo.topicOfWord(today),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: PxTokens.s24),
+                    _Enter(
+                      index: 5,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(PxTokens.md),
+                        onTap: onProgress,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: PxTokens.s8,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'This week',
+                                      style: PxText.titleL.copyWith(color: ink),
+                                    ),
+                                  ),
+                                  const Icon(Icons.chevron_right_rounded),
+                                ],
+                              ),
+                              const SizedBox(height: PxTokens.s16),
+                              _WeekStrip(now: now),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: PxTokens.s24),
+                    _Enter(
+                      index: 6,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Browse the dictionary',
+                              style: PxText.titleL.copyWith(color: ink),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: onLibrary,
+                            child: const Text('See all'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: PxTokens.s12),
+                    SizedBox(
+                      height: MediaQuery.textScalerOf(context).scale(15) > 23
+                          ? 244
+                          : 170,
+                      child: ListView.separated(
+                        key: const PageStorageKey('home-units'),
+                        scrollDirection: Axis.horizontal,
+                        itemCount: repo.units.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(width: PxTokens.s16),
+                        itemBuilder: (context, i) =>
+                            _UnitCard(unit: repo.units[i]),
+                      ),
+                    ),
+                    const SizedBox(height: PxTokens.s12),
+                    PxButton(
+                      label: 'All learning worlds',
+                      variant: PxButtonVariant.tonal,
+                      icon: Icons.grid_view_rounded,
+                      onTap: onLibrary,
+                    ),
+                  ]),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
-class _HeaderPill extends StatelessWidget{
+
+class _HeaderPill extends StatelessWidget {
   final Widget child;
   const _HeaderPill({required this.child});
-  @override Widget build(BuildContext context)=>DecoratedBox(
-    decoration:BoxDecoration(
-      color:Colors.white.withValues(alpha:.12),
-      borderRadius:BorderRadius.circular(PxTokens.pill),
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .12),
+      borderRadius: BorderRadius.circular(PxTokens.pill),
     ),
-    child:Padding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s12,vertical:PxTokens.s8),child:child),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: PxTokens.s12,
+        vertical: PxTokens.s8,
+      ),
+      child: child,
+    ),
   );
 }
-class _HeaderStat extends StatelessWidget{
-  final IconData icon;final String label;
-  const _HeaderStat({required this.icon,required this.label});
-  @override Widget build(BuildContext context)=>Row(mainAxisSize:MainAxisSize.min,children:[
-    Icon(icon,size:18,color:PxTokens.sun),const SizedBox(width:6),
-    Flexible(child:Text(label,style:PxText.label.copyWith(color:Colors.white))),
-  ]);
+
+class _HeaderStat extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _HeaderStat({required this.icon, required this.label});
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 18, color: PxTokens.sun),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(label, style: PxText.label.copyWith(color: Colors.white)),
+      ),
+    ],
+  );
 }
+
 /// Animates an actual streak increase, not every visit to Home.
-class _StreakStat extends StatefulWidget{
+class _StreakStat extends StatefulWidget {
   final int streak;
   const _StreakStat({required this.streak});
-  @override State<_StreakStat> createState()=>_StreakStatState();
+  @override
+  State<_StreakStat> createState() => _StreakStatState();
 }
-class _StreakStatState extends State<_StreakStat> with SingleTickerProviderStateMixin{
-  late final AnimationController motion=AnimationController(vsync:this,duration:MotionPrefs.streakIncrement,value:1);
-  late int previous=widget.streak;
-  bool pending=false;
-  @override void didUpdateWidget(covariant _StreakStat oldWidget){
+
+class _StreakStatState extends State<_StreakStat>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController motion = AnimationController(
+    vsync: this,
+    duration: MotionPrefs.streakIncrement,
+    value: 1,
+  );
+  late int previous = widget.streak;
+  bool pending = false;
+  @override
+  void didUpdateWidget(covariant _StreakStat oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if(widget.streak>oldWidget.streak){
-      previous=oldWidget.streak;pending=true;_playIfVisible();
-    }else if(widget.streak<oldWidget.streak){
-      pending=false;previous=widget.streak;motion.stop();motion.value=1;
+    if (widget.streak > oldWidget.streak) {
+      previous = oldWidget.streak;
+      pending = true;
+      _playIfVisible();
+    } else if (widget.streak < oldWidget.streak) {
+      pending = false;
+      previous = widget.streak;
+      motion.stop();
+      motion.value = 1;
     }
   }
-  @override void didChangeDependencies(){super.didChangeDependencies();_playIfVisible();}
-  void _playIfVisible(){
-    if(MotionPrefs.reduced(context)){motion.stop();motion.value=1;}
-    if(!pending||!TickerMode.valuesOf(context).enabled)return;
-    pending=false;
-    if(!MotionPrefs.reduced(context))motion.forward(from:0);
-    final store=context.read<ProgressStore>();
-    if(store.haptics)unawaited(HapticFeedback.mediumImpact().catchError((Object _){}));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _playIfVisible();
   }
-  @override void dispose(){motion.dispose();super.dispose();}
-  @override Widget build(BuildContext context)=>Semantics(label:'${widget.streak} day activity streak',child:ExcludeSemantics(child:AnimatedBuilder(
-    animation:motion,builder:(context,_){
-      final v=MotionPrefs.reduced(context)?1.0:motion.value;
-      final count=(previous+(widget.streak-previous)*Curves.easeOutCubic.transform(v)).round();
-      return Row(mainAxisSize:MainAxisSize.min,children:[
-        Transform.rotate(angle:.22*math.sin(v*math.pi*4)*(1-v),child:const Icon(Icons.local_fire_department_rounded,size:18,color:PxTokens.sun)),
-        const SizedBox(width:6),Flexible(child:Text('$count day activity streak',style:PxText.label.copyWith(color:Colors.white))),
-      ]);
-    },
-  )));
+
+  void _playIfVisible() {
+    if (MotionPrefs.reduced(context)) {
+      motion.stop();
+      motion.value = 1;
+    }
+    if (!pending || !TickerMode.valuesOf(context).enabled) return;
+    pending = false;
+    if (!MotionPrefs.reduced(context)) motion.forward(from: 0);
+    final store = context.read<ProgressStore>();
+    if (store.haptics)
+      unawaited(HapticFeedback.mediumImpact().catchError((Object _) {}));
+  }
+
+  @override
+  void dispose() {
+    motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '${widget.streak} day activity streak',
+    child: ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: motion,
+        builder: (context, _) {
+          final v = MotionPrefs.reduced(context) ? 1.0 : motion.value;
+          final count =
+              (previous +
+                      (widget.streak - previous) *
+                          Curves.easeOutCubic.transform(v))
+                  .round();
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Transform.rotate(
+                angle: .22 * math.sin(v * math.pi * 4) * (1 - v),
+                child: const Icon(
+                  Icons.local_fire_department_rounded,
+                  size: 18,
+                  color: PxTokens.sun,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  '$count day activity streak',
+                  style: PxText.label.copyWith(color: Colors.white),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
 }
-class _Enter extends StatelessWidget{
-  final int index;final Widget child;
-  const _Enter({required this.index,required this.child});
-  @override Widget build(BuildContext context)=>StaggeredArrival(index:index,child:child);
+
+class _Enter extends StatelessWidget {
+  final int index;
+  final Widget child;
+  const _Enter({required this.index, required this.child});
+  @override
+  Widget build(BuildContext context) =>
+      StaggeredArrival(index: index, child: child);
 }
-class _GoalHero extends StatelessWidget{
+
+class _GoalHero extends StatelessWidget {
   final Topic? topic;
   final bool continuing;
-  const _GoalHero({required this.topic,required this.continuing});
-  @override Widget build(BuildContext context){
-    final p=context.watch<ProgressStore>();
-    final fraction=(p.todayXp/p.dailyGoal).clamp(0.0,1.0).toDouble();
-    final mood=p.goalReached?PipMood.cheer:p.todayXp==0?PipMood.sleepy:PipMood.happy;
-    return ClipRRect(borderRadius:BorderRadius.circular(PxTokens.lg),child:Stack(children:[
-      Positioned.fill(child:IgnorePointer(child:PhaseBScrollParallax(
-        child:CustomPaint(painter:const _HeroShapes()),
-      ))),
-      DecoratedBox(
-      decoration:BoxDecoration(
-        color:PxTokens.indigoDeep.withValues(alpha:.60),
-        borderRadius:BorderRadius.circular(PxTokens.lg),
-        border:Border.all(color:Colors.white.withValues(alpha:.20)),
+  const _GoalHero({required this.topic, required this.continuing});
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<ProgressStore>();
+    final fraction = (p.todayXp / p.dailyGoal).clamp(0.0, 1.0).toDouble();
+    final mood = p.goalReached
+        ? PipMood.cheer
+        : p.todayXp == 0
+        ? PipMood.sleepy
+        : PipMood.happy;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(PxTokens.lg),
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: PhaseBScrollParallax(
+                child: CustomPaint(painter: _HeroShapes()),
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: PxTokens.indigoDeep.withValues(alpha: .60),
+              borderRadius: BorderRadius.circular(PxTokens.lg),
+              border: Border.all(color: Colors.white.withValues(alpha: .20)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(PxTokens.s16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      PxRing(
+                        key: const ValueKey('home:goal-ring'),
+                        value: fraction,
+                        size: 84,
+                        color: PxTokens.mint,
+                        trackColor: Colors.white.withValues(alpha: .68),
+                        child: Padding(
+                          padding: const EdgeInsets.all(PxTokens.s12),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              '${(fraction * 100).round()}%',
+                              style: PxText.numeral.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: PxTokens.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Daily goal',
+                              style: PxText.label.copyWith(color: Colors.white),
+                            ),
+                            Text(
+                              '${p.todayXp} / ${p.dailyGoal} XP',
+                              style: PxText.titleM.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              p.goalReached ? 'Goal reached!' : 'Keep going',
+                              style: PxText.bodyM.copyWith(color: Colors.white),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: PxTokens.s4),
+                      PipMascot(mood: mood, size: 60),
+                    ],
+                  ),
+                  if (topic != null) ...[
+                    const SizedBox(height: PxTokens.s16),
+                    PxButton(
+                      key: const ValueKey('home:resume'),
+                      color: PxTokens.mint,
+                      label: continuing
+                          ? 'Continue: ${topic!.title}'
+                          : 'Start learning',
+                      icon: Icons.play_arrow_rounded,
+                      onTap: () => openGuidedLesson(context, topic!),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
-      child:Padding(padding:const EdgeInsets.all(PxTokens.s16),child:Column(
-        crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Row(children:[
-      PxRing(key:const ValueKey('home:goal-ring'),value:fraction,size:84,color:PxTokens.mint,trackColor:Colors.white.withValues(alpha:.68),child:Padding(padding:const EdgeInsets.all(PxTokens.s12),child:FittedBox(
-        fit:BoxFit.scaleDown,child:Text('${(fraction*100).round()}%',style:PxText.numeral.copyWith(color:Colors.white))))),
-      const SizedBox(width:PxTokens.s12),
-      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text('Daily goal',style:PxText.label.copyWith(color:Colors.white)),
-        Text('${p.todayXp} / ${p.dailyGoal} XP',style:PxText.titleM.copyWith(color:Colors.white)),
-        Text(p.goalReached?'Goal reached!':'Keep going',style:PxText.bodyM.copyWith(color:Colors.white)),
-      ])),
-      const SizedBox(width:PxTokens.s4),PipMascot(mood:mood,size:60),
-      ]),
-      if(topic!=null)...[
-        const SizedBox(height:PxTokens.s16),
-        PxButton(key:const ValueKey('home:resume'),color:PxTokens.mint,
-          label:continuing?'Continue: ${topic!.title}':'Start learning',
-          icon:Icons.play_arrow_rounded,onTap:()=>openGuidedLesson(context,topic!)),
-      ],
-    ]))),
-    ]));
+    );
   }
 }
+
 class _HeroShapes extends CustomPainter {
   const _HeroShapes();
-  @override void paint(Canvas canvas,Size size){
-    final paint=Paint()..color=Colors.white.withValues(alpha:.10);
-    canvas.drawCircle(Offset(size.width-12,18),48,paint);
-    canvas.drawCircle(Offset(12,size.height-16),32,paint);
-    paint.color=PxTokens.mint.withValues(alpha:.20);
-    canvas.drawCircle(Offset(size.width*.72,size.height*.65),18,paint);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.white.withValues(alpha: .10);
+    canvas.drawCircle(Offset(size.width - 12, 18), 48, paint);
+    canvas.drawCircle(Offset(12, size.height - 16), 32, paint);
+    paint.color = PxTokens.mint.withValues(alpha: .20);
+    canvas.drawCircle(Offset(size.width * .72, size.height * .65), 18, paint);
   }
-  @override bool shouldRepaint(covariant _HeroShapes oldDelegate)=>false;
+
+  @override
+  bool shouldRepaint(covariant _HeroShapes oldDelegate) => false;
 }
-class _ActivityTile extends StatelessWidget{
-  final String title,value,subtitle;final IconData icon;final Color color;
+
+class _ActivityTile extends StatelessWidget {
+  final String title, value, subtitle;
+  final IconData icon;
+  final Color color;
   final VoidCallback? onTap;
-  final bool pulse,shine;
-  const _ActivityTile({required this.title,required this.value,required this.subtitle,required this.icon,required this.color,this.onTap,this.pulse=false,this.shine=false});
-  @override Widget build(BuildContext context){
-    final b=Theme.of(context).brightness,ink=PxTokens.ink(b);
+  final bool pulse, shine;
+  const _ActivityTile({
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    this.onTap,
+    this.pulse = false,
+    this.shine = false,
+  });
+  @override
+  Widget build(BuildContext context) {
+    final b = Theme.of(context).brightness, ink = PxTokens.ink(b);
     return PhaseBPeriodicMotion(
-      enabled:pulse||shine,
-      interval:Duration(seconds:shine?6:3),
-      duration:Duration(milliseconds:shine?760:900),
-      builder:(context,t,child)=>Transform.scale(
-        scale:pulse?1+.018*math.sin(math.pi*t):1,
-        child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.lg),child:Stack(children:[
-          child!,
-          if(shine&&t>0&&t<1)Positioned.fill(child:IgnorePointer(child:CustomPaint(
-            key:const ValueKey('home:challenge-shine'),painter:_ChallengeShine(t),
-          ))),
-        ])),
+      enabled: pulse || shine,
+      interval: Duration(seconds: shine ? 6 : 3),
+      duration: Duration(milliseconds: shine ? 760 : 900),
+      builder: (context, t, child) => Transform.scale(
+        scale: pulse ? 1 + .018 * math.sin(math.pi * t) : 1,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(PxTokens.lg),
+          child: Stack(
+            children: [
+              child!,
+              if (shine && t > 0 && t < 1)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      key: const ValueKey('home:challenge-shine'),
+                      painter: _ChallengeShine(t),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
-      child:PxTile(
-      semanticLabel:'$title, $value, $subtitle',
-      onTap:onTap,
-      gradient:LinearGradient(colors:[
-        Color.alphaBlend(color.withValues(alpha:.16),PxTokens.surface(b)),
-        PxTokens.tonal(b),
-      ],begin:Alignment.topLeft,end:Alignment.bottomRight),
-      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Row(children:[
-          Container(width:48,height:48,decoration:BoxDecoration(shape:BoxShape.circle,color:color),
-            child:Icon(icon,size:24,color:PxTokens.inkLight)),
-          const SizedBox(width:PxTokens.s8),
-          Expanded(child:Text(value,style:PxText.numeral.copyWith(color:ink),textAlign:TextAlign.end)),
-        ]),
-        const SizedBox(height:PxTokens.s12),
-        Text(title,style:PxText.titleM.copyWith(color:ink)),
-        const SizedBox(height:PxTokens.s4),
-        Text(subtitle,style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
-      ]),
-    ));
+      child: PxTile(
+        semanticLabel: '$title, $value, $subtitle',
+        onTap: onTap,
+        gradient: LinearGradient(
+          colors: [
+            Color.alphaBlend(color.withValues(alpha: .16), PxTokens.surface(b)),
+            PxTokens.tonal(b),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color,
+                  ),
+                  child: Icon(icon, size: 24, color: PxTokens.inkLight),
+                ),
+                const SizedBox(width: PxTokens.s8),
+                Expanded(
+                  child: Text(
+                    value,
+                    style: PxText.numeral.copyWith(color: ink),
+                    textAlign: TextAlign.end,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: PxTokens.s12),
+            Text(title, style: PxText.titleM.copyWith(color: ink)),
+            const SizedBox(height: PxTokens.s4),
+            Text(
+              subtitle,
+              style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
+
 class _ChallengeShine extends CustomPainter {
   final double t;
   const _ChallengeShine(this.t);
-  @override void paint(Canvas canvas,Size size){
-    final x=(size.width+size.height)*t-size.height;
-    final paint=Paint()..shader=LinearGradient(colors:[Colors.transparent,Colors.white.withValues(alpha:.28),Colors.transparent])
-      .createShader(Rect.fromLTWH(x-30,0,60,size.height));
-    canvas.save();canvas.skew(-.25,0);canvas.drawRect(Rect.fromLTWH(x-30,0,60,size.height),paint);canvas.restore();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = (size.width + size.height) * t - size.height;
+    final paint = Paint()
+      ..shader = LinearGradient(
+        colors: [
+          Colors.transparent,
+          Colors.white.withValues(alpha: .28),
+          Colors.transparent,
+        ],
+      ).createShader(Rect.fromLTWH(x - 30, 0, 60, size.height));
+    canvas.save();
+    canvas.skew(-.25, 0);
+    canvas.drawRect(Rect.fromLTWH(x - 30, 0, 60, size.height), paint);
+    canvas.restore();
   }
-  @override bool shouldRepaint(covariant _ChallengeShine oldDelegate)=>oldDelegate.t!=t;
+
+  @override
+  bool shouldRepaint(covariant _ChallengeShine oldDelegate) =>
+      oldDelegate.t != t;
 }
-class _DailyWord extends StatelessWidget{
-  final Word word;final Topic topic;
-  const _DailyWord({required this.word,required this.topic});
-  @override Widget build(BuildContext context){
-    final p=context.watch<ProgressStore>(),b=Theme.of(context).brightness,ink=PxTokens.ink(b);
-    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Text('Word of the day',style:PxText.titleM.copyWith(color:ink)),const SizedBox(height:PxTokens.s12),
-      InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:()=>openTopic(context,topic,word:word),
-        child:PictureCrop(topic:topic,word:word,aspect:16/9,ring:true,meshOnly:true)),
-      const SizedBox(height:PxTokens.s8),
-      Row(children:[
-        Expanded(child:InkWell(onTap:()=>openTopic(context,topic,word:word),child:Padding(padding:const EdgeInsets.symmetric(vertical:PxTokens.s8),
-          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(word.display,style:PxText.titleL.copyWith(color:ink)),
-            Text(topic.title+(hasMeshObject(word)?'':' · Audio and text'),style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
-          ])))),
-        IconButton.filled(tooltip:'Hear word of the day',icon:const Icon(Icons.volume_up_rounded),onPressed:()async{
-          final speaker=context.read<Speaker>();p.markSeen(word);await speaker.say(word.speech);
-          if(context.mounted&&!speaker.available)PxToast.show(context,'English voice unavailable.');
-        }),
-        IconButton(tooltip:p.isStarred(word.id)?'Remove saved word':'Save word',icon:Icon(p.isStarred(word.id)?Icons.star_rounded:Icons.star_border_rounded),onPressed:()=>p.toggleStar(word)),
-      ]),
-    ]);
+
+class _DailyWord extends StatelessWidget {
+  final Word word;
+  final Topic topic;
+  const _DailyWord({required this.word, required this.topic});
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<ProgressStore>(),
+        b = Theme.of(context).brightness,
+        ink = PxTokens.ink(b);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Word of the day', style: PxText.titleM.copyWith(color: ink)),
+        const SizedBox(height: PxTokens.s12),
+        InkWell(
+          borderRadius: BorderRadius.circular(PxTokens.md),
+          onTap: () => openTopic(context, topic, word: word),
+          child: PictureCrop(
+            topic: topic,
+            word: word,
+            aspect: 16 / 9,
+            ring: true,
+            meshOnly: true,
+          ),
+        ),
+        const SizedBox(height: PxTokens.s8),
+        Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: () => openTopic(context, topic, word: word),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: PxTokens.s8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        word.display,
+                        style: PxText.titleL.copyWith(color: ink),
+                      ),
+                      Text(
+                        topic.title +
+                            (hasMeshObject(word) ? '' : ' · Audio and text'),
+                        style: PxText.bodyM.copyWith(
+                          color: PxTokens.secondary(b),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            IconButton.filled(
+              tooltip: 'Hear word of the day',
+              icon: const Icon(Icons.volume_up_rounded),
+              onPressed: () async {
+                final speaker = context.read<Speaker>();
+                p.markSeen(word);
+                await speaker.say(word.speech);
+                if (context.mounted && !speaker.available)
+                  PxToast.show(context, 'English voice unavailable.');
+              },
+            ),
+            IconButton(
+              tooltip: p.isStarred(word.id) ? 'Remove saved word' : 'Save word',
+              icon: Icon(
+                p.isStarred(word.id)
+                    ? Icons.star_rounded
+                    : Icons.star_border_rounded,
+              ),
+              onPressed: () => p.toggleStar(word),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }
-class _WeekStrip extends StatelessWidget{
+
+class _WeekStrip extends StatelessWidget {
   final DateTime now;
   const _WeekStrip({required this.now});
-  @override Widget build(BuildContext context){
-    final p=context.watch<ProgressStore>(),b=Theme.of(context).brightness,ink=PxTokens.ink(b);
-    final monday=DateTime(now.year,now.month,now.day-now.weekday+1);
-    const names=['M','T','W','T','F','S','S'];
-    return Row(children:[for(var i=0;i<7;i++)Expanded(child:Builder(builder:(context){
-      final d=DateTime(monday.year,monday.month,monday.day+i),key=dayKey(d);
-      final active=p.goalDays.contains(key)||(p.xpByDay[key]??0)>0,today=key==dayKey(now);
-      return Semantics(label:'$key: ${active?'active':'not active'}${today?', today':''}',child:ExcludeSemantics(child:Column(children:[
-        Text(names[i],style:PxText.label.copyWith(color:ink)),const SizedBox(height:6),
-        Container(width:26,height:26,alignment:Alignment.center,decoration:BoxDecoration(shape:BoxShape.circle,
-          color:active?PxTokens.sun:PxTokens.surface(b),border:Border.all(color:today?ink:PxTokens.outline(b),width:today?2:1)),
-          child:active?const Icon(Icons.local_fire_department_rounded,color:PxTokens.inkLight,size:16):null),
-      ])));
-    }))]);
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<ProgressStore>(),
+        b = Theme.of(context).brightness,
+        ink = PxTokens.ink(b);
+    final monday = DateTime(now.year, now.month, now.day - now.weekday + 1);
+    const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    return Row(
+      children: [
+        for (var i = 0; i < 7; i++)
+          Expanded(
+            child: Builder(
+              builder: (context) {
+                final d = DateTime(monday.year, monday.month, monday.day + i),
+                    key = dayKey(d);
+                final active =
+                        p.goalDays.contains(key) || (p.xpByDay[key] ?? 0) > 0,
+                    today = key == dayKey(now);
+                return Semantics(
+                  label:
+                      '$key: ${active ? 'active' : 'not active'}${today ? ', today' : ''}',
+                  child: ExcludeSemantics(
+                    child: Column(
+                      children: [
+                        Text(
+                          names[i],
+                          style: PxText.label.copyWith(color: ink),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          width: 26,
+                          height: 26,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: active ? PxTokens.sun : PxTokens.surface(b),
+                            border: Border.all(
+                              color: today ? ink : PxTokens.outline(b),
+                              width: today ? 2 : 1,
+                            ),
+                          ),
+                          child: active
+                              ? const Icon(
+                                  Icons.local_fire_department_rounded,
+                                  color: PxTokens.inkLight,
+                                  size: 16,
+                                )
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    );
   }
 }
-class _UnitCard extends StatelessWidget{
+
+class _UnitCard extends StatelessWidget {
   final Unit unit;
   const _UnitCard({required this.unit});
-  @override Widget build(BuildContext context){
-    final repo=context.read<Repository>(),p=context.watch<ProgressStore>();
-    final color=Color.lerp(unit.color,Colors.white,.74)!;
-    return SizedBox(width:140,child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),
-      onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>UnitScreen(unit:unit))),
-      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Container(height:68,width:140,alignment:Alignment.center,
-          decoration:BoxDecoration(gradient:LinearGradient(colors:[color,Color.lerp(unit.color,Colors.white,.48)!]),
-            borderRadius:BorderRadius.circular(PxTokens.md)),
-          child:PhaseBScrollParallax(distance:8,child:Text(unit.emoji,style:const TextStyle(fontSize:34),textScaler:TextScaler.noScaling))),
-        const SizedBox(height:PxTokens.s8),
-        Text(unit.title,style:PxText.bodyM.copyWith(color:PxTokens.ink(Theme.of(context).brightness)),maxLines:3,overflow:TextOverflow.ellipsis),
-        const SizedBox(height:PxTokens.s8),PxProgressBar(value:p.unitFraction(repo,unit)),
-      ])));
+  @override
+  Widget build(BuildContext context) {
+    final repo = context.read<Repository>(), p = context.watch<ProgressStore>();
+    final color = Color.lerp(unit.color, Colors.white, .74)!;
+    return SizedBox(
+      width: 140,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(PxTokens.md),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => UnitScreen(unit: unit)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 68,
+              width: 140,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [color, Color.lerp(unit.color, Colors.white, .48)!],
+                ),
+                borderRadius: BorderRadius.circular(PxTokens.md),
+              ),
+              child: PhaseBScrollParallax(
+                distance: 8,
+                child: Text(
+                  unit.emoji,
+                  style: const TextStyle(fontSize: 34),
+                  textScaler: TextScaler.noScaling,
+                ),
+              ),
+            ),
+            const SizedBox(height: PxTokens.s8),
+            Text(
+              unit.title,
+              style: PxText.bodyM.copyWith(
+                color: PxTokens.ink(Theme.of(context).brightness),
+              ),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: PxTokens.s8),
+            PxProgressBar(value: p.unitFraction(repo, unit)),
+          ],
+        ),
+      ),
+    );
   }
 }
