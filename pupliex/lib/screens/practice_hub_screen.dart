@@ -119,7 +119,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
   }
   @override Widget build(BuildContext context){
     final approvals=context.read<PictureApprovals>(),repo=context.read<Repository>(),p=context.watch<ProgressStore>();
-    final due=p.dueWords(repo).length;
+    final due=p.dueWords(repo,limit:repo.wordCount).length;
     final groups=<String,List<PracticeKind>>{
       'Choose your activity':[PracticeKind.flashcards,PracticeKind.picture,PracticeKind.find,PracticeKind.listen,PracticeKind.tiles,PracticeKind.typing,PracticeKind.scene,PracticeKind.memory,PracticeKind.speak],
       'More challenges':[PracticeKind.lightning,PracticeKind.mixed]
