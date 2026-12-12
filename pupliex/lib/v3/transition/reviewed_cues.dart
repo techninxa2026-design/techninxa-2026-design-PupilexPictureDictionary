@@ -51,11 +51,11 @@ class ReviewedSceneQuestion extends StatefulWidget {
   final Reviewed2DTransition transition;
   final String wordId, topicId;
   final int page;
-  final bool lowMemory;
+  final bool lowMemory,enabled;
   final ValueChanged<bool> onAnswer;
   final VoidCallback onSkip;
   const ReviewedSceneQuestion({super.key,required this.transition,required this.wordId,
-    required this.topicId,required this.page,required this.onAnswer,required this.onSkip,this.lowMemory=false});
+    required this.topicId,required this.page,required this.onAnswer,required this.onSkip,this.lowMemory=false,this.enabled=true});
   @override
   State<ReviewedSceneQuestion> createState()=>_ReviewedSceneQuestionState();
 }
@@ -75,12 +75,12 @@ class _ReviewedSceneQuestionState extends State<ReviewedSceneQuestion> {
     }
   }
   void _skip() {
-    if(_resolved) {return;}
+    if(_resolved||!widget.enabled) {return;}
     setState(()=>_resolved=true);
     widget.onSkip();
   }
   void _answer(Offset p) {
-    if(_resolved||!_eligible||_state!=PilotImageState.ready) {return;}
+    if(_resolved||!widget.enabled||!_eligible||_state!=PilotImageState.ready) {return;}
     setState(()=>_resolved=true);
     widget.onAnswer(widget.transition.sceneHit(widget.wordId,widget.topicId,widget.page,p));
   }
@@ -121,7 +121,7 @@ class _ReviewedSceneQuestionState extends State<ReviewedSceneQuestion> {
         }),
       ],
       const SizedBox(height:8),
-      OutlinedButton(onPressed:_resolved?null:_skip,
+      OutlinedButton(onPressed:_resolved||!widget.enabled?null:_skip,
         style:OutlinedButton.styleFrom(minimumSize:const Size(48,48)),
         child:const Text('Skip without penalty')),
     ]);

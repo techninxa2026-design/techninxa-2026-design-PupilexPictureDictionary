@@ -10,6 +10,7 @@ import 'dart:ui' show Offset;
 
 import 'progress_store.dart';
 import 'repository.dart';
+import '../v3/transition/reviewed_bindings.dart';
 
 enum QType {
   pictureQuiz,
@@ -52,6 +53,7 @@ class SessionBuilder {
   final Random rnd;
   final Set<String> approvedPictures;
   final bool audioAvailable, nativeArt, meshArt;
+  final Reviewed2DTransition? reviewed2D;
   SessionBuilder(
     this.repo,
     this.store, {
@@ -60,10 +62,12 @@ class SessionBuilder {
     this.audioAvailable = true,
     this.nativeArt = false,
     this.meshArt = false,
+    this.reviewed2D,
   }) : rnd = rnd ?? Random(),
        approvedPictures = Set.unmodifiable(approvedPictures);
-  bool visual(Word w) =>
-      approvedPictures.contains(w.id) &&
+  bool visual(Word w) => reviewed2D != null
+      ? reviewed2D!.wordImage(w.id, gradedCapability: 'recognition') != null
+      : approvedPictures.contains(w.id) &&
       (meshArt
           ? hasMeshObject(w) && vectorQuizEligible(w)
           : nativeArt
@@ -75,8 +79,9 @@ class SessionBuilder {
     return sqrt(dx * dx + dy * dy);
   }
 
-  bool sceneEligible(Word w) =>
-      visual(w) &&
+  bool sceneEligible(Word w) => reviewed2D != null
+      ? reviewed2D!.sceneEligible(w.id, w.topicId, w.page)
+      : visual(w) &&
       (meshArt
           ? (meshForTopic(w.topicId)?.visibleIds.contains(w.id) ?? false)
           : nativeArt
@@ -100,6 +105,9 @@ class SessionBuilder {
         y < 0 ||
         y > 1) {
       return false;
+    }
+    if (reviewed2D != null) {
+      return reviewed2D!.sceneHit(w.id,w.topicId,w.page,Offset(x,y));
     }
     if (meshArt) {
       return meshForTopic(w.topicId)?.pick(
@@ -133,6 +141,7 @@ class SessionBuilder {
       for (final c in items) {
         if (out.length == 3) return;
         if (pictures &&
+            reviewed2D == null &&
             !nativeArt &&
             !meshArt &&
             c.topicId == w.topicId &&
@@ -141,6 +150,7 @@ class SessionBuilder {
           continue;
         }
         if (pictures &&
+            reviewed2D == null &&
             !nativeArt &&
             !meshArt &&
             out.any(
@@ -183,7 +193,7 @@ class SessionBuilder {
       case QType.trueFalse:
         if (!visual(w)) return null;
         if (rnd.nextBool()) return Question(type, w, shown: w);
-        final d = _choices(w, pictures: nativeArt || meshArt);
+        final d = _choices(w, pictures: reviewed2D != null || nativeArt || meshArt);
         return d.isEmpty
             ? Question(type, w, shown: w)
             : Question(type, w, shown: d.first);

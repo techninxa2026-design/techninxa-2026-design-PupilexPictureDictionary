@@ -5,6 +5,9 @@ import 'package:crypto/crypto.dart' as crypto;
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/core/repository.dart';
+import 'package:pupliex/core/quiz.dart';
+import 'package:pupliex/core/progress_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupliex/v3/data/models.dart';
 import 'package:pupliex/v3/data/pack_manifest.dart';
 import 'package:pupliex/v3/transition/reviewed_bindings.dart';
@@ -126,6 +129,18 @@ void main() {
     expect(transition.sceneHit('old-cup','t',0,const Offset(.8,.8)),isFalse);
     expect(transition.sceneHit('old-cup','t',0,const Offset(double.nan,0)),isFalse);
     expect(transition.sceneEligible('old-cup','gallery',0),isFalse);
+    SharedPreferences.setMockInitialValues({});
+    final repo=repositoryFixture();
+    final store=await ProgressStore.load();
+    final builder=SessionBuilder(repo,store,reviewed2D:transition);
+    final cup=repo.word('old-cup')!;
+    expect(builder.visual(cup),isTrue);
+    expect(builder.make(QType.sceneHunt,cup),isNotNull);
+    expect(builder.sceneHit(cup,center.dx,center.dy),isTrue);
+    expect(builder.sceneHit(cup,.8,.8),isFalse);
+    expect(builder.make(QType.wordToPicture,cup),isNull); // Not enough distinct approved distractors.
+    expect(store.progressOf(cup.id),isNull); // Building and inspecting questions never awards progress.
+    store.dispose();
     await expectLater(open(signed,trust:{}),throwsA(isA<DataViolation>()));
     await bindingsFile.writeAsString(jsonEncode({...bindings,'words':[words.first]}));
     await expectLater(open(signed),throwsA(isA<DataViolation>()));

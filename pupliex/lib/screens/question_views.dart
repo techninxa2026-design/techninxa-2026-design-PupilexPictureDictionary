@@ -14,6 +14,8 @@ import '../widgets/common.dart';
 import '../theme/tokens.dart';
 import '../theme/motion_prefs.dart';
 import '../widgets/picture_crop.dart';
+import '../v3/pilot/pilot_widgets.dart';
+import '../v3/transition/reviewed_cues.dart';
 import '../illustrations/vector_art.dart';
 import '../worlds/mesh_world.dart';
 import '../worlds/world_registry.dart';
@@ -250,7 +252,7 @@ class _QuestionViewState extends State<QuestionView> {
           pictured &&
           !builder.audioAvailable);
   Set<String> get requiredImages {
-    if ((builder.nativeArt || builder.meshArt) && q.type == QType.sceneHunt) {
+    if ((builder.reviewed2D != null || builder.nativeArt || builder.meshArt) && q.type == QType.sceneHunt) {
       return {};
     }
     if (q.type == QType.wordToPicture) {
@@ -363,7 +365,12 @@ class _QuestionViewState extends State<QuestionView> {
     bool ring = false,
   }) {
     if (!builder.visual(w)) return const Text('Illustration not approved');
-    final crop = PictureCrop(
+    final reviewed = builder.reviewed2D;
+    final Widget crop = reviewed != null
+        ? AspectRatio(aspectRatio: aspect, child: ReviewedWordCue(transition: reviewed, wordId: w.id, capability: 'recognition', onStateChanged: (state) {
+            if (state != PilotImageState.loading) {_image(w.id,state == PilotImageState.ready);}
+          }))
+        : PictureCrop(
       key: ValueKey('crop:${w.id}'),
       topic: builder.repo.topicOfWord(w),
       word: w,
@@ -435,7 +442,8 @@ class _QuestionViewState extends State<QuestionView> {
             q.options.where((o) => o.id == q.word.id).length != 1)) {
       return false;
     }
-    if (visualRequired && !pictured) return false;
+    if (visualRequired && q.type != QType.sceneHunt && !pictured) return false;
+    if (q.type == QType.sceneHunt && builder.reviewed2D == null && !pictured) return false;
     if (q.type == QType.wordToPicture && !q.options.every(builder.visual)) {
       return false;
     }
@@ -881,6 +889,14 @@ class _QuestionViewState extends State<QuestionView> {
   }
 
   Widget _scene() {
+    final reviewed = builder.reviewed2D;
+    if (reviewed != null) {
+      return Column(children: [
+        Text(q.word.display,textAlign: TextAlign.center,style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: PxTokens.s12),
+        ReviewedSceneQuestion(transition:reviewed,wordId:q.word.id,topicId:q.word.topicId,page:q.word.page,enabled:active,onAnswer:_submit,onSkip:_skip),
+      ]);
+    }
     if (builder.meshArt) return _meshScene();
     if (builder.nativeArt) return _nativeScene();
     final page = builder.repo.topicOfWord(q.word).pages[q.word.page];
