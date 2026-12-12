@@ -131,8 +131,14 @@ class _QuestionViewState extends State<QuestionView>{
   }
   Widget _picture(Word w,{double aspect=1.5,double zoom=.36,bool ring=false}){
     if(!builder.visual(w))return const Text('Illustration not approved');
-    return PictureCrop(key:ValueKey('crop:${w.id}'),topic:builder.repo.topicOfWord(w),word:w,
+    final crop=PictureCrop(key:ValueKey('crop:${w.id}'),topic:builder.repo.topicOfWord(w),word:w,
       aspect:aspect,zoom:zoom,ring:ring,radius:24,meshOnly:builder.meshArt,onReady:(ok)=>_image(w.id,ok));
+    if(!ring)return crop;
+    return Stack(children:[crop,Positioned.fill(child:IgnorePointer(child:TweenAnimationBuilder<double>(
+      tween:Tween(begin:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.hotspotPulse),
+      builder:(context,v,_)=>DecoratedBox(key:const ValueKey('picture:target-ring'),decoration:BoxDecoration(
+        borderRadius:BorderRadius.circular(24),border:Border.all(color:PxTokens.coral.withValues(alpha:.72+.28*math.sin(math.pi*v)),width:3))),
+    )))]);
   }
   Widget _audio({bool big=true})=>Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
     IconButton.filled(tooltip:'Play pronunciation',style:IconButton.styleFrom(minimumSize:Size.square(big?76:48)),
