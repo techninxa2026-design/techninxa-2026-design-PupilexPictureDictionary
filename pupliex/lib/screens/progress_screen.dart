@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -74,7 +75,7 @@ class ProgressScreen extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(
+                                child: UiText(
                                   'Your learning journey',
                                   style: PxText.display.copyWith(
                                     color: Colors.white,
@@ -240,7 +241,7 @@ class ProgressScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: PxTokens.s24),
-                    Text(
+                    UiText(
                       'Last 14 days',
                       style: PxText.titleL.copyWith(color: ink),
                     ),
@@ -323,7 +324,7 @@ class ProgressScreen extends StatelessWidget {
                       },
                     ),
                     const SizedBox(height: PxTokens.s24),
-                    Text(
+                    UiText(
                       'Unit progress',
                       style: PxText.titleL.copyWith(color: ink),
                     ),
@@ -364,7 +365,7 @@ class ProgressScreen extends StatelessWidget {
                         ),
                       ),
                     const SizedBox(height: PxTokens.s20),
-                    Text(
+                    UiText(
                       'Achievements',
                       style: PxText.titleL.copyWith(color: ink),
                     ),
@@ -419,12 +420,12 @@ class ProgressScreen extends StatelessWidget {
                       },
                     ),
                     const SizedBox(height: PxTokens.s24),
-                    Text(
+                    UiText(
                       'Weak vocabulary',
                       style: PxText.titleL.copyWith(color: ink),
                     ),
                     if (weak.isEmpty)
-                      const Text('Words you find difficult will appear here.')
+                      const UiText('Words you find difficult will appear here.')
                     else ...[
                       for (final w in weak)
                         VocabularyRow(
@@ -458,12 +459,12 @@ class ProgressScreen extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: PxTokens.s24),
-                    Text(
+                    UiText(
                       'Starred words',
                       style: PxText.titleL.copyWith(color: ink),
                     ),
                     if (saved.isEmpty)
-                      const Text(
+                      const UiText(
                         'Save words to create your personal collection.',
                       )
                     else ...[
@@ -511,7 +512,7 @@ class ProgressScreen extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: PxTokens.s24),
-                    Text(
+                    UiText(
                       'Appearance',
                       style: PxText.titleL.copyWith(color: ink),
                     ),
@@ -528,7 +529,7 @@ class ProgressScreen extends StatelessWidget {
                       ],
                     ),
                     if (p.saveError != null)
-                      const Text('Local storage could not be updated.'),
+                      const UiText('Local storage could not be updated.'),
                   ],
                 ),
               ),

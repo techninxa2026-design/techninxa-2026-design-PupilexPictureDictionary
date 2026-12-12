@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -261,7 +262,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
     }
     if (deck.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Flashcards')),
+        appBar: AppBar(title: const UiText('Flashcards')),
         body: const Center(
           child: EmptyState(
             emoji: '📚',
@@ -273,7 +274,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
     }
     final w = word, generation = round;
     return Scaffold(
-      appBar: AppBar(title: const Text('Flashcards')),
+      appBar: AppBar(title: const UiText('Flashcards')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(PxTokens.s20),
@@ -542,17 +543,17 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
               OutlinedButton.icon(
                 onPressed: busy ? null : () => unawaited(_hear()),
                 icon: const Icon(Icons.volume_up_rounded),
-                label: const Text('Hear pronunciation'),
+                label: const UiText('Hear pronunciation'),
               ),
             if (!picture && !audioReady && !flipped)
-              const Text(
+              const UiText(
                 'You can listen first, or reveal the word for self-study.',
                 textAlign: TextAlign.center,
               ),
             if (flipped) ...[
               if (cueBeforeReveal) ...[
                 const SizedBox(height: PxTokens.s8),
-                const Text(
+                const UiText(
                   'Swipe left to practise again, right when you remember it.',
                   textAlign: TextAlign.center,
                   style: PxText.label,

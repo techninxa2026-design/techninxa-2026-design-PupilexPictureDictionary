@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -155,14 +156,14 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: PxTokens.s16),
-                            Text(
+                            UiText(
                               'Discover words.',
                               style: PxText.display.copyWith(
                                 color: Colors.white,
                               ),
                             ),
                             const SizedBox(height: PxTokens.s4),
-                            Text(
+                            UiText(
                               'A little learning every day.',
                               style: PxText.bodyM.copyWith(color: Colors.white),
                             ),
@@ -193,7 +194,7 @@ class HomeScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(width: PxTokens.s12),
                                       Expanded(
-                                        child: Text(
+                                        child: UiText(
                                           'Search vocabulary',
                                           style: PxText.bodyM.copyWith(
                                             color: PxTokens.secondaryLight,
@@ -346,7 +347,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 22),
                     ],
-                    Text(
+                    UiText(
                       'Practice today',
                       style: PxText.titleL.copyWith(color: ink),
                     ),
@@ -438,7 +439,7 @@ class HomeScreen extends StatelessWidget {
                               Row(
                                 children: [
                                   Expanded(
-                                    child: Text(
+                                    child: UiText(
                                       'This week',
                                       style: PxText.titleL.copyWith(color: ink),
                                     ),
@@ -459,14 +460,14 @@ class HomeScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: UiText(
                               'Browse the dictionary',
                               style: PxText.titleL.copyWith(color: ink),
                             ),
                           ),
                           TextButton(
                             onPressed: onLibrary,
-                            child: const Text('See all'),
+                            child: const UiText('See all'),
                           ),
                         ],
                       ),
@@ -707,7 +708,7 @@ class _GoalHero extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UiText(
                               'Daily goal',
                               style: PxText.label.copyWith(color: Colors.white),
                             ),
@@ -894,7 +895,7 @@ class _DailyWord extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Word of the day', style: PxText.titleM.copyWith(color: ink)),
+        UiText('Word of the day', style: PxText.titleM.copyWith(color: ink)),
         const SizedBox(height: PxTokens.s12),
         InkWell(
           borderRadius: BorderRadius.circular(PxTokens.md),

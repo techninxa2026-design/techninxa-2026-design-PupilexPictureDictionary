@@ -1,3 +1,4 @@
+import 'l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -5,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'v3/pilot/pilot_preview.dart';
+import 'l10n/generated/app_localizations.dart';
+import 'l10n/ui_locale.dart';
 
 import 'package:provider/provider.dart';
 import 'package:path_provider/path_provider.dart';
@@ -59,6 +62,7 @@ Future<void> main() async {
         speaker: speaker,
         approvals: approvals,
         reviewed2D: reviewed,
+        initialUiLocale: await UiLocaleController.load(),
       ),
     );
     // The audio adapter serializes initialization and playback. Do not block
@@ -90,7 +94,7 @@ class ResourceSetup extends StatelessWidget {
                   color: PxTokens.indigo,
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UiText(
                   'Set up your picture dictionary',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium,
@@ -127,6 +131,7 @@ class Pupilex extends StatefulWidget {
   final Speaker speaker;
   final PictureApprovals approvals;
   final Reviewed2DTransition? reviewed2D;
+  final String initialUiLocale;
   const Pupilex({
     super.key,
     required this.repo,
@@ -134,6 +139,7 @@ class Pupilex extends StatefulWidget {
     required this.speaker,
     this.approvals = const PictureApprovals.empty(),
     this.reviewed2D,
+    this.initialUiLocale='en',
   });
   @override
   State<Pupilex> createState() => _PupilexState();
@@ -170,6 +176,7 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => MultiProvider(
     providers: [
+      ChangeNotifierProvider<UiLocaleController>(create: (_)=>UiLocaleController(widget.initialUiLocale)),
       Provider<V3Foundation>(
         create: (_) => V3Foundation(),
         dispose: (_, foundation) => unawaited(foundation.close()),
@@ -184,6 +191,9 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
       selector: (_, p) => (theme: p.themeMode, onboarded: p.onboarded),
       builder: (context, p, _) => MaterialApp(
         title: 'Pupilex – Picture Dictionary',
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: context.watch<UiLocaleController>().locale,
         debugShowCheckedModeBanner: false,
         theme: pupilexTheme(Brightness.light),
         darkTheme: pupilexTheme(Brightness.dark),

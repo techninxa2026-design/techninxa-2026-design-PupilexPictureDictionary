@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -92,7 +93,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             Row(
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: UiText(
                                     'Picture library',
                                     style: PxText.display.copyWith(
                                       color: Colors.white,
@@ -212,7 +213,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                         ),
                                         const SizedBox(width: PxTokens.s8),
                                         Expanded(
-                                          child: Text(
+                                          child: UiText(
                                             'Advanced search',
                                             style: PxText.bodyM.copyWith(
                                               color: Colors.white,
@@ -320,7 +321,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       PxTokens.s20,
                       PxTokens.s8,
                     ),
-                    child: Text(
+                    child: UiText(
                       'Topics',
                       style: PxText.titleL.copyWith(color: ink),
                     ),

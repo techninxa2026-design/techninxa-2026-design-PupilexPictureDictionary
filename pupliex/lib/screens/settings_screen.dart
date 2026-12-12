@@ -1,9 +1,14 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import '../v3/pilot/pilot_preview.dart';
+import '../v3/data/foundation.dart';
+import '../v3/multilingual/course_screen.dart';
+import '../l10n/ui_locale.dart';
+import '../l10n/generated/app_localizations.dart';
 
 import 'package:provider/provider.dart';
 
@@ -87,7 +92,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
-          title: const Text('Reset all learning progress?'),
+          title: const UiText('Reset all learning progress?'),
           content: const Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -100,7 +105,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: const UiText('Cancel'),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -108,7 +113,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 foregroundColor: Theme.of(ctx).colorScheme.onError,
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Reset progress'),
+              child: const UiText('Reset progress'),
             ),
           ],
         ),
@@ -135,7 +140,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       backgroundColor: surface,
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: const UiText('Settings'),
         backgroundColor: PxTokens.indigo,
         foregroundColor: Colors.white,
       ),
@@ -236,7 +241,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'Learning',
                     icon: Icons.school_outlined,
                     children: [
-                      const Text('Daily XP goal', style: PxText.titleM),
+                      if (context.watch<UiLocaleController?>() case final locale?)
+                        Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                          Text(Localizations.of<AppLocalizations>(context,AppLocalizations)?.appInterfaceLanguage??'Interface language'),
+                          DropdownButton<String>(
+                            key:const ValueKey('app-interface-language'),
+                            isExpanded:true,
+                            value:locale.locale.languageCode,
+                            items:[for(final lang in UiLocaleController.supported) DropdownMenuItem(value:lang,child:Text(languageName(lang)))],
+                            onChanged:locale.saving?null:(code) async {
+                              if(code==null) return;
+                              final saved=await locale.choose(code);
+                              if(!saved&&context.mounted) showSnack(context,uiText(context,'Language preference could not be saved.'));
+                            },
+                          ),
+                        ]),
+                      if (context.read<V3Foundation?>() != null)
+                        OutlinedButton.icon(
+                          onPressed: () => openLanguageCourses(context),
+                          icon: const Icon(Icons.language),
+                          label: const UiText('Language courses'),
+                        ),
+                      const UiText('Daily XP goal', style: PxText.titleM),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -252,13 +278,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Automatic pronunciation'),
+                        title: const UiText('Automatic pronunciation'),
                         value: p.autoSpeak,
                         onChanged: (v) => p.updateSettings(autoSpeak: v),
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Learning sound effects'),
+                        title: const UiText('Learning sound effects'),
                         subtitle: const Text(
                           'Gentle taps and answer sounds. Android touch sounds are controlled by your device.',
                         ),
@@ -267,7 +293,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Haptic feedback'),
+                        title: const UiText('Haptic feedback'),
                         value: p.haptics,
                         onChanged: (v) => p.updateSettings(haptics: v),
                       ),
@@ -284,7 +310,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ? 'Clear and steady'
                             : 'Faster'}',
                       ),
-                      const Text(
+                      const UiText(
                         'Adjust the voice, then listen to the preview.',
                       ),
                       Slider(
@@ -310,7 +336,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       OutlinedButton.icon(
                         icon: const Icon(Icons.volume_up),
-                        label: const Text('Preview English voice'),
+                        label: const UiText('Preview English voice'),
                         onPressed: () async {
                           p.updateSettings(rate: rate, pitch: pitch);
                           await speaker.say('Hello, this is Pupilex');
@@ -366,7 +392,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       OutlinedButton.icon(
                         onPressed: resetting ? null : () => unawaited(_reset()),
                         icon: const Icon(Icons.delete_outline, color: PX.bad),
-                        label: const Text('Reset learning progress'),
+                        label: const UiText('Reset learning progress'),
                       ),
                     ],
                   ),

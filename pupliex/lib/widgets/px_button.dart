@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'package:flutter/material.dart';
 
 import '../core/ui_feedback.dart';
@@ -116,7 +117,7 @@ class _PxButtonState extends State<PxButton> {
                       ],
                       Flexible(
                         child: Text(
-                          widget.label,
+                          uiText(context,widget.label),
                           textAlign: TextAlign.center,
                           style: PxText.label.copyWith(color: foreground),
                         ),

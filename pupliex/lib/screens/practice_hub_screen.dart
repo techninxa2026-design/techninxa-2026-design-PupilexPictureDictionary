@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
@@ -69,7 +70,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   const SizedBox(height: PxTokens.s8),
                   ListTile(
                     leading: const Icon(Icons.auto_awesome_rounded),
-                    title: const Text('My words (smart mix)'),
+                    title: const UiText('My words (smart mix)'),
                     subtitle: Text('${mine.length} explored or saved words'),
                     enabled: mine.isNotEmpty,
                     onTap: mine.isEmpty
@@ -78,7 +79,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   ),
                   ListTile(
                     leading: const Icon(Icons.star_rounded),
-                    title: const Text('Starred'),
+                    title: const UiText('Starred'),
                     subtitle: Text('${starred.length} saved words'),
                     enabled: starred.isNotEmpty,
                     onTap: starred.isEmpty
@@ -87,7 +88,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   ),
                   ListTile(
                     leading: const Icon(Icons.refresh_rounded),
-                    title: const Text('Weak words'),
+                    title: const UiText('Weak words'),
                     subtitle: Text('${weak.length} words to revisit'),
                     enabled: weak.isNotEmpty,
                     onTap: weak.isEmpty
@@ -96,11 +97,11 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   ),
                   ListTile(
                     leading: const Icon(Icons.public),
-                    title: const Text('All topics'),
+                    title: const UiText('All topics'),
                     onTap: () => Navigator.pop(sheet, '*'),
                   ),
                   const Divider(),
-                  const Text('Pick a topic', style: PxText.titleM),
+                  const UiText('Pick a topic', style: PxText.titleM),
                 ],
               ),
             ),
@@ -319,11 +320,11 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UiText(
                             'Practice studio',
                             style: PxText.titleL.copyWith(color: Colors.white),
                           ),
-                          Text(
+                          UiText(
                             'See it, say it, remember it.',
                             style: PxText.bodyM.copyWith(color: Colors.white),
                           ),
@@ -350,10 +351,10 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                         ),
                       ),
                       itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'search', child: Text('Search')),
+                        PopupMenuItem(value: 'search', child: UiText('Search')),
                         PopupMenuItem(
                           value: 'settings',
-                          child: Text('Settings'),
+                          child: UiText('Settings'),
                         ),
                       ],
                     ),
@@ -398,21 +399,21 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UiText(
                                 'TODAY’S MISSION',
                                 style: PxText.label.copyWith(
                                   color: Colors.white,
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Text(
+                              UiText(
                                 'Daily challenge',
                                 style: PxText.titleL.copyWith(
                                   color: Colors.white,
                                 ),
                               ),
                               const SizedBox(height: 5),
-                              const Text(
+                              const UiText(
                                 'A short personalized session.',
                                 style: TextStyle(color: Colors.white),
                               ),
@@ -465,7 +466,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UiText(
                               'Smart review',
                               style: Theme.of(context).textTheme.titleLarge,
                             ),

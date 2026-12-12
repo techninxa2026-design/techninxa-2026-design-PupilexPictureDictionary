@@ -1,0 +1,24 @@
+# V3 Phase D — multilingual engine
+Base: fe9661eeaa03f7b4e1a106ffe3450cbe440dbc14. Phase C was merged as development integration; full reviewed media and golden approval remain open.
+
+## Current scope and evidence
+- Phase D uses the existing V3 SQLite schema and retains Provider, legacy progress and stable IDs.
+- Independent UI locale for the new course area (English, Bengali, Spanish ARB); source and target are separate immutable course fields. Existing English shell is intentionally unchanged pending whole-app localization.
+- Unicode NFC grading and grapheme segmentation, script-aware search, same-language TTS (normal/slow), RTL text direction, signed catalog loader with exact active pack verification, course-scoped search and production events.
+- Course entry is available in Settings. No course is presented as available without a signed, approved, installed pack. Practice uses a separate local profile and course ID; no copying legacy XP.
+- 100 pilot sense candidates / 300 language entries are original AI-assisted editorial drafts, not reviewed or graded content. They are stored outside app assets and must be independently reviewed, including regional variants, examples, gender/plurals, audio and source rights, before signing.
+- Tests exercise synthetic English↔Bengali / English→Spanish, Unicode, TTS, and course isolation; CI exact-head results pending.
+- Still required: native review and signed installation, localized legacy screens and onboarding, header language selection, STT and pronunciation evaluation, reviewed font files/device glyph tests, RTL screen review, full golden review, real device audio and complete three-course integration.
+- No private corpus or signing key committed; no production approval invented.
+
+## Traceability
+F-01–F-62 remain tracked in V3_PHASE_C.md. Phase D additions affect dictionary search/word detail, learning input and audio, saved course-specific progress, onboarding/settings and accessibility. Exact original F-ID mapping remains to be completed after the whole-app integration.
+
+## Verification
+`flutter pub get`; `flutter gen-l10n`; `flutter analyze`; `flutter test test/v3_phase_d_test.dart test/v3_phase_d_speech_test.dart test/v3_phase_a_test.dart`; full regression; Android debug build. Goldens must be independently reviewed, not overwritten to pass.
+
+## Continuation — whole-app locale and recognition
+- Global persisted UI locale, English/Bengali/Spanish, shared across existing and course routes. Translated 151 UI messages, navigation labels, shared button/filter labels and primary text on 19 app surfaces. Vocabulary answers remain unchanged. Remaining hardcoded and interpolated copy, screen-reader labels and device glyph coverage are not yet audited to 100%.
+- On-device recognition requests the selected target language, handles missing voices/permission denial/timeout/cancellation, discards partial results and records speech under a distinct SQLite skill. Recognized text comparison is not pronunciation evaluation. No recordings stored.
+- Course pack signing trust now uses independent PUPILEX_COURSE_KEY_ID/PUPILEX_COURSE_PUBLIC_KEY build flags so course testing does not force complete 2D pack installation. No signing secrets or synthetic approvals in the app.
+- Added persistence, locale switching, recognizer lifecycle and Unicode course tests. CI includes all four Phase D suites. Native language review, real device microphone/font/RTL validation, signed production starter pack and inherited visual regression remain required.

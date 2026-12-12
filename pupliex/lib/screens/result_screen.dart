@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'package:confetti/confetti.dart';
 
 import '../theme/haptic_prefs.dart';
@@ -245,7 +246,7 @@ class _ResultScreenState extends State<ResultScreen>
                   ),
                   child: Column(
                     children: [
-                      const Text(
+                      const UiText(
                         'EXPERIENCE EARNED',
                         style: TextStyle(
                           color: Colors.white70,
@@ -371,7 +372,7 @@ class _ResultScreenState extends State<ResultScreen>
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UiText(
                         'Session breakdown',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
@@ -383,7 +384,7 @@ class _ResultScreenState extends State<ResultScreen>
                       if (s.timedOut)
                         const Padding(
                           padding: EdgeInsets.only(top: PxTokens.s8),
-                          child: Text(
+                          child: UiText(
                             'Time limit reached. Earned progress is kept.',
                           ),
                         ),
