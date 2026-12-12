@@ -1506,7 +1506,12 @@ void _planet(MeshBuilder b,String id,int n,{double x=0,double y=0,double z=.72,d
   if(n==5)_oval(b,id,x+.18*s,y+.58*s,z-.12*s,.13*s,.03*s,.07*s,_red);
  }else if(n==7){
   for(var i=0;i<10;i++){final a=i*2.4,h=(-.43+i*.09)*s,rr=math.sqrt(.63*.63-h*h/(s*s))*s;_oval(b,id,x+rr*math.cos(a),y+rr*math.sin(a),z+h,.13*s,.10*s,.07*s,_green);}
- }else if(n==1||n==6||n==9){
+ }else if(n==1){
+  // Pluto's pale heart-shaped region, separate from Mercury's cratered surface.
+  _oval(b,id,x-.12*s,y+.55*s,z+.15*s,.19*s,.09*s,.16*s,_wall);
+  _oval(b,id,x+.13*s,y+.55*s,z+.15*s,.19*s,.09*s,.16*s,_wall);
+  b.face([V3(x-.29*s,y+.56*s,z+.10*s),V3(x+.29*s,y+.56*s,z+.10*s),V3(x,y+.63*s,z-.18*s)],_wall,id:id);
+ }else if(n==6||n==9){
   for(var i=0;i<8;i++){final a=i*2.4,h=(-.34+i*.09)*s,rr=math.sqrt(.63*.63-h*h/(s*s))*s;_oval(b,id,x+rr*math.cos(a),y+rr*math.sin(a),z+h,.075*s,.07*s,.045*s,n==6?_wood:_ink);}
  }
  if(n==10){for(var i=0;i<12;i++){final a=i*math.pi/6;_rod(b,id,V3(x+.65*s*math.cos(a),y,z+.65*s*math.sin(a)),V3(x+.85*s*math.cos(a),y,z+.85*s*math.sin(a)),.03*s,_gold);}}
