@@ -2606,13 +2606,16 @@ void _marineStudy(MeshBuilder b,String id,int n){
  }
 }
 void _birdStudy(MeshBuilder b,String id,int n,{bool domestic=false}){
- final c=domestic?(n==6?_red:_tan):n==7?_navy:n==17?_fur:n==12?_ink:n==15?_green:n==14?_white:n==6?_fur:n==10?_wood:n==11?_green:_grayAnimal;
+ final c=domestic?(n==6?_red:_tan):n==7?_navy:n==17?_fur:n==12?_ink:n==15?_green:n==14?_white:n==6?_fur:n==10?_wood:n==11?_green:n==8?_tan:n==13?_white:n==16?_grayAnimal:n==9?_ink:_grayAnimal;
  final h=n==12 ? .69:.55,headZ=n==14?1.35:n==12?1.19:.90;
  _oval(b,id,0,0,h,.38,.27,.39,c);
  if(n==12)_oval(b,id,.08,.23,.66,.25,.09,.31,_white);
  if(n==14)_rod(b,id,const V3(.25,0,.68),V3(.37,0,headZ),.10,_white);
  _oval(b,id,.30,0,headZ,.19,.17,.18,c);
  _animalEye(b,id,.36,.16,headZ+.04,1);
+ if(n==13&&!domestic){_oval(b,id,.49,0,headZ-.04,.14,.10,.05,_gold);_oval(b,id,.29,0,headZ,.20,.17,.18,_green);}
+ if(n==10&&!domestic)_oval(b,id,.30,0,headZ,.20,.17,.19,_white);
+ if(n==16&&!domestic)_oval(b,id,.25,.12,.77,.12,.06,.15,_purple);
  if(n==6&&!domestic)_animalEye(b,id,.39,-.15,headZ+.04,1.35);
  _animalFin(b,id,[V3(.44,-.085,headZ),V3(.44,.085,headZ),V3(n==11 ? .94:.61,0,headZ-.05)],_gold);
  for(final q in [-1.0,1.0]){
@@ -2675,6 +2678,7 @@ void _rodentStudy(MeshBuilder b,String id,int n){
  if(n==21||n==20)_oval(b,id,-.61,0,.80,.26,.20,.54,c);
  else if(n==17||n==18)_rod(b,id,const V3(-.44,0,.26),V3(n==18?-1.04:-.85,.13,.15),.028,_pink);
  else _oval(b,id,-.47,0,.31,.12,.12,.13,_white);
+ if(n==22){_oval(b,id,.12,0,.69,.32,.23,.49,_fur);_oval(b,id,.34,0,1.03,.20,.18,.19,_fur);_animalEye(b,id,.43,.16,1.07,.8);}
  if(n==20)for(var i=0;i<3;i++)_rod(b,id,V3(-.28+i*.16,.25,.32),V3(-.28+i*.16,.25,.58),.023,_ink);
 }
 void _domesticStudy(MeshBuilder b,String id,int n){
