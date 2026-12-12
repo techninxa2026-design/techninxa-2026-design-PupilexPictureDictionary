@@ -76,10 +76,11 @@ class PxRing extends StatelessWidget{
   final double value,size;
   final Color color;
   final Widget? child;
-  const PxRing({super.key,required this.value,this.size=96,this.color=PxTokens.mint,this.child});
+  final Color? trackColor;
+  const PxRing({super.key,required this.value,this.size=96,this.color=PxTokens.mint,this.trackColor,this.child});
   @override Widget build(BuildContext context)=>Semantics(value:'${(_fraction(value)*100).round()} percent',child:SizedBox.square(dimension:size,
     child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:_fraction(value)),duration:PxTokens.motion(context,PxTokens.celebrate),
-      curve:Curves.easeOutCubic,child:child,builder:(context,v,c)=>CustomPaint(painter:_PxRingPainter(v,color,PxTokens.tonal(Theme.of(context).brightness)),child:Center(child:c)))));
+      curve:Curves.easeOutCubic,child:child,builder:(context,v,c)=>CustomPaint(painter:_PxRingPainter(v,color,trackColor??PxTokens.tonal(Theme.of(context).brightness)),child:Center(child:c)))));
 }
 class _PxRingPainter extends CustomPainter{
   final double value;
