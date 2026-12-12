@@ -300,3 +300,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### English Composition, School Subjects and A Party (candidate; 85% milestone)
 
 33 source-matched original models (10 composition, 11 school subjects, 12 party), including 15 actions. Candidate 2376/2786 (85.28%; 410 remaining). Exact-head CI and upstream merge required; semantic and real-device review outstanding.
+
+### Animal collections (candidate)
+
+105 original animal models across t099–t102. t101_014 “guinea” is incomplete and excluded pending source reconciliation. Candidate 2481/2786, pending exact-head CI and species/semantic/device review.
