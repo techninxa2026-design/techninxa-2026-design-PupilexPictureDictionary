@@ -1,0 +1,30 @@
+name: Pupilex Phase G development checks
+on:
+  push:
+    branches: [development/phase-g-motion-haptics]
+permissions:
+  contents: read
+concurrency:
+  group: pupilex-phase-g-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  motion-haptics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Analyze Phase G
+        run: flutter analyze --no-fatal-infos lib/theme/motion_prefs.dart lib/theme/haptic_prefs.dart lib/widgets/motion.dart lib/widgets/common.dart lib/widgets/pip_mascot.dart lib/widgets/skeleton.dart lib/widgets/px_button.dart lib/widgets/px_tile.dart lib/screens/home_screen.dart lib/screens/library_screen.dart lib/screens/app_shell.dart lib/screens/onboarding_screen.dart lib/screens/result_screen.dart lib/screens/session_screen.dart lib/screens/memory_match_screen.dart test/phase_g_motion_haptics_test.dart
+      - name: Motion and haptic acceptance
+        run: flutter test test/phase_g_motion_haptics_test.dart test/motion_test.dart test/motion_prefs_test.dart test/phase_a_component_compliance_test.dart test/phase_b_shell_home_test.dart test/phase5_session_test.dart test/phase_e_practice_test.dart test/phase_f_progress_settings_test.dart --reporter expanded --timeout 60s
+      - name: Full fixture regression
+        run: flutter test --reporter expanded --timeout 60s
