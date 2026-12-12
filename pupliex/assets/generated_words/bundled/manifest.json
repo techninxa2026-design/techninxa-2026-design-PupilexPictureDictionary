@@ -1178,6 +1178,171 @@
       "height": 320,
       "reviewStatus": "pending",
       "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_08",
+      "identitySha256": "c300e60def816a0f5dfb9aa7c183492a2d4b2dee2727800d84e9d929c4bdd085",
+      "file": "t006_08.png",
+      "sha256": "2b036d8fde0ba1ae293d8777ec0a57d03b6b8e165c3fbdd1d4e2d1e48be6bb77",
+      "bytes": 6659,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_09",
+      "identitySha256": "bb73e220bfef49b44e52ae2cc9d6cc7c4573385d9edb843dfa573bdb09ca439c",
+      "file": "t006_09.png",
+      "sha256": "d8f4a4a451099c291af6fff1642f55fbfb92ce98d2921d0604155e313351079a",
+      "bytes": 6361,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_010",
+      "identitySha256": "482bd6330234f8a664800afbd64c6f0f98a2fa34702dd1c4933ff43c0bd846cd",
+      "file": "t006_010.png",
+      "sha256": "b909c5eecc7afaca774801df6ce52ab6fccbee51933764b72a71b1db11778fd4",
+      "bytes": 5306,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_011",
+      "identitySha256": "9aac23727f5b2a5b74187bac2a7bc461aa180849a61db0946320d08ee76a3219",
+      "file": "t006_011.png",
+      "sha256": "2f36f709d5fe937525d944cc144b4c182b8575ef634ab323ebbfb8c7579e5987",
+      "bytes": 7253,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_012",
+      "identitySha256": "652aed58063d0916b9b1a6f1a7aa91a134e69a47ffaa6cab7bfedea72efa3aac",
+      "file": "t006_012.png",
+      "sha256": "df8a81ab0f2f700da46a5972ef4a2f3f5b7f513b50fe3cc8581e3e02b927dfab",
+      "bytes": 6880,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_013",
+      "identitySha256": "5ab28284c29944b1aaaac09624ac761e413a25cba2752ed2060c8dafc7a1500c",
+      "file": "t006_013.png",
+      "sha256": "0fdd284d6412474119f73ce2be516f22d79da7230e3c6f2c172881262f467357",
+      "bytes": 6319,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_014",
+      "identitySha256": "5d3479ae3f5cd1a2bef974bb44c29e1cf7041d4d1b136fc19016e8078927c873",
+      "file": "t006_014.png",
+      "sha256": "8a11ea7b759f1c4f9836f6cb640fe4995b3b354779542edc68ba901ac182c087",
+      "bytes": 5644,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_015",
+      "identitySha256": "83eec2f67350eccf5e6e037ba08d5f7d8ed4120cd3c8825f1a2b8e3e2279567b",
+      "file": "t006_015.png",
+      "sha256": "688c01c55a0656029e25c733ea4dcb0079723989a2f10acb7734c145566bc1da",
+      "bytes": 5378,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_016",
+      "identitySha256": "dbd34e7cd20f3f7216e1d1ad57be74e5e4dfa2e164c6a9ecdbffef0b97d21e21",
+      "file": "t006_016.png",
+      "sha256": "ea59f459998e294e8694b404dff67444bad0ad3083a0625fb896a6eed97c0302",
+      "bytes": 5754,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_0A",
+      "identitySha256": "3aaf23e827cae52e19787f022989e49cf2f4692aef9953c82a8a5398e8fdba94",
+      "file": "t006_0A.png",
+      "sha256": "6f90c10a5e4c79a1ec32f7743d2974f8da81aa4839ef0676f85bd8e5be2c4883",
+      "bytes": 7350,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_0B",
+      "identitySha256": "da8272069b0843bb8136f58559d1e361f85e1ba5e8210656cf21f056cf99d8a4",
+      "file": "t006_0B.png",
+      "sha256": "1c00c5ab46351d535bcc8de8f8949bdca7bebcc2da767e073b49116d4746153e",
+      "bytes": 9115,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_0C",
+      "identitySha256": "81a33eae69c0ec966583658783f01bb20d6e0b09312fd3f11bd53a87122126f1",
+      "file": "t006_0C.png",
+      "sha256": "604ac3fa74974895cff085a0b3ef6da7cd5675ffaee226a0738ea1c0863d5598",
+      "bytes": 7592,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_0D",
+      "identitySha256": "296f01aa929788698a1c0f003b99e029136dd80742d83542c08517886fb34a14",
+      "file": "t006_0D.png",
+      "sha256": "c3cdee1336d6aead07a020e2348985a28561513de4ce1d6e4603ba8fa5545c95",
+      "bytes": 5928,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_0E",
+      "identitySha256": "5528c8fe12d6800c15bd2ad0a545546ec02e8af4ef83a06bf54c84abe21ff3d4",
+      "file": "t006_0E.png",
+      "sha256": "3535ca9830647474322116ca68dad3c6e24a865283783159cda73282961530e5",
+      "bytes": 8719,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t006_0F",
+      "identitySha256": "17cf06fa1bb52510bcaf8bfd5bc2296d1139b920ad89b331b6a4a62bf04312c8",
+      "file": "t006_0F.png",
+      "sha256": "7151a04bfbfa6943d8305e519d83f607b9450c27871df7478d1f0b15403182ed",
+      "bytes": 6740,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
     }
   ]
 }
