@@ -124,7 +124,7 @@ class _PilotImageState extends State<PilotImage> {
 class PilotSceneExplorer extends StatefulWidget {
   final PilotCatalog catalog;
   final List<PilotScene> pages;
-  final bool lowMemory, requireDecoded;
+  final bool lowMemory, requireDecoded, focusOnSelect;
   final int? selectedPage, regionLimit;
   final ValueChanged<int>? onPageChanged;
   final ValueChanged<SceneRegion>? onRegionSelected;
@@ -134,6 +134,7 @@ class PilotSceneExplorer extends StatefulWidget {
     required this.pages,
     this.lowMemory = false,
     this.requireDecoded = false,
+    this.focusOnSelect = false,
     this.selectedPage,
     this.regionLimit,
     this.onPageChanged,
@@ -149,6 +150,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
   final transforms = <String, Matrix4>{};
   int page = 0;
   bool decoded = false;
+  final _viewportKey = GlobalKey();
   List<SceneRegion> get regions => scene.regions
       .take(widget.regionLimit ?? scene.regions.length)
       .toList(growable: false);
@@ -204,6 +206,23 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
 
   void _select(SceneRegion region) {
     setState(() => selected[scene.id] = region.senseId);
+    if (widget.focusOnSelect && (!widget.requireDecoded || decoded)) {
+      final box = _viewportKey.currentContext?.findRenderObject();
+      if (box is RenderBox && box.hasSize && !box.size.isEmpty) {
+        final size = box.size;
+        final scale = (0.7 / region.bounds.longestSide).clamp(1.0, 4.0).toDouble();
+        final center = region.bounds.center;
+        final x = (size.width / 2 - center.dx * size.width * scale)
+            .clamp(size.width * (1 - scale), 0.0).toDouble();
+        final y = (size.height / 2 - center.dy * size.height * scale)
+            .clamp(size.height * (1 - scale), 0.0).toDouble();
+        controller.value = Matrix4.identity()
+          ..setEntry(0, 0, scale)
+          ..setEntry(1, 1, scale)
+          ..setEntry(0, 3, x)
+          ..setEntry(1, 3, y);
+      }
+    }
     widget.onRegionSelected?.call(region);
   }
   @override
@@ -264,6 +283,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
             final width = constraints.maxWidth,
                 height = width * variant.height / variant.width;
             return SizedBox(
+              key: _viewportKey,
               width: width,
               height: height,
               child: InteractiveViewer(
