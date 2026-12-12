@@ -52,7 +52,11 @@ void main(){
     store.toggleStar(repo.word('w0')!);
     await t.pumpWidget(host(ProgressScreen(asOf:DateTime(2026,12,12)),scale:2));
     await t.pumpAndSettle();
-    for(final label in ['Met','Learned','Mastered'])expect(find.byKey(ValueKey('progress:stat:$label')),findsOneWidget);
+    for(final label in ['Met','Learned','Mastered']){
+      final tile=find.byKey(ValueKey('progress:stat:$label'));
+      if(tile.evaluate().isEmpty)await t.scrollUntilVisible(tile,180,scrollable:find.byType(Scrollable).first);
+      expect(tile,findsOneWidget);
+    }
     await t.scrollUntilVisible(find.byKey(const ValueKey('heat:2026-12-12')),200,scrollable:find.byType(Scrollable).first);
     expect(find.byKey(const ValueKey('heat:2026-12-12')),findsOneWidget);
     await t.scrollUntilVisible(find.byKey(const ValueKey('progress:unit:u')),200,scrollable:find.byType(Scrollable).first);
