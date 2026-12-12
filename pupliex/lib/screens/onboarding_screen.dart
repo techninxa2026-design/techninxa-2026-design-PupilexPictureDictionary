@@ -11,6 +11,8 @@ import '../theme/px_text.dart';
 import '../widgets/pip_mascot.dart';
 import '../widgets/px_button.dart';
 import '../widgets/px_sheet.dart';
+import '../widgets/phase_b_motion.dart';
+import '../theme/motion_prefs.dart';
 import '../worlds/kitchen_screen.dart';
 import '../worlds/mesh_world.dart';
 
@@ -156,15 +158,43 @@ class _WelcomeSceneState extends State<_WelcomeScene>{
             left:(mesh.visiblePoint(ids[i])!.dx/MeshWorld.canvasSize.width*c.maxWidth-24).clamp(0.0,(c.maxWidth-48).clamp(0.0,double.infinity)).toDouble(),
             top:(mesh.visiblePoint(ids[i])!.dy/MeshWorld.canvasSize.height*c.maxHeight-24).clamp(0.0,(c.maxHeight-48).clamp(0.0,double.infinity)).toDouble(),
             child:Semantics(button:true,selected:selected==i,label:repo.word(ids[i])==null?'Explore object ${i+1}':'Explore ${repo.word(ids[i])!.display}',child:InkWell(
-              onTap:(){timer?.cancel();timer=null;demonstrated=true;setState(()=>selected=i);final w=repo.word(ids[i]);if(w!=null)unawaited(context.read<Speaker>().say(w.speech));},
-              borderRadius:BorderRadius.circular(24),child:SizedBox.square(dimension:48,child:Center(child:TweenAnimationBuilder<double>(
-                key:ValueKey((i,selected)),tween:Tween(begin:reduced?1:.8,end:1),
-                duration:PxTokens.motion(context,PxTokens.emphasized),curve:PxTokens.releaseSpring,
-                builder:(context,v,child)=>Transform.scale(scale:v,child:child),
-                child:Container(width:32,height:32,alignment:Alignment.center,decoration:BoxDecoration(shape:BoxShape.circle,
-                  color:selected==i?PxTokens.mint:PxTokens.indigo,border:Border.all(color:Colors.white,width:2)),
-                  child:Text('${i+1}',style:PxText.label.copyWith(color:selected==i?PxTokens.inkLight:Colors.white))),
-              ))))),
+              onTap:(){
+                timer?.cancel();timer=null;demonstrated=true;setState(()=>selected=i);
+                if(context.read<ProgressStore>().haptics)unawaited(HapticFeedback.lightImpact());
+                final w=repo.word(ids[i]);if(w!=null)unawaited(context.read<Speaker>().say(w.speech));
+              },
+              borderRadius:BorderRadius.circular(24),child:SizedBox.square(dimension:48,
+                child:PhaseBPeriodicMotion(
+                  key:ValueKey('welcome:pulse:$i'),
+                  enabled:selected==null||selected==i,
+                  initialDelay:Duration(milliseconds:1800+i*400),
+                  interval:const Duration(milliseconds:2100),
+                  duration:MotionPrefs.hotspotPulse,
+                  builder:(context,t,child)=>Stack(alignment:Alignment.center,children:[
+                    if(t<1)IgnorePointer(child:Transform.scale(scale:1+.9*t,child:Container(
+                      width:28,height:28,decoration:BoxDecoration(shape:BoxShape.circle,
+                        border:Border.all(color:Colors.white.withValues(alpha:.45*(1-t)),width:2)),
+                    ))),
+                    child!,
+                  ]),
+                  child:AnimatedOpacity(
+                    opacity:selected!=null&&selected!=i?.60:1,
+                    duration:MotionPrefs.fade(context,PxTokens.short),
+                    child:AnimatedScale(
+                      scale:selected==i&&!reduced?1.25:1,
+                      duration:PxTokens.motion(context,PxTokens.emphasized),
+                      curve:PxTokens.releaseSpring,
+                      child:Container(width:28,height:28,alignment:Alignment.center,
+                        decoration:BoxDecoration(shape:BoxShape.circle,
+                          color:selected==i?PxTokens.mint:PxTokens.indigo,
+                          border:Border.all(color:Colors.white,width:2.5)),
+                        child:Text('${i+1}',style:PxText.label.copyWith(color:selected==i?PxTokens.inkLight:Colors.white),
+                          textScaler:TextScaler.noScaling),
+                      ),
+                    ),
+                  ),
+                ),
+              ))),
           ),
         ])))),
       const SizedBox(height:PxTokens.s8),
