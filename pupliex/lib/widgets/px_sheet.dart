@@ -46,6 +46,7 @@ abstract final class PxToast {
   static final _entries=<OverlayState,OverlayEntry>{};
   static void show(BuildContext context,String message,{IconData icon=Icons.info_outline_rounded}){
     final overlay=Overlay.maybeOf(context);
+    final media=MediaQuery.maybeOf(context);
     if(overlay==null)return;
     final previous=_entries.remove(overlay);
     if(previous!=null){previous.remove();previous.dispose();}
@@ -56,8 +57,10 @@ abstract final class PxToast {
       entry.remove();
       entry.dispose();
     }
-    entry=OverlayEntry(builder:(context)=>_ToastBanner(message:message,icon:icon,onDismiss:dismiss,
-      onDispose:(){if(identical(_entries[overlay],entry))_entries.remove(overlay);}));
+    final banner=_ToastBanner(message:message,icon:icon,onDismiss:dismiss,
+      onDispose:(){if(identical(_entries[overlay],entry))_entries.remove(overlay);});
+    final themed=InheritedTheme.captureAll(context,banner);
+    entry=OverlayEntry(builder:(_)=>media==null?themed:MediaQuery(data:media,child:themed));
     _entries[overlay]=entry;overlay.insert(entry);
   }
 }
