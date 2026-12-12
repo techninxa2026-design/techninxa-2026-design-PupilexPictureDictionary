@@ -296,3 +296,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Hobbies, Games, Electronics and Photography (candidate)
 
 63 original source-matched models (32 hobbies, 31 electronics), six media actions. Corrupted source label t125_09 excluded. Candidate 2343/2786, 26 to 85%. CI and semantic/device review pending.
+
+### English Composition, School Subjects and A Party (candidate; 85% milestone)
+
+33 source-matched original models (10 composition, 11 school subjects, 12 party), including 15 actions. Candidate 2376/2786 (85.28%; 410 remaining). Exact-head CI and upstream merge required; semantic and real-device review outstanding.

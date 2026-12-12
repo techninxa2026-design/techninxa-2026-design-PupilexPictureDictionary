@@ -2423,3 +2423,107 @@ void _electronicsModel(MeshBuilder b,String id,double t){
 }
 MeshBuilder _craftMedia(String id,double t){final b=MeshBuilder();if(id.startsWith('t124_'))_hobbyModel(b,id,int.parse(id.split('_').last));else _electronicsModel(b,id,t);return b;}
 String? craftMediaStudyNote(String id)=>craftMediaIds.contains(id)?'Simplified original learning model; equipment and craft materials vary. The media controls demonstrate vocabulary, not actual device operation.':null;
+
+const compositionIds=<String>{'t085_01','t085_03','t085_04','t085_05','t085_06','t085_09','t085_012','t085_0B','t085_0C','t085_0D'};
+const schoolSubjectIds=<String>{'t092_01','t092_02','t092_03','t092_04','t092_06','t092_07','t092_08','t092_09','t092_010','t092_011','t092_012'};
+const partyIds=<String>{'t128_0A','t128_0B','t128_0C','t128_0D','t128_0E','t128_0F','t128_0G','t128_0H','t128_0I','t128_0J','t128_0K','t128_0L'};
+const learningCelebrationIds=<String>{...compositionIds,...schoolSubjectIds,...partyIds};
+const learningCelebrationActionIds=<String>{'t085_0B','t085_0C','t085_0D','t128_0A','t128_0B','t128_0C','t128_0D','t128_0E','t128_0F','t128_0G','t128_0H','t128_0I','t128_0J','t128_0K','t128_0L'};
+bool hasLearningCelebrationAction(String id)=>learningCelebrationActionIds.contains(id);
+List<MeshFace> learningCelebrationFaces(String id)=>learningCelebrationIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_learningCelebration(id,.35).faces)):const [];
+List<MeshFace> learningCelebrationActionFaces(String id,double t)=>hasLearningCelebrationAction(id)?List.unmodifiable(_learningCelebration(id,t.isFinite?t.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _lessonPencil(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ _rod(b,id,V3(x,y,z),V3(x+.65*s,y+.30*s,z+.09*s),.033*s,_gold);
+ _rod(b,id,V3(x+.65*s,y+.30*s,z+.09*s),V3(x+.75*s,y+.35*s,z+.10*s),.020*s,_wood);
+ _oval(b,id,x+.75*s,y+.35*s,z+.10*s,.017*s,.016*s,.016*s,_ink);
+}
+void _lessonWriting(MeshBuilder b,String id,int n,{double t=.35}){
+ b.box(-.70,-.85,.08,1.40,1.70,.06,_white,id:id);
+ b.box(-.55,-.72,.14,.015,1.44,.008,_red,id:id);
+ for(var i=0;i<8;i++){
+ final y=-.57+i*.16;
+ final w=i==0 ? .72:i%3==0 ? .92:1.05;
+ b.box(-.49+(i==3||i==6 ? .09:0),y,.15,w,.038,.013,(n==3&&i==0)||(n==4&&i==2)||(n==5&&i>=3&&i<=5)?_gold:_stone,id:id);
+ }
+ if(n==1)_lessonPencil(b,id,-.13,.38,.22,s:1.0);
+ if(n==13){_studyLine(b,id,-.32+t*.30,-.24,.08+t*.30,-.18,c:_red,r:.014,z:.19);_lessonPencil(b,id,-.30+t*.30,-.37,.20,s:.60);}
+ if(n==14){_paper(b,id,.92,0,.20,w:.44,h:.48,lines:3);_studyLine(b,id,-.25,.22,.30,.22,c:_green,z:.19);_oval(b,id,.92,.10,.30+.30*t,.09,.045,.045,_green);}
+ if(n==15){b.box(-.68+t*.50,-.82+t*.34,.17,1.12,1.44,.035,_white,id:id);for(var i=0;i<7;i++)b.box(-.56+t*.50,-.70+t*.34+i*.17,.21,.78,.029,.009,_navy,id:id);_lessonPencil(b,id,.19+t*.22,.30,.25,s:.65);}
+}
+void _lessonPunctuation(MeshBuilder b,String id,int n){
+ b.box(-.58,-.56,.08,1.16,1.12,.09,_white,id:id);
+ if(n==6)_oval(b,id,0,0,.24,.095,.095,.06,_ink);
+ else if(n==12){for(final y in [-.20,.20])_oval(b,id,0,y,.24,.095,.095,.06,_ink);}
+ else for(final x in [-.23,.18]){_oval(b,id,x,.20,.24,.11,.11,.06,_ink);_rod(b,id,V3(x+.07,.17,.24),V3(x-.03,-.08,.24),.048,_ink);}
+}
+void _lessonChart(MeshBuilder b,String id,{bool economy=false}){
+ b.box(-.69,-.05,.20,1.38,.10,1.18,_white,id:id);
+ for(var i=0;i<4;i++)b.box(-.51+i*.25,.057,.34,.16,.024,.16+(economy?(3-i)*.17:i*.17),[_navy,_green,_gold,_red][i],id:id);
+ _rod(b,id,const V3(-.57,.09,.31),const V3(.55,.09,.31),.014,_ink);_rod(b,id,const V3(-.57,.09,.31),const V3(-.57,.09,1.20),.014,_ink);
+}
+void _lessonLetter(MeshBuilder b,String id,double x,double y,double z,int n){
+ final strokes=n==0?[[0.0,0.0,.12,.32],[.12,.32,.24,0.0],[.05,.14,.19,.14]]:n==1?[[0.0,0.0,0.0,.32],[0.0,.32,.18,.32],[.18,.32,.24,.24],[.24,.24,0.0,.16],[0.0,.16,.24,.10],[.24,.10,.18,0.0],[.18,0.0,0.0,0.0]]:[[0.0,.32,.24,.32],[0.0,.32,0.0,0.0],[0.0,0.0,.24,0.0]];
+ for(final s in strokes)_rod(b,id,V3(x+s[0],y,z+s[1]),V3(x+s[2],y,z+s[3]),.022,_navy);
+}
+void _lessonSubjects(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:_craftEasel(b,id,true);_lessonPencil(b,id,-.66,.39,.22,s:.68);break;
+ case 2:_desk(b,id);_lessonChart(b,id);_officeKeys(b,id,x:.42,y:.48,z:.89,cols:4,rows:4,s:.65);break;
+ case 3:_ground(b,id);for(var i=0;i<3;i++){final x=-.79+i*.79;_person(b,id,x,0,s:.89,c:_navy);b.box(x-.20,.14,.65,.40,.055,.26,_white,id:id);_oval(b,id,x,.13,1.23,.045,.03,.044,_ink);}break;
+ case 4:_computer(b,id,0,0,.08,s:1.10);_officeKeys(b,id,z:.08,y:.50,cols:8,rows:3,s:.85);break;
+ case 6:_lessonChart(b,id,economy:true);_cash(b,id,-.64,.30,.09,s:.70);break;
+ case 7:case 8:
+ b.box(-.77,-.08,.18,1.54,.16,1.13,_white,id:id);
+ if(n==7){for(var i=0;i<3;i++)_lessonLetter(b,id,-.53+i*.40,.095,.80,i);_person(b,id,-.91,.44,s:.70,c:_green);}
+ else{for(var i=0;i<3;i++)_lessonLetter(b,id,-.53+i*.40,.095,.80,2-i);for(var i=0;i<3;i++){final x=-.48+i*.40;_rod(b,id,V3(x,.095,.40),V3(x+.22,.095,.40),.023,_green);_rod(b,id,V3(x+.11,.095,.30),V3(x+.11,.095,.56),.023,_green);}_person(b,id,.95,.38,s:.70,c:_purple);}break;
+ case 9:_desk(b,id);_cup(b,id,-.42,0,.89);_craftYarn(b,id);_officePage(b,id,.42,.16,.89,w:.51,d:.42);break;
+ case 10:_desk(b,id,c:_stone);final p=MeshBuilder();_toolHandle(p,id,h:.65);_rod(p,id,const V3(-.26,0,.65),const V3(.26,0,.65),.095,_stone);_place(b,p,id,-.42,.20,.89,s:.58);b.box(.11,-.19,.89,.60,.48,.11,_wood,id:id);break;
+ case 11:_ground(b,id,c:_green);_person(b,id,-.50,0,s:1.10,c:_red);final p=MeshBuilder();_sportBall(p,id,4);_place(b,p,id,.51,.29,.08,s:.43);break;
+ case 12:_ground(b,id);b.box(-1.24,-.55,.08,2.48,.20,1.52,_red,id:id);for(final x in [-1.03,1.03])b.box(x-.18,-.39,.08,.36,.22,1.52,_purple,id:id);_person(b,id,0,0,s:.95,c:_gold);break;
+ }
+}
+void _partyGift(MeshBuilder b,String id,double x,double y,double z,{double s=1,double lift=0,Color c=_navy,bool wrap=true}){
+ b.box(x-.34*s,y-.30*s,z,.68*s,.60*s,.55*s,c,id:id);
+ b.box(x-.36*s,y-.32*s,z+.55*s+lift,.72*s,.64*s,.08*s,c,id:id);
+ if(wrap){b.box(x-.07*s,y+.304*s,z,.14*s,.014*s,.55*s,_gold,id:id);b.box(x-.07*s,y-.32*s,z+.63*s+lift,.14*s,.64*s,.018*s,_gold,id:id);
+ for(final q in [-1.0,1.0])_oval(b,id,x+q*.15*s,y,z+.70*s+lift,.15*s,.09*s,.06*s,_gold);}
+}
+void _partyCake(MeshBuilder b,String id,double t,int mode){
+ b.cylinder(0,0,.08,.58,.065,_white,id:id,sides:40);
+ b.cylinder(0,0,.145,.49,.39,_wood,id:id,sides:36);
+ b.cylinder(0,0,.54,.50,.09,_pink,id:id,sides:36);
+ for(var i=0;i<5;i++){final a=i*math.pi*2/5,x=.27*math.cos(a),y=.27*math.sin(a);b.cylinder(x,y,.63,.030,.24,[_gold,_navy,_green,_red,_purple][i],id:id,sides:12);
+ final flame=mode==0?i<=t*5:mode==1?true:i>=t*5;
+ if(flame)_oval(b,id,x,y,.92+.025*math.sin(i+t*6),.035,.035,.070,_gold);}
+}
+void _partyBalloon(MeshBuilder b,String id,double x,double y,double z,Color c){
+ _oval(b,id,x,y,z,.19,.18,.25,c);_rod(b,id,V3(x,y,z-.26),V3(x+.09,y,z-.70),.009,_stone);
+}
+void _partyDoor(MeshBuilder b,String id,double t){
+ b.box(-.75,-.25,.08,1.50,.15,1.64,_wall,id:id);
+ b.box(-.50,-.08,.08,1.0,.05,1.42,_ink,id:id);
+ final a=t*math.pi*.37;
+ V3 pt(double u,double z)=>V3(-.50+u*math.cos(a),-.02+u*math.sin(a),z);
+ b.face([pt(0,.08),pt(1,.08),pt(1,1.5),pt(0,1.5)],_wood,id:id);
+ b.face([pt(0,.08),pt(0,1.5),pt(1,1.5),pt(1,.08)],_wood,id:id);
+ final p=pt(.87,.79);_oval(b,id,p.x,p.y+.03,p.z,.045,.045,.045,_gold);
+}
+void _partyModel(MeshBuilder b,String id,double t){
+ final n=id.codeUnitAt(id.length-1)-65;
+ switch(n){
+ case 0:_desk(b,id);_officePage(b,id,0,.08,.89,w:1.08,d:.72);_lessonPencil(b,id,-.38+.5*t,.12,.92,s:.66);break;
+ case 1:_person(b,id,-.60,0,s:1.0);_person(b,id,.63,0,s:.91,c:_green);final p=MeshBuilder();_envelope(p,id,0,0,.05);_place(b,p,id,-.24+.49*t,.20,.82,s:.46);break;
+ case 2:_ground(b,id);b.box(-1.24,-.74,.08,2.48,.15,1.52,_wall,id:id);for(var i=0;i<5;i++){final x=-1.0+i*.50;_partyBalloon(b,id,x,-.48,1.25+.15*math.sin(t*3+i),[_red,_gold,_navy,_pink,_green][i]);}break;
+ case 3:_partyGift(b,id,0,0,.08,wrap:t>.30);b.box(-.67+(1-t)*.36,-.49,.08,.26+.23*t,.98,.025,_gold,id:id);break;
+ case 4:_ground(b,id);_partyDoor(b,id,0);_person(b,id,-.98+.52*t,-.38,s:.82,c:_pink);break;
+ case 5:_partyDoor(b,id,t);_person(b,id,.94,0,s:.87,c:_green);break;
+ case 6:_ground(b,id);for(var i=0;i<3;i++){final x=-.81+i*.81;_person(b,id,x,0,s:.87,c:[_red,_navy,_green][i]);for(final q in [-1.0,1.0])_rod(b,id,V3(x+q*.12,.08,.86),V3(x+q*(.25+.11*t),.08,1.14+.23*t),.040,[_red,_navy,_green][i]);}break;
+ case 7:_partyCake(b,id,t,0);break;
+ case 8:_partyCake(b,id,t,1);for(var i=0;i<3;i++){final x=-.88+i*.88;_person(b,id,x,-.66,s:.66,c:_navy);_oval(b,id,x,.10,1.20+.15*math.sin(t*6+i),.05,.045,.06,_gold);}break;
+ case 9:_partyCake(b,id,t,1);_person(b,id,0,-.74,s:.83,c:_pink);for(var i=0;i<3;i++)_oval(b,id,.35+i*.12,0,1.37+i*.13+.10*t,.06,.045,.05,_white);break;
+ case 10:_partyCake(b,id,t,2);_person(b,id,0,-.72,s:.76,c:_green);for(var i=0;i<3;i++)_rod(b,id,V3(-.12+i*.12,-.55,1.04),V3(-.12+i*.12,-.20+.18*t,.91),.012,_glass);break;
+ case 11:_partyGift(b,id,0,0,.08,lift:.46*t,wrap:true,c:_red);_oval(b,id,0,0,.49+.20*t,.16,.14,.18,_gold);break;
+ }
+}
+MeshBuilder _learningCelebration(String id,double t){final b=MeshBuilder();if(id.startsWith('t128_'))_partyModel(b,id,t);else if(id.startsWith('t092_'))_lessonSubjects(b,id,int.parse(id.split('_').last));else{final suffix=id.split('_').last;final n=suffix=='0B'?13:suffix=='0C'?14:suffix=='0D'?15:int.parse(suffix);if(n==6||n==9||n==12)_lessonPunctuation(b,id,n);else _lessonWriting(b,id,n,t:t);}return b;}
+String? learningCelebrationStudyNote(String id)=>learningCelebrationIds.contains(id)?'Original contextual vocabulary study model. Writing lines and school examples are schematic; party scenes illustrate the named actions.':null;
