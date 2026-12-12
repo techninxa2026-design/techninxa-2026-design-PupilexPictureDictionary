@@ -9,6 +9,7 @@ import 'package:pupliex/screens/home_screen.dart';
 import 'package:pupliex/screens/guided_lesson_screen.dart';
 import 'package:pupliex/widgets/px_button.dart';
 import 'package:pupliex/widgets/pip_mascot.dart';
+import 'package:pupliex/widgets/phase_b_motion.dart';
 import 'package:pupliex/main.dart';
 import 'package:pupliex/screens/splash_screen.dart';
 import 'package:pupliex/screens/topic_screen.dart';
@@ -122,6 +123,33 @@ void main(){
     expect(store.onboarded,isTrue);
     await t.pumpWidget(const SizedBox());
     await store.flush();store.dispose();
+  });
+
+  testWidgets('decorative effects stop immediately in reduced motion and hidden tabs',(t)async{
+    Widget host({required bool reduced,required bool visible})=>MaterialApp(
+      builder:(context,child)=>MediaQuery(
+        data:MediaQuery.of(context).copyWith(disableAnimations:reduced),child:child!),
+      home:Scaffold(body:TickerMode(enabled:visible,child:PhaseBPeriodicMotion(
+        interval:const Duration(seconds:6),
+        duration:const Duration(milliseconds:800),
+        initialDelay:const Duration(milliseconds:200),
+        builder:(context,phase,child)=>Text(phase.toStringAsFixed(2)),
+      ))),
+    );
+    await t.pumpWidget(host(reduced:false,visible:true));
+    expect(find.text('1.00'),findsOneWidget);
+    await t.pump(const Duration(milliseconds:200));
+    await t.pump(const Duration(milliseconds:200));
+    expect(find.text('1.00'),findsNothing);
+    await t.pumpWidget(host(reduced:true,visible:true));
+    expect(find.text('1.00'),findsOneWidget);
+    await t.pump(const Duration(seconds:7));
+    expect(find.text('1.00'),findsOneWidget);
+    await t.pumpWidget(host(reduced:false,visible:false));
+    await t.pump(const Duration(seconds:7));
+    expect(find.text('1.00'),findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pump();
   });
 
 }
