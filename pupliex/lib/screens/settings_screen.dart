@@ -110,14 +110,12 @@ class _SettingsGroup extends StatelessWidget {
   const _SettingsGroup({required this.title,required this.icon,required this.children});
   @override Widget build(BuildContext context){
     final b=Theme.of(context).brightness;
-    return Padding(padding:const EdgeInsets.only(bottom:PxTokens.s16),child:Container(
-      key:ValueKey('settings:group:$title'),
-      padding:const EdgeInsets.all(PxTokens.s16),
-      decoration:BoxDecoration(color:PxTokens.tonal(b),borderRadius:BorderRadius.circular(PxTokens.md)),
-      child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+    return Padding(padding:const EdgeInsets.only(bottom:PxTokens.s16),child:Material(
+      key:ValueKey('settings:group:$title'),color:PxTokens.tonal(b),borderRadius:BorderRadius.circular(PxTokens.md),clipBehavior:Clip.antiAlias,
+      child:Padding(padding:const EdgeInsets.all(PxTokens.s16),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Row(children:[Icon(icon,color:PxTokens.ink(b)),const SizedBox(width:8),Expanded(child:Semantics(header:true,child:Text(title,style:PxText.titleM.copyWith(color:PxTokens.ink(b)))))]),
         const SizedBox(height:PxTokens.s12),...children,
-      ]),
+      ])),
     ));
   }
 }
