@@ -1,0 +1,37 @@
+name: Generate time calendar money and shopping illustrations
+on:
+  push:
+    branches: [development/v3-phase-c-generated-images]
+    paths:
+      - 'pupliex/scripts/render_time_calendar_money_shopping.py'
+      - '.github/workflows/v3-c-render-time-calendar.yml'
+permissions:
+  contents: write
+concurrency:
+  group: pupilex-educational-raster-batch
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development/v3-phase-c-generated-images
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Render and audit exact corpus identity sets
+        run: python pupliex/scripts/render_time_calendar_money_shopping.py
+      - name: Verify entire raster inventory
+        run: python pupliex/scripts/check_generated_rasters.py
+      - name: Commit verified PNG files to draft PR branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f pupliex/assets/generated_words/bundled/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "assets(v3 C): generate and validate 114 time, calendar, money and shopping illustrations"
+          git push origin HEAD:development/v3-phase-c-generated-images
