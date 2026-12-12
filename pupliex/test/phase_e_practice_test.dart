@@ -31,12 +31,12 @@ class FakeRecognition implements SpeechRecognition {
 }
 void main(){
   late ProgressStore store;
-  setUp(()async{
+  Future<void> setup()async{
     SharedPreferences.setMockInitialValues({});
     store=await ProgressStore.load();
     store.updateSettings(haptics:false,autoSpeak:false);
-  });
-  tearDown(()async{await store.flush();store.dispose();});
+  }
+
   Widget host(Repository repo,Widget screen,{double scale=1})=>MultiProvider(providers:[
     ChangeNotifierProvider<ProgressStore>.value(value:store),
     Provider<Repository>.value(value:repo),
@@ -49,12 +49,12 @@ void main(){
     addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
   }
   Future<void> tap(WidgetTester t,Finder finder)async{
-    if(finder.evaluate().isEmpty)await t.scrollUntilVisible(finder,180,scrollable:find.byType(Scrollable).first);
+    if(finder.evaluate().isEmpty)await t.scrollUntilVisible(finder,180,maxScrolls:20,scrollable:find.byType(Scrollable).first);
     await t.ensureVisible(finder);await t.pumpAndSettle();await t.tap(finder);await t.pumpAndSettle();
   }
-  Future<void> clear(WidgetTester t)async{await t.pumpWidget(const SizedBox());await t.pump();await store.flush();}
+  Future<void> clear(WidgetTester t)async{await t.pumpWidget(const SizedBox());await t.pump();await store.flush();store.dispose();}
   testWidgets('Flashcards stack two scaled cards and use accessible rating and swipe without double scoring',(t)async{
-    phone(t);final repo=makeRepo();
+    await setup();phone(t);final repo=makeRepo();
     await t.pumpWidget(host(repo,FlashcardsScreen(words:repo.allWords.take(3).toList(),approved:const {})));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('flashcard:depth:1')),findsOneWidget);
@@ -74,7 +74,7 @@ void main(){
     await clear(t);
   });
   testWidgets('Memory grid locks six pairs and shared results award exactly 60 XP',(t)async{
-    phone(t);
+    await setup();phone(t);
     final ids=utensilMeshIds.take(6).toList();
     final repo=Repository.fromJson({'units':[{'id':'u','title':'Unit','emoji':'','color':'abcdef','topics':['t045']}],
       'topics':[{'id':'t045','unit':'u','title':'Utensils','emoji':'','pages':[{'image':'p001.webp','w':100,'h':100,'book':1}],
@@ -109,7 +109,7 @@ void main(){
     expect(t.takeException(),isNull);await clear(t);
   });
   testWidgets('Speak recognition accepts 0.8 and ignores stale duplicate callback',(t)async{
-    phone(t);final repo=makeRepo(),fake=FakeRecognition(true);
+    await setup();phone(t);final repo=makeRepo(),fake=FakeRecognition(true);
     await t.pumpWidget(host(repo,SpeakScreen(words:[repo.word('w0')!],recognition:fake)));
     await t.pumpAndSettle();
     expect(t.getSize(find.byKey(const ValueKey('speak:mic'))),const Size(96,96));
@@ -124,7 +124,7 @@ void main(){
     expect(t.takeException(),isNull);await clear(t);
   });
   testWidgets('Unavailable speech fallback permits self-check with no XP at 200% text',(t)async{
-    phone(t);final repo=makeRepo(),fake=FakeRecognition(false);
+    await setup();phone(t);final repo=makeRepo(),fake=FakeRecognition(false);
     await t.pumpWidget(host(repo,SpeakScreen(words:[repo.word('w0')!],recognition:fake),scale:2));
     await t.pumpAndSettle();await tap(t,find.byTooltip('Start microphone'));
     expect(find.text('Listen and repeat'),findsOneWidget);
