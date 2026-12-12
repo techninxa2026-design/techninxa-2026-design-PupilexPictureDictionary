@@ -56,10 +56,11 @@ class ArtReveal extends StatelessWidget{
   final Widget child;
   const ArtReveal({super.key,required this.child});
   @override Widget build(BuildContext context){
-    return TweenAnimationBuilder<double>(tween:Tween(begin:0.0,end:1.0),
-      duration:MotionPrefs.fade(context,MotionPrefs.imageReveal),curve:Curves.easeOutCubic,
+    final reduced=MotionPrefs.reduced(context);
+    return TweenAnimationBuilder<double>(tween:Tween(begin:reduced?1.0:0.0,end:1.0),
+      duration:MotionPrefs.movement(context,MotionPrefs.imageReveal),curve:Curves.easeOutCubic,
       child:RepaintBoundary(child:child),builder:(context,v,child)=>Opacity(
-        key:const ValueKey('art:opacity'),opacity:v,alwaysIncludeSemantics:true,child:child));
+        key:const ValueKey('art:opacity'),opacity:reduced?1:v,alwaysIncludeSemantics:true,child:child));
   }
 }
 /// Animate the numeric fill, not the widget identity or progress persistence.
