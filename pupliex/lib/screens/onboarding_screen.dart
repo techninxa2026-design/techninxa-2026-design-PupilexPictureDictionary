@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../theme/haptic_prefs.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../core/models.dart';
@@ -45,7 +45,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>{
     setState(()=>saving=false);
   }
   void chooseGoal(int v){
-    if(context.read<ProgressStore>().haptics)unawaited(HapticFeedback.selectionClick());
+    HapticPrefs.play(context,PxHaptic.selection);
     setState((){goal=v;nod++;});
   }
   @override Widget build(BuildContext context){
@@ -88,7 +88,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>{
                   final circle=width.clamp(48.0,64.0).toDouble();
                   return Wrap(spacing:8,runSpacing:12,alignment:WrapAlignment.center,children:[
                     for(final a in avatars)SizedBox(width:width,child:Semantics(button:true,selected:avatar==a,label:'Avatar $a',
-                      child:InkWell(borderRadius:BorderRadius.circular(40),onTap:saving?null:(){if(context.read<ProgressStore>().haptics)unawaited(HapticFeedback.selectionClick());setState(()=>avatar=a);},
+                      child:InkWell(borderRadius:BorderRadius.circular(40),onTap:saving?null:(){HapticPrefs.play(context,PxHaptic.selection);setState(()=>avatar=a);},
                         child:Center(child:AnimatedScale(scale:avatar==a&&!MediaQuery.disableAnimationsOf(context)?1.1:1,duration:PxTokens.motion(context,PxTokens.short),
                           curve:PxTokens.releaseSpring,child:AnimatedContainer(duration:PxTokens.motion(context,PxTokens.short),width:circle,height:circle,
                             alignment:Alignment.center,decoration:BoxDecoration(shape:BoxShape.circle,color:PxTokens.tonal(b),
@@ -160,7 +160,7 @@ class _WelcomeSceneState extends State<_WelcomeScene>{
             child:Semantics(button:true,selected:selected==i,label:repo.word(ids[i])==null?'Explore object ${i+1}':'Explore ${repo.word(ids[i])!.display}',child:InkWell(
               onTap:(){
                 timer?.cancel();timer=null;demonstrated=true;setState(()=>selected=i);
-                if(context.read<ProgressStore>().haptics)unawaited(HapticFeedback.lightImpact());
+                HapticPrefs.play(context,PxHaptic.light);
                 final w=repo.word(ids[i]);if(w!=null)unawaited(context.read<Speaker>().say(w.speech));
               },
               borderRadius:BorderRadius.circular(24),child:SizedBox.square(dimension:48,

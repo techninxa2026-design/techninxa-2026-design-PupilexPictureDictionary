@@ -7,6 +7,13 @@ import 'tokens.dart';
 /// explicitly opacity-only transitions may use the short accessible fade.
 abstract final class MotionPrefs {
   static const reducedFade = Duration(milliseconds: 80);
+  static const buttonPress=Duration(milliseconds:120);
+  static const navChange=Duration(milliseconds:320);
+  static const listEnter=Duration(milliseconds:320);
+  static const listStagger=Duration(milliseconds:40);
+  static const hotspotSelect=Duration(milliseconds:480);
+  static const imageReveal=Duration(milliseconds:200);
+  static const pipIdle=Duration(milliseconds:200);
   static const hotspotPulse = Duration(milliseconds: 1600);
   static const wrongShake = Duration(milliseconds: 400);
   static const optionCorrect = Duration(milliseconds: 300);
@@ -27,7 +34,11 @@ abstract final class MotionPrefs {
       MediaQuery.disableAnimationsOf(context);
 
   static bool canRepeat(BuildContext context) =>
-      !reduced(context) && TickerMode.valuesOf(context).enabled;
+      !reduced(context) && visible(context);
+
+  static bool visible(BuildContext context) =>
+      TickerMode.valuesOf(context).enabled && (ModalRoute.isCurrentOf(context) ?? true) &&
+      (WidgetsBinding.instance.lifecycleState==null || WidgetsBinding.instance.lifecycleState==AppLifecycleState.resumed);
 
   static Duration movement(BuildContext context, Duration normal) =>
       reduced(context) ? Duration.zero : normal;

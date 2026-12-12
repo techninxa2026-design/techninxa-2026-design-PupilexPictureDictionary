@@ -38,15 +38,16 @@ class StaggeredArrival extends StatelessWidget {
   final Widget child;
   const StaggeredArrival({super.key,required this.index,required this.child});
   @override Widget build(BuildContext context){
-    if(index<0||index>=8||MotionPrefs.reduced(context)||!TickerMode.valuesOf(context).enabled){
+    if(index<0||index>=8||!MotionPrefs.visible(context)){
       return child;
     }
-    final delay=PxTokens.stagger*index;
-    final total=delay+PxTokens.standard;
+    final reduced=MotionPrefs.reduced(context);
+    final delay=reduced?Duration.zero:MotionPrefs.listStagger*index;
+    final total=MotionPrefs.fade(context,delay+MotionPrefs.listEnter);
     return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),duration:total,
       curve:Interval(delay.inMilliseconds/total.inMilliseconds,1,curve:PxTokens.curveEnter),
       child:child,builder:(context,v,child)=>Opacity(opacity:v,alwaysIncludeSemantics:true,
-        child:Transform.translate(offset:Offset(0,PxTokens.s16*(1-v)),transformHitTests:false,child:child)));
+        child:Transform.translate(offset:Offset(0,reduced?0:PxTokens.s16*(1-v)),transformHitTests:false,child:child)));
   }
 }
 
@@ -57,7 +58,7 @@ class ArtReveal extends StatelessWidget{
   @override Widget build(BuildContext context){
     final reduced=MotionPrefs.reduced(context);
     return TweenAnimationBuilder<double>(tween:Tween(begin:reduced?1.0:0.0,end:1.0),
-      duration:MotionPrefs.movement(context,PxTokens.short),curve:Curves.easeOutCubic,
+      duration:MotionPrefs.movement(context,MotionPrefs.imageReveal),curve:Curves.easeOutCubic,
       child:RepaintBoundary(child:child),builder:(context,v,child)=>Opacity(
         key:const ValueKey('art:opacity'),opacity:reduced?1:v,alwaysIncludeSemantics:true,child:child));
   }

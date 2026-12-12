@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/services.dart';
+import '../theme/haptic_prefs.dart';
 import 'package:provider/provider.dart';
 import '../core/progress_store.dart';
 import '../theme/tokens.dart';
@@ -40,7 +40,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
   Future<void> select(int i)async{
     if(i==requested)return;
     requested=i;
-    if(context.read<ProgressStore>().haptics)unawaited(HapticFeedback.selectionClick());
+    HapticPrefs.play(context,PxHaptic.selection);
     if(MediaQuery.disableAnimationsOf(context)){fade.stop();fade.value=1;setState(()=>tab=i);return;}
     if(changing)return;
     changing=true;
@@ -77,7 +77,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
           key:const ValueKey('nav:Learn'),heroTag:'pupilex-learn',tooltip:'Start learning',
           shape:const CircleBorder(),backgroundColor:PxTokens.mint,foregroundColor:PxTokens.inkLight,
           elevation:3,onPressed:(){
-            if(store.haptics)unawaited(HapticFeedback.selectionClick());
+            HapticPrefs.play(context,PxHaptic.selection);
             if(topic!=null){openGuidedLesson(context,topic);}else{unawaited(select(1));}
           },
           child:const Icon(Icons.play_arrow_rounded,size:32),
@@ -92,7 +92,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
             final left=cell*tab+(tab>=2?76:0)+(cell-pillWidth)/2;
             return Stack(children:[
               AnimatedPositioned(key:const ValueKey('nav:indicator'),
-                duration:PxTokens.motion(context,PxTokens.standard),curve:const _NavSpring(),
+                duration:MotionPrefs.movement(context,MotionPrefs.navChange),curve:const _NavSpring(),
                 left:left,top:4,width:pillWidth,height:30,
                 child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(
                   color:Colors.white.withValues(alpha:.20),borderRadius:BorderRadius.circular(PxTokens.md))))),

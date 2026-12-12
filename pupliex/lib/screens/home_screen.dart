@@ -16,6 +16,7 @@ import '../widgets/px_progress.dart';
 import '../widgets/px_sheet.dart';
 import '../widgets/px_tile.dart';
 import '../widgets/phase_b_motion.dart';
+import '../widgets/motion.dart';
 import '../widgets/cover_art.dart';
 import '../widgets/picture_crop.dart';
 import '../worlds/mesh_object.dart';
@@ -221,14 +222,7 @@ class _StreakStatState extends State<_StreakStat> with SingleTickerProviderState
 class _Enter extends StatelessWidget{
   final int index;final Widget child;
   const _Enter({required this.index,required this.child});
-  @override Widget build(BuildContext context){
-    final delay=math.min(7,index)*40;
-    return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),
-      duration:PxTokens.motion(context,Duration(milliseconds:320+delay)),
-      curve:Interval(delay/(320+delay),1,curve:PxTokens.curveEnter),
-      builder:(context,v,c)=>Opacity(opacity:v.clamp(0.0,1.0).toDouble(),child:Transform.translate(offset:Offset(0,16*(1-v)),child:c)),
-      child:child);
-  }
+  @override Widget build(BuildContext context)=>StaggeredArrival(index:index,child:child);
 }
 class _GoalHero extends StatelessWidget{
   final Topic? topic;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/ui_feedback.dart';
 import '../theme/tokens.dart';
+import '../theme/haptic_prefs.dart';
 import '../theme/px_text.dart';
 
 class PxTile extends StatefulWidget{
@@ -30,7 +31,7 @@ class _PxTileState extends State<PxTile>{
       duration:PxTokens.motion(context,PxTokens.micro),curve:pressed?Curves.easeOutCubic:PxTokens.releaseSpring,
       child:Material(type:MaterialType.transparency,borderRadius:radius,child:InkWell(
         borderRadius:radius,splashFactory:NoSplash.splashFactory,highlightColor:Colors.transparent,
-        enableFeedback:false,onTap:UiFeedback.action(context,widget.onTap),onHighlightChanged:(v){if(mounted)setState(()=>pressed=v);},
+        enableFeedback:false,onTap:HapticPrefs.action(context,UiFeedback.action(context,widget.onTap)),onHighlightChanged:(v){if(mounted)setState(()=>pressed=v);},
         child:ConstrainedBox(constraints:const BoxConstraints(minWidth:PxTokens.target,minHeight:PxTokens.target),child:content)))));
   }
 }
@@ -60,7 +61,7 @@ class PxChip extends StatelessWidget{
     return Semantics(selected:selected,child:FilterChip(
       label:Text(label,style:PxText.label.copyWith(color:PxTokens.ink(b))),
       avatar:icon==null?null:Icon(icon,size:18,color:PxTokens.ink(b)),
-      selected:selected,onSelected:onSelected,
+      selected:selected,onSelected:onSelected==null?null:(v){HapticPrefs.play(context,PxHaptic.selection);onSelected!(v);},
       showCheckmark:true,checkmarkColor:PxTokens.ink(b),
       backgroundColor:PxTokens.tonal(b),
       selectedColor:Color.alphaBlend(PxTokens.indigo.withValues(alpha:.16),PxTokens.surface(b)),

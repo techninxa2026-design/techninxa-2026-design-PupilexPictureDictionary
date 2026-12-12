@@ -4,6 +4,7 @@ import '../core/theme.dart';
 import '../core/ui_feedback.dart';
 import '../theme/motion_prefs.dart';
 import '../theme/tokens.dart';
+import '../theme/haptic_prefs.dart';
 
 bool reduceMotion(BuildContext context)=>MotionPrefs.reduced(context);
 
@@ -47,8 +48,8 @@ class PxButton extends StatelessWidget{
     ]);
     final min=Size(PxTokens.target,math.max(PxTokens.target,height));
     return SizedBox(width:double.infinity,child:outlined
-      ?OutlinedButton(onPressed:UiFeedback.action(context,onTap),style:OutlinedButton.styleFrom(minimumSize:min,enableFeedback:false),child:child)
-      :FilledButton(onPressed:UiFeedback.action(context,onTap),style:FilledButton.styleFrom(enableFeedback:false,backgroundColor:color==PX.primary?Theme.of(context).colorScheme.primary:color,
+      ?OutlinedButton(onPressed:HapticPrefs.action(context,UiFeedback.action(context,onTap)),style:OutlinedButton.styleFrom(minimumSize:min,enableFeedback:false),child:child)
+      :FilledButton(onPressed:HapticPrefs.action(context,UiFeedback.action(context,onTap)),style:FilledButton.styleFrom(enableFeedback:false,backgroundColor:color==PX.primary?Theme.of(context).colorScheme.primary:color,
         foregroundColor:color==PX.primary?Theme.of(context).colorScheme.onPrimary:PxTokens.readableOn(color),
         minimumSize:min),child:child));
   }
@@ -107,15 +108,17 @@ class PulseDot extends StatefulWidget{
   const PulseDot({super.key,this.size=30,this.color=PX.primary,this.child,this.pulse=true});
   @override State<PulseDot> createState()=>_PulseDotState();
 }
-class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin{
+class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin,WidgetsBindingObserver{
   late final AnimationController _c=AnimationController(vsync:this,duration:MotionPrefs.hotspotPulse);
+  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
+  @override void didChangeAppLifecycleState(AppLifecycleState state){if(mounted)_sync();}
   void _sync(){if(widget.pulse&&MotionPrefs.canRepeat(context)){if(!_c.isAnimating)_c.repeat();}
     else{_c.stop();_c.value=0;}}
   @override void didChangeDependencies(){super.didChangeDependencies();_sync();}
   @override void didUpdateWidget(covariant PulseDot oldWidget){super.didUpdateWidget(oldWidget);_sync();}
-  @override void dispose(){_c.dispose();super.dispose();}
+  @override void dispose(){WidgetsBinding.instance.removeObserver(this);_c.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>SizedBox.square(dimension:widget.size*1.9,child:Stack(alignment:Alignment.center,children:[
-    if(widget.pulse&&!reduceMotion(context))AnimatedBuilder(animation:_c,builder:(context,child)=>Container(
+    if(widget.pulse&&MotionPrefs.canRepeat(context))AnimatedBuilder(animation:_c,builder:(context,child)=>Container(
       width:widget.size*(1+_c.value*.9),height:widget.size*(1+_c.value*.9),
       decoration:BoxDecoration(shape:BoxShape.circle,color:widget.color.withValues(alpha: .45*(1-_c.value))))),
     Container(width:widget.size,height:widget.size,alignment:Alignment.center,
