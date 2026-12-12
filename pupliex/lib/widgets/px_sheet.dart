@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/tokens.dart';
 import '../theme/px_text.dart';
+import '../theme/motion_prefs.dart';
 
 /// A scrollable sheet whose contents share the draggable scroll controller.
 class PxSheet extends StatelessWidget {
@@ -46,12 +47,14 @@ abstract final class PxToast {
   static void show(BuildContext context,String message,{IconData icon=Icons.info_outline_rounded}){
     final overlay=Overlay.maybeOf(context);
     if(overlay==null)return;
-    _entries.remove(overlay)?.remove();
+    final previous=_entries.remove(overlay);
+    if(previous!=null){previous.remove();previous.dispose();}
     late final OverlayEntry entry;
     void dismiss(){
       if(!identical(_entries[overlay],entry))return;
       _entries.remove(overlay);
       entry.remove();
+      entry.dispose();
     }
     entry=OverlayEntry(builder:(context)=>_ToastBanner(message:message,icon:icon,onDismiss:dismiss,
       onDispose:(){if(identical(_entries[overlay],entry))_entries.remove(overlay);}));
@@ -75,9 +78,11 @@ class _ToastBannerState extends State<_ToastBanner>{
     return Positioned(top:MediaQuery.paddingOf(context).top+PxTokens.s8,left:PxTokens.s16,right:PxTokens.s16,
       child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:PxTokens.column),
         child:TweenAnimationBuilder<double>(
-          tween:Tween(begin:reduced?1.0:0.0,end:1.0),
-          duration:PxTokens.motion(context,PxTokens.standard),curve:Curves.easeOutBack,
-          builder:(context,v,child)=>Transform.translate(offset:Offset(0,-24*(1-v)),child:child),
+          tween:Tween(begin:0.0,end:1.0),
+          duration:MotionPrefs.fade(context,PxTokens.standard),curve:reduced?Curves.linear:MotionPrefs.sheetCurve,
+          builder:(context,v,child)=>reduced
+            ?Opacity(opacity:v.clamp(0.0,1.0).toDouble(),child:child)
+            :Transform.translate(offset:Offset(0,-24*(1-v)),child:child),
           child:Semantics(liveRegion:true,child:Material(
             color:PxTokens.surface(b),elevation:2,borderRadius:BorderRadius.circular(PxTokens.pill),
             child:Padding(padding:const EdgeInsets.only(left:PxTokens.s16,right:PxTokens.s4),
