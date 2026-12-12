@@ -10,6 +10,7 @@ import '../widgets/px_tile.dart';
 import 'topic_screen.dart';
 import 'unit_screen.dart';
 import 'settings_screen.dart';
+import 'search_screen.dart';
 export 'unit_screen.dart' show UnitScreen,TopicTile;
 
 class LibraryScreen extends StatefulWidget{
@@ -52,6 +53,10 @@ class _LibraryScreenState extends State<LibraryScreen>{
                   border:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
                   enabledBorder:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
                   focusedBorder:OutlineInputBorder(borderSide:const BorderSide(color:PxTokens.mint,width:2),borderRadius:BorderRadius.circular(PxTokens.lg)))),
+              Align(alignment:Alignment.centerRight,child:TextButton.icon(
+                style:TextButton.styleFrom(foregroundColor:Colors.white,minimumSize:const Size(48,48)),
+                onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen())),
+                icon:const Icon(Icons.manage_search_rounded),label:const Text('Advanced search'))),
             ])),
             Container(height:26,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
           ],
