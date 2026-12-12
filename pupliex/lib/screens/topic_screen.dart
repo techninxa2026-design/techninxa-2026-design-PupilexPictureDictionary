@@ -2,25 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../worlds/kitchen_screen.dart';
-import '../worlds/mesh_object.dart';
-import '../worlds/housing_place_meshes.dart';
-import '../worlds/room_extra_meshes.dart';
-import '../worlds/garden_meshes.dart';
-import '../worlds/classroom_learning_meshes.dart';
-import '../worlds/time_calendar_meshes.dart';
-import '../worlds/everyday_records_meshes.dart';
-import '../worlds/everyday_contrast_meshes.dart';
-import '../worlds/hair_tool_meshes.dart';
-import '../worlds/age_description_meshes.dart';
-import '../worlds/family_meshes.dart';
-import '../worlds/feeling_meshes.dart';
-import '../worlds/routine_meshes.dart';
-import '../worlds/anatomy_meshes.dart';
-import '../worlds/city_meshes.dart';
-import '../worlds/clothing_meshes.dart';
-import '../worlds/meal_meshes.dart';
-import '../illustrations/vector_art.dart';
 
 import 'package:provider/provider.dart';
 
@@ -39,7 +20,6 @@ import '../v3/pilot/pilot_widgets.dart';
 import '../theme/tokens.dart';
 import '../theme/px_text.dart';
 import '../widgets/px_progress.dart';
-import '../widgets/cover_art.dart';
 import 'word_card.dart';
 import 'guided_lesson_screen.dart';
 import '../widgets/pip_mascot.dart';
@@ -79,67 +59,7 @@ class PictureApprovals {
   static Future<PictureApprovals> load(
     Repository repo, {
     AssetBundle? bundle,
-  }) async => PictureApprovals._(
-    repo.allWords
-        .where(
-          (w) =>
-              vectorQuizEligible(w) &&
-              hasMeshObject(w) &&
-              !isClassroomStudyOnly(w.id) &&
-              !hasTimeCalendarModel(w.id) &&
-              !hasRecordModel(w.id) &&
-              !contrastMeshIds.contains(w.id) &&
-              !hairStudyMeshIds.contains(w.id) &&
-              !ageDescriptionMeshIds.contains(w.id) &&
-              !familyMeshIds.contains(w.id) &&
-              !feelingMeshIds.contains(w.id) &&
-              !routineMeshIds.contains(w.id) &&
-              !lifeMeshIds.contains(w.id) &&
-              !graduationMeshIds.contains(w.id) &&
-              !housingPlaceIds.contains(w.id) &&
-              !findingHomeIds.contains(w.id) &&
-              !apartmentMeshIds.contains(w.id) &&
-              !gardenActionIds.contains(w.id) &&
-              !roomExtraIds.contains(w.id) &&
-              !houseworkIds.contains(w.id) &&
-              !repairMeshIds.contains(w.id) &&
-              !mealIds.contains(w.id) &&
-              !restaurantIds.contains(w.id) &&
-              !marketMeshIds.contains(w.id) &&
-              !foodStudyIds.contains(w.id) &&
-              !clothingIds.contains(w.id) &&
-              !laundryIds.contains(w.id) &&
-              !anatomyIds.contains(w.id) &&
-              !hygieneIds.contains(w.id) &&
-              !symptomIds.contains(w.id) &&
-              !conditionIds.contains(w.id) &&
-              !healthcareIds.contains(w.id) &&
-              !clinicalIds.contains(w.id) &&
-              !hospitalIds.contains(w.id) &&
-              !cityIds.contains(w.id) &&
-              !civicIds.contains(w.id) &&
-              !transportIds.contains(w.id) &&
-              !practicalIds.contains(w.id) &&
-              !workplaceIds.contains(w.id) &&
-              !toolSupplyIds.contains(w.id) &&
-              !academicIds.contains(w.id) &&
-              !botanicalIds.contains(w.id) &&
-              !travelStudyIds.contains(w.id) &&
-              !landscapeWorkIds.contains(w.id) &&
-              !fieldWorkIds.contains(w.id) &&
-              !recreationIds.contains(w.id) &&
-              !craftMediaIds.contains(w.id) &&
-              !learningCelebrationIds.contains(w.id) &&
-              !animalStudyIds.contains(w.id) &&
-              !occupationIds.contains(w.id) &&
-              !communityStudyIds.contains(w.id) &&
-              !sportsVenueIds.contains(w.id) &&
-              !celebrationMediaIds.contains(w.id) &&
-              !reconciledSourceIds.contains(w.id),
-        )
-        .map((w) => w.id)
-        .toSet(),
-  );
+  }) async => const PictureApprovals.empty();
 }
 
 enum PracticeKind {
@@ -241,8 +161,6 @@ Future<void> launchPractice(
       store,
       approvedPictures: approvals.ids,
       audioAvailable: speaker.available,
-      nativeArt: true,
-      meshArt: reviewed==null,
       reviewed2D:reviewed,
     );
     final pool = List<Word>.unmodifiable(
@@ -286,7 +204,7 @@ Future<void> launchPractice(
         kind == PracticeKind.review
             ? 'No words are due for review right now.'
             : kind.needsPictures
-            ? (reviewed!=null?'No eligible reviewed 2D pictures for this activity yet.':'No eligible 3D models for this activity yet.')
+            ? 'No eligible reviewed 2D pictures for this activity yet.'
             : 'No eligible questions. Try a different activity or check the English voice settings.',
       );
       return;
@@ -329,18 +247,6 @@ void openTopic(BuildContext context, Topic topic, {Word? word}) {
   }
   // Expanded source topics may now have words AND an existing gallery.
   // Keep the vocabulary route primary; the gallery stays independently reachable.
-  if (context.read<Reviewed2DTransition?>() == null && supports3DTopic(topic) && !hasSupplementaryGallery(topic)) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => MeshWorldScreen(
-          topic: topic,
-          initialWord: word,
-          revealOnSelect: true,
-        ),
-      ),
-    );
-    return;
-  }
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) =>
@@ -397,7 +303,7 @@ class _TopicScreenState extends State<TopicScreen> {
   final _pageTransforms = <int, Matrix4>{};
   final _reviewedSelections = <int, Word>{};
   Word? selected;
-  int motion = 0, _speechTicket = 0;
+  int _speechTicket = 0;
   Topic get topic => widget.topic;
   @override
   void initState() {
@@ -444,7 +350,6 @@ class _TopicScreenState extends State<TopicScreen> {
       if (context.read<Reviewed2DTransition?>() != null) {
         _reviewedSelections[page] = word;
       }
-      motion++;
       if (cards) tab = 2;
     });
   }
@@ -500,9 +405,7 @@ class _TopicScreenState extends State<TopicScreen> {
     final reviewed = context.watch<Reviewed2DTransition?>();
     final p = context.watch<ProgressStore>(),
         stats = p.topicStats(topic),
-        count = reviewed!=null ? topic.words.where((w)=>reviewed.wordImage(w.id)!=null).length : widget.meshOnly
-            ? topic.words.where(hasMeshObject).length
-            : vectorWords(topic).length;
+        count = topic.words.where((w) => reviewed?.wordImage(w.id) != null).length;
     final b = Theme.of(context).brightness,
         ink = PxTokens.ink(b),
         surface = PxTokens.surface(b);
@@ -667,159 +570,14 @@ class _TopicScreenState extends State<TopicScreen> {
   Widget _sceneContent() {
     final reviewed=context.watch<Reviewed2DTransition?>();
     if(reviewed!=null) {return _reviewedSceneContent(reviewed);}
-    final available =
-            (widget.meshOnly
-                    ? topic.words.where(hasMeshObject)
-                    : vectorWords(topic))
-                .where((w) => w.page == page)
-                .toList(),
-        room = !widget.meshOnly && available.any(vectorSceneContains);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        PxTokens.s16,
-        PxTokens.s4,
-        PxTokens.s16,
-        PxTokens.s24,
-      ),
+      padding: const EdgeInsets.all(PxTokens.s16),
       children: [
-        if (topic.words.isEmpty) ...[
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(PxTokens.lg),
-              child: TopicCover(topic: topic),
-            ),
-          ),
-          const SizedBox(height: PxTokens.s12),
-          const Text('Reference preview', style: PxText.titleM),
-          const Text(
-            'No extracted vocabulary or authorized source pages are available for this topic. The image above is a contextual preview, not the original dictionary page.',
-          ),
-        ] else if (available.isEmpty)
-          const EmptyState(
-            emoji: '🎨',
-            title: 'New illustration not available yet',
-            message: 'This topic remains available for vocabulary, listening and spelling. No scanned picture is used.',
-          )
-        else ...[
-          Text(
-            room ? 'Look around' : 'Illustrated vocabulary',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: PxTokens.s4),
-          Text(
-            room
-                ? 'Tap an object to discover its name.'
-                : 'Choose an illustration to study it.',
-            style: TextStyle(color: context.subtle),
-          ),
-          if (room) ...[
-            const SizedBox(height: 10),
-            AspectRatio(
-              aspectRatio: 1.6,
-              child: InteractiveViewer(
-                transformationController: transform,
-                minScale: 1,
-                maxScale: 4,
-                child: VectorRoom(
-                  topic: topic,
-                  selectedId: selected?.id,
-                  onSelect: (w) => _choose(w),
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                const Expanded(child: Text('Pinch to zoom. Tap an object.')),
-                TextButton.icon(
-                  onPressed: () => transform.value = Matrix4.identity(),
-                  icon: const Icon(Icons.zoom_out_map),
-                  label: const Text('Reset'),
-                ),
-              ],
-            ),
-            if (selected != null) ...[
-              _wordCard(selected!),
-              Padding(
-                padding: const EdgeInsets.only(top: PxTokens.s8),
-                child: FilledButton.tonalIcon(
-                  onPressed: () => _choose(selected!, cards: true),
-                  icon: const Icon(Icons.touch_app_outlined),
-                  label: const Text('Explore this object'),
-                ),
-              ),
-            ],
-            const SectionTitle('All illustrated vocabulary'),
-          ] else
-            const SizedBox(height: PxTokens.s12),
-          LayoutBuilder(
-            builder: (context, c) {
-              final cols = c.maxWidth >= 520 ? 3 : 2,
-                  width = (c.maxWidth - 10 * (cols - 1)) / cols;
-              return Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (final w in available)
-                    SizedBox(
-                      width: width,
-                      child: PxCard(
-                        padding: const EdgeInsets.all(10),
-                        radius: 16,
-                        onTap: () => _choose(w, cards: true),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            AspectRatio(
-                              aspectRatio: 1.35,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(
-                                  PxTokens.sm,
-                                ),
-                                child: ColoredBox(
-                                  color: const Color(0xfff4f1e9),
-                                  child: hasMeshObject(w)
-                                      ? MeshObjectPreview(word: w)
-                                      : VectorWordArt(word: w),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: PxTokens.s4),
-                            if (!hasMeshObject(w))
-                              Text(
-                                w.display,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              )
-                            else
-                              const Icon(Icons.volume_up_outlined, size: 18),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ],
-        if (available.length < topic.words.length) ...[
-          const SectionTitle('Words without new artwork'),
-          Text(
-            '${topic.words.length - available.length} entries can be learned by reading and listening.',
-          ),
-          const SizedBox(height: PxTokens.s8),
-          PxButton(
-            label: 'Browse all words',
-            outlined: true,
-            onTap: () => _setTab(1),
-          ),
-        ],
-        if (topic.words.isNotEmpty) ...[
-          const SectionTitle('More activities'),
-          _activities(),
-        ],
+        const Text('Reviewed scene unavailable. Vocabulary and audio remain available.'),
+        const SizedBox(height: PxTokens.s12),
+        for (final word in topic.wordsOnPage(page))
+          VocabularyRow(word: word, topic: topic, onOpen: () => _choose(word, cards: true)),
+        _activities(),
       ],
     );
   }
@@ -921,68 +679,13 @@ class _TopicScreenState extends State<TopicScreen> {
         if (reviewed!=null) ...[
           PictureCrop(topic:topic,word:w,aspect:1.4),
           const SizedBox(height:10),
-        ] else if (widget.meshOnly ? hasMeshObject(w) : hasVectorArt(w)) ...[
-          PxCard(
-            padding: const EdgeInsets.all(PxTokens.s12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (hasMeshObject(w)) ...[
-                  AspectRatio(
-                    aspectRatio: 1.4,
-                    child: MeshObjectPreview(word: w),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => unawaited(inspectMeshObject(context, w)),
-                    icon: const Icon(Icons.threed_rotation_rounded),
-                    label: const Text('Inspect 3D object'),
-                  ),
-                ] else if (hasMarketArt(w))
-                  MarketLab(key: ValueKey(w.id), word: w)
-                else if (hasDeliPackArt(w))
-                  DeliPackLab(key: ValueKey(w.id), word: w)
-                else if (hasKitchenToolsArt(w))
-                  KitchenToolsLab(key: ValueKey(w.id), word: w)
-                else if (hasProduceArt(w))
-                  ProduceLab(key: ValueKey(w.id), word: w)
-                else if (hasMaintenanceArt(w))
-                  MaintenanceLab(key: ValueKey(w.id), word: w)
-                else if (hasFamilyArt(w))
-                  FamilyLab(key: ValueKey(w.id), word: w)
-                else if (hasBedBathArt(w))
-                  BedBathLab(key: ValueKey(w.id), word: w)
-                else if (hasHousingArt(w))
-                  HousingLab(key: ValueKey(w.id), word: w)
-                else if (hasConceptArt(w))
-                  ConceptLab(key: ValueKey(w.id), word: w)
-                else ...[
-                  AspectRatio(
-                    aspectRatio: 1.4,
-                    child: VectorWordArt(
-                      key: ValueKey((w.id, motion)),
-                      word: w,
-                      animate: true,
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      setState(() => motion++);
-                    },
-                    icon: const Icon(Icons.replay_rounded),
-                    label: const Text('Replay animation'),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
         ] else
           const Padding(
             padding: EdgeInsets.all(PxTokens.s8),
-            child: Text('Original drawing is not yet available for this word.'),
+            child: Text('Reviewed picture unavailable.'),
           ),
         _wordCard(w),
-        if (reviewed!=null ? reviewed.bindings.pages['${topic.id}:${w.page}']?.wordSenses.containsKey(w.id)==true : !widget.meshOnly && vectorSceneContains(w))
+        if (reviewed?.bindings.pages['${topic.id}:${w.page}']?.wordSenses.containsKey(w.id) == true)
           Padding(
             padding: const EdgeInsets.only(top: PxTokens.s8),
             child: OutlinedButton.icon(
@@ -1046,9 +749,8 @@ class TopicPracticePanel extends StatelessWidget {
     final store = context.watch<ProgressStore>();
     final approved = context.read<PictureApprovals?>()?.ids ?? const <String>{};
     final reviewed = context.watch<Reviewed2DTransition?>();
-    final visual = topic.words.any((w)=>reviewed!=null ? reviewed.wordImage(w.id,gradedCapability:'recognition')!=null : approved.contains(w.id)&&hasMeshObject(w));
-    final scene = reviewed==null ? meshForTopic(topic.id) : null;
-    final sceneReady = reviewed!=null ? topic.words.any((w)=>reviewed.sceneEligible(w.id,topic.id,w.page)) : scene != null && topic.words.any((w)=>approved.contains(w.id)&&scene.visiblePoint(w.id)!=null);
+    final visual = topic.words.any((w) => reviewed?.wordImage(w.id, gradedCapability: 'recognition') != null);
+    final sceneReady = reviewed != null && topic.words.any((w) => reviewed.sceneEligible(w.id, topic.id, w.page));
     final memoryReady = memoryDeck(
       topic.words,
       approved,
@@ -1200,7 +902,7 @@ class TopicPracticePanel extends StatelessWidget {
         ),
         if (!visual || !sceneReady || !memoryReady)
           const Text(
-            'Some visual games need reviewed 3D artwork or six distinct approved models.',
+            'Some visual games need reviewed 2D artwork or six distinct approved pictures.',
             style: PxText.label,
           ),
       ],
@@ -1250,7 +952,7 @@ class VocabularyRow extends StatelessWidget {
                         ),
                       ),
                     Text(
-                      '${word.kind} · ${context.watch<Reviewed2DTransition?>() != null ? (context.read<Reviewed2DTransition?>()!.wordImage(word.id)!=null?'2D picture':'Audio and text') : hasMeshObject(word) ? '3D model' : 'Audio and text'}',
+                      '${word.kind} · ${context.watch<Reviewed2DTransition?>()?.wordImage(word.id) != null ? '2D picture' : 'Audio and text'}',
                       style: PxText.label.copyWith(
                         color: PxTokens.secondary(b),
                       ),

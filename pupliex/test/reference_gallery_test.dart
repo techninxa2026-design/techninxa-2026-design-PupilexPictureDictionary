@@ -32,7 +32,7 @@ void main() {
   });
 
   test(
-    'Both reference topics have two original pages and finite authored faces',
+    'Both reference topics retain two pages of supplementary reference text',
     () {
       for (final id in ['t086', 't093']) {
         final t = topic(id);
@@ -43,18 +43,8 @@ void main() {
         for (final page in pages) {
           expect(page.figures, isNotEmpty);
           for (final f in page.figures) {
-            expect(f.faces, isNotEmpty);
+            expect(f.title, isNotEmpty);
             expect(f.description, isNotEmpty);
-            expect(
-              f.faces.every(
-                (p) =>
-                    p.vertices.length >= 3 &&
-                    p.vertices.every(
-                      (v) => v.x.isFinite && v.y.isFinite && v.z.isFinite,
-                    ),
-              ),
-              isTrue,
-            );
           }
         }
       }
