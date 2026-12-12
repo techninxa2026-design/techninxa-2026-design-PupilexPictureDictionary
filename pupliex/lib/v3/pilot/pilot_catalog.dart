@@ -262,12 +262,20 @@ final class PilotScene {
     }
   }
   SceneRegion? hit(Offset normalized) {
+    if (!normalized.dx.isFinite || !normalized.dy.isFinite ||
+        normalized.dx < 0 || normalized.dx > 1 ||
+        normalized.dy < 0 || normalized.dy > 1) {
+      return null;
+    }
+    SceneRegion? match;
     for (final r in regions) {
       if (r.contains(normalized)) {
-        return r;
+        // Shared polygon boundaries cannot be graded by iteration order.
+        if (match != null) return null;
+        match = r;
       }
     }
-    return null;
+    return match;
   }
 }
 
@@ -351,11 +359,18 @@ final class PilotCatalog {
     }
     final assets = <String, PilotAsset>{};
     final senseIds = <String>{};
+    final masters = <String>{};
+    final normalHashes = <String>{};
     for (final j in records(root, 'media')) {
       final a = PilotAsset.fromJson(j);
       requireData(
         !assets.containsKey(a.id) && rights.containsKey(a.rightsId),
         'Duplicate asset or unknown rights',
+      );
+      requireData(
+        masters.add(a.masterHash) &&
+            normalHashes.add(a.variants[ImageRole.normal]!.hash),
+        'Duplicate visual asset; use one reviewed sense binding instead',
       );
       if (a.senseId != null) {
         requireData(senseIds.add(a.senseId!), 'Duplicate sense image');
