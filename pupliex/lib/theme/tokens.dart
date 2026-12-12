@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'motion_prefs.dart';
 
 /// Section 6: the canonical presentation tokens.
@@ -24,6 +25,7 @@ abstract final class PxTokens {
       stagger=Duration(milliseconds:40),reduced=Duration(milliseconds:80);
   static const springBouncy=SpringDescription(mass:1,stiffness:420,damping:20);
   static const springSoft=SpringDescription(mass:1,stiffness:220,damping:24);
+  static const releaseSpring=PxReleaseSpring();
   static const curveEnter=Cubic(.05,.7,.1,1),curveExit=Cubic(.3,0,.8,.15);
   static const indigoGradient=LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[indigo,indigoDeep]);
   static Color background(Brightness b)=>b==Brightness.dark?backgroundDark:backgroundLight;
@@ -41,4 +43,12 @@ abstract final class PxTokens {
   static double contrast(Color a,Color b){final x=a.computeLuminance(),y=b.computeLuminance();return x>y?(x+.05)/(y+.05):(y+.05)/(x+.05);}
   static Color readableOn(Color background)=>contrast(inkLight,background)>=contrast(Colors.white,background)?inkLight:Colors.white;
   static Duration motion(BuildContext context,Duration duration)=>MotionPrefs.movement(context,duration);
+}
+
+/// Normalized release spring shared by keycaps and bento tiles.
+class PxReleaseSpring extends Curve {
+  const PxReleaseSpring();
+  static final _simulation=SpringSimulation(PxTokens.springBouncy,0,1,0);
+  @override
+  double transformInternal(double t)=>_simulation.x(t*.12)/_simulation.x(.12);
 }
