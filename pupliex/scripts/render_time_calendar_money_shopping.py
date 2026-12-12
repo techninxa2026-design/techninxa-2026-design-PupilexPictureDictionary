@@ -181,6 +181,8 @@ def week_strip(a,highlight,title=None):
         if on:
             a.line([(x+8,185),(x+14,192),(x+24,179)],WHITE,2.6)
     a.text("Dec 6–12, 2026",160,246,16,BLUE)
+    if title:
+        a.text(f"{len(highlight)} days",160,99,14,TEAL)
 def day_art(a,i):
     week_strip(a,[i])
 def calendar_concept(a,k):
@@ -446,7 +448,7 @@ def build_plan():
     for s,w,on in [("132","standard time",False),("133","daylight saving time",True)]:add("t012",s,w,1,lambda a,on=on:dst(a,on))
     for i,w in enumerate(["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]):add("t013","0"+str(i+1),w,0,lambda a,i=i:day_art(a,i))
     for s,w in [("08","year"),("09","month"),("010","day"),("011","week"),("014","date"),("015","today"),("016","tomorrow"),("017","yesterday"),("018","last week"),("019","this week"),("020","next week")]:add("t013",s,w,0,lambda a,w=w:calendar_concept(a,w))
-    for s,w,days in [("012","weekdays",[1,2,3,4,5]),("013","weekend",[0,6]),("021","every day",list(range(7))),("022","once a week",[2]),("023","twice a week",[1,4]),("024","three times a week",[1,3,5])]:add("t013",s,w,0,lambda a,days=days:week_strip(a,days))
+    for s,w,days in [("012","weekdays",[1,2,3,4,5]),("013","weekend",[0,6]),("021","every day",list(range(7))),("022","once a week",[2]),("023","twice a week",[1,4]),("024","three times a week",[1,3,5])]:add("t013",s,w,0,lambda a,days=days,w=w:week_strip(a,days,w.capitalize()))
     for i,w in enumerate(MONTHS):add("t013","1"+str(i+25),w,1,lambda a,i=i:month_art(a,i+1))
     for i,w in enumerate(["spring","summer","fall","winter"]):add("t013","1"+str(i+37),w,1,lambda a,w=w:season(a,w))
     for i,w in enumerate(["birthday","anniversary","legal holiday","religious holiday","appointment","vacation"]):add("t013","1"+str(i+41),w,1,lambda a,w=w:event_art(a,w))
