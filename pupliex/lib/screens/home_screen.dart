@@ -14,6 +14,7 @@ import '../widgets/pip_mascot.dart';
 import '../widgets/px_button.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/px_sheet.dart';
+import '../widgets/px_tile.dart';
 import '../widgets/cover_art.dart';
 import '../widgets/picture_crop.dart';
 import '../worlds/mesh_object.dart';
@@ -94,7 +95,7 @@ class HomeScreen extends StatelessWidget{
                   const SizedBox(height:PxTokens.s8),PxProgressBar(value:p.topicFraction(featured)),
                 ])),
                 const SizedBox(width:PxTokens.s16),
-                IconButton.filled(tooltip:'Open lesson',onPressed:()=>openGuidedLesson(context,featured),icon:const Icon(Icons.play_arrow_rounded,size:28)),
+                IconButton.filledTonal(tooltip:'Open lesson',onPressed:()=>openGuidedLesson(context,featured),icon:const Icon(Icons.play_arrow_rounded,size:28)),
               ]),
               const SizedBox(height:10),
               PxButton(label:p.lastTopicId==featured.id?'Continue: ${featured.title}':'Start learning',onTap:()=>openGuidedLesson(context,featured)),
@@ -103,12 +104,16 @@ class HomeScreen extends StatelessWidget{
           ],
           Text('Practice today',style:PxText.titleL.copyWith(color:ink)),
           const SizedBox(height:PxTokens.s8),
-          _Enter(index:2,child:_ActivityTile(title:'Review vocabulary',value:'$due',subtitle:due==0?'You’re caught up!':'Words due',icon:Icons.refresh_rounded,color:PxTokens.mint,
-            onTap:due==0?null:()=>unawaited(launchPractice(context,PracticeKind.review)))),
-          const Divider(height:1),
-          _Enter(index:3,child:_ActivityTile(title:'Daily challenge',value:'10',subtitle:'Questions',icon:Icons.bolt_rounded,color:PxTokens.sun,
-            onTap:()=>unawaited(launchPractice(context,PracticeKind.daily)))),
-          const Divider(height:1),
+          LayoutBuilder(builder:(context,constraints){
+            final sideBySide=constraints.maxWidth>=320&&MediaQuery.textScalerOf(context).scale(15)<=20;
+            final review=_Enter(index:2,child:_ActivityTile(title:'Review vocabulary',value:'$due',subtitle:due==0?'You’re caught up!':'Words due',icon:Icons.refresh_rounded,color:PxTokens.mint,
+              onTap:due==0?null:()=>unawaited(launchPractice(context,PracticeKind.review))));
+            final challenge=_Enter(index:3,child:_ActivityTile(title:'Daily challenge',value:'10',subtitle:'Questions',icon:Icons.bolt_rounded,color:PxTokens.sun,
+              onTap:()=>unawaited(launchPractice(context,PracticeKind.daily))));
+            return sideBySide
+              ? Row(key:const ValueKey('home-practice-bento'),crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(child:review),const SizedBox(width:PxTokens.s12),Expanded(child:challenge)])
+              : Column(key:const ValueKey('home-practice-stacked'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[review,const SizedBox(height:PxTokens.s12),challenge]);
+          }),
           if(today!=null)...[
             const SizedBox(height:PxTokens.s24),
             _Enter(index:4,child:_DailyWord(word:today,topic:repo.topicOfWord(today))),
@@ -219,19 +224,27 @@ class _ActivityTile extends StatelessWidget{
   final VoidCallback? onTap;
   const _ActivityTile({required this.title,required this.value,required this.subtitle,required this.icon,required this.color,this.onTap});
   @override Widget build(BuildContext context){
-    final text=PxTokens.ink(Theme.of(context).brightness);
-    return Semantics(button:true,enabled:onTap!=null,child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:onTap,child:Padding(
-      padding:const EdgeInsets.symmetric(vertical:14),child:Row(children:[
-        Container(width:48,height:48,decoration:BoxDecoration(shape:BoxShape.circle,color:color),
-          child:Icon(icon,size:24,color:PxTokens.inkLight)),
-        const SizedBox(width:PxTokens.s12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(title,style:PxText.titleM.copyWith(color:text)),
-          Text(subtitle,style:PxText.bodyM.copyWith(color:PxTokens.secondary(Theme.of(context).brightness))),
-        ])),
-        const SizedBox(width:PxTokens.s8),Text(value,style:PxText.titleL.copyWith(color:text)),
-        if(onTap!=null)const Icon(Icons.chevron_right_rounded),
+    final b=Theme.of(context).brightness,ink=PxTokens.ink(b);
+    return PxTile(
+      semanticLabel:'$title, $value, $subtitle',
+      onTap:onTap,
+      gradient:LinearGradient(colors:[
+        Color.alphaBlend(color.withValues(alpha:.20),PxTokens.surface(b)),
+        PxTokens.tonal(b),
+      ],begin:Alignment.topLeft,end:Alignment.bottomRight),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Row(children:[
+          Container(width:48,height:48,decoration:BoxDecoration(shape:BoxShape.circle,color:color),
+            child:Icon(icon,size:24,color:PxTokens.inkLight)),
+          const SizedBox(width:PxTokens.s8),
+          Expanded(child:Text(value,style:PxText.titleL.copyWith(color:ink),textAlign:TextAlign.end)),
+        ]),
+        const SizedBox(height:PxTokens.s12),
+        Text(title,style:PxText.titleM.copyWith(color:ink)),
+        const SizedBox(height:PxTokens.s4),
+        Text(subtitle,style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
       ]),
-    )));
+    );
   }
 }
 class _DailyWord extends StatelessWidget{
