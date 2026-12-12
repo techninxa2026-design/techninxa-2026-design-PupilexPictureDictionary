@@ -446,7 +446,7 @@ void _mediaDisc(MeshBuilder b,String id,bool record){
  for(var j=0;j<6;j++)b.vessel(0,0,.094,.22+j*.045,.008,record?_navy:_glass,_stone,id:id,wall:.007,sides:36);
 }
 void _cassette(MeshBuilder b,String id,bool video){
- final w=video?1.60:1.30,h=video?.84:.69;
+ final w=video?1.60:1.30,h=video ? .84:.69;
  b.box(-w/2,-.12,.05,w,.24,h,video?_ink:_wall,id:id);
  b.box(-w*.32,.122,.28,w*.64,.024,.24,_glass,id:id);
  for(final x in [-w*.20,w*.20])_rod(b,id,V3(x,.15,.40),V3(x,.17,.40),.095,_stone);
