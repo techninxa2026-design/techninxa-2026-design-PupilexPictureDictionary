@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/tokens.dart';
+import '../theme/motion_prefs.dart';
 
 enum PipMood {idle,happy,cheer,think,encourage,sleepy}
 /// Original geometric mascot. Idle motion is confined to its paint boundary.
@@ -12,25 +13,27 @@ class PipMascot extends StatefulWidget{
   const PipMascot({super.key,this.mood=PipMood.idle,this.size=96,this.animate=true});
   @override State<PipMascot> createState()=>_PipMascotState();
 }
-class _PipMascotState extends State<PipMascot> with SingleTickerProviderStateMixin{
-  late final AnimationController controller=AnimationController(vsync:this,duration:PxTokens.short);
+class _PipMascotState extends State<PipMascot> with SingleTickerProviderStateMixin,WidgetsBindingObserver{
+  late final AnimationController controller=AnimationController(vsync:this,duration:MotionPrefs.pipIdle);
   Timer? timer;
   int tick=0;
   bool wiggle=false;
+  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
+  @override void didChangeAppLifecycleState(AppLifecycleState state){if(mounted)sync();}
   void sync(){
-    final enabled=widget.animate&&!MediaQuery.disableAnimationsOf(context)&&TickerMode.valuesOf(context).enabled;
+    final enabled=widget.animate&&MotionPrefs.canRepeat(context);
     if(!enabled){timer?.cancel();timer=null;controller.stop();controller.value=0;return;}
     timer??=Timer.periodic(const Duration(seconds:4),(_){
-      if(!mounted)return;
+      if(!mounted||!MotionPrefs.canRepeat(context))return;
       tick++;wiggle=tick.isEven;controller.forward(from:0);
     });
   }
   @override void didChangeDependencies(){super.didChangeDependencies();sync();}
   @override void didUpdateWidget(covariant PipMascot oldWidget){super.didUpdateWidget(oldWidget);sync();}
-  @override void dispose(){timer?.cancel();controller.dispose();super.dispose();}
+  @override void dispose(){WidgetsBinding.instance.removeObserver(this);timer?.cancel();controller.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Semantics(image:true,label:'Pip, ${widget.mood.name}',
     child:RepaintBoundary(child:SizedBox.square(dimension:widget.size,child:AnimatedSwitcher(
-      duration:PxTokens.motion(context,const Duration(milliseconds:240)),
+      duration:MotionPrefs.fade(context,MotionPrefs.pipIdle),
       child:AnimatedBuilder(key:ValueKey(widget.mood),animation:controller,builder:(context,_){
         final wave=math.sin(controller.value*math.pi);
         return CustomPaint(painter:_PipPainter(widget.mood,wave,wiggle),child:const SizedBox.expand());
