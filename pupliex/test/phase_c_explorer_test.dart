@@ -11,6 +11,10 @@ import 'package:pupliex/worlds/kitchen_screen.dart';
 import 'package:pupliex/worlds/mesh_object.dart';
 import 'package:pupliex/worlds/utensil_meshes.dart';
 import 'package:pupliex/screens/word_card.dart';
+import 'package:pupliex/screens/topic_screen.dart';
+import 'package:pupliex/screens/guided_lesson_screen.dart';
+import 'package:pupliex/core/repository.dart';
+import 'phase3_engine_test.dart' show makeRepo;
 import 'kitchen_world_test.dart' show WorldVoice;
 
 void main(){
@@ -99,6 +103,38 @@ void main(){
     expect(t.widget<InteractiveViewer>(viewer).transformationController!.value.getMaxScaleOnAxis(),1);
     expect(store.xp,0);
     expect(t.takeException(),isNull);
+    await t.pumpWidget(const SizedBox());await t.pump();
+    await store.flush();store.dispose();
+  });
+
+  testWidgets('Topic practice exposes six primary modes and Learn opens actual topic lesson',(t)async{
+    SharedPreferences.setMockInitialValues({});
+    final store=await ProgressStore.load(),repo=makeRepo();
+    store.updateSettings(haptics:false,autoSpeak:false);
+    final voice=WorldVoice(store),topic=repo.topics.first;
+    t.view.physicalSize=const Size(360,640);
+    t.view.devicePixelRatio=1;
+    addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
+    await t.pumpWidget(MultiProvider(providers:[
+      ChangeNotifierProvider<ProgressStore>.value(value:store),
+      Provider<Repository>.value(value:repo),
+      Provider<Speaker>.value(value:voice),
+      Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
+    ],child:MaterialApp(theme:pupilexTheme(Brightness.dark),
+      builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true,textScaler:TextScaler.linear(2)),child:child!),
+      home:Scaffold(body:SingleChildScrollView(child:TopicPracticePanel(topic:topic))),
+    )));
+    await t.pumpAndSettle();
+    for(final label in ['Learn','Quiz','Spell','Scene hunt','Memory','Speak']){
+      final tile=find.byKey(ValueKey('topic:practice:$label'));
+      expect(tile,findsOneWidget);
+      expect(t.widget<ListTile>(tile).enabled,!['Scene hunt','Memory'].contains(label));
+    }
+    final learn=find.byKey(const ValueKey('topic:practice:Learn'));
+    await t.ensureVisible(learn);await t.pumpAndSettle();await t.tap(learn);await t.pumpAndSettle();
+    expect(find.byType(GuidedLessonScreen),findsOneWidget);
+    expect(t.widget<GuidedLessonScreen>(find.byType(GuidedLessonScreen)).topic.id,topic.id);
+    expect(store.xp,0);expect(t.takeException(),isNull);
     await t.pumpWidget(const SizedBox());await t.pump();
     await store.flush();store.dispose();
   });
