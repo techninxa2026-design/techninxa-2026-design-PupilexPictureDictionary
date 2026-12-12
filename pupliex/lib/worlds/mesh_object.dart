@@ -34,6 +34,7 @@ import 'meal_meshes.dart';
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
  if(clothingIds.contains(word.id))return clothingFaces(word.id);
+ if(hygieneIds.contains(word.id))return hygieneFaces(word.id);
  if(anatomyIds.contains(word.id))return anatomyFaces(word.id);
  if(laundryIds.contains(word.id))return laundryFaces(word.id);
  if(foodStudyIds.contains(word.id))return foodStudyFaces(word.id);
@@ -75,8 +76,8 @@ List<MeshFace> objectFaces(Word word){
 }
 bool hasMeshObject(Word word)=>(meshCollections[word.topicId]?.contains(word.id)??false)||(meshForTopic(word.topicId)?.ids.contains(word.id)??false);
 
-bool hasContextAction(String id)=>hasLaundryAction(id)||hasFoodStudyAction(id)||hasRestaurantAction(id)||hasRepairAction(id)||hasHouseworkAction(id)||hasClassroomAction(id)||hasRecordAction(id)||hasHairAction(id)||hasRoutineAction(id)||hasLifeAction(id)||hasGraduationAction(id)||hasFindingHomeAction(id)||hasGardenAction(id);
-List<MeshFace> contextActionFaces(String id,double phase)=>hasLaundryAction(id)?laundryActionFaces(id,phase):hasFoodStudyAction(id)?foodStudyActionFaces(id,phase):hasRestaurantAction(id)?restaurantActionFaces(id,phase):hasRepairAction(id)?repairActionFaces(id,phase):hasHouseworkAction(id)?houseworkActionFaces(id,phase):hasGardenAction(id)?gardenActionFaces(id,phase):hasFindingHomeAction(id)?findingHomeActionFaces(id,phase):hasGraduationAction(id)?graduationActionFaces(id,phase):hasLifeAction(id)?lifeActionFaces(id,phase):hasRoutineAction(id)?routineActionFaces(id,phase):hasHairAction(id)?hairActionFaces(id,phase):hasRecordAction(id)?recordMeshFaces(id,phase:phase):classroomLearningFaces(id,phase:phase);
+bool hasContextAction(String id)=>hasHygieneAction(id)||hasLaundryAction(id)||hasFoodStudyAction(id)||hasRestaurantAction(id)||hasRepairAction(id)||hasHouseworkAction(id)||hasClassroomAction(id)||hasRecordAction(id)||hasHairAction(id)||hasRoutineAction(id)||hasLifeAction(id)||hasGraduationAction(id)||hasFindingHomeAction(id)||hasGardenAction(id);
+List<MeshFace> contextActionFaces(String id,double phase)=>hasHygieneAction(id)?hygieneActionFaces(id,phase):hasLaundryAction(id)?laundryActionFaces(id,phase):hasFoodStudyAction(id)?foodStudyActionFaces(id,phase):hasRestaurantAction(id)?restaurantActionFaces(id,phase):hasRepairAction(id)?repairActionFaces(id,phase):hasHouseworkAction(id)?houseworkActionFaces(id,phase):hasGardenAction(id)?gardenActionFaces(id,phase):hasFindingHomeAction(id)?findingHomeActionFaces(id,phase):hasGraduationAction(id)?graduationActionFaces(id,phase):hasLifeAction(id)?lifeActionFaces(id,phase):hasRoutineAction(id)?routineActionFaces(id,phase):hasHairAction(id)?hairActionFaces(id,phase):hasRecordAction(id)?recordMeshFaces(id,phase:phase):classroomLearningFaces(id,phase:phase);
 String? meshActionLabel(String id)=>hasContextAction(id)?'Play action':switch(id){
  't029_04'=>'Spin fan',
  't028_023'=>'Open drawer',
@@ -234,7 +235,7 @@ class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTi
    return SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(20,0,20,20),child:Column(
     mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      Text('Inspect the 3D object',style:Theme.of(context).textTheme.titleLarge),
-     Text(anatomyStudyNote(widget.word.id) ?? laundryStudyNote(widget.word.id) ?? clothingStudyNote(widget.word.id) ?? foodStudyNote(widget.word.id) ?? marketStudyNote(widget.word.id) ?? restaurantStudyNote(widget.word.id) ?? mealStudyNote(widget.word.id) ?? apartmentStudyNote(widget.word.id) ?? housingPlaceNote(widget.word.id) ?? ageContextNote(widget.word.id) ?? (familyMeshIds.contains(widget.word.id)?familyStudyLegend:'Turn the model to look at it from different sides.')),
+     Text(hygieneStudyNote(widget.word.id) ?? anatomyStudyNote(widget.word.id) ?? laundryStudyNote(widget.word.id) ?? clothingStudyNote(widget.word.id) ?? foodStudyNote(widget.word.id) ?? marketStudyNote(widget.word.id) ?? restaurantStudyNote(widget.word.id) ?? mealStudyNote(widget.word.id) ?? apartmentStudyNote(widget.word.id) ?? housingPlaceNote(widget.word.id) ?? ageContextNote(widget.word.id) ?? (familyMeshIds.contains(widget.word.id)?familyStudyLegend:'Turn the model to look at it from different sides.')),
      const SizedBox(height:12),
      SizedBox(height:220,child:ClipRRect(borderRadius:BorderRadius.circular(18),child:ColoredBox(
        color:const Color(0xffeaf1f3),child:AnimatedBuilder(animation:turn,builder:(_,__)=>RepaintBoundary(

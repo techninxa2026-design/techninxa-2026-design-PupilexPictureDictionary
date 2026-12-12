@@ -220,3 +220,7 @@ PR49 passed both exact-head workflows and merged, giving 1258/2786 on main. All 
 ### Health — Human Body (candidate)
 
 PR50 merged at 5ca12c6a1623f8f80ce76029f38e767a1c4067f3. Added all 53 t056 body vocabulary IDs from owner source inventory. Simplified original 3D region-highlight figures, isolated head/hand/foot and mouth studies, organ models, tissue and skeletal geometry. Neutral non-explicit anatomical examples; contextual notes distinguish educational from clinical use. Shared registry/cache, study-only exclusion and three targeted regression tests. Candidate 1339/2786, 1447 remaining. Main 1286/2786. Exact-head CI, anatomical accuracy review and real-device validation outstanding. Next hygiene and symptoms.
+
+### Health — Personal Hygiene (stacked candidate)
+
+Based on PR51 head 95f633967992cfda2a1164bad55e3afa63087131. All 40 t057 source inventory entries, 37 original objects and three animated contextual actions. Hygiene tools, package illustrations, makeup, dental and hair vocabulary. Registry, cache, action controls, study-only grading exclusion and four targeted regression tests integrated. Candidate 1379/2786; 1407 unmapped, 14 short of 50% milestone. Require exact-head CI and upstream merge. Semantic/device review remains outstanding; no source artwork or private corpus committed.
