@@ -1841,3 +1841,177 @@ MeshBuilder _travelStudy(String id,double t){
  return b;
 }
 String? travelStudyNote(String id)=>travelStudyIds.contains(id)?'Illustrative vocabulary example. Airport procedures, musical instruments and educational systems vary. School type cannot be inferred from appearance alone.':null;
+
+const terrainIds=<String>{'t088_01','t088_02','t088_03','t088_04','t088_05','t088_06','t088_07','t088_08','t088_09','t088_010','t088_011','t088_012','t088_013','t088_014','t088_015','t088_016','t088_017','t088_018','t088_019','t088_020','t088_021'};
+const energyIds=<String>{'t095_01','t095_02','t095_03','t095_04','t095_05','t095_06','t095_07','t095_08','t095_09','t095_010','t095_011','t095_012','t095_013','t095_014','t095_015'};
+const hotelIds=<String>{'t109_01','t109_02','t109_03','t109_04','t109_05','t109_06','t109_07','t109_08','t109_09','t109_010','t109_011','t109_012','t109_013','t109_014','t109_015','t109_016','t109_017','t109_018','t109_019','t109_020'};
+const factoryIds=<String>{'t110_03','t110_04','t110_06','t110_07','t110_08','t110_09','t110_010','t110_011','t110_012','t110_013','t110_014','t110_015','t110_016'};
+const landscapeWorkIds=<String>{...terrainIds,...energyIds,...hotelIds,...factoryIds};
+List<MeshFace> landscapeWorkFaces(String id)=>landscapeWorkIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_landscapeWork(id).faces)):const [];
+const _sandLand=Color(0xffdfc18e),_waterLand=Color(0xff5496b5);
+void _landTerrain(MeshBuilder b,String id,double Function(double,double) h,Color c){
+ for(var i=0;i<16;i++)for(var j=0;j<12;j++){
+ final x=-1.4+i*.175,y=-1.0+j/6;
+ V3 p(double x,double y)=>V3(x,y,.08+h(x,y));
+ final z=h(x,y),shade=Color.lerp(c,_white,(z*.13).clamp(0.0,.30).toDouble())!;
+ b.face([p(x,y),p(x+.175,y),p(x+.175,y+1/6),p(x,y+1/6)],shade,id:id);
+ }
+}
+double _landHill(double x,double y,double xx,double yy,double w,double h)=>h*math.exp(-((x-xx)*(x-xx)+(y-yy)*(y-yy))/(w*w));
+void _landWater(MeshBuilder b,String id,double x,double y,double rx,double ry,{double z=.10}){
+ foodPrism(b,id,[for(var i=0;i<40;i++)Offset(x+rx*math.cos(i*math.pi/20),y+ry*math.sin(i*math.pi/20))],z,.025,_waterLand);
+}
+void _landRiver(MeshBuilder b,String id,{double width=.34,double z=.13}){
+ for(var j=0;j<18;j++){final y=-1+j/9,q=y+1/9,x=.44*math.sin(y*2.5),xx=.44*math.sin(q*2.5);
+ b.face([V3(x-width,y,z),V3(x+width,y,z),V3(xx+width,q,z),V3(xx-width,q,z)],_waterLand,id:id);}
+}
+void _landForest(MeshBuilder b,String id,bool dense){
+ for(var i=0;i<(dense?18:10);i++){final x=-1.03+(i%5)*.49,y=-.77+(i~/5)*.46;_tree(b,id,x,y,s:dense ? .48+(i%3)*.09:.57);}
+}
+void _terrainModel(MeshBuilder b,String id,int n){
+ _ground(b,id,w:2.8,d:2.0,c:n==4||n==5?_sandLand:_green);
+ switch(n){
+ case 1:_landForest(b,id,true);_landRiver(b,id,width:.12);break;
+ case 2:_landTerrain(b,id,(x,y)=>y<-.1 ? .68:0,_stone);b.box(-.31,-.84,.78,.62,.77,.035,_waterLand,id:id);b.face([const V3(-.31,-.10,.80),const V3(.31,-.10,.80),const V3(.31,.02,.13),const V3(-.31,.02,.13)],_waterLand,id:id);_landWater(b,id,0,.49,.66,.44);break;
+ case 3:_landRiver(b,id);break;
+ case 4:_landTerrain(b,id,(x,y)=>.13+.08*math.sin(x*3+y*4),_sandLand);for(final x in [-.91,.91]){_rod(b,id,V3(x,0,.18),V3(x,0,.52),.036,_green);_rod(b,id,V3(x,0,.35),V3(x+.14,0,.43),.028,_green);}break;
+ case 5:_landTerrain(b,id,(x,y)=>_landHill(x,y,0,0,.75,.84),_sandLand);break;
+ case 6:b.box(-1.4,-1,.08,2.8,2,.04,_waterLand,id:id);for(var i=0;i<7;i++)_studyLine(b,id,-1.17,-.80+i*.25,1.15,-.66+i*.25,c:_glass,r:.018,z:.14);break;
+ case 7:case 8:case 9:case 10:case 12:
+ b.box(-1.4,-1,.08,2.8,2,.04,_waterLand,id:id);
+ if(n==7)foodPrism(b,id,const [Offset(-1.4,-1),Offset(.90,-1),Offset(.57,-.40),Offset(.37,.73),Offset(-.18,.92),Offset(-.60,-.30),Offset(-1.4,-.46)],.12,.10,_green);
+ if(n==8){foodPrism(b,id,const [Offset(-.82,-.43),Offset(-.30,-.71),Offset(.64,-.55),Offset(.87,.16),Offset(.23,.70),Offset(-.64,.48)],.12,.09,_sandLand);_tree(b,id,0,0,s:.72);}
+ if(n==9)foodPrism(b,id,const [Offset(-1.4,-1),Offset(1.4,-1),Offset(1.4,.70),Offset(.91,.50),Offset(.55,-.33),Offset(-.43,-.39),Offset(-.89,.48),Offset(-1.4,.72)],.12,.10,_green);
+ if(n==10||n==12){foodPrism(b,id,const [Offset(-1.4,-1),Offset(1.4,-1),Offset(1.4,.14),Offset(-1.4,-.08)],.12,.06,n==10?_sandLand:_stone);if(n==10)_tree(b,id,-1.0,-.61,s:.55);else for(var i=0;i<6;i++)_oval(b,id,-1.2+i*.45,-.12,.22,.14,.10,.09,_stone);}
+ break;
+ case 11:_landForest(b,id,false);break;
+ case 13:_landWater(b,id,0,0,1.06,.70);for(final x in [-1.14,1.14])_tree(b,id,x,-.43,s:.52);break;
+ case 14:case 15:case 16:case 17:case 18:case 19:case 20:
+ double h(double x,double y){
+ if(n==14)return _landHill(x,y,0,0,.52,1.75);
+ if(n==15)return _landHill(x,y,-.85,0,.45,1.30)+_landHill(x,y,0,.18,.48,1.62)+_landHill(x,y,.84,-.19,.43,1.13);
+ if(n==16)return _landHill(x,y,-.70,0,.63,.53)+_landHill(x,y,.65,.13,.61,.66);
+ if(n==17)return .82*(1-math.exp(-x*x*15));
+ if(n==18)return .70*(1-math.exp(-x*x*2));
+ if(n==19)return .05+.02*math.cos(x*2);
+ return .11+.10*math.cos(x*2)*math.sin(y*3);
+ }
+ _landTerrain(b,id,h,n==14||n==15||n==17?_stone:_green);
+ if(n==14||n==15)for(final x in n==14?[0.0]:[-.85,0.0,.84])_oval(b,id,x,0,.08+h(x,0),.17,.15,.065,_white);
+ if(n==17||n==18)_landRiver(b,id,width:n==17 ? .09:.20);
+ if(n==20)for(var i=0;i<15;i++){final x=-1.15+(i%5)*.54,y=-.65+(i~/5)*.55;_flower(b,id,x,y,.10+h(x,y),i.isEven?_gold:_pink);}
+ break;
+ case 21:_landWater(b,id,0,0,.57,.38);for(var i=0;i<7;i++){final a=i*2.4;_rod(b,id,V3(.65*math.cos(a),.46*math.sin(a),.11),V3(.65*math.cos(a),.46*math.sin(a),.36),.015,_green);}break;
+ }
+}
+void _energySolar(MeshBuilder b,String id){
+ for(final x in [-.69,.69]){
+ _rod(b,id,V3(x,0,.08),V3(x,0,.57),.045,_stone);
+ b.face([V3(x-.54,-.35,.46),V3(x+.54,-.35,.46),V3(x+.54,.35,.85),V3(x-.54,.35,.85)],_navy,id:id);
+ for(var i=0;i<6;i++)_rod(b,id,V3(x-.52+i*.21,-.35,.47),V3(x-.52+i*.21,.35,.86),.012,_glass);
+ for(var i=0;i<4;i++)_rod(b,id,V3(x-.54,-.35+i*.23,.47+i*.13),V3(x+.54,-.35+i*.23,.47+i*.13),.012,_glass);}
+}
+void _energyTank(MeshBuilder b,String id,Color c){
+ _rod(b,id,const V3(-.65,0,.61),const V3(.65,0,.61),.41,c);
+ for(final x in [-.48,.48])b.box(x-.12,-.29,.08,.24,.58,.20,_stone,id:id);
+ b.cylinder(0,0,1.01,.14,.10,_stone,id:id,sides:20);
+}
+void _energyModel(MeshBuilder b,String id,int n){
+ _ground(b,id,w:2.8,d:2.0,c:_stone);
+ switch(n){
+ case 1:_energySolar(b,id);break;
+ case 2:_rod(b,id,const V3(0,0,.08),const V3(0,0,1.60),.065,_white);_oval(b,id,0,.07,1.60,.12,.10,.12,_stone);for(var i=0;i<3;i++){final a=i*math.pi*2/3;_rod(b,id,const V3(0,.10,1.60),V3(.75*math.cos(a),.10,1.60+.75*math.sin(a)),.045,_white);}break;
+ case 3:_energyTank(b,id,_white);b.box(-.27,.42,.48,.54,.02,.22,_gold,id:id);break;
+ case 4:for(var i=0;i<18;i++){final x=-.95+(i%6)*.37,y=-.53+(i~/6)*.43;_oval(b,id,x,y,.26+(i%3)*.06,.23,.20,.20,_ink);}break;
+ case 5:b.box(-1.2,-.38,.08,2.40,.76,.84,_stone,id:id);b.box(-1.4,-1,.08,2.8,.62,.50,_waterLand,id:id);for(var i=0;i<4;i++)b.box(-.92+i*.58,.383,.16,.30,.38,.04,_waterLand,id:id);b.box(-1.4,.38,.08,2.8,.62,.08,_waterLand,id:id);break;
+ case 6:for(final x in [-.57,.57]){b.cylinder(x,0,.08,.39,.93,_ink,id:id,sides:28);for(final z in [.21,.76])b.cylinder(x,0,z,.42,.07,_stone,id:id,sides:28);}break;
+ case 7:_landTerrain(b,id,(x,y)=>_landHill(x,y,0,0,.79,.52),_wood);for(var i=0;i<5;i++)_rod(b,id,V3(-.32+i*.16,0,.58),V3(-.32+i*.16,.08,1.25),.045,_white);break;
+ case 8:for(final x in [-.59,.59]){b.cylinder(x,0,.08,.42,.48,_stone,id:id,sides:28,topRadius:.28);b.cylinder(x,0,.56,.28,.57,_stone,id:id,sides:28,topRadius:.40);for(var j=0;j<3;j++)_oval(b,id,x+.08*math.sin(j),0,1.20+j*.14,.16,.16,.10,_white);}break;
+ case 9:for(final x in [-.55,.55]){b.cylinder(x,0,.08,.36,.84,_gold,id:id,sides:28);b.box(x-.20,.36,.40,.40,.02,.26,_ink,id:id);_cross(b,id,x,.39,.53,.40,_white);}break;
+ case 10:for(var i=0;i<3;i++){b.box(-1.15+i*.78,-.45,.08,.64,.90,.65,_stone,id:id);b.cylinder(-.87+i*.78,0,.73,.12,.55,_ink,id:id,sides:20);for(var j=0;j<4;j++)_oval(b,id,-.87+i*.78+.08*j,0,1.35+j*.11,.21,.20,.15,_stone);}break;
+ case 11:for(var i=0;i<4;i++)_oval(b,id,-.65+i*.42,0,1.30,.30,.24,.15,_stone);for(var i=0;i<12;i++)_rod(b,id,V3(-1.0+i*.18,-.10,1.14),V3(-1.08+i*.18,.03,.54),.017,_gold);_tree(b,id,0,0,s:.45);break;
+ case 12:case 15:b.box(-1.4,-1,.08,2.8,2,.07,_waterLand,id:id);if(n==15){_landWater(b,id,0,0,.75,.47,z:.16);_oval(b,id,0,0,.20,.77,.43,.032,_ink);}else for(var i=0;i<9;i++)b.box(-1.0+(i%3)*.77,-.64+(i~/3)*.60,.16,.18,.24,.10,[_wood,_white,_green][i%3],id:id);break;
+ case 13:for(var i=0;i<3;i++){final a=i*math.pi*2/3;foodPrism(b,id,[Offset(.14*math.cos(a),.14*math.sin(a)),Offset(.70*math.cos(a-.36),.70*math.sin(a-.36)),Offset(.70*math.cos(a+.36),.70*math.sin(a+.36))],.09,.05,_ink);}b.cylinder(0,0,.09,.11,.06,_ink,id:id,sides:24);break;
+ case 14:_officeBottle(b,id,_gold,type:1);_leafShape(b,id,const V3(.61,-.43,.10),const V3(.61,.43,.10),.24,_green);_cross(b,id,.72,.04,.48,.62,_red);break;
+ }
+}
+void _hotelBed(MeshBuilder b,String id,{double x=0,double y=0}){
+ b.box(x-.68,y-.42,.13,1.36,.84,.30,_wood,id:id);
+ b.box(x-.68,y-.42,.43,1.36,.84,.18,_white,id:id);
+ b.box(x-.68,y-.42,.61,.19,.84,.09,_white,id:id);
+ b.box(x-.15,y-.42,.61,.83,.84,.07,_navy,id:id);
+ b.box(x-.72,y-.44,.13,.08,.88,.87,_wood,id:id);
+}
+void _hotelCart(MeshBuilder b,String id,bool house){
+ b.box(-.67,-.36,.20,1.34,.72,.09,_stone,id:id);
+ for(final x in [-.54,.54])for(final y in [-.31,.31])_vWheel(b,id,x,y,.12,.11);
+ for(final x in [-.62,.62])_rod(b,id,V3(x,-.30,.29),V3(x,-.30,1.27),.035,_gold);
+ _rod(b,id,const V3(-.62,-.30,1.27),const V3(.62,-.30,1.27),.035,_gold);
+ if(house){for(var i=0;i<3;i++){b.box(-.56,-.27,.37+i*.26,1.12,.54,.045,_stone,id:id);for(var j=0;j<3;j++)b.box(-.52+j*.34,-.23,.42+i*.26,.30,.46,.09,_white,id:id);}}
+ else{_travelBag(b,id,-.29,0,.29,s:.75);_travelBag(b,id,.34,0,.29,s:.62,c:_red);}
+}
+void _hotelPool(MeshBuilder b,String id,bool service){
+ _ground(b,id,w:3.0,d:2.0);b.box(-1.04,-.69,.08,2.08,1.38,.07,_waterLand,id:id);
+ for(final x in [-1.09,1.04])b.box(x,-.72,.08,.05,1.44,.10,_white,id:id);
+ for(final y in [-.72,.69])b.box(-1.09,y,.08,2.18,.05,.10,_white,id:id);
+ for(final x in [-.92,-.67])_rod(b,id,V3(x,.74,.13),V3(x,.74,.61),.027,_silverCity);
+ if(service){_person(b,id,1.22,.37,s:.65);_rod(b,id,const V3(1.2,.30,.59),const V3(.05,-.25,.17),.023,_stone);}
+}
+void _hotelModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:_ground(b,id);final p=MeshBuilder();_vBody(p,id,c:_navy);_place(b,p,id,.35,.29,.08,s:.90);_person(b,id,-.90,.22,s:.85);break;
+ case 2:_ground(b,id);_door(b,id,0,y:0,h:1.55,w:.78);_person(b,id,.84,.06,s:1.05,c:_ink);break;
+ case 3:_ground(b,id);_bench(b,id,-.62,-.42,s:1.4);_bench(b,id,.66,-.42,s:1.4);b.cylinder(0,.40,.08,.32,.36,_wood,id:id,sides:24);_tree(b,id,-1.13,.70,s:.72);break;
+ case 4:case 5:_hotelCart(b,id,false);_person(b,id,-.91,0,s:.82,c:n==4?_ink:_red);if(n==4)_paper(b,id,-.78,.16,.82,w:.27,h:.34,lines:3);break;
+ case 6:_hotelCart(b,id,false);break;
+ case 7:_shop(b,id,'cards',_pink);break;
+ case 8:case 9:_travelCounter(b,id);if(n==9)_person(b,id,0,-.55,s:.83,c:_navy);break;
+ case 10:_ground(b,id);_hotelBed(b,id,x:-.35,y:-.27);_officeChair(b,id);b.box(.83,-.71,.08,.52,.58,.88,_wood,id:id);break;
+ case 11:_person(b,id,0,0,s:1.30,c:_pink);_travelBag(b,id,.74,.16,.08,s:.83);break;
+ case 12:_ground(b,id);b.box(-.70,-.43,.36,1.40,.86,.08,_stone,id:id);for(final x in [-.55,.55])_rod(b,id,V3(x,0,.08),V3(x,0,.36),.045,_stone);b.vessel(0,0,.44,.40,.07,_white,_white,id:id,wall:.035,sides:32);_oval(b,id,0,0,.64,.34,.34,.19,_silverCity);_cup(b,id,.52,.23,.44);break;
+ case 13:_ground(b,id,w:2.0,d:2.8);for(final x in [-1.0,.91]){b.box(x,-1.4,.08,.09,2.8,1.48,_wall,id:id);for(var j=0;j<3;j++)b.box(x+(x<0 ? .09:-.025),-1.20+j*.88,.08,.025,.46,1.12,_wood,id:id);}break;
+ case 14:_hotelCart(b,id,true);break;
+ case 15:_hotelCart(b,id,true);_person(b,id,-.90,.05,s:.85,c:_green);break;
+ case 16:case 17:_hotelPool(b,id,n==17);break;
+ case 18:b.box(-.53,-.38,.05,1.06,.76,1.52,_stone,id:id);b.box(-.43,.385,.53,.86,.03,.49,_ink,id:id);for(var i=0;i<5;i++)b.box(-.32+i*.14,.42,.59,.12,.12,.12,_white,id:id);break;
+ case 19:case 20:_ground(b,id,w:3.0,d:2.0);
+ if(n==19){b.box(-.83,-.40,.55,1.66,.80,.10,_wood,id:id);for(final x in [-.70,0.0,.70])for(final y in [-.68,.68])_travelSeat(b,id,x,y,.08,s:.55);}
+ else for(final x in [-.79,.79]){b.cylinder(x,0,.08,.08,.49,_stone,id:id,sides:20);b.cylinder(x,0,.57,.49,.08,_white,id:id,sides:32);for(final y in [-.68,.68])_travelSeat(b,id,x,y,.08,s:.53);}
+ break;
+ }
+}
+void _factoryBelt(MeshBuilder b,String id,{bool parcels=false}){
+ b.box(-1.20,-.34,.42,2.40,.68,.13,_ink,id:id);
+ for(final x in [-1.04,0.0,1.04])for(final y in [-.27,.27])_rod(b,id,V3(x,y,.08),V3(x,y,.42),.034,_stone);
+ for(var i=0;i<15;i++)_rod(b,id,V3(-1.13+i*.16,-.32,.56),V3(-1.13+i*.16,.32,.56),.025,_stone);
+ for(var i=0;i<3;i++){final x=-.76+i*.76;if(parcels)b.box(x-.21,-.18,.60,.42,.36,.36,_wood,id:id);else b.cylinder(x,0,.60,.19,.15,_silverCity,id:id,sides:20);}
+}
+void _factoryModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 3:_desk(b,id);_person(b,id,0,-.40,s:.85);_computer(b,id,-.40,0,.88,s:.58);_officePage(b,id,.50,.16,.88,w:.51,d:.50);break;
+ case 4:b.box(-.42,-.22,.05,.84,.44,1.18,_stone,id:id);_rod(b,id,const V3(0,.22,.86),const V3(0,.25,.86),.24,_white);_rod(b,id,const V3(0,.26,.86),const V3(.12,.26,.96),.021,_ink);b.box(-.27,.224,.28,.54,.025,.12,_ink,id:id);break;
+ case 6:_person(b,id,-.50,0,s:1.10,c:_navy);_factoryBelt(b,id);break;
+ case 7:for(var i=0;i<4;i++){b.vessel(-.55+(i%2)*1.1,-.34+(i~/2)*.68,.08,.27,.14,_silverCity,_ink,id:id,wall:.12,sides:20);}break;
+ case 8:_factoryBelt(b,id);for(final x in [-.80,.80])_person(b,id,x,-.62,s:.77);break;
+ case 9:_ground(b,id);_shelf(b,id,w:2.4);for(var j=0;j<3;j++)for(var i=0;i<4;i++)b.box(-.98+i*.49,.20,.23+j*.40,.39,.28,.28,_wood,id:id);break;
+ case 10:_shelf(b,id);for(var i=0;i<4;i++)b.box(-.75+i*.40,.20,.23,.32,.28,.27,_wood,id:id);_person(b,id,.70,.62,s:.80);break;
+ case 11:
+ for(final x in [-.31,.31])_rod(b,id,V3(x,0,.19),V3(x,-.17,1.34),.035,_silverCity);_rod(b,id,const V3(-.31,-.17,1.34),const V3(.31,-.17,1.34),.035,_stone);b.box(-.35,0,.18,.70,.48,.07,_stone,id:id);for(final x in [-.40,.40])_vWheel(b,id,x,0,.17,.17);break;
+ case 12:_factoryBelt(b,id,parcels:true);break;
+ case 13:_factoryBelt(b,id,parcels:true);_person(b,id,0,-.65,s:.85,c:_green);break;
+ case 14:
+ b.box(-.68,-.34,.18,1.36,.68,.40,_gold,id:id);for(final x in [-.43,.43])for(final y in [-.37,.37])_vWheel(b,id,x,y,.19,.19);
+ for(final y in [-.30,.30])_rod(b,id,V3(.47,y,.25),V3(.47,y,1.54),.045,_ink);
+ for(final y in [-.20,.20])b.box(.48,y-.055,.32,.84,.11,.06,_stone,id:id);_travelSeat(b,id,-.24,0,.58,s:.50);break;
+ case 15:_desk(b,id);_person(b,id,0,-.40,s:.82);_parcel(b,id);_paper(b,id,.70,.30,.88,w:.34,h:.39,lines:3);break;
+ case 16:_ground(b,id);b.box(-1.30,-.89,.08,2.6,.80,1.45,_wall,id:id);b.box(-.64,-.085,.30,1.28,.03,.91,_ink,id:id);b.box(-1.26,-.08,.08,2.52,.55,.23,_stone,id:id);final p=MeshBuilder();_vTruck(p,id,3);_place(b,p,id,.32,.66,.08,s:.52);break;
+ }
+}
+MeshBuilder _landscapeWork(String id){final b=MeshBuilder(),n=int.parse(id.split('_').last);
+ if(id.startsWith('t088_'))_terrainModel(b,id,n);
+ else if(id.startsWith('t095_'))_energyModel(b,id,n);
+ else if(id.startsWith('t109_'))_hotelModel(b,id,n);
+ else _factoryModel(b,id,n);
+ return b;
+}
+String? landscapeWorkStudyNote(String id)=>landscapeWorkIds.contains(id)?'Original illustrative study scene. Geographic and workplace examples are simplified; energy and environmental examples are not operating or safety instructions.':null;
