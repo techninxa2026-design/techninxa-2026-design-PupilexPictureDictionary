@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../theme/haptic_prefs.dart';
 import 'package:provider/provider.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
@@ -61,15 +61,16 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
   void _pick(int i){
     if(!ready||failed||finishing||matched.contains(i)||first==i||second!=null)return;
     if(!watch.isRunning)watch.start();
-    if(first==null){setState(()=>first=i);return;}
+    if(first==null){HapticPrefs.play(context,PxHaptic.selection,enabled:store.haptics);setState(()=>first=i);return;}
     final a=first!;
     setState((){second=i;moves++;});
     if(deck[a].matches(deck[i])){
-      if(store.haptics)unawaited(HapticFeedback.mediumImpact().catchError((Object _){}));
+      HapticPrefs.play(context,PxHaptic.medium,enabled:store.haptics);
       matched.addAll([a,i]);xp+=10;store.recordAnswer(deck[i].word,true,mode:'memory',earnedXp:10);
       setState((){first=null;second=null;});
       if(matched.length==deck.length)unawaited(_finish());
     }else{
+      HapticPrefs.play(context,PxHaptic.selection,enabled:store.haptics);
       flipTimer=Timer(const Duration(milliseconds:750),(){if(mounted)setState((){first=null;second=null;});});
     }
   }
@@ -80,7 +81,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
     store.finishSession(perfect:false,memoryWin:true);
     final badges=store.checkBadges(repo:repo);
     // Persist completion immediately, even if the route closes during the final pulse.
-    final reveal=Future<void>.delayed(MotionPrefs.movement(context,const Duration(milliseconds:360)+MotionPrefs.memoryMatch));
+    final reveal=Future<void>.delayed(MotionPrefs.movement(context,MotionPrefs.cardFlip+MotionPrefs.memoryMatch));
     await store.flush();await reveal;
     if(!mounted)return;
     setState(()=>summary=SessionSummary(planned:6,attempted:6,correct:6,skipped:0,recovered:0,xp:xp,
