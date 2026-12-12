@@ -115,7 +115,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
       builder:(context,v,child){
         final pulse=reduceMotion(context)?0.0:sin(pi*v)*.32;
         return Stack(fit:StackFit.expand,children:[child!,if(pulse>0)Positioned.fill(child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.correct.withValues(alpha:pulse),borderRadius:BorderRadius.circular(PxTokens.md),border:Border.all(color:PxTokens.correct,width:3*pulse/.32)))))]);
-      },child:BouncyTap(onTap:ready&&!failed&&!finishing&&!matched.contains(i)&&second==null?()=>_pick(i):null,
+      },child:BouncyTap(key:ValueKey('memory:tile:$i'),onTap:ready&&!failed&&!finishing&&!matched.contains(i)&&second==null?()=>_pick(i):null,
       semanticLabel:matched.contains(i)?'Matched card ${i+1}, ${t.picture?'picture':'word'}':face?(t.picture?'Revealed picture':'Word ${t.word.text}'):'Hidden card ${i+1}',
       child:TweenAnimationBuilder<double>(key:ValueKey((round,i)),tween:Tween(begin:0,end:face?1:0),
         duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:360),builder:(context,v,_){
