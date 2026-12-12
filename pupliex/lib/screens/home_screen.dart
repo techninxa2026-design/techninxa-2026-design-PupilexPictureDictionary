@@ -15,6 +15,7 @@ import '../widgets/px_button.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/px_sheet.dart';
 import '../widgets/px_tile.dart';
+import '../widgets/phase_b_motion.dart';
 import '../widgets/cover_art.dart';
 import '../widgets/picture_crop.dart';
 import '../worlds/mesh_object.dart';
@@ -107,9 +108,9 @@ class HomeScreen extends StatelessWidget{
           const SizedBox(height:PxTokens.s8),
           LayoutBuilder(builder:(context,constraints){
             final sideBySide=constraints.maxWidth>=320&&MediaQuery.textScalerOf(context).scale(15)<=20;
-            final review=_Enter(index:2,child:_ActivityTile(title:'Review vocabulary',value:'$due',subtitle:due==0?'You’re caught up!':'Words due',icon:Icons.refresh_rounded,color:PxTokens.mint,
+            final review=_Enter(index:2,child:_ActivityTile(title:'Review vocabulary',value:'$due',pulse:due>0,subtitle:due==0?'You’re caught up!':'Words due',icon:Icons.refresh_rounded,color:PxTokens.mint,
               onTap:due==0?null:()=>unawaited(launchPractice(context,PracticeKind.review))));
-            final challenge=_Enter(index:3,child:_ActivityTile(title:'Daily challenge',value:'10',subtitle:'Questions',icon:Icons.bolt_rounded,color:PxTokens.sun,
+            final challenge=_Enter(index:3,child:_ActivityTile(title:'Daily challenge',value:'10',shine:true,subtitle:'Questions',icon:Icons.bolt_rounded,color:PxTokens.sun,
               onTap:()=>unawaited(launchPractice(context,PracticeKind.daily))));
             return sideBySide
               ? Row(key:const ValueKey('home-practice-bento'),crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(child:review),const SizedBox(width:PxTokens.s12),Expanded(child:challenge)])
@@ -220,7 +221,11 @@ class _GoalHero extends StatelessWidget{
     final p=context.watch<ProgressStore>();
     final fraction=(p.todayXp/p.dailyGoal).clamp(0.0,1.0).toDouble();
     final mood=p.goalReached?PipMood.cheer:p.todayXp==0?PipMood.sleepy:PipMood.happy;
-    return DecoratedBox(
+    return ClipRRect(borderRadius:BorderRadius.circular(PxTokens.lg),child:Stack(children:[
+      Positioned.fill(child:IgnorePointer(child:PhaseBScrollParallax(
+        child:CustomPaint(painter:const _HeroShapes()),
+      ))),
+      DecoratedBox(
       decoration:BoxDecoration(
         color:PxTokens.indigoDeep.withValues(alpha:.60),
         borderRadius:BorderRadius.circular(PxTokens.lg),
@@ -245,16 +250,42 @@ class _GoalHero extends StatelessWidget{
           label:continuing?'Continue: ${topic!.title}':'Start learning',
           icon:Icons.play_arrow_rounded,onTap:()=>openGuidedLesson(context,topic!)),
       ],
-    ])));
+    ]))),
+    ]));
   }
+}
+class _HeroShapes extends CustomPainter {
+  const _HeroShapes();
+  @override void paint(Canvas canvas,Size size){
+    final paint=Paint()..color=Colors.white.withValues(alpha:.10);
+    canvas.drawCircle(Offset(size.width-12,18),48,paint);
+    canvas.drawCircle(Offset(12,size.height-16),32,paint);
+    paint.color=PxTokens.mint.withValues(alpha:.20);
+    canvas.drawCircle(Offset(size.width*.72,size.height*.65),18,paint);
+  }
+  @override bool shouldRepaint(covariant _HeroShapes oldDelegate)=>false;
 }
 class _ActivityTile extends StatelessWidget{
   final String title,value,subtitle;final IconData icon;final Color color;
   final VoidCallback? onTap;
-  const _ActivityTile({required this.title,required this.value,required this.subtitle,required this.icon,required this.color,this.onTap});
+  final bool pulse,shine;
+  const _ActivityTile({required this.title,required this.value,required this.subtitle,required this.icon,required this.color,this.onTap,this.pulse=false,this.shine=false});
   @override Widget build(BuildContext context){
     final b=Theme.of(context).brightness,ink=PxTokens.ink(b);
-    return PxTile(
+    return PhaseBPeriodicMotion(
+      enabled:pulse||shine,
+      interval:Duration(seconds:shine?6:3),
+      duration:Duration(milliseconds:shine?760:900),
+      builder:(context,t,child)=>Transform.scale(
+        scale:pulse?1+.018*math.sin(math.pi*t):1,
+        child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.lg),child:Stack(children:[
+          child!,
+          if(shine&&t>0&&t<1)Positioned.fill(child:IgnorePointer(child:CustomPaint(
+            key:const ValueKey('home:challenge-shine'),painter:_ChallengeShine(t),
+          ))),
+        ])),
+      ),
+      child:PxTile(
       semanticLabel:'$title, $value, $subtitle',
       onTap:onTap,
       gradient:LinearGradient(colors:[
@@ -273,8 +304,19 @@ class _ActivityTile extends StatelessWidget{
         const SizedBox(height:PxTokens.s4),
         Text(subtitle,style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
       ]),
-    );
+    ));
   }
+}
+class _ChallengeShine extends CustomPainter {
+  final double t;
+  const _ChallengeShine(this.t);
+  @override void paint(Canvas canvas,Size size){
+    final x=(size.width+size.height)*t-size.height;
+    final paint=Paint()..shader=LinearGradient(colors:[Colors.transparent,Colors.white.withValues(alpha:.28),Colors.transparent])
+      .createShader(Rect.fromLTWH(x-30,0,60,size.height));
+    canvas.save();canvas.skew(-.25,0);canvas.drawRect(Rect.fromLTWH(x-30,0,60,size.height),paint);canvas.restore();
+  }
+  @override bool shouldRepaint(covariant _ChallengeShine oldDelegate)=>oldDelegate.t!=t;
 }
 class _DailyWord extends StatelessWidget{
   final Word word;final Topic topic;
@@ -332,7 +374,7 @@ class _UnitCard extends StatelessWidget{
         Container(height:68,width:140,alignment:Alignment.center,
           decoration:BoxDecoration(gradient:LinearGradient(colors:[color,Color.lerp(unit.color,Colors.white,.48)!]),
             borderRadius:BorderRadius.circular(PxTokens.md)),
-          child:Text(unit.emoji,style:const TextStyle(fontSize:34),textScaler:TextScaler.noScaling)),
+          child:PhaseBScrollParallax(distance:8,child:Text(unit.emoji,style:const TextStyle(fontSize:34),textScaler:TextScaler.noScaling))),
         const SizedBox(height:PxTokens.s8),
         Text(unit.title,style:PxText.bodyM.copyWith(color:PxTokens.ink(Theme.of(context).brightness)),maxLines:3,overflow:TextOverflow.ellipsis),
         const SizedBox(height:PxTokens.s8),PxProgressBar(value:p.unitFraction(repo,unit)),
