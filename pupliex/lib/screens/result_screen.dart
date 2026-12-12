@@ -18,19 +18,19 @@ import '../widgets/pip_mascot.dart';
 class SessionSummary{
   final int planned,attempted,correct,skipped,recovered,xp,elapsedSeconds,bestCombo;
   final bool timedOut,saveFailed;
-  final int? levelBefore,levelAfter;
+  final int? levelBefore,levelAfter,memoryMoves;
   final double? levelFraction;
   final List<BadgeDef> badges;
   SessionSummary({required this.planned,required this.attempted,required this.correct,
     required this.skipped,required this.recovered,required this.xp,required this.elapsedSeconds,
-    this.bestCombo=0,this.timedOut=false,this.saveFailed=false,this.levelBefore,this.levelAfter,this.levelFraction,List<BadgeDef> badges=const []})
+    this.bestCombo=0,this.timedOut=false,this.saveFailed=false,this.levelBefore,this.levelAfter,this.levelFraction,this.memoryMoves,List<BadgeDef> badges=const []})
     :badges=List.unmodifiable(badges);
   bool get leveledUp=>levelBefore!=null&&levelAfter!=null&&levelAfter!>levelBefore!;
   int get wrong=>attempted-correct;
   int get remaining=>(planned-attempted-skipped).clamp(0,planned).toInt();
   double get accuracy=>attempted==0?0:correct/attempted;
   int get stars=>attempted==0?0:accuracy>=.9?3:accuracy>=.6?2:1;
-  bool get perfect=>planned>0&&correct==planned;
+  bool get perfect=>memoryMoves==null&&planned>0&&correct==planned;
 }
 class ResultScreen extends StatefulWidget{
   final SessionSummary summary;
@@ -59,9 +59,9 @@ class _ResultScreenState extends State<ResultScreen>{
   @override void dispose(){_confetti.dispose();super.dispose();}
   @override Widget build(BuildContext context){
     final s=widget.summary,reduce=reduceMotion(context);
-    final heading=s.attempted==0?'No graded answers yet':s.perfect?'Amazing work!':s.timedOut?'Time is up!':'Great practice!';
+    final heading=s.memoryMoves!=null?'All six pairs matched!':s.attempted==0?'No graded answers yet':s.perfect?'Amazing work!':s.timedOut?'Time is up!':'Great practice!';
     return Scaffold(
-      appBar:AppBar(automaticallyImplyLeading:false,title:const Text('Session results')),
+      appBar:AppBar(automaticallyImplyLeading:false,title:Text(s.memoryMoves!=null?'Memory match results':'Session results')),
       body:SafeArea(child:Stack(children:[
         ListView(padding:const EdgeInsets.all(PxTokens.s20),children:[
           const SizedBox(height:PxTokens.s8),
@@ -74,7 +74,7 @@ class _ResultScreenState extends State<ResultScreen>{
           ]))),
           const SizedBox(height:PxTokens.s20),Text(heading,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
           const SizedBox(height:PxTokens.s8),Text(s.attempted==0?'Try a mode with available learning resources.':
-            s.perfect?'You remembered every word on your first try.':'Every attempt helps build your vocabulary.',
+            s.memoryMoves!=null?'You matched every picture with its word.':s.perfect?'You remembered every word on your first try.':'Every attempt helps build your vocabulary.',
             textAlign:TextAlign.center),
           const SizedBox(height:PxTokens.s20),
           Container(padding:const EdgeInsets.all(PxTokens.s24),decoration:const BoxDecoration(gradient:PxTokens.indigoGradient,borderRadius:BorderRadius.vertical(top:Radius.circular(32),bottom:Radius.circular(32))),child:Column(children:[
@@ -91,14 +91,15 @@ class _ResultScreenState extends State<ResultScreen>{
           if(s.leveledUp)...[const SizedBox(height:PxTokens.s12),_RewardReveal(duration:MotionPrefs.levelUp,child:Container(padding:const EdgeInsets.all(PxTokens.s16),decoration:BoxDecoration(color:PxTokens.tonal(Theme.of(context).brightness),borderRadius:BorderRadius.circular(PxTokens.md)),child:Row(children:[const Icon(Icons.trending_up_rounded,color:PxTokens.mint),const SizedBox(width:PxTokens.s8),Expanded(child:Text('Level up! Level ${s.levelAfter}',style:PxText.titleM))])))],
           const SizedBox(height:14),
           Wrap(spacing:8,runSpacing:8,alignment:WrapAlignment.center,children:[
-            StatPill(icon:Icons.track_changes_rounded,text:'${(s.accuracy*100).round()}% accuracy',color:PX.accent),
-            StatPill(icon:Icons.check_circle_outline_rounded,text:'${s.correct}/${s.attempted} correct',color:PX.good),
+            if(s.memoryMoves!=null)StatPill(icon:Icons.touch_app_rounded,text:'${s.memoryMoves} moves',color:PX.accent),
+            if(s.memoryMoves==null)StatPill(icon:Icons.track_changes_rounded,text:'${(s.accuracy*100).round()}% accuracy',color:PX.accent),
+            StatPill(icon:Icons.check_circle_outline_rounded,text:s.memoryMoves!=null?'6 pairs matched':'${s.correct}/${s.attempted} correct',color:PX.good),
             StatPill(icon:Icons.menu_book_rounded,text:'${s.attempted} words practised',color:PX.accent),
             StatPill(icon:Icons.local_fire_department_rounded,text:'${s.bestCombo} best combo',color:PX.coral),
             StatPill(icon:Icons.timer_outlined,text:'${s.elapsedSeconds}s',color:PX.sun)
           ]),
           const SizedBox(height:14),
-          Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          if(s.memoryMoves==null)Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('Session breakdown',style:Theme.of(context).textTheme.titleLarge),
             const SizedBox(height:10),
             _line('First-attempt mistakes',s.wrong),
@@ -114,7 +115,7 @@ class _ResultScreenState extends State<ResultScreen>{
           ],
           if(s.saveFailed)const Padding(padding:EdgeInsets.only(top:PxTokens.s12),child:Text('Progress could not be confirmed saved. Check device storage.')),
           const SizedBox(height:PxTokens.s20),
-          px.PxButton(label:'Practice again',variant:px.PxButtonVariant.tonal,icon:Icons.replay_rounded,onTap:widget.onAgain),
+          px.PxButton(label:s.memoryMoves!=null?'Play again':'Practice again',variant:px.PxButtonVariant.tonal,icon:Icons.replay_rounded,onTap:widget.onAgain),
           const SizedBox(height:PxTokens.s8),px.PxButton(label:'Done',onTap:widget.onDone),
         ]),
         if(!reduce)Align(alignment:Alignment.topCenter,child:IgnorePointer(child:ConfettiWidget(
