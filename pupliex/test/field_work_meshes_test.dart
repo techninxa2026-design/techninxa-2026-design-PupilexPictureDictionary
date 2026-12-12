@@ -3,8 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/core/models.dart';
 import 'package:pupliex/worlds/city_meshes.dart';
 import 'package:pupliex/worlds/mesh_object.dart';
+import 'package:pupliex/worlds/mesh_world.dart';
 import 'package:pupliex/worlds/world_registry.dart';
-String sig(List<dynamic> f)=>f.map((p)=>p.color.toARGB32().toString()+p.vertices.map((v)=>[v.x,v.y,v.z].join(',')).join(';')).join('|');
+String sig(List<MeshFace> f)=>f.map((p)=>p.color.toARGB32().toString()+p.vertices.map((v)=>[v.x,v.y,v.z].join(',')).join(';')).join('|');
 Word word(String id)=>Word(id:id,label:'',text:id,kind:fieldWorkActionIds.contains(id)?'action':'word',page:0,topicId:id.split('_').first);
 void main(){
  test('All 39 field work models map source IDs and have distinct finite geometry',(){
@@ -14,5 +15,5 @@ void main(){
  for(final id in fieldWorkIds){final f=objectFaces(word(id));expect(hasMeshObject(word(id)),isTrue,reason:id);expect(f,isNotEmpty,reason:id);expect(identical(f,fieldWorkFaces(id)),isTrue,reason:id);expect(f.every((p)=>p.vertices.every((v)=>v.x.isFinite&&v.y.isFinite&&v.z.isFinite)),isTrue,reason:id);expect(seen.add(sig(f)),isTrue,reason:id);}
  });
  test('All four farm actions change geometry',(){expect(fieldWorkActionIds,{'t112_0A','t112_0B','t112_0C','t112_0D'});for(final id in fieldWorkActionIds){expect(hasContextAction(id),isTrue);expect(sig(fieldWorkActionFaces(id,0)),isNot(sig(fieldWorkActionFaces(id,1))),reason:id);}});
- testWidgets('All field work models paint',(t)async{for(final id in fieldWorkIds){await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox.square(dimension:180,child:MeshObjectPreview(word:word(id))))))));expect(t.takeException(),isNull,reason:id);}});
+ testWidgets('All field work models paint',(t)async{for(final id in fieldWorkIds){await t.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox.square(dimension:180,child:MeshObjectPreview(word:word(id)))))));expect(t.takeException(),isNull,reason:id);}});
 }
