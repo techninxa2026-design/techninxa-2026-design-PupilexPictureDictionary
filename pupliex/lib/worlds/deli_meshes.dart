@@ -157,7 +157,7 @@ void _salad(MeshBuilder b, String id, int style) {
         x = r * math.cos(a),
         y = r * math.sin(a);
     final z = .29 + (i % 3) * .045;
-    if (style == 0)
+    if (style == 0) {
       b.box(
         x - .09,
         y - .09,
@@ -168,7 +168,8 @@ void _salad(MeshBuilder b, String id, int style) {
         i % 5 == 0 ? green : cream,
         id: id,
       );
-    if (style == 1)
+    }
+    if (style == 1) {
       foodRod(
         b,
         id,
@@ -177,6 +178,7 @@ void _salad(MeshBuilder b, String id, int style) {
         .038,
         i % 4 == 0 ? orange : cream,
       );
+    }
     if (style == 2) {
       foodRod(
         b,
@@ -186,8 +188,9 @@ void _salad(MeshBuilder b, String id, int style) {
         .069,
         i % 4 == 0 ? red : cream,
       );
-      if (i % 4 == 0)
+      if (i % 4 == 0) {
         foodOval(b, id, x, y, z + .04, .08, .07, .06, green, sides: 8, rows: 5);
+      }
     }
   }
 }
@@ -284,13 +287,14 @@ void _fishModel(
         );
       }
   }
-  if (flat)
+  if (flat) {
     fin([
       const V3(-.53, 0, .22),
       const V3(-.12, .62, .19),
       const V3(.62, 0, .22),
       const V3(-.12, -.62, .19),
     ]);
+  }
 }
 
 void _claw(MeshBuilder b, String id, double x, double y, Color col) {
@@ -328,7 +332,7 @@ void _crustacean(MeshBuilder b, String id, bool lobster) {
     }
     foodRod(b, id, V3(s * .27, -.23, .22), V3(s * .63, -.56, .17), .075, col);
     _claw(b, id, s * .63, -.66, col);
-    if (lobster)
+    if (lobster) {
       foodRod(
         b,
         id,
@@ -337,6 +341,7 @@ void _crustacean(MeshBuilder b, String id, bool lobster) {
         .022,
         col,
       );
+    }
   }
   if (lobster) {
     for (var j = 0; j < 5; j++) {

@@ -85,8 +85,9 @@ class _SearchScreenState extends State<SearchScreen> {
           ],
         ),
       );
-      if (mounted && open == true)
+      if (mounted && open == true) {
         openTopic(context, repo.topicOfWord(w), word: w);
+      }
     } finally {
       detailOpen = false;
     }

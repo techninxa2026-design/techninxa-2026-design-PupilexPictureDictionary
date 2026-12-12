@@ -587,8 +587,9 @@ class _StreakStatState extends State<_StreakStat>
     pending = false;
     if (!MotionPrefs.reduced(context)) motion.forward(from: 0);
     final store = context.read<ProgressStore>();
-    if (store.haptics)
+    if (store.haptics) {
       unawaited(HapticFeedback.mediumImpact().catchError((Object _) {}));
+    }
   }
 
   @override
@@ -940,8 +941,9 @@ class _DailyWord extends StatelessWidget {
                 final speaker = context.read<Speaker>();
                 p.markSeen(word);
                 await speaker.say(word.speech);
-                if (context.mounted && !speaker.available)
+                if (context.mounted && !speaker.available) {
                   PxToast.show(context, 'English voice unavailable.');
+                }
               },
             ),
             IconButton(

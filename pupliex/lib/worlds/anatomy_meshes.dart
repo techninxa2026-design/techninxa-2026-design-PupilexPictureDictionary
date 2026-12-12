@@ -171,7 +171,7 @@ void _head(
       .018 * s,
       _on(n, 32, _hair),
     );
-    if (n == 33)
+    if (n == 33) {
       _ell(
         b,
         id,
@@ -183,6 +183,7 @@ void _head(
         .028 * s,
         _mark,
       );
+    }
     if (n == 34)
       for (var i = 0; i < 6; i++) {
         final xx = x + (q * .16 - .07 + i * .028) * s;
@@ -195,7 +196,7 @@ void _head(
           _mark,
         );
       }
-    if (n == 29)
+    if (n == 29) {
       _region(
         b,
         id,
@@ -205,6 +206,7 @@ void _head(
         .106 * s,
         .085 * s,
       );
+    }
   }
   _ell(b, id, x, .36 * s, z - .025 * s, .073 * s, .09 * s, .11 * s, _body);
   _rod(
@@ -471,7 +473,7 @@ void _skeletonSpine(
       .045 * s,
       _bone,
     );
-    if (i < count - 1)
+    if (i < count - 1) {
       b.cylinder(
         x,
         y,
@@ -482,6 +484,7 @@ void _skeletonSpine(
         id: id,
         sides: 20,
       );
+    }
   }
 }
 
@@ -2062,7 +2065,7 @@ void _conditionVirus(
       r * .075,
       _purpleH,
     );
-    if (shape == 1)
+    if (shape == 1) {
       _ell(
         b,
         id,
@@ -2074,6 +2077,7 @@ void _conditionVirus(
         r * .12,
         _goldH,
       );
+    }
   }
 }
 
@@ -3417,8 +3421,9 @@ void _clinicalDoctor(
     _dark,
     id: id,
   );
-  if (role == 0)
+  if (role == 0) {
     _clinicalStethoscope(b, id, x + .10 * s, z + .18 * s, s: .31 * s);
+  }
 }
 
 void _clinicalChair(MeshBuilder b, String id, double x, double y) {
@@ -3496,8 +3501,9 @@ void _clinicalTooth(
       _bone,
     );
   }
-  if (filling)
+  if (filling) {
     _ell(b, id, x, .02, z + .88 * s, .15 * s, .14 * s, .035 * s, _silverH);
+  }
 }
 
 void _clinicalEmergency(MeshBuilder b, String id, double t) {
@@ -3695,7 +3701,7 @@ MeshBuilder _clinical(String id, double t) {
       _symBust(p, id);
       _clinicalPlace(b, p, id, 0, .55, .45, s: .76, angle: math.pi / 2);
       b.box(-.67, -.90, .04, 1.34, 1.68, .10, _blueH, id: id);
-      if (id == 't062_016')
+      if (id == 't062_016') {
         b.vessel(
           .65,
           .05,
@@ -3708,6 +3714,7 @@ MeshBuilder _clinical(String id, double t) {
           wall: .04,
           sides: 28,
         );
+      }
       if (id == 't062_017') {
         b.box(.67, -.35, .05, .61, .50, .25, _white, id: id);
         _clinicalCross(b, id, .975, .151, .18, .40, _symTeal);

@@ -308,7 +308,7 @@ extension _DeliPackDraw on _D {
         );
       }
     }
-    if (p > 0)
+    if (p > 0) {
       arc(
         const Rect.fromLTWH(85, 26, 40, 60),
         -.7,
@@ -316,6 +316,7 @@ extension _DeliPackDraw on _D {
         const Color(0xfff8f7ef),
         2,
       );
+    }
   }
 
   void dpFillet(String k, double p) {
@@ -609,8 +610,9 @@ extension _DeliPackDraw on _D {
       box(36, 48, 42, 31, paper, 3, ink);
       line(42, 56, 72, 56, _seaDark, 2);
     }
-    if (p > .05)
+    if (p > .05) {
       poly([27, 29, 45, 11 - 7 * p, 90, 11 - 7 * p, 87, 29], paper, ink);
+    }
   }
 
   void dpBag(bool flour, double p) {
@@ -734,8 +736,9 @@ extension _DeliPackDraw on _D {
       case 'loaf':
       case 'bread':
         dpBread('wheatBread', p);
-        if (k == 'bread')
+        if (k == 'bread') {
           box(9, 14, 122, 94, const Color(0x22b7d7e2), 10, _seaSilver);
+        }
         break;
       case 'roll':
       case 'towels':

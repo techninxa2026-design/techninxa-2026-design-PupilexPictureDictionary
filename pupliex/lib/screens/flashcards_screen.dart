@@ -74,11 +74,12 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
   double swipeOffset = 0;
   bool get canSwipe => !busy && !finishing && flipped && cueBeforeReveal;
   void _drag(double delta) {
-    if (canSwipe)
+    if (canSwipe) {
       setState(
         () =>
             swipeOffset = (swipeOffset + delta).clamp(-180.0, 180.0).toDouble(),
       );
+    }
   }
 
   void _endDrag(double velocity) {
@@ -86,8 +87,9 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
     final distance = swipeOffset;
     final accepted = distance.abs() >= 72 || velocity.abs() > 300;
     setState(() => swipeOffset = 0);
-    if (accepted)
+    if (accepted) {
       unawaited(_rate(distance.abs() >= 72 ? distance > 0 : velocity > 0));
+    }
   }
 
   late Stopwatch watch;
@@ -147,14 +149,16 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
         summary != null ||
         round != generation ||
         index != turn ||
-        word.id != id)
+        word.id != id) {
       return;
+    }
     setState(() => audioReady = speaker.available);
-    if (!speaker.available)
+    if (!speaker.available) {
       showSnack(
         context,
         'English voice unavailable. Reveal the card to study it.',
       );
+    }
   }
 
   void _flip() {
@@ -167,8 +171,9 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
   }
 
   Future<void> _rate(bool known, {bool ungraded = false}) async {
-    if (busy || !flipped || finishing || (!ungraded && !cueBeforeReveal))
+    if (busy || !flipped || finishing || (!ungraded && !cueBeforeReveal)) {
       return;
+    }
     setState(() {
       busy = true;
       swipeOffset = 0;
@@ -204,8 +209,9 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
       final perfect = correct == firstCount,
           bonus = perfect && firstCount >= 5 ? 20 : 0;
       xp += bonus;
-      if (firstCount > skipped)
+      if (firstCount > skipped) {
         store.finishSession(perfect: perfect, bonusXp: bonus);
+      }
       final badges = store.checkBadges(repo: repo);
       await speaker.stop();
       await store.flush();
@@ -243,13 +249,14 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (summary != null)
+    if (summary != null) {
       return ResultScreen(
         key: ValueKey(round),
         summary: summary!,
         onAgain: () => setState(_reset),
         onDone: () => Navigator.pop(context),
       );
+    }
     if (deck.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Flashcards')),
@@ -437,10 +444,11 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                                         round == generation &&
                                                         index < deck.length &&
                                                         word.id == w.id &&
-                                                        ready != ok)
+                                                        ready != ok) {
                                                       setState(
                                                         () => ready = ok,
                                                       );
+                                                    }
                                                   },
                                                 ),
                                                 Positioned.fill(

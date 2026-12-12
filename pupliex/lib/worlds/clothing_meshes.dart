@@ -333,7 +333,7 @@ void _top(
           e = Offset(sign * (w + .40 * s), z + h * .72 - sleeve * s),
           f = Offset(sign * (w + .13 * s), z + h * .74 - sleeve * s);
       _panel(b, id, [a, q, e, f], -y, d * .85, c);
-      if (cuff)
+      if (cuff) {
         _strip(
           b,
           id,
@@ -345,6 +345,7 @@ void _top(
           y + .015,
           collar,
         );
+      }
     }
     if (jacket || lapels) {
       _panel(
@@ -556,7 +557,7 @@ void _pants(
       .26 * s,
       c,
     );
-    if (cuffs)
+    if (cuffs) {
       _strip(
         b,
         id,
@@ -568,7 +569,8 @@ void _pants(
         .15 * s,
         Color.lerp(c, _ivory, .35)!,
       );
-    if (pockets)
+    }
+    if (pockets) {
       _strip(
         b,
         id,
@@ -580,7 +582,8 @@ void _pants(
         .15 * s,
         _charcoal,
       );
-    if (jeans)
+    }
+    if (jeans) {
       _strip(
         b,
         id,
@@ -592,6 +595,7 @@ void _pants(
         .15 * s,
         _tan,
       );
+    }
   }
   _strip(
     b,
@@ -700,7 +704,7 @@ void _suit(MeshBuilder b, String id, {bool vest = false, bool tux = false}) {
     .025,
     _ivory,
   );
-  if (vest)
+  if (vest) {
     _panel(
       b,
       id,
@@ -714,6 +718,7 @@ void _suit(MeshBuilder b, String id, {bool vest = false, bool tux = false}) {
       .02,
       _gray,
     );
+  }
   if (tux) {
     for (final sign in [-1.0, 1.0]) {
       _panel(
@@ -1776,8 +1781,9 @@ void _shoe(
     .15 * s,
     highlight == 3 ? _gold : c,
   );
-  if (style != 8)
+  if (style != 8) {
     foodOval(b, id, x, -.20 * s, .12 * s, .31 * s, .43 * s, .22 * s, c);
+  }
   if (tall) {
     b.cylinder(
       x,
@@ -1863,7 +1869,7 @@ void _shoe(
       id: id,
     );
   }
-  if (style == 5 || style == 7)
+  if (style == 5 || style == 7) {
     foodRod(
       b,
       id,
@@ -1872,6 +1878,7 @@ void _shoe(
       .035 * s,
       _ivory,
     );
+  }
 }
 
 void _loop(
@@ -1974,8 +1981,9 @@ void _beads(
       rows: 6,
     );
   }
-  if (pendant)
+  if (pendant) {
     foodRod(b, id, const V3(0, 0, .16), const V3(0, 0, .03), .036, _gold);
+  }
 }
 
 void _tieAccessory(MeshBuilder b, String id, Color c, {double w = .22}) {
@@ -2389,8 +2397,9 @@ void _printStudy(MeshBuilder b, String id, int pattern) {
   for (var i = 0; i < 5; i++)
     for (var j = 0; j < 6; j++) {
       final x = -.32 + i * .16, z = .15 + j * .15;
-      if (pattern == 2)
+      if (pattern == 2) {
         foodRod(b, id, V3(x, .15, z), V3(x, .165, z), .033, _navy, sides: 14);
+      }
       if (pattern == 4 && ((i + j) % 3 == 0)) {
         _panel(
           b,
@@ -2414,8 +2423,9 @@ void _printStudy(MeshBuilder b, String id, int pattern) {
           sides: 10,
         );
       }
-      if (pattern == 5 && ((i + j) % 2 == 0))
+      if (pattern == 5 && ((i + j) % 2 == 0)) {
         b.box(x - .079, .15, z - .075, .15, .015, .15, _navy, id: id);
+      }
       if (pattern == 6 && ((i + j) % 3 == 0)) {
         for (var k = 0; k < 5; k++) {
           final a = k * math.pi * 2 / 5;
@@ -2581,8 +2591,9 @@ MeshBuilder _descriptions(String id) {
     case 't053_024':
       _top(b, id, _denim, jacket: true, hood: true);
       for (var i = 0; i < 17; i++) {
-        if (i < 7 || i > 10)
+        if (i < 7 || i > 10) {
           b.box(-.06, .181, .12 + i * .048, .12, .032, .022, _gold, id: id);
+        }
       }
       b.box(-.08, .185, .49, .16, .055, .08, _gray, id: id);
       return b;

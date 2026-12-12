@@ -84,8 +84,9 @@ class WordCard extends StatelessWidget {
           onTap: known
               ? null
               : () {
-                  if (p.boxOf(word.id) == 0)
+                  if (p.boxOf(word.id) == 0) {
                     p.recordAnswer(word, true, mode: 'selfRecall');
+                  }
                 },
         ),
         const SizedBox(height: PxTokens.s8),

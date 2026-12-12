@@ -920,8 +920,9 @@ MeshBuilder _apartmentScene(String id) {
         final z = .18 + f * .32;
         b.box(.38, -.59, z, .68, .42, .04, _ink, id: id);
         _apRail(b, id, .38, -.15, z, .68);
-        if (f < 3)
+        if (f < 3) {
           _apSteps(b, id, .50, -.62, z, n: 4, w: .30, run: .11, rise: .08);
+        }
       }
       break;
     case 't025_09':

@@ -173,8 +173,9 @@ class _PipPainter extends CustomPainter {
         3.5,
         PxTokens.inkLight,
       );
-      if (mood == PipMood.happy || mood == PipMood.cheer)
+      if (mood == PipMood.happy || mood == PipMood.cheer) {
         circle(x, 52, 3, PxTokens.coral.withValues(alpha: .55));
+      }
     }
     p.color = PxTokens.inkLight;
     p.strokeWidth = 2.5;

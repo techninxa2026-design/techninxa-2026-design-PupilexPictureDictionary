@@ -251,8 +251,9 @@ extension _FamilyDraw on _D {
       case 'lightFixture':
         line(70, 8, 70, 29, ink, 5);
         oval(55, 5, 30, 9, _steel, ink);
-        if (p > .05)
+        if (p > .05) {
           poly([30, 68, 110, 68, 137, 114, 3, 114], const Color(0x55f1cd60));
+        }
         poly([57, 28, 83, 28, 116, 70, 24, 70], _cream, ink);
         oval(24, 64, 92, 15, p > .05 ? gold : paper, ink);
         break;
@@ -401,7 +402,7 @@ extension _FamilyDraw on _D {
           ink,
         );
         final y = 101 - 76 * p;
-        if (p > .03)
+        if (p > .03) {
           poly([
             48 - (101 - y) * .1,
             y,
@@ -412,6 +413,7 @@ extension _FamilyDraw on _D {
             50,
             101,
           ], _water);
+        }
         oval(40, 8, 60, 12, const Color(0xffe9f5f5), _steel);
         line(48, 25, 56, 91, Colors.white, 3);
         break;

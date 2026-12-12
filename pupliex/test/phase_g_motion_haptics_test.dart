@@ -148,8 +148,9 @@ void main() {
       var presses = 0;
       final messenger = t.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'HapticFeedback.vibrate')
+        if (call.method == 'HapticFeedback.vibrate') {
           calls.add(call.arguments.toString());
+        }
         return null;
       });
       addTearDown(

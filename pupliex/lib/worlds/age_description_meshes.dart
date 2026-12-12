@@ -592,8 +592,9 @@ void _wheel(
       _metal,
       id: id,
     );
-    if (i % 4 == 0)
+    if (i % 4 == 0) {
       _limb(b, id, V3(x, y, z), p(a, radius * .82, 0), .016, .016, _metal);
+    }
   }
   _limb(b, id, V3(x - .075, y, z), V3(x + .075, y, z), .055, .055, _metal);
 }

@@ -98,9 +98,10 @@ class SessionBuilder {
         x < 0 ||
         x > 1 ||
         y < 0 ||
-        y > 1)
+        y > 1) {
       return false;
-    if (meshArt)
+    }
+    if (meshArt) {
       return meshForTopic(w.topicId)?.pick(
             Offset(
               x * MeshWorld.canvasSize.width,
@@ -108,6 +109,7 @@ class SessionBuilder {
             ),
           ) ==
           w.id;
+    }
     if (nativeArt) return vectorSceneHit(w.topicId, x, y) == w.id;
     final aspect = repo.topicOfWord(w).pages[w.page].aspect;
     final dx = x - w.hx!, dy = (y - w.hy!) / aspect;
@@ -135,8 +137,9 @@ class SessionBuilder {
             !meshArt &&
             c.topicId == w.topicId &&
             c.page == w.page &&
-            _distance(w, c) < .14)
+            _distance(w, c) < .14) {
           continue;
+        }
         if (pictures &&
             !nativeArt &&
             !meshArt &&
@@ -145,15 +148,17 @@ class SessionBuilder {
                   d.topicId == c.topicId &&
                   d.page == c.page &&
                   _distance(d, c) < .14,
-            ))
+            )) {
           continue;
+        }
         if (seen.add(normalizedText(c.text))) out.add(c);
       }
     }
 
     add(topic.words);
-    if (out.length < 3)
+    if (out.length < 3) {
       add(repo.topicsOf(repo.unitOfTopic(topic)).expand((t) => t.words));
+    }
     if (out.length < 3) add(repo.allWords);
     return out;
   }
@@ -163,8 +168,9 @@ class SessionBuilder {
       case QType.pictureQuiz:
       case QType.wordToPicture:
       case QType.listenPick:
-        if (type == QType.listenPick ? !audioAvailable : !visual(w))
+        if (type == QType.listenPick ? !audioAvailable : !visual(w)) {
           return null;
+        }
         final d = _choices(w, pictures: type == QType.wordToPicture);
         if (d.length != 3) return null;
         return Question(type, w, options: [w, ...d]..shuffle(rnd));
@@ -210,8 +216,9 @@ class SessionBuilder {
     final seen = <String>{}, texts = <String>{}, out = <Question>[];
     for (final w in pool) {
       if (out.length >= count) break;
-      if (seen.contains(w.id) || texts.contains(normalizedText(w.text)))
+      if (seen.contains(w.id) || texts.contains(normalizedText(w.text))) {
         continue;
+      }
       final order = types.toList()..shuffle(rnd);
       Question? q;
       if (allowFallback) {
@@ -244,15 +251,17 @@ class SessionBuilder {
   List<Question> lightning(List<Word> words, {int count = 20}) =>
       fromWords(words, [QType.trueFalse], count: count);
   List<QType> _typesForBox(int box) {
-    if (box <= 1)
+    if (box <= 1) {
       return [QType.pictureQuiz, QType.listenPick, QType.wordToPicture];
-    if (box <= 3)
+    }
+    if (box <= 3) {
       return [
         QType.wordToPicture,
         QType.spell,
         QType.trueFalse,
         QType.listenPick,
       ];
+    }
     return [QType.typeIt, QType.sceneHunt, QType.spell];
   }
 
@@ -295,8 +304,9 @@ class SessionBuilder {
       var added = 0;
       for (final w in words) {
         if (out.length >= cap || added >= quota) break;
-        if (ids.contains(w.id) || texts.contains(normalizedText(w.text)))
+        if (ids.contains(w.id) || texts.contains(normalizedText(w.text))) {
           continue;
+        }
         final q = adaptive(w);
         if (q == null) continue;
         ids.add(w.id);

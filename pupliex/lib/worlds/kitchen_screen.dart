@@ -216,10 +216,11 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>
     mesh = meshForTopic(widget.topic.id);
     focus.addListener(() {
       final tween = zoom;
-      if (tween != null)
+      if (tween != null) {
         transform.value = tween.transform(
           PxTokens.curveEnter.transform(focus.value),
         );
+      }
     });
     words = {for (final w in widget.topic.words) w.id: w};
     collectionIds = words.values.where(hasMeshObject).map((w) => w.id).toSet();
@@ -312,16 +313,18 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>
     if (needsLayout) {
       _warmPage();
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && selected?.id == id && (!collection || boardMode))
+        if (mounted && selected?.id == id && (!collection || boardMode)) {
           _focus(id);
+        }
       });
     } else if (!collection || boardMode) {
       _focus(id);
     }
     final store = context.read<ProgressStore>();
     store.markSeen(w);
-    if (userInitiated && store.haptics)
+    if (userInitiated && store.haptics) {
       unawaited(HapticFeedback.lightImpact().catchError((Object _) {}));
+    }
     unawaited(_say(w));
   }
 
@@ -421,10 +424,11 @@ class _MeshWorldScreenState extends State<MeshWorldScreen>
   /// dictionary scene. All coordinates are calculated from displayed cells.
   Widget _board() {
     final items = pageWords.where((w) => collectionIds.contains(w.id)).toList();
-    if (items.isEmpty)
+    if (items.isEmpty) {
       return const Center(
         child: Text('No native models on this page. Browse the Words tab.'),
       );
+    }
     final batches = (items.length + boardSize - 1) ~/ boardSize;
     final batch = boardBatch.clamp(0, batches - 1).toInt();
     final entries = items.skip(batch * boardSize).take(boardSize).toList();

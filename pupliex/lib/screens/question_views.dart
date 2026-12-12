@@ -250,10 +250,12 @@ class _QuestionViewState extends State<QuestionView> {
           pictured &&
           !builder.audioAvailable);
   Set<String> get requiredImages {
-    if ((builder.nativeArt || builder.meshArt) && q.type == QType.sceneHunt)
+    if ((builder.nativeArt || builder.meshArt) && q.type == QType.sceneHunt) {
       return {};
-    if (q.type == QType.wordToPicture)
+    }
+    if (q.type == QType.wordToPicture) {
       return q.options.map((w) => w.id).toSet();
+    }
     if (visualRequired) return {q.word.id};
     return {};
   }
@@ -272,8 +274,9 @@ class _QuestionViewState extends State<QuestionView> {
             builder.audioAvailable &&
             !pictured)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && active && context.read<Speaker>().store.autoSpeak)
+        if (mounted && active && context.read<Speaker>().store.autoSpeak) {
           unawaited(_speak());
+        }
       });
     }
   }
@@ -429,21 +432,26 @@ class _QuestionViewState extends State<QuestionView> {
     if (choices &&
         (q.options.length != 4 ||
             q.options.map((o) => normalizedText(o.text)).toSet().length != 4 ||
-            q.options.where((o) => o.id == q.word.id).length != 1))
+            q.options.where((o) => o.id == q.word.id).length != 1)) {
       return false;
+    }
     if (visualRequired && !pictured) return false;
-    if (q.type == QType.wordToPicture && !q.options.every(builder.visual))
+    if (q.type == QType.wordToPicture && !q.options.every(builder.visual)) {
       return false;
-    if (q.type == QType.sceneHunt && !builder.sceneEligible(q.word))
+    }
+    if (q.type == QType.sceneHunt && !builder.sceneEligible(q.word)) {
       return false;
+    }
     if (q.type == QType.trueFalse && q.shown == null) return false;
-    if ([QType.spell, QType.typeIt].contains(q.type) && !q.word.spellable)
+    if ([QType.spell, QType.typeIt].contains(q.type) && !q.word.spellable) {
       return false;
+    }
     if (q.type == QType.listenPick && !builder.audioAvailable) return false;
     if ([QType.spell, QType.typeIt].contains(q.type) &&
         !pictured &&
-        !builder.audioAvailable)
+        !builder.audioAvailable) {
       return false;
+    }
     return true;
   }
 
@@ -642,16 +650,19 @@ class _QuestionViewState extends State<QuestionView> {
   void _selectLetter(int i) {
     if (!active ||
         selectedTiles.contains(i) ||
-        selectedTiles.length >= tiles.length)
+        selectedTiles.length >= tiles.length) {
       return;
+    }
     final source = _center(_trayKeys[i]),
         target = _center(_slotKeys[selectedTiles.length]);
-    if (builder.store.haptics)
+    if (builder.store.haptics) {
       unawaited(HapticFeedback.selectionClick().catchError((Object _) {}));
+    }
     setState(() {
       _flightOffsets.remove(i);
-      if (!MotionPrefs.reduced(context) && source != null && target != null)
+      if (!MotionPrefs.reduced(context) && source != null && target != null) {
         _flightOffsets[i] = source - target;
+      }
       selectedTiles.add(i);
     });
   }
@@ -665,11 +676,12 @@ class _QuestionViewState extends State<QuestionView> {
   }
 
   Widget _slotLetter(int slot) {
-    if (slot >= selectedTiles.length)
+    if (slot >= selectedTiles.length) {
       return const Text(
         '_',
         style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
       );
+    }
     final tile = selectedTiles[slot], offset = _flightOffsets[tile];
     final text = Text(
       tiles[tile].toUpperCase(),
@@ -863,8 +875,9 @@ class _QuestionViewState extends State<QuestionView> {
     ],
   );
   void _checkTyped() {
-    if (canAnswer && input.text.trim().isNotEmpty)
+    if (canAnswer && input.text.trim().isNotEmpty) {
       _submit(normalizedText(input.text) == normalizedText(q.word.text));
+    }
   }
 
   Widget _scene() {
@@ -905,11 +918,12 @@ class _QuestionViewState extends State<QuestionView> {
                             if (n.dx >= 0 &&
                                 n.dx <= 1 &&
                                 n.dy >= 0 &&
-                                n.dy <= 1)
+                                n.dy <= 1) {
                               _submit(
                                 builder.sceneHit(q.word, n.dx, n.dy),
                                 point: n,
                               );
+                            }
                           }
                         : null,
                     child: Stack(
@@ -964,11 +978,12 @@ class _QuestionViewState extends State<QuestionView> {
 
   Widget _meshScene() {
     final mesh = meshForTopic(q.word.topicId);
-    if (mesh == null)
+    if (mesh == null) {
       return TextButton(
         onPressed: active ? _skip : null,
         child: const Text('Skip without penalty'),
       );
+    }
     return Column(
       children: [
         Text(
@@ -1011,12 +1026,13 @@ class _QuestionViewState extends State<QuestionView> {
                                   point.dy * MeshWorld.canvasSize.height,
                                 ),
                               );
-                              if (id != null && builder.repo.word(id) != null)
+                              if (id != null && builder.repo.word(id) != null) {
                                 _submit(
                                   id == q.word.id,
                                   choice: id,
                                   point: point,
                                 );
+                              }
                             }
                           : null,
                       child: Stack(

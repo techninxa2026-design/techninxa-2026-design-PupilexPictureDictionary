@@ -33,8 +33,9 @@ void main() {
               (p) => p.vertices.any(
                 (v) => !v.x.isFinite || !v.y.isFinite || !v.z.isFinite,
               ),
-            ))
+            )) {
           invalid.add(w.id);
+        }
       }
     }
     expect(seen.length, 2786);

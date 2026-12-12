@@ -360,7 +360,7 @@ MeshBuilder _build(String id) {
       for (var i = 0; i < 6; i++) {
         final x = -.48 + i * .19;
         _rod(b, id, V3(x, -.39, 1.32), V3(x, .39, 1.32), .034, _red);
-        if (i < 5)
+        if (i < 5) {
           _rod(
             b,
             id,
@@ -369,6 +369,7 @@ MeshBuilder _build(String id) {
             .034,
             _red,
           );
+        }
       }
       for (var i = 0; i < 11; i++) {
         _rod(

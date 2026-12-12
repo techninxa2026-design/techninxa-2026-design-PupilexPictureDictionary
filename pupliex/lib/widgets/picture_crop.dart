@@ -24,8 +24,9 @@ Rect cropBounds(
       word.hx! < 0 ||
       word.hx! > 1 ||
       word.hy! < 0 ||
-      word.hy! > 1)
+      word.hy! > 1) {
     throw ArgumentError('Invalid picture geometry');
+  }
   var vw = zoom.clamp(.08, 1.0).toDouble();
   var vh = vw * page.aspect / aspect;
   if (vh > 1) {

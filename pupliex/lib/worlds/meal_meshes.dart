@@ -141,8 +141,9 @@ void _cup(
         id: id,
       );
     }
-  if (lid)
+  if (lid) {
     b.cylinder(0, 0, 1.23, .52, .10, _white, id: id, sides: 32, topRadius: .41);
+  }
   foodRod(b, id, const V3(.10, .03, 1.19), const V3(.23, .03, 1.72), .037, red);
 }
 
@@ -212,7 +213,7 @@ void _bottle(MeshBuilder b, String id, Color c, {bool squeeze = true}) {
   b.cylinder(0, 0, .04, .34, .92, c, id: id, sides: 32, topRadius: .40);
   b.cylinder(0, 0, .96, .40, .25, c, id: id, sides: 32, topRadius: .18);
   b.cylinder(0, 0, 1.21, .18, .12, _white, id: id, sides: 24);
-  if (squeeze)
+  if (squeeze) {
     b.cylinder(
       0,
       0,
@@ -224,6 +225,7 @@ void _bottle(MeshBuilder b, String id, Color c, {bool squeeze = true}) {
       sides: 20,
       topRadius: .035,
     );
+  }
   b.box(-.24, .37, .35, .48, .035, .32, cream, id: id);
 }
 
@@ -380,8 +382,9 @@ MeshBuilder _fastFood(String id) {
           _bun,
         );
         b.box(x - .09, y - .09, z + .045, .18, .17, .035, _cheese, id: id);
-        if (i % 3 == 0)
+        if (i % 3 == 0) {
           b.cylinder(x, y, z + .08, .07, .045, green, id: id, sides: 12);
+        }
       }
       break;
     case 't046_011':

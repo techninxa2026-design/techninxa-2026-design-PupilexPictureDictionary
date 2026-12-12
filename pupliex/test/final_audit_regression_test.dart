@@ -75,12 +75,13 @@ void main() {
     );
     await t.pumpAndSettle();
     final label = find.text('1001 words due today');
-    if (label.evaluate().isEmpty)
+    if (label.evaluate().isEmpty) {
       await t.scrollUntilVisible(
         label,
         180,
         scrollable: find.byType(Scrollable).first,
       );
+    }
     expect(label, findsOneWidget);
     expect(store.xp, 0);
     expect(t.takeException(), isNull);

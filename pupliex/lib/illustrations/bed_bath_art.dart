@@ -605,8 +605,9 @@ extension _BedBathDraw on _D {
         break;
       case 'lamp':
       case 'lampshade':
-        if (p > .03)
+        if (p > .03) {
           poly([48, 43, 92, 43, 125, 106, 15, 106], const Color(0x55f1cd60));
+        }
         if (k == 'lamp') {
           oval(41, 96, 58, 13, wood, ink);
           line(70, 48, 70, 97, _copper, 6);

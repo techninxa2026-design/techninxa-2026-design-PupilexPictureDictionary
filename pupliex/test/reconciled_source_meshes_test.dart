@@ -78,11 +78,12 @@ void main() {
         reason: id,
       );
       expect(reconciledSourceStudyNote(id), isNotNull);
-      if (provisionalSourceIds.contains(id))
+      if (provisionalSourceIds.contains(id)) {
         expect(
           reconciledSourceStudyNote(id),
           contains('Source review required'),
         );
+      }
     }
   });
   test('Editorial corrections match only exact damaged source labels and preserve stable IDs', () {

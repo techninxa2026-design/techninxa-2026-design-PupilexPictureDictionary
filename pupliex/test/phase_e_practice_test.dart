@@ -79,13 +79,14 @@ void main() {
   }
 
   Future<void> tap(WidgetTester t, Finder finder) async {
-    if (finder.evaluate().isEmpty)
+    if (finder.evaluate().isEmpty) {
       await t.scrollUntilVisible(
         finder,
         180,
         maxScrolls: 20,
         scrollable: find.byType(Scrollable).first,
       );
+    }
     await t.ensureVisible(finder);
     await t.pumpAndSettle();
     await t.tap(finder);
@@ -206,8 +207,9 @@ void main() {
             if (find
                 .descendant(of: tile, matching: find.text(w.display))
                 .evaluate()
-                .isNotEmpty)
+                .isNotEmpty) {
               words[w.id] = i;
+            }
           }
         }
       }
@@ -284,12 +286,13 @@ void main() {
       await t.pumpAndSettle();
       await tap(t, find.byTooltip('Start microphone'));
       final fallback = find.text('Listen and repeat');
-      if (fallback.evaluate().isEmpty)
+      if (fallback.evaluate().isEmpty) {
         await t.scrollUntilVisible(
           fallback,
           180,
           scrollable: find.byType(Scrollable).first,
         );
+      }
       expect(fallback, findsOneWidget);
       await tap(t, find.text('I repeated it'));
       expect(store.xp, 0);

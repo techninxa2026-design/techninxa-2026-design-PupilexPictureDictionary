@@ -29,8 +29,9 @@ class Speaker {
 
   Future<void> _initialize() async {
     try {
-      if (await _tts.setLanguage('en-US').timeout(_platformTimeout) != 1)
+      if (await _tts.setLanguage('en-US').timeout(_platformTimeout) != 1) {
         throw StateError('English voice unavailable');
+      }
       await _tts
           .setSpeechRate(learningRate(store.ttsRate))
           .timeout(_platformTimeout);
@@ -61,8 +62,9 @@ class Speaker {
         if (ticket != _generation) return;
         await _tts.setPitch(store.ttsPitch).timeout(_platformTimeout);
         if (ticket != _generation) return;
-        if (await _tts.speak(text).timeout(_platformTimeout) != 1)
+        if (await _tts.speak(text).timeout(_platformTimeout) != 1) {
           throw StateError('Speech unavailable');
+        }
       } catch (_) {
         if (ticket == _generation) {
           available = false;
@@ -82,24 +84,28 @@ class Speaker {
   }
 
   void tap() {
-    if (store.haptics)
+    if (store.haptics) {
       unawaited(HapticFeedback.selectionClick().catchError((Object _) {}));
+    }
   }
 
   void good() {
-    if (store.haptics)
+    if (store.haptics) {
       unawaited(HapticFeedback.lightImpact().catchError((Object _) {}));
+    }
     unawaited(UiFeedback.play(UiCue.correct, enabled: store.soundEffects));
   }
 
   void bad() {
-    if (store.haptics)
+    if (store.haptics) {
       unawaited(HapticFeedback.heavyImpact().catchError((Object _) {}));
+    }
     unawaited(UiFeedback.play(UiCue.retry, enabled: store.soundEffects));
   }
 
   void celebrate() {
-    if (store.haptics)
+    if (store.haptics) {
       unawaited(HapticFeedback.mediumImpact().catchError((Object _) {}));
+    }
   }
 }

@@ -52,17 +52,20 @@ List<MeshFace> cachedObjectFaces(Word word) {
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word) {
-  if (reconciledSourceIds.contains(word.id))
+  if (reconciledSourceIds.contains(word.id)) {
     return reconciledSourceFaces(word.id);
+  }
   if (clothingIds.contains(word.id)) return clothingFaces(word.id);
-  if (celebrationMediaIds.contains(word.id))
+  if (celebrationMediaIds.contains(word.id)) {
     return celebrationMediaFaces(word.id);
+  }
   if (sportsVenueIds.contains(word.id)) return sportsVenueFaces(word.id);
   if (communityStudyIds.contains(word.id)) return communityStudyFaces(word.id);
   if (occupationIds.contains(word.id)) return occupationFaces(word.id);
   if (animalStudyIds.contains(word.id)) return animalStudyFaces(word.id);
-  if (learningCelebrationIds.contains(word.id))
+  if (learningCelebrationIds.contains(word.id)) {
     return learningCelebrationFaces(word.id);
+  }
   if (craftMediaIds.contains(word.id)) return craftMediaFaces(word.id);
   if (recreationIds.contains(word.id)) return recreationFaces(word.id);
   if (fieldWorkIds.contains(word.id)) return fieldWorkFaces(word.id);
@@ -99,19 +102,22 @@ List<MeshFace> objectFaces(Word word) {
   if (routineMeshIds.contains(word.id)) return routineMeshFaces(word.id);
   if (feelingMeshIds.contains(word.id)) return feelingMeshFaces(word.id);
   if (familyMeshIds.contains(word.id)) return familyMeshFaces(word.id);
-  if (ageDescriptionMeshIds.contains(word.id))
+  if (ageDescriptionMeshIds.contains(word.id)) {
     return ageDescriptionFaces(word.id);
+  }
   if (hairStudyMeshIds.contains(word.id)) return hairToolFaces(word.id);
   if (hasRecordModel(word.id)) return recordMeshFaces(word.id);
   if (contrastMeshIds.contains(word.id)) return contrastMeshFaces(word.id);
   if (hasTimeCalendarModel(word.id)) return timeCalendarFaces(word.id);
   if (isClassroomStudyOnly(word.id)) return classroomLearningFaces(word.id);
-  if (word.topicId == 't003' || word.topicId == 't006')
+  if (word.topicId == 't003' || word.topicId == 't006') {
     return schoolPhoneFaces(word.id);
+  }
   if (word.topicId == 't014') return moneyMeshFaces(word.id);
   if (word.topicId == 't007') return weatherMeshFaces(word.id);
-  if (const ['t009', 't010', 't011'].contains(word.topicId))
+  if (const ['t009', 't010', 't011'].contains(word.topicId)) {
     return conceptMeshFaces(word.id);
+  }
   if (word.topicId == 't026') return houseMeshFaces(word.id);
   if (word.topicId == 't027') return gardenMeshFaces(word.id);
   if (word.topicId == 't035') return cleaningMeshFaces(word.id);

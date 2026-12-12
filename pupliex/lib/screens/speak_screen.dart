@@ -235,8 +235,9 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
       await recognition.listen(
         locale,
         onLevel: (level) {
-          if (mounted && ticket == t && listening)
+          if (mounted && ticket == t && listening) {
             soundLevel.value = level.isFinite ? level : 0;
+          }
         },
         onResult: (heard, finalResult) {
           if (!mounted || ticket != t || !listening) return;
@@ -355,8 +356,9 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
     if ((state == AppLifecycleState.paused ||
             state == AppLifecycleState.detached ||
             state == AppLifecycleState.hidden) &&
-        (listening || busy))
+        (listening || busy)) {
       unawaited(_cancel());
+    }
   }
 
   @override
@@ -365,8 +367,9 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
     timeout?.cancel();
     ticket++;
     watch.stop();
-    if (recognition is DeviceSpeechRecognition)
+    if (recognition is DeviceSpeechRecognition) {
       DeviceSpeechRecognition.error = null;
+    }
     unawaited(recognition.cancel().catchError((Object _) {}));
     soundLevel.dispose();
     unawaited(speaker.stop());
@@ -376,13 +379,14 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (summary != null)
+    if (summary != null) {
       return ResultScreen(
         key: ValueKey(round),
         summary: summary!,
         onAgain: () => setState(_reset),
         onDone: () => Navigator.pop(context),
       );
+    }
     if (deck.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Speak it')),

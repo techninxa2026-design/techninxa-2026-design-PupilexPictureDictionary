@@ -69,13 +69,14 @@ void main() {
   }
 
   Future<void> tap(WidgetTester t, Finder f) async {
-    if (f.evaluate().isEmpty)
+    if (f.evaluate().isEmpty) {
       await t.scrollUntilVisible(
         f,
         120,
         maxScrolls: 30,
         scrollable: find.byType(Scrollable).first,
       );
+    }
     await t.ensureVisible(f);
     await t.pumpAndSettle();
     await t.tap(f);

@@ -46,8 +46,9 @@ class TopicCover extends StatelessWidget {
   const TopicCover({super.key, required this.topic});
   @override
   Widget build(BuildContext context) {
-    if (supportsMeshWorld(topic))
+    if (supportsMeshWorld(topic)) {
       return MeshWorldPreview(mesh: meshForTopic(topic.id)!);
+    }
     if (topic.words.any(hasMeshObject)) {
       return ColoredBox(
         color: const Color(0xffedf4f8),
@@ -60,7 +61,7 @@ class TopicCover extends StatelessWidget {
       );
     }
     final motifs = topicMotifs(topic.title);
-    if (motifs != null)
+    if (motifs != null) {
       return ArtReveal(
         key: ValueKey(topic.id),
         child: TitleCover(
@@ -69,6 +70,7 @@ class TopicCover extends StatelessWidget {
           title: topic.title,
         ),
       );
+    }
     return CategoryCover(category: topic.unitId);
   }
 }

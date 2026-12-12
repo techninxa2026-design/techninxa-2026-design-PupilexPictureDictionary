@@ -601,8 +601,9 @@ extension _HousingDraw on _D {
           c.rotate(i.isEven ? -.28 : .28);
           box(-9, 0, 18, 25, _metal, 5, ink);
           oval(-9, 20, 18, 7, gold);
-          if (p > .05)
+          if (p > .05) {
             poly([-8, 26, 8, 26, 24, 82, -24, 82], const Color(0x55f1cd60));
+          }
           c.restore();
         }
         break;
@@ -667,8 +668,9 @@ extension _HousingDraw on _D {
         }
         break;
       case 'floorLamp':
-        if (p > .05)
+        if (p > .05) {
           poly([47, 49, 93, 49, 124, 106, 16, 106], const Color(0x44f1cd60));
+        }
         oval(41, 102, 58, 10, _steel, ink);
         line(70, 49, 70, 104, ink, 5);
         poly([52, 14, 88, 14, 104, 51, 36, 51], _cream, ink);

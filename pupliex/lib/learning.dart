@@ -130,8 +130,9 @@ class Learning extends ChangeNotifier {
 
   Future<void> add(Lesson l, String value) async {
     final s = value.trim();
-    if (s.isEmpty || words(l).any((w) => normalize(w.text) == normalize(s)))
+    if (s.isEmpty || words(l).any((w) => normalize(w.text) == normalize(s))) {
       return;
+    }
     (additions[l.page.toString()] ??= []).add(s);
     notifyListeners();
     await prefs.setString('additions', jsonEncode(additions));
@@ -141,8 +142,9 @@ class Learning extends ChangeNotifier {
     if (bounds.length != 4 ||
         bounds.any((v) => !v.isFinite || v < 0 || v > 1) ||
         bounds[2] - bounds[0] < .01 ||
-        bounds[3] - bounds[1] < .01)
+        bounds[3] - bounds[1] < .01) {
       return;
+    }
     pictureRects[w.id] = List.of(bounds);
     notifyListeners();
     await prefs.setString('pictureRects', jsonEncode(pictureRects));

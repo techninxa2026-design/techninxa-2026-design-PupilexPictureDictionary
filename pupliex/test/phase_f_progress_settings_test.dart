@@ -63,13 +63,14 @@ void main() {
   }
 
   Future<void> tap(WidgetTester t, Finder f) async {
-    if (f.evaluate().isEmpty)
+    if (f.evaluate().isEmpty) {
       await t.scrollUntilVisible(
         f,
         180,
         scrollable: find.byType(Scrollable).first,
         maxScrolls: 50,
       );
+    }
     await t.ensureVisible(f);
     await t.pumpAndSettle();
     await t.tap(f);
@@ -99,12 +100,13 @@ void main() {
       await t.pumpAndSettle();
       for (final label in ['Met', 'Learned', 'Mastered']) {
         final tile = find.byKey(ValueKey('progress:stat:$label'));
-        if (tile.evaluate().isEmpty)
+        if (tile.evaluate().isEmpty) {
           await t.scrollUntilVisible(
             tile,
             180,
             scrollable: find.byType(Scrollable).first,
           );
+        }
         expect(tile, findsOneWidget);
       }
       await t.scrollUntilVisible(
@@ -163,13 +165,14 @@ void main() {
         'Data',
       ]) {
         final group = find.byKey(ValueKey('settings:group:$label'));
-        if (group.evaluate().isEmpty)
+        if (group.evaluate().isEmpty) {
           await t.scrollUntilVisible(
             group,
             200,
             scrollable: find.byType(Scrollable).first,
             maxScrolls: 50,
           );
+        }
         expect(group, findsOneWidget);
       }
       await tap(t, find.text('Preview English voice'));

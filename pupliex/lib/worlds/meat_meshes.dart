@@ -76,7 +76,7 @@ void _cut(
       sides: 6,
     );
   }
-  if (bone)
+  if (bone) {
     b.cylinder(
       x + w * .18,
       y + .03,
@@ -87,6 +87,7 @@ void _cut(
       id: id,
       sides: 14,
     );
+  }
 }
 
 void _drum(
@@ -157,7 +158,7 @@ void _bird(
     );
     _drum(b, id, s * .38 * scale, .33 * scale, .13, col, scale: .82 * scale);
   }
-  if (duck)
+  if (duck) {
     foodOval(
       b,
       id,
@@ -169,7 +170,8 @@ void _bird(
       .22 * scale,
       col,
     );
-  if (turkey)
+  }
+  if (turkey) {
     foodOval(
       b,
       id,
@@ -181,6 +183,7 @@ void _bird(
       .18 * scale,
       col,
     );
+  }
 }
 
 MeshBuilder _build(String id) {

@@ -14,8 +14,9 @@ enum PxHaptic { selection, light, medium, heavy }
 abstract final class HapticPrefs {
   static void play(BuildContext context, PxHaptic cue, {bool? enabled}) {
     if (!(enabled ?? context.read<ProgressStore?>()?.haptics ?? true) ||
-        !MotionPrefs.visible(context))
+        !MotionPrefs.visible(context)) {
       return;
+    }
     final result = switch (cue) {
       PxHaptic.selection => HapticFeedback.selectionClick(),
       PxHaptic.light => HapticFeedback.lightImpact(),

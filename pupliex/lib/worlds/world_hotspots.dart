@@ -173,12 +173,13 @@ class _HotspotPainter extends CustomPainter {
                   : 0);
       final fill = mastered.contains(id) ? PxTokens.correct : PxTokens.indigo;
       final phase = (pulse.value + ((numbers[id] ?? 1) * .61803398875) % 1) % 1;
-      if (animate)
+      if (animate) {
         canvas.drawCircle(
           at,
           radius * (1 + .9 * phase),
           Paint()..color = fill.withValues(alpha: .45 * (1 - phase) * opacity),
         );
+      }
       canvas.drawCircle(
         at,
         radius,

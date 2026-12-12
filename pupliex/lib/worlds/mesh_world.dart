@@ -284,10 +284,11 @@ class MeshWorld {
         while (end < rasterWidth && pixels[row + end] == color) {
           end++;
         }
-        if (color != 0)
+        if (color != 0) {
           (colored[color] ??= Path()).addRect(
             Rect.fromLTRB(x.toDouble(), y.toDouble(), end.toDouble(), y + 1.0),
           );
+        }
         x = end;
       }
       x = 0;
@@ -331,8 +332,9 @@ class MeshWorld {
   String? pick(Offset p) {
     if (!p.dx.isFinite ||
         !p.dy.isFinite ||
-        !(Offset.zero & canvasSize).contains(p))
+        !(Offset.zero & canvasSize).contains(p)) {
       return null;
+    }
     final id = _owner[p.dy.floor() * rasterWidth + p.dx.floor()];
     return id == 0 ? null : _names[id - 1];
   }
@@ -342,7 +344,7 @@ class MeshWorld {
   void paint(Canvas canvas, {String? selected, double pulse = 0}) {
     canvas.drawPicture(_picture);
     final shape = _selectionPaths[selected];
-    if (shape != null)
+    if (shape != null) {
       canvas.drawPath(
         shape,
         Paint()
@@ -350,6 +352,7 @@ class MeshWorld {
           ..color = const Color(0xffffd880)
               .withValues(alpha: .24 + .14 * pulse),
       );
+    }
   }
 }
 

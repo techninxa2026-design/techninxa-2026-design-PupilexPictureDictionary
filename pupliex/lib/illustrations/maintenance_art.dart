@@ -525,12 +525,13 @@ extension _MaintenanceDraw on _D {
       poly([63, 94, 79, 94, 101, 114, 46, 114], _metal);
       dot(77, 77, 2, gold);
     }
-    if (door > .03)
+    if (door > .03) {
       poly(
         [57, 60, 57 + 20 * door, 66, 57 + 20 * door, 94, 57, 94],
         _darkGlass,
         ink,
       );
+    }
   }
 
   void doorDrawing(String k, double p) {
@@ -580,15 +581,17 @@ extension _MaintenanceDraw on _D {
       case 'driveway':
       case 'walk':
         houseFront(rear: k == 'backyard');
-        if (k == 'driveway')
+        if (k == 'driveway') {
           poly(
             [15, 93, 36, 83, 52, 83, 40, 114, 6, 114],
             const Color(0xffb5b8bc),
             ink,
           );
+        }
         if (k == 'walk') poly([63, 94, 79, 94, 107, 114, 43, 114], gold, ink);
-        if (k == 'frontYard' || k == 'backyard')
+        if (k == 'frontYard' || k == 'backyard') {
           box(8, 96, 30, 15, const Color(0xffc6d87b), 3, leafGreen);
+        }
         break;
       case 'fence':
         line(12, 46, 128, 46, wood, 7);
@@ -644,8 +647,9 @@ extension _MaintenanceDraw on _D {
       case 'porchLight':
         box(59, 8, 22, 13, ink, 2);
         poly([44, 35, 70, 15, 96, 35], _darkGlass, ink);
-        if (p > .03)
+        if (p > .03) {
           poly([44, 82, 96, 82, 128, 115, 12, 115], const Color(0x55f1cd60));
+        }
         box(47, 35, 46, 48, p > .03 ? gold : _linen, 3, ink);
         line(70, 35, 70, 83, ink, 3);
         box(43, 82, 54, 7, ink, 2);

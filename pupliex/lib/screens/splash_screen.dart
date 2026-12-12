@@ -23,8 +23,9 @@ class _SplashGateState extends State<SplashGate>
   void initState() {
     super.initState();
     controller.addStatusListener((s) {
-      if (s == AnimationStatus.completed && mounted && !done)
+      if (s == AnimationStatus.completed && mounted && !done) {
         setState(() => done = true);
+      }
     });
   }
 

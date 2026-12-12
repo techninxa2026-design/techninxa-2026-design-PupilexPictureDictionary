@@ -187,8 +187,9 @@ class _D {
         color.a < .99 ||
         bounds.width < 9 ||
         bounds.height < 9 ||
-        bounds.isEmpty)
+        bounds.isEmpty) {
       return p;
+    }
     final light = Color.lerp(color, Colors.white, .19)!,
         shadow = Color.lerp(color, const Color(0xff37443d), .19)!;
     p.shader = LinearGradient(
@@ -1422,8 +1423,9 @@ class VectorWordArt extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    if (!hasVectorArt(word))
+    if (!hasVectorArt(word)) {
       return const Center(child: Icon(Icons.text_fields_rounded, size: 32));
+    }
     final reduced = MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(
       key: ValueKey(word.id),
@@ -1508,8 +1510,9 @@ bool vectorSceneContains(Word w) =>
     sceneNodes(w.topicId).any((n) => n.id == w.id);
 String? classroomHit(double x, double y) => vectorSceneHit('t001', x, y);
 String? vectorSceneHit(String topicId, double x, double y) {
-  if (!x.isFinite || !y.isFinite || x < 0 || x > 1 || y < 0 || y > 1)
+  if (!x.isFinite || !y.isFinite || x < 0 || x > 1 || y < 0 || y > 1) {
     return null;
+  }
   final point = Offset(x * 800, y * 500);
   for (final n in sceneNodes(topicId).reversed) {
     if (n.rect.contains(point)) return n.id;
@@ -1686,11 +1689,13 @@ class VectorTopicPreview extends StatelessWidget {
   const VectorTopicPreview({super.key, required this.topic});
   @override
   Widget build(BuildContext context) {
-    if (topic.words.any(vectorSceneContains))
+    if (topic.words.any(vectorSceneContains)) {
       return Center(child: VectorRoom(topic: topic, revealLabels: false));
+    }
     final words = vectorWords(topic).take(6).toList();
-    if (words.isEmpty)
+    if (words.isEmpty) {
       return const Center(child: Icon(Icons.draw_outlined, size: 34));
+    }
     return Center(
       child: AspectRatio(
         aspectRatio: 1.5,

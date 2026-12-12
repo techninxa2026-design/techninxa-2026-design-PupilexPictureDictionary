@@ -1556,8 +1556,9 @@ MeshBuilder _graduationScene(String id, double t) {
       _person(b, id, -.58, 0, .125, shirt: _blue, arm: .25 + .8 * wave);
       _camera(b, id, -.58, .27 + .20 * wave, 1.04 + .39 * wave);
       _graduate(b, id, .77, -.25, .125, scale: .70);
-      if (t > .40 && t < .60)
+      if (t > .40 && t < .60) {
         _oval(b, id, -.58, .56, 1.60, .19, .10, .16, _gold);
+      }
       break;
     case 't022_0E':
       _person(b, id, 0, -.31, .125, shirt: _violet, arm: .3 + .7 * wave);
@@ -3089,7 +3090,7 @@ void _restGlass(
       wall: .025 * s,
       sides: 32,
     );
-    if (filled)
+    if (filled) {
       b.cylinder(
         x,
         y,
@@ -3100,6 +3101,7 @@ void _restGlass(
         id: id,
         sides: 28,
       );
+    }
   } else {
     b.vessel(
       x,
@@ -3113,7 +3115,7 @@ void _restGlass(
       wall: .028 * s,
       sides: 32,
     );
-    if (filled)
+    if (filled) {
       b.cylinder(
         x,
         y,
@@ -3124,6 +3126,7 @@ void _restGlass(
         id: id,
         sides: 28,
       );
+    }
   }
 }
 
@@ -4767,8 +4770,9 @@ void _measureCup(
   double level = .88,
 }) {
   b.vessel(x, y, z, r, h, _steel, _cream, id: id, wall: .035, sides: 32);
-  if (filled)
+  if (filled) {
     b.cylinder(x, y, z + h * level, r - .04, .014, c, id: id, sides: 32);
+  }
   _rod(
     b,
     id,
@@ -5071,8 +5075,9 @@ MeshBuilder _foodStudy(String id, double t) {
         if (t < (i + 1) / 3) _prepEgg(b, id, -1.08 + i * .33, -.70, .37);
       }
       for (var i = 0; i < 3; i++) {
-        if (t > i / 3)
+        if (t > i / 3) {
           _oval(b, id, -.27 + i * .27, 0, .39, .12, .12, .06, _gold);
+        }
       }
       for (final s in [-1.0, 1.0]) {
         b.vessel(
@@ -5100,7 +5105,7 @@ MeshBuilder _foodStudy(String id, double t) {
       _base(b, id);
       _prepPan(b, id, contents: _steel);
       for (var i = 0; i < 9; i++) {
-        if (i / 9 < t)
+        if (i / 9 < t) {
           b.box(
             -.42 + (i % 3) * .28,
             -.42 + (i ~/ 3) * .28,
@@ -5111,6 +5116,7 @@ MeshBuilder _foodStudy(String id, double t) {
             _gold,
             id: id,
           );
+        }
       }
       b.box(x - .12, y - .09, .23, .24, .18, .10, _gold, id: id);
       _workHand(b, id, V3(x, y, .40));
@@ -5175,7 +5181,7 @@ MeshBuilder _foodStudy(String id, double t) {
       b.box(-.95, -.62, .125, 1.90, 1.24, .085, _wood, id: id);
       _prepOnion(b, id, -.48, .10, .43);
       for (var i = 0; i < 10; i++) {
-        if (i / 10 < t)
+        if (i / 10 < t) {
           b.box(
             .20 + (i % 3) * .16,
             -.27 + (i ~/ 3) * .16,
@@ -5186,6 +5192,7 @@ MeshBuilder _foodStudy(String id, double t) {
             _violet,
             id: id,
           );
+        }
       }
       b.box(-.12, -.36, .28 + .36 * w, .09, .62, .20, _steel, id: id);
       _rod(
@@ -5257,7 +5264,7 @@ MeshBuilder _foodStudy(String id, double t) {
         }
       b.box(-.21, .30, .40 + .47 * w, .42, .29, .25, _gold, id: id);
       for (var i = 0; i < 14; i++) {
-        if (i / 14 < t)
+        if (i / 14 < t) {
           b.box(
             -.58 + (i % 5) * .20,
             .46 + (i ~/ 5) * .15,
@@ -5268,6 +5275,7 @@ MeshBuilder _foodStudy(String id, double t) {
             _gold,
             id: id,
           );
+        }
       }
       _workHand(b, id, V3(0, .56, .56 + .47 * w));
       break;

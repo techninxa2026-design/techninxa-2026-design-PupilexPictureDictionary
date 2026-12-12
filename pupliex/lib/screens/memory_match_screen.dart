@@ -102,10 +102,11 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
     round++;
     finishing = false;
     summary = null;
-    if (deck.isNotEmpty)
+    if (deck.isNotEmpty) {
       tick = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted && !finishing && watch.isRunning) setState(() {});
       });
+    }
   }
 
   bool get ready =>
@@ -127,8 +128,9 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
         finishing ||
         matched.contains(i) ||
         first == i ||
-        second != null)
+        second != null) {
       return;
+    }
     if (!watch.isRunning) watch.start();
     if (first == null) {
       HapticPrefs.play(context, PxHaptic.selection, enabled: store.haptics);
@@ -153,11 +155,12 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
     } else {
       HapticPrefs.play(context, PxHaptic.selection, enabled: store.haptics);
       flipTimer = Timer(const Duration(milliseconds: 750), () {
-        if (mounted)
+        if (mounted) {
           setState(() {
             first = null;
             second = null;
           });
+        }
       });
     }
   }
@@ -211,13 +214,14 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (summary != null)
+    if (summary != null) {
       return ResultScreen(
         key: ValueKey(round),
         summary: summary!,
         onAgain: () => setState(_reset),
         onDone: () => Navigator.pop(context),
       );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Memory match')),
       body: SafeArea(

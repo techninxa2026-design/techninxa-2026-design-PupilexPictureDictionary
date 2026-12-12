@@ -85,8 +85,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
     await p.flush();
     if (!mounted) return;
-    if (p.saveError != null)
+    if (p.saveError != null) {
       PxToast.show(context, 'Profile could not be confirmed saved.');
+    }
     setState(() => saving = false);
   }
 
@@ -510,8 +511,9 @@ class _WelcomeSceneState extends State<_WelcomeScene> {
         timer = null;
         if (!mounted ||
             !TickerMode.valuesOf(context).enabled ||
-            MediaQuery.disableAnimationsOf(context))
+            MediaQuery.disableAnimationsOf(context)) {
           return;
+        }
         demonstrated = true;
         if (selected == null) setState(() => selected = 0);
       });
@@ -582,8 +584,9 @@ class _WelcomeSceneState extends State<_WelcomeScene> {
                             setState(() => selected = i);
                             HapticPrefs.play(context, PxHaptic.light);
                             final w = repo.word(ids[i]);
-                            if (w != null)
+                            if (w != null) {
                               unawaited(context.read<Speaker>().say(w.speech));
+                            }
                           },
                           borderRadius: BorderRadius.circular(24),
                           child: SizedBox.square(

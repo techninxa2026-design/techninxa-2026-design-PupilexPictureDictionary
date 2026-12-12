@@ -38,12 +38,14 @@ Topic? recommendedWorld(Repository repo, ProgressStore store) {
   if (topics.isEmpty) return null;
   final last = repo.topicOrNull(store.lastTopicId);
   final kitchen = repo.topicOrNull('t028');
-  if (last == null && kitchen != null && supportsKitchenWorld(kitchen))
+  if (last == null && kitchen != null && supportsKitchenWorld(kitchen)) {
     return kitchen;
+  }
   if (last != null &&
       last.words.isNotEmpty &&
-      store.topicStats(last).mastered < last.words.length)
+      store.topicStats(last).mastered < last.words.length) {
     return last;
+  }
   for (final t in topics) {
     if (store.topicStats(t).mastered < t.words.length) return t;
   }
@@ -147,11 +149,12 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.words.isEmpty)
+    if (widget.words.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(widget.topic.title)),
         body: const Center(child: Text('No words available.')),
       );
+    }
     final theme = Theme.of(context),
         scheme = theme.colorScheme,
         illustrated = hasMeshObject(word);

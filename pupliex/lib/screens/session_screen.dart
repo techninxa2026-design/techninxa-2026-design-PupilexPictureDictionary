@@ -85,13 +85,15 @@ class _SessionScreenState extends State<SessionScreen>
     lastGain = 0;
     finishing = false;
     round++;
-    if (widget.timed && !run.done)
+    if (widget.timed && !run.done) {
       timer = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick());
+    }
   }
 
   void _tick() {
-    if (!widget.timed || !mounted || finishing || summary != null || leaving)
+    if (!widget.timed || !mounted || finishing || summary != null || leaving) {
       return;
+    }
     if (expired) {
       unawaited(_finish(timedOut: true));
       return;
@@ -135,19 +137,21 @@ class _SessionScreenState extends State<SessionScreen>
     }
     final before = run.earnedXp;
     if (!run.answer(correct)) return;
-    if (correct && run.combo >= 3)
+    if (correct && run.combo >= 3) {
       HapticPrefs.play(
         context,
         PxHaptic.selection,
         enabled: widget.builder.store.haptics,
       );
+    }
     setState(() {
       feedback = correct;
       lastGain = run.earnedXp - before;
       bestCombo = math.max(bestCombo, run.combo);
     });
-    if (widget.builder.store.autoSpeak)
+    if (widget.builder.store.autoSpeak) {
       unawaited(speaker.say(run.current!.word.speech));
+    }
     if (widget.timed) {
       autoAdvance?.cancel();
       autoAdvance = Timer(const Duration(milliseconds: 800), () {
@@ -227,8 +231,9 @@ class _SessionScreenState extends State<SessionScreen>
       levelFraction: widget.builder.store.levelFraction,
     );
     setState(() => summary = value);
-    if (value.perfect && !value.leveledUp && badges.isEmpty)
+    if (value.perfect && !value.leveledUp && badges.isEmpty) {
       speaker.celebrate();
+    }
   }
 
   void _again() {

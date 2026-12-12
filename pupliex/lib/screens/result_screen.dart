@@ -109,14 +109,16 @@ class _ResultScreenState extends State<ResultScreen>
   }
 
   void _starHaptic(int index) {
-    if (!mounted || index >= widget.summary.stars || !_playedStars.add(index))
+    if (!mounted || index >= widget.summary.stars || !_playedStars.add(index)) {
       return;
-    if (!reduceMotion(context))
+    }
+    if (!reduceMotion(context)) {
       HapticPrefs.play(
         context,
         PxHaptic.light,
         enabled: context.read<ProgressStore?>()?.haptics ?? false,
       );
+    }
   }
 
   @override

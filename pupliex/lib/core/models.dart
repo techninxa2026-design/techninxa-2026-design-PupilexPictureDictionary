@@ -139,8 +139,9 @@ class Unit {
   }) : topicIds = List.unmodifiable(topicIds);
   factory Unit.fromJson(Map<String, dynamic> j) {
     final hex = j['color'] as String;
-    if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(hex))
+    if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(hex)) {
       throw FormatException('Invalid unit color: $hex');
+    }
     final u = Unit(
       id: j['id'] as String,
       title: j['title'] as String,

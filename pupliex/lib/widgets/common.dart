@@ -234,7 +234,7 @@ class _RingPainter extends CustomPainter {
       false,
       p..color = color.withValues(alpha: .18),
     );
-    if (v > 0)
+    if (v > 0) {
       canvas.drawArc(
         rect,
         -math.pi / 2,
@@ -242,6 +242,7 @@ class _RingPainter extends CustomPainter {
         false,
         p..color = color,
       );
+    }
   }
 
   @override
@@ -435,8 +436,9 @@ class _WrongShakeState extends State<WrongShake>
   @override
   void didUpdateWidget(covariant WrongShake oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.active && !oldWidget.active && !reduceMotion(context))
+    if (widget.active && !oldWidget.active && !reduceMotion(context)) {
       _c.forward(from: 0);
+    }
   }
 
   @override

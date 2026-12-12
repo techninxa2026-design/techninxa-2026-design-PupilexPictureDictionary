@@ -299,8 +299,9 @@ void _pod(MeshBuilder b, String id, double y, {bool peas = false}) {
   for (var i = 0; i < 7; i++) {
     final x = -.78 + i * .26, z = .12 + .18 * math.sin(i * math.pi / 6);
     _oval(b, id, x, y, z, .20, .17, .11, col, sides: 12, rows: 6);
-    if (peas)
+    if (peas) {
       _oval(b, id, x, y, z + .15, .12, .12, .12, _green, sides: 10, rows: 6);
+    }
   }
 }
 

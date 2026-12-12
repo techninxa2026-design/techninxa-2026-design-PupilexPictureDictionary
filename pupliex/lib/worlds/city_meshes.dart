@@ -652,7 +652,7 @@ void _shop(MeshBuilder b, String id, String type, Color accent) {
         }
       }
     }
-    if (type == 'dryclean')
+    if (type == 'dryclean') {
       _rod(
         b,
         id,
@@ -661,6 +661,7 @@ void _shop(MeshBuilder b, String id, String type, Color accent) {
         .03,
         _stone,
       );
+    }
   } else {
     _shelf(b, id, y: -.12);
     for (var j = 0; j < 3; j++)
@@ -700,7 +701,7 @@ void _shop(MeshBuilder b, String id, String type, Color accent) {
           case 'electronics':
             b.box(x - .12, -.04, z, .24, .12, .20, _ink, id: id);
             b.box(x - .10, .084, z + .025, .20, .01, .15, _glass, id: id);
-            if (type == 'photo')
+            if (type == 'photo') {
               _rod(
                 b,
                 id,
@@ -709,6 +710,7 @@ void _shop(MeshBuilder b, String id, String type, Color accent) {
                 .062,
                 _stone,
               );
+            }
             break;
           case 'jewelry':
             for (var k = 0; k < 12; k++) {
@@ -869,8 +871,9 @@ void _building(MeshBuilder b, String id, int kind) {
         sides: 24,
       );
     }
-    if (kind == 117)
+    if (kind == 117) {
       b.cylinder(0, -.1, h + .08, .035, .54, _ink, id: id, sides: 12);
+    }
     if (kind == 118) {
       _rod(
         b,
@@ -1685,7 +1688,7 @@ void _parcel(MeshBuilder b, String id, {int mode = 0}) {
   for (var i = 0; i < 9; i++) {
     b.box(.14 + i * .042, .13, .878, .017, .16, .006, _ink, id: id);
   }
-  if (mode != 0)
+  if (mode != 0) {
     b.box(
       -.59,
       .435,
@@ -1696,6 +1699,7 @@ void _parcel(MeshBuilder b, String id, {int mode = 0}) {
       mode == 1 ? _blueCity : _red,
       id: id,
     );
+  }
 }
 
 void _atm(MeshBuilder b, String id, {double x = 0}) {
@@ -2522,8 +2526,9 @@ void _vTrain(MeshBuilder b, String id, {bool subway = false, int cars = 2}) {
           _vWheel(b, id, xx, y, .15, .13);
         }
       }
-    if (j < cars - 1)
+    if (j < cars - 1) {
       _rod(b, id, V3(x + .53, 0, .32), V3(x + .60, 0, .32), .045, _ink);
+    }
   }
 }
 
@@ -4310,8 +4315,9 @@ void _officePrinter(MeshBuilder b, String id, int mode, {double phase = .5}) {
   for (var i = 0; i < 4; i++) {
     b.box(.38 + i * .061, -.29, h + .10, .045, .09, .019, _green, id: id);
   }
-  if (mode == 1)
+  if (mode == 1) {
     _officeKeys(b, id, x: .43, y: -.05, z: h + .10, cols: 3, rows: 3, s: .65);
+  }
   if (mode == 2) b.box(-.60, .45, .09, 1.20, .025, .15, _white, id: id);
 }
 
@@ -5173,8 +5179,9 @@ MeshBuilder _toolSupply(String id) {
           );
         }
       }
-      if (n == 2)
+      if (n == 2) {
         _rod(b, id, const V3(-.42, 0, 1.19), const V3(.42, 0, 1.19), .24, _ink);
+      }
       if (n == 3) {
         b.face(
           [
@@ -5376,7 +5383,7 @@ MeshBuilder _toolSupply(String id) {
         sides: n == 30 ? 6 : 24,
       );
       if (n != 30) b.box(-.12, -.017, 1.30, .24, .034, .009, _ink, id: id);
-      if (n == 28)
+      if (n == 28) {
         b.cylinder(
           0,
           0,
@@ -5388,6 +5395,7 @@ MeshBuilder _toolSupply(String id) {
           sides: 20,
           topRadius: .025,
         );
+      }
       break;
     case 29:
       _rod(b, id, const V3(0, 0, .10), const V3(0, 0, 1.23), .05, _silverCity);
@@ -5776,8 +5784,9 @@ void _studyPolygon(
 void _studyCircle(MeshBuilder b, String id, int mode) {
   b.cylinder(0, 0, .05, .67, .07, _navy, id: id, sides: 48);
   if (mode == 15) _officeLoop(b, id, 0, 0, .13, .67, .67, .03, _gold);
-  if (mode == 16 || mode == 17)
+  if (mode == 16 || mode == 17) {
     _studyLine(b, id, mode == 16 ? 0 : -.64, 0, .64, 0);
+  }
   _oval(b, id, 0, 0, .14, .036, .036, .022, _white);
 }
 
@@ -6065,8 +6074,9 @@ void _atom(MeshBuilder b, String id) {
         .68 + .61 * math.sin(k) * math.sin(j * math.pi / 3),
       );
       _rod(b, id, p(a), p(q), .013, _stone);
-      if (i == j * 9)
+      if (i == j * 9) {
         _oval(b, id, p(a).x, p(a).y, p(a).z, .065, .065, .065, _navy);
+      }
     }
 }
 
@@ -6287,7 +6297,7 @@ void _planet(
         sides: 40,
       );
     }
-    if (n == 5)
+    if (n == 5) {
       _oval(
         b,
         id,
@@ -6299,6 +6309,7 @@ void _planet(
         .07 * s,
         _red,
       );
+    }
   } else if (n == 7) {
     for (var i = 0; i < 10; i++) {
       final a = i * 2.4,
@@ -6421,7 +6432,7 @@ void _spaceModel(MeshBuilder b, String id, int n) {
           r: .015,
           z: .36,
         );
-        if (n == 12 && i % 2 == 0)
+        if (n == 12 && i % 2 == 0) {
           _oval(
             b,
             id,
@@ -6433,6 +6444,7 @@ void _spaceModel(MeshBuilder b, String id, int n) {
             .04,
             _wood,
           );
+        }
       }
       if (n == 11) _planet(b, id, 7, x: .94, y: .43, z: .36, s: .24);
       break;
@@ -6448,8 +6460,9 @@ void _spaceModel(MeshBuilder b, String id, int n) {
               h = -.59 + j * .087,
               rr = math.sqrt(.63 * .63 - h * h);
           final x = rr * math.cos(a), y = rr * math.sin(a);
-          if (n == 16 || (n == 15 && x > 0) || (n == 14 && x > .36))
+          if (n == 16 || (n == 15 && x > 0) || (n == 14 && x > .36)) {
             _oval(b, id, x, y, .70 + h, .045, .045, .045, _wall);
+          }
         }
       break;
     case 17:
@@ -6866,7 +6879,7 @@ void _botFlower(
           : .07,
       color,
     );
-    if (n == 15 || n == 16)
+    if (n == 15 || n == 16) {
       _oval(
         p,
         id,
@@ -6878,7 +6891,8 @@ void _botFlower(
         .08,
         color,
       );
-    if (n == 20 && i % 2 == 0)
+    }
+    if (n == 20 && i % 2 == 0) {
       _oval(
         p,
         id,
@@ -6890,6 +6904,7 @@ void _botFlower(
         .19,
         _purple,
       );
+    }
   }
   _oval(
     p,
@@ -7840,8 +7855,9 @@ void _musicKeyboard(MeshBuilder b, String id) {
     b.box(-.85 + i * .12, -.13, .18, .111, .39, .032, _white, id: id);
   }
   for (var i = 0; i < 13; i++) {
-    if (i % 7 != 2 && i % 7 != 6)
+    if (i % 7 != 2 && i % 7 != 6) {
       b.box(-.79 + i * .12, -.15, .214, .070, .22, .042, _ink, id: id);
+    }
   }
 }
 
@@ -8222,7 +8238,7 @@ void _terrainModel(MeshBuilder b, String id, int n) {
     case 10:
     case 12:
       b.box(-1.4, -1, .08, 2.8, 2, .04, _waterLand, id: id);
-      if (n == 7)
+      if (n == 7) {
         foodPrism(
           b,
           id,
@@ -8239,6 +8255,7 @@ void _terrainModel(MeshBuilder b, String id, int n) {
           .10,
           _green,
         );
+      }
       if (n == 8) {
         foodPrism(
           b,
@@ -8257,7 +8274,7 @@ void _terrainModel(MeshBuilder b, String id, int n) {
         );
         _tree(b, id, 0, 0, s: .72);
       }
-      if (n == 9)
+      if (n == 9) {
         foodPrism(
           b,
           id,
@@ -8275,6 +8292,7 @@ void _terrainModel(MeshBuilder b, String id, int n) {
           .10,
           _green,
         );
+      }
       if (n == 10 || n == 12) {
         foodPrism(
           b,
@@ -8317,13 +8335,15 @@ void _terrainModel(MeshBuilder b, String id, int n) {
     case 20:
       double h(double x, double y) {
         if (n == 14) return _landHill(x, y, 0, 0, .52, 1.75);
-        if (n == 15)
+        if (n == 15) {
           return _landHill(x, y, -.85, 0, .45, 1.30) +
               _landHill(x, y, 0, .18, .48, 1.62) +
               _landHill(x, y, .84, -.19, .43, 1.13);
-        if (n == 16)
+        }
+        if (n == 16) {
           return _landHill(x, y, -.70, 0, .63, .53) +
               _landHill(x, y, .65, .13, .61, .66);
+        }
         if (n == 17) return .82 * (1 - math.exp(-x * x * 15));
         if (n == 18) return .70 * (1 - math.exp(-x * x * 2));
         if (n == 19) return .05 + .02 * math.cos(x * 2);
@@ -9649,7 +9669,7 @@ void _constructionModel(MeshBuilder b, String id, int n) {
           id: id,
         );
       }
-      if (n == 22)
+      if (n == 22) {
         _rod(
           b,
           id,
@@ -9658,6 +9678,7 @@ void _constructionModel(MeshBuilder b, String id, int n) {
           .19,
           _stone,
         );
+      }
       break;
   }
 }
@@ -11488,7 +11509,7 @@ void _mediaRadio(MeshBuilder b, String id, int n) {
       _rod(b, id, V3(x, .285, .45), V3(x, .31, .45), .08, _silverCity);
     }
   }
-  if (n == 2 || n == 5)
+  if (n == 2 || n == 5) {
     _rod(
       b,
       id,
@@ -11497,6 +11518,7 @@ void _mediaRadio(MeshBuilder b, String id, int n) {
       .018,
       _silverCity,
     );
+  }
   if (n == 3) _officeKeys(b, id, x: 0, y: 0, z: .84, cols: 4, rows: 1, s: .80);
 }
 
@@ -11571,8 +11593,9 @@ void _mediaTransport(MeshBuilder b, String id, double t) {
       id: id,
     );
   }
-  if (key == '1F')
+  if (key == '1F') {
     b.box(-.43, -.21, .785, .86, .42, .09 + .19 * t, _navy, id: id);
+  }
   if (key == '1A') _oval(b, id, .56, .37, .68, .045, .018, .045, _red);
 }
 
@@ -12209,7 +12232,7 @@ void _partyCake(MeshBuilder b, String id, double t, int mode) {
         : mode == 1
         ? true
         : i >= t * 5;
-    if (flame)
+    if (flame) {
       _oval(
         b,
         id,
@@ -12221,6 +12244,7 @@ void _partyCake(MeshBuilder b, String id, double t, int mode) {
         .070,
         _gold,
       );
+    }
   }
 }
 
@@ -12581,13 +12605,14 @@ void _fishStudy(
     V3(-length * 1.23, 0, .61),
     V3(-length * 1.42, flat ? -.38 : 0, .61 - tall),
   ], c);
-  if (mammal)
+  if (mammal) {
     _animalFin(b, id, [
       V3(-length * .81, 0, .60),
       V3(-length * 1.31, .44, .63),
       V3(-length * 1.22, 0, .60),
       V3(-length * 1.31, -.44, .63),
     ], c);
+  }
   _animalFin(b, id, [
     V3(-.22, 0, .60 + tall * .75),
     V3(-.12, 0, .60 + tall * (porpoise ? 1.20 : 1.70)),
@@ -12600,7 +12625,7 @@ void _fishStudy(
       V3(-.20, q * depth, .54),
     ], c);
   }
-  if (sword)
+  if (sword) {
     _rod(
       b,
       id,
@@ -12609,6 +12634,7 @@ void _fishStudy(
       .026,
       _silverCity,
     );
+  }
 }
 
 void _animalTentacles(MeshBuilder b, String id, int n) {
@@ -12886,7 +12912,7 @@ void _marineStudy(MeshBuilder b, String id, int n) {
         mammal: true,
         porpoise: n == 131,
       );
-      if (n == 130)
+      if (n == 130) {
         _rod(
           b,
           id,
@@ -12895,6 +12921,7 @@ void _marineStudy(MeshBuilder b, String id, int n) {
           .11,
           _grayAnimal,
         );
+      }
       break;
     case 132:
     case 133:
@@ -12982,8 +13009,9 @@ void _birdStudy(MeshBuilder b, String id, int n, {bool domestic = false}) {
           : .90;
   _oval(b, id, 0, 0, h, .38, .27, .39, c);
   if (n == 12) _oval(b, id, .08, .23, .66, .25, .09, .31, _white);
-  if (n == 14)
+  if (n == 14) {
     _rod(b, id, const V3(.25, 0, .68), V3(.37, 0, headZ), .10, _white);
+  }
   _oval(b, id, .30, 0, headZ, .19, .17, .18, c);
   _animalEye(b, id, .36, .16, headZ + .04, 1);
   if (n == 13 && !domestic) {
@@ -13055,8 +13083,9 @@ void _birdStudy(MeshBuilder b, String id, int n, {bool domestic = false}) {
       _oval(b, id, .24 + i * .08, 0, headZ + .20, .055, .05, .10, _red);
     }
   if (n == 17 && !domestic) _oval(b, id, .23, .23, .55, .21, .07, .25, _red);
-  if (n == 9 && !domestic)
+  if (n == 9 && !domestic) {
     _oval(b, id, .30, 0, headZ + .17, .13, .12, .055, _red);
+  }
 }
 
 void _insectStudy(MeshBuilder b, String id, int n) {
@@ -13156,8 +13185,9 @@ void _insectStudy(MeshBuilder b, String id, int n) {
       _oval(b, id, .68, q * .41, .45, .14, .08, .07, _wood);
     }
   }
-  if (n == 23)
+  if (n == 23) {
     _rod(b, id, const V3(.40, 0, .40), const V3(.75, 0, .35), .012, _ink);
+  }
 }
 
 void _birdInsectStudy(MeshBuilder b, String id, int n) {
@@ -13285,7 +13315,7 @@ void _quadStudy(
         V3(body * .89, q * head * .70, headZ + head * (ears == 1 ? 1.55 : 1.0)),
         V3(body * 1.03, q * head * .48, headZ + head * .50),
       ], c);
-    if (horn > 0)
+    if (horn > 0) {
       _rod(
         b,
         id,
@@ -13294,7 +13324,8 @@ void _quadStudy(
         head * .17,
         _tan,
       );
-    if (horn == 2)
+    }
+    if (horn == 2) {
       _rod(
         b,
         id,
@@ -13303,6 +13334,7 @@ void _quadStudy(
         head * .13,
         _tan,
       );
+    }
   }
   if (tail > 0) {
     _rod(
@@ -13337,7 +13369,7 @@ void _quadStudy(
         _wood,
       );
     }
-  if (hump)
+  if (hump) {
     _oval(
       b,
       id,
@@ -13349,6 +13381,7 @@ void _quadStudy(
       bulk * .80,
       c,
     );
+  }
   if (trunk) {
     for (var i = 0; i < 8; i++) {
       _oval(
@@ -13381,7 +13414,7 @@ void _quadStudy(
       }
     }
   if (pattern == 5) _oval(b, id, 0, bulk * .72, z, .30, .025, .19, _white);
-  if (upright)
+  if (upright) {
     _oval(
       b,
       id,
@@ -13393,6 +13426,7 @@ void _quadStudy(
       head * .65,
       c,
     );
+  }
 }
 
 void _rodentStudy(MeshBuilder b, String id, int n) {
@@ -13552,8 +13586,9 @@ void _primateStudy(MeshBuilder b, String id, int n) {
     _rod(b, id, V3(q * .14, 0, .46), V3(q * .19, .13, .10), .10, c);
     _oval(b, id, q * .19, .20, .10, .13, .18, .08, c);
   }
-  if (n == 127 || n == 132)
+  if (n == 127 || n == 132) {
     _rod(b, id, const V3(0, -.22, .61), const V3(-.48, -.32, .19), .039, c);
+  }
   if (n == 145)
     for (final q in [-1.0, 1.0]) {
       _oval(b, id, q * .24, 0, 1.42, .14, .12, .15, c);
@@ -14350,7 +14385,7 @@ void _jobContext(MeshBuilder p, String id, int key) {
     case 120:
       _travelSeat(p, id, 0, 0, .08, s: 1.20);
       _jobGlasses(p, id, 10);
-      if (key == 120)
+      if (key == 120) {
         _rod(
           p,
           id,
@@ -14359,6 +14394,7 @@ void _jobContext(MeshBuilder p, String id, int key) {
           .047,
           _stone,
         );
+      }
       break;
     case 121:
       _factoryModel(p, id, 16);
@@ -15718,8 +15754,9 @@ void _sportVerb(MeshBuilder b, String id, double t) {
     stride: n == 11 ? .74 * phase : .24 * phase,
     arm: n == 4 ? -phase : phase,
   );
-  if (n == 4 || n == 7)
+  if (n == 4 || n == 7) {
     _athlete(b, id, .82, 0, .08, stride: .12, arm: -phase, c: _green);
+  }
   if (n == 8) {
     _sportField(b, id, hoop: true);
     _smallSportBall(
@@ -15818,7 +15855,7 @@ void _venueRide(MeshBuilder b, String id, int n) {
         .016,
         _stone,
       );
-      if (i % 2 == 0)
+      if (i % 2 == 0) {
         b.box(
           .78 * math.cos(a) - .11,
           -.10,
@@ -15829,6 +15866,7 @@ void _venueRide(MeshBuilder b, String id, int n) {
           [_red, _gold, _green][i % 3],
           id: id,
         );
+      }
     }
   }
 }
@@ -16148,8 +16186,9 @@ void _teamSport(MeshBuilder b, String id, int n) {
           : .24,
     );
   }
-  if (n == 13)
+  if (n == 13) {
     _rod(b, id, const V3(.44, .40, .12), const V3(.68, .40, .77), .021, _wood);
+  }
 }
 
 void _individualSport(MeshBuilder b, String id, int n) {
@@ -16346,7 +16385,7 @@ void _winterSport(MeshBuilder b, String id, int n) {
         const V3(.83, 0, .42),
       ], _gold);
     }
-    if (n == 7)
+    if (n == 7) {
       _rod(
         b,
         id,
@@ -16355,6 +16394,7 @@ void _winterSport(MeshBuilder b, String id, int n) {
         .012,
         _white,
       );
+    }
   } else if (n == 8)
     _recBoat(b, id, 2);
   else {

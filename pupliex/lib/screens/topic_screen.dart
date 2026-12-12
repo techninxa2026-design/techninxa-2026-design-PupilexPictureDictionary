@@ -62,8 +62,9 @@ class PictureApprovals {
     }
     final ids = <String>{};
     for (final id in value['approvedWordIds'] as List) {
-      if (id is! String || repo.word(id)?.hasPic != true)
+      if (id is! String || repo.word(id)?.hasPic != true) {
         throw const FormatException('Unknown or unlocated approved word');
+      }
       ids.add(id);
     }
     return PictureApprovals._(ids);
@@ -403,8 +404,9 @@ class _TopicScreenState extends State<TopicScreen> {
         if (mounted &&
             selected?.id == word.id &&
             _speechTicket == 0 &&
-            context.read<ProgressStore>().autoSpeak)
+            context.read<ProgressStore>().autoSpeak) {
           unawaited(_speak(word));
+        }
       });
     }
   }
@@ -440,11 +442,12 @@ class _TopicScreenState extends State<TopicScreen> {
     context.read<ProgressStore>().markSeen(w);
     await speaker.say(w.speech, slow: slow);
     if (!mounted || ticket != _speechTicket) return;
-    if (!speaker.available)
+    if (!speaker.available) {
       showSnack(
         context,
         'English voice unavailable. Check Android voice settings.',
       );
+    }
   }
 
   void _switchPage(int value) {
@@ -460,8 +463,9 @@ class _TopicScreenState extends State<TopicScreen> {
     transform.value = Matrix4.identity();
     setState(() {
       tab = value;
-      if (tab == 2 && selected == null && topic.words.isNotEmpty)
+      if (tab == 2 && selected == null && topic.words.isNotEmpty) {
         selected = topic.words.first;
+      }
     });
     if (tab == 2 && selected != null) {
       final store = context.read<ProgressStore>();
@@ -796,7 +800,7 @@ class _TopicScreenState extends State<TopicScreen> {
     onSlow: () => unawaited(_speak(w, slow: true)),
   );
   Widget _cards() {
-    if (topic.words.isEmpty)
+    if (topic.words.isEmpty) {
       return const Center(
         child: EmptyState(
           emoji: '📖',
@@ -804,6 +808,7 @@ class _TopicScreenState extends State<TopicScreen> {
           message: 'No extracted vocabulary is available for this topic.',
         ),
       );
+    }
     final w = selected ?? topic.words.first,
         index = topic.words.indexWhere((e) => e.id == w.id);
     return ListView(
@@ -913,7 +918,7 @@ class _TopicScreenState extends State<TopicScreen> {
   }
 
   Widget _wordList() {
-    if (topic.words.isEmpty)
+    if (topic.words.isEmpty) {
       return const Center(
         child: EmptyState(
           emoji: '📘',
@@ -921,6 +926,7 @@ class _TopicScreenState extends State<TopicScreen> {
           message: 'No extracted words are available.',
         ),
       );
+    }
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
         PxTokens.s16,
@@ -930,11 +936,12 @@ class _TopicScreenState extends State<TopicScreen> {
       ),
       itemCount: topic.words.length + 1,
       itemBuilder: (context, i) {
-        if (i == topic.words.length)
+        if (i == topic.words.length) {
           return Padding(
             padding: const EdgeInsets.only(top: PxTokens.s12),
             child: _activities(),
           );
+        }
         final w = topic.words[i];
         return Padding(
           padding: const EdgeInsets.only(bottom: PxTokens.s8),

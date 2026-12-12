@@ -140,8 +140,9 @@ class ProgressStore extends ChangeNotifier {
   }
 
   void _restore(Map<String, dynamic> j) {
-    if (j['schemaVersion'] != null && j['schemaVersion'] != 1)
+    if (j['schemaVersion'] != null && j['schemaVersion'] != 1) {
       throw const FormatException('Unsupported progress schema');
+    }
     final p = (j['profile'] ?? <String, dynamic>{}) as Map<String, dynamic>,
         s = (j['stats'] ?? <String, dynamic>{}) as Map<String, dynamic>;
     onboarded = (p['onboarded'] ?? false) as bool;
@@ -227,8 +228,9 @@ class ProgressStore extends ChangeNotifier {
     final snapshot = jsonEncode(_toJson());
     _pending = _pending.then((_) async {
       try {
-        if (!await _prefs.setString(_key, snapshot))
+        if (!await _prefs.setString(_key, snapshot)) {
           throw StateError('Preference write failed');
+        }
         saveError = null;
       } catch (e) {
         saveError = e;
@@ -367,8 +369,9 @@ class ProgressStore extends ChangeNotifier {
     final list = <MapEntry<Word, double>>[];
     _wp.forEach((id, p) {
       final w = repo.word(id);
-      if (p.wrong > 0 && p.box < 4 && w != null)
+      if (p.wrong > 0 && p.box < 4 && w != null) {
         list.add(MapEntry(w, (p.wrong - p.correct * .5) + (5 - p.box)));
+      }
     });
     list.sort((a, b) => b.value.compareTo(a.value));
     return list.take(max(0, limit)).map((e) => e.key).toList();
@@ -405,8 +408,9 @@ class ProgressStore extends ChangeNotifier {
       goalDays.contains(dayKey(_clock())) || todayXp >= dailyGoal;
   int _streakAt(DateTime now) {
     var day = DateTime(now.year, now.month, now.day);
-    if (!goalDays.contains(dayKey(day)))
+    if (!goalDays.contains(dayKey(day))) {
       day = DateTime(day.year, day.month, day.day - 1);
+    }
     var run = 0;
     while (goalDays.contains(dayKey(day))) {
       run++;

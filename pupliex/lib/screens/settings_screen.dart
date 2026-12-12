@@ -311,8 +311,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           p.updateSettings(rate: rate, pitch: pitch);
                           await speaker.say('Hello, this is Pupilex');
                           if (!context.mounted) return;
-                          if (!speaker.available)
+                          if (!speaker.available) {
                             showSnack(context, 'English voice unavailable.');
+                          }
                         },
                       ),
                     ],

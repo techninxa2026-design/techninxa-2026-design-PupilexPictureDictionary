@@ -273,7 +273,7 @@ void _loaf(MeshBuilder b, String id, {bool sliced = false}) {
       sides: 20,
       rows: 10,
     );
-    if (sliced)
+    if (sliced) {
       foodOval(
         b,
         id,
@@ -287,6 +287,7 @@ void _loaf(MeshBuilder b, String id, {bool sliced = false}) {
         sides: 18,
         rows: 9,
       );
+    }
   }
   if (!sliced)
     for (var i = 0; i < 4; i++) {

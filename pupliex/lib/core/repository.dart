@@ -46,34 +46,40 @@ class Repository {
     );
     final us = <String, Unit>{}, ts = <String, Topic>{}, ws = <String, Word>{};
     final assets = <String>{}, membership = <String>{};
-    if (units.isEmpty || topics.isEmpty)
+    if (units.isEmpty || topics.isEmpty) {
       throw const FormatException('Dictionary is empty');
+    }
     for (final u in units) {
-      if (us.containsKey(u.id))
+      if (us.containsKey(u.id)) {
         throw FormatException('Duplicate unit: ${u.id}');
+      }
       us[u.id] = u;
     }
     for (final t in topics) {
-      if (ts.containsKey(t.id) || !us.containsKey(t.unitId))
+      if (ts.containsKey(t.id) || !us.containsKey(t.unitId)) {
         throw FormatException('Invalid topic relation: ${t.id}');
+      }
       ts[t.id] = t;
       for (final p in t.pages) {
         assets.add(p.asset);
       }
       for (final w in t.words) {
-        if (ws.containsKey(w.id))
+        if (ws.containsKey(w.id)) {
           throw FormatException('Duplicate word: ${w.id}');
+        }
         ws[w.id] = w;
       }
     }
     for (final u in units) {
       for (final id in u.topicIds) {
-        if (ts[id]?.unitId != u.id || !membership.add(id))
+        if (ts[id]?.unitId != u.id || !membership.add(id)) {
           throw FormatException('Invalid unit membership: $id');
+        }
       }
     }
-    if (membership.length != topics.length || ws.isEmpty)
+    if (membership.length != topics.length || ws.isEmpty) {
       throw const FormatException('Unlinked topic or missing vocabulary');
+    }
     return Repository._(
       units,
       topics,
@@ -136,8 +142,9 @@ class Repository {
     }
 
     addFrom(t.words);
-    if (pool.length < n)
+    if (pool.length < n) {
       addFrom(topicsOf(unitOfTopic(t)).expand((x) => x.words));
+    }
     if (pool.length < n) addFrom(allWords);
     return pool.take(n).toList();
   }
