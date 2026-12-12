@@ -23,11 +23,13 @@ jobs:
       - run: flutter pub get
       - name: Format and strictly analyze transition code
         run: |
-          dart format lib/v3/transition lib/v3/pilot test/v3_phase_c_transition_test.dart
-          dart format --output=none --set-exit-if-changed lib/v3/transition lib/v3/pilot test/v3_phase_c_transition_test.dart
-          flutter analyze --fatal-infos lib/v3/transition lib/v3/pilot test/v3_phase_c_transition_test.dart
-      - name: Exact ID, duplicate and coverage gates
-        run: flutter test test/v3_phase_c_transition_test.dart --reporter expanded
+          dart format lib/v3/transition lib/v3/pilot test/v3_phase_c_transition_test.dart test/v3_phase_c_signed_cutover_test.dart
+          dart format --output=none --set-exit-if-changed lib/v3/transition lib/v3/pilot test/v3_phase_c_transition_test.dart test/v3_phase_c_signed_cutover_test.dart
+          flutter analyze --fatal-infos lib/v3/transition lib/v3/pilot test/v3_phase_c_transition_test.dart test/v3_phase_c_signed_cutover_test.dart
+      - name: Exact ID, duplicate, signed 2D cutover and actual image integrity gates
+        run: |
+          test -f content/v3_pilot/compiled/manifest.json
+          flutter test test/v3_phase_c_transition_test.dart test/v3_phase_c_signed_cutover_test.dart test/v3_phase_b_test.dart --reporter expanded --timeout 120s
       - name: Full legacy regression
         run: flutter test --reporter expanded --timeout 120s
   removal-gate:
