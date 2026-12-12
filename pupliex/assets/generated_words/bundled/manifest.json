@@ -980,6 +980,28 @@
       "height": 320,
       "reviewStatus": "pending",
       "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t004_1Y",
+      "identitySha256": "46ef12d94f78d1172c45253666c2b73d2671dfd4a296e6bb26216ec0da7e16d6",
+      "file": "t004_1Y.png",
+      "sha256": "e442901331864822dc5d54914c7e58ad4610052e90a8df7b88f6429602e17df4",
+      "bytes": 7071,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t004_1Z",
+      "identitySha256": "2a0a0f647bcd8e899c1ec7f3cd586743419bea26f7bc92edd8bb47c982dff21f",
+      "file": "t004_1Z.png",
+      "sha256": "dd32fcfc0bebb48d2a10a02d2fe08a4d129281ad66e7129ac35358069523c575",
+      "bytes": 6357,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
     }
   ]
 }
