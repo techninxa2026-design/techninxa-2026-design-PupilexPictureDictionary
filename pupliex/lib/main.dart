@@ -14,12 +14,14 @@ import 'screens/splash_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    final repo=await Repository.load();
-    final progress=await ProgressStore.load();
+    // Independent local reads can run together; keep resource validation before mounting.
+    final (repo,progress)=await (Repository.load(),ProgressStore.load()).wait;
     final speaker=Speaker(progress);
-    await speaker.init();
     final approvals=await PictureApprovals.load(repo);
     runApp(Pupilex(repo:repo,progress:progress,speaker:speaker,approvals:approvals));
+    // The audio adapter serializes initialization and playback. Do not block
+    // the first frame on a slow or missing platform voice.
+    unawaited(speaker.init());
   } catch (_) {
     runApp(const ResourceSetup());
   }
