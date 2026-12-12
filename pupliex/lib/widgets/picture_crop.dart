@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../v3/transition/reviewed_bindings.dart';
+import '../v3/pilot/pilot_catalog.dart';
+import '../v3/pilot/pilot_widgets.dart';
 
 import '../core/models.dart';
 import '../illustrations/vector_art.dart';
@@ -85,6 +89,33 @@ class PictureCrop extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
+    final reviewed = context.watch<Reviewed2DTransition?>();
+    if (reviewed != null) {
+      final asset = reviewed.wordImage(word.id);
+      if (asset == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {onReady?.call(false);}
+        });
+      }
+      return AspectRatio(
+        aspectRatio: aspect,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: ColoredBox(
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            child: asset == null
+              ? const Center(child: Text('Picture unavailable',textAlign:TextAlign.center))
+              : Center(child: PilotImage(
+                  key: ValueKey((word.id,asset.revision)),
+                  catalog: reviewed.catalog, asset:asset, answerFree:true,
+                  onStateChanged:(state) {
+                    if(state != PilotImageState.loading) {onReady?.call(state==PilotImageState.ready);}
+                  },
+                )),
+          ),
+        ),
+      );
+    }
     final available = meshOnly ? hasMeshObject(word) : hasVectorArt(word);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (context.mounted) onReady?.call(available);
@@ -133,14 +164,19 @@ class WordThumb extends StatelessWidget {
     this.size = 56,
   });
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
+  Widget build(BuildContext context) {
+    final reviewed = context.watch<Reviewed2DTransition?>();
+    final asset = reviewed?.wordImage(word.id);
+    return ExcludeSemantics(
     child: SizedBox.square(
       dimension: size,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: ColoredBox(
           color: const Color(0xfff7f2e8),
-          child: hasMeshObject(word)
+          child: reviewed != null
+              ? (asset == null ? const Icon(Icons.volume_up_outlined) : Center(child: PilotImage(catalog:reviewed.catalog,asset:asset,role:ImageRole.thumb,answerFree:true)))
+              : hasMeshObject(word)
               ? MeshObjectPreview(word: word)
               : const Tooltip(
                   message: 'Audio and text only',
@@ -153,6 +189,7 @@ class WordThumb extends StatelessWidget {
       ),
     ),
   );
+  }
 }
 
 class ScenePreview extends StatelessWidget {
@@ -168,13 +205,20 @@ class ScenePreview extends StatelessWidget {
     this.maxDecodeWidth = 480,
   });
   @override
-  Widget build(BuildContext context) => ClipRRect(
+  Widget build(BuildContext context) {
+    final reviewed = context.watch<Reviewed2DTransition?>();
+    final scene = reviewed?.pageScene(topic.id,page);
+    final asset = scene == null ? null : reviewed!.catalog.assets[scene.assetId];
+    return ClipRRect(
     borderRadius: BorderRadius.circular(16),
     child: ColoredBox(
       color: tint ?? Theme.of(context).colorScheme.surfaceContainerLow,
-      child: VectorTopicPreview(topic: topic),
+      child: reviewed != null
+        ? (asset == null ? const Center(child: Text('Scene unavailable')) : Center(child: PilotImage(catalog:reviewed.catalog,asset:asset,role:maxDecodeWidth<=1280?ImageRole.low:ImageRole.normal)))
+        : VectorTopicPreview(topic: topic),
     ),
   );
+  }
 }
 
 class WordContextPreview extends StatelessWidget {

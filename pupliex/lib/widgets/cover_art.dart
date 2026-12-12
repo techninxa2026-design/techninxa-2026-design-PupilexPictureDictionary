@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../v3/transition/reviewed_bindings.dart';
+import 'picture_crop.dart';
 
 import '../core/models.dart';
 import '../worlds/kitchen_screen.dart';
@@ -46,6 +49,9 @@ class TopicCover extends StatelessWidget {
   const TopicCover({super.key, required this.topic});
   @override
   Widget build(BuildContext context) {
+    if (context.watch<Reviewed2DTransition?>() != null) {
+      return ScenePreview(topic:topic);
+    }
     if (supportsMeshWorld(topic)) {
       return MeshWorldPreview(mesh: meshForTopic(topic.id)!);
     }

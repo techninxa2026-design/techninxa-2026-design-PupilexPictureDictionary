@@ -111,7 +111,8 @@ final class TransitionBindings {
 final class Reviewed2DTransition {
   final PilotCatalog catalog;
   final TransitionBindings bindings;
-  Reviewed2DTransition._(this.catalog, this.bindings);
+  final String sourceIdentity;
+  Reviewed2DTransition._(this.catalog, this.bindings, this.sourceIdentity);
 
   static Future<Reviewed2DTransition> open({
     required Repository repository,
@@ -163,7 +164,7 @@ final class Reviewed2DTransition {
       requireData(page.wordSenses.values.toSet().length == page.wordSenses.length, 'Ambiguous hotspot identities');
     }
     await catalog.verifyAll();
-    return Reviewed2DTransition._(catalog, mappings);
+    return Reviewed2DTransition._(catalog, mappings, corpusIdentity(repository));
   }
 
   PilotAsset? wordImage(String wordId, {String? gradedCapability}) {

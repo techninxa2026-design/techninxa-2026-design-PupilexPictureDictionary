@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import 'core/repository.dart';
 import 'v3/data/foundation.dart';
+import 'v3/transition/reviewed_bindings.dart';
 import 'theme/app_theme.dart';
 import 'theme/tokens.dart';
 import 'core/progress_store.dart';
@@ -101,12 +102,14 @@ class Pupilex extends StatefulWidget {
   final ProgressStore progress;
   final Speaker speaker;
   final PictureApprovals approvals;
+  final Reviewed2DTransition? reviewed2D;
   const Pupilex({
     super.key,
     required this.repo,
     required this.progress,
     required this.speaker,
     this.approvals = const PictureApprovals.empty(),
+    this.reviewed2D,
   });
   @override
   State<Pupilex> createState() => _PupilexState();
@@ -116,6 +119,10 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    final reviewed = widget.reviewed2D;
+    if (reviewed != null && reviewed.sourceIdentity != corpusIdentity(widget.repo)) {
+      throw StateError('Reviewed 2D content does not match the current vocabulary revision');
+    }
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -144,6 +151,7 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
         dispose: (_, foundation) => unawaited(foundation.close()),
       ),
       Provider<Repository>.value(value: widget.repo),
+      Provider<Reviewed2DTransition?>.value(value: widget.reviewed2D),
       ChangeNotifierProvider<ProgressStore>.value(value: widget.progress),
       Provider<Speaker>.value(value: widget.speaker),
       Provider<PictureApprovals>.value(value: widget.approvals),

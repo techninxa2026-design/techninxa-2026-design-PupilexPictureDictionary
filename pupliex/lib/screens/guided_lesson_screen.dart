@@ -12,6 +12,8 @@ import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
+import '../widgets/picture_crop.dart';
+import '../v3/transition/reviewed_bindings.dart';
 import 'topic_screen.dart';
 
 /// A stable, short set: unseen words first, then less secure vocabulary.
@@ -53,7 +55,7 @@ Topic? recommendedWorld(Repository repo, ProgressStore store) {
 }
 
 void openGuidedLesson(BuildContext context, Topic topic) {
-  if (supports3DTopic(topic)) {
+  if (context.read<Reviewed2DTransition?>() == null && supports3DTopic(topic)) {
     openTopic(context, topic);
     return;
   }
@@ -155,9 +157,10 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
         body: const Center(child: Text('No words available.')),
       );
     }
+    final reviewed=context.watch<Reviewed2DTransition?>();
     final theme = Theme.of(context),
         scheme = theme.colorScheme,
-        illustrated = hasMeshObject(word);
+        illustrated = reviewed != null ? reviewed.wordImage(word.id)!=null : hasMeshObject(word);
     final last = index == widget.words.length - 1;
     final reduce = reduceMotion(context);
     return Scaffold(
@@ -239,7 +242,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
                           child: AspectRatio(
                             aspectRatio: 1.4,
                             child: illustrated
-                                ? MeshObjectPreview(word: word)
+                                ? (reviewed != null ? PictureCrop(topic:widget.topic,word:word,aspect:1.4) : MeshObjectPreview(word: word))
                                 : const Center(
                                     child: Icon(
                                       Icons.graphic_eq_rounded,
