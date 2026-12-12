@@ -2527,3 +2527,222 @@ void _partyModel(MeshBuilder b,String id,double t){
 }
 MeshBuilder _learningCelebration(String id,double t){final b=MeshBuilder();if(id.startsWith('t128_'))_partyModel(b,id,t);else if(id.startsWith('t092_'))_lessonSubjects(b,id,int.parse(id.split('_').last));else{final suffix=id.split('_').last;final n=suffix=='0B'?13:suffix=='0C'?14:suffix=='0D'?15:int.parse(suffix);if(n==6||n==9||n==12)_lessonPunctuation(b,id,n);else _lessonWriting(b,id,n,t:t);}return b;}
 String? learningCelebrationStudyNote(String id)=>learningCelebrationIds.contains(id)?'Original contextual vocabulary study model. Writing lines and school examples are schematic; party scenes illustrate the named actions.':null;
+
+const marineAnimalIds=<String>{'t099_04','t099_05','t099_010','t099_011','t099_012','t099_013','t099_014','t099_015','t099_016','t099_017','t099_018','t099_019','t099_020','t099_021','t099_022','t099_023','t099_024','t099_129','t099_130','t099_131','t099_132','t099_133','t099_134','t099_135'};
+const birdInsectIds=<String>{'t100_02','t100_03','t100_05','t100_06','t100_07','t100_08','t100_09','t100_010','t100_011','t100_012','t100_013','t100_014','t100_015','t100_016','t100_017','t100_018','t100_019','t100_022','t100_023','t100_026','t100_027','t100_030','t100_031'};
+const domesticAnimalIds=<String>{'t101_01','t101_02','t101_03','t101_04','t101_05','t101_06','t101_07','t101_08','t101_09','t101_010','t101_011','t101_012','t101_013','t101_015','t101_016','t101_017','t101_018','t101_019','t101_020','t101_021','t101_022'};
+const wildMammalIds=<String>{'t102_01','t102_02','t102_03','t102_05','t102_06','t102_07','t102_08','t102_09','t102_010','t102_011','t102_012','t102_013','t102_014','t102_015','t102_124','t102_125','t102_126','t102_127','t102_128','t102_129','t102_130','t102_131','t102_132','t102_133','t102_134','t102_135','t102_136','t102_137','t102_138','t102_139','t102_140','t102_141','t102_142','t102_143','t102_144','t102_145','t102_146'};
+const animalStudyIds=<String>{...marineAnimalIds,...birdInsectIds,...domesticAnimalIds,...wildMammalIds};
+List<MeshFace> animalStudyFaces(String id)=>animalStudyIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_animalStudy(id).faces)):const [];
+const _fur=Color(0xff96735a),_tan=Color(0xffd7ae79),_grayAnimal=Color(0xff899299);
+void _animalEye(MeshBuilder b,String id,double x,double y,double z,double s){
+ _oval(b,id,x,y,z,.043*s,.027*s,.045*s,_ink);
+ _oval(b,id,x+.012*s,y+.024*s,z+.013*s,.011*s,.008*s,.012*s,_white);
+}
+void _animalFin(MeshBuilder b,String id,List<V3> p,Color c){
+ b.face(p,c,id:id);b.face(p.reversed.toList(),c,id:id);
+}
+void _fishStudy(MeshBuilder b,String id,{double length=.65,double depth=.22,double tall=.32,Color c=_silverCity,bool sword=false,bool flat=false,bool mammal=false,bool porpoise=false}){
+ _oval(b,id,0,0,.60,length,depth,tall,c);
+ _oval(b,id,length*.69,0,.61,length*.32,depth*.80,tall*.66,c);
+ _animalEye(b,id,length*.73,depth*.73,.69,.85);
+ _animalFin(b,id,[V3(-length*.75,0,.61),V3(-length*1.42,flat ? .38:0,.61+tall),V3(-length*1.23,0,.61),V3(-length*1.42,flat?-.38:0,.61-tall)],c);
+ if(mammal)_animalFin(b,id,[V3(-length*.81,0,.60),V3(-length*1.31,.44,.63),V3(-length*1.22,0,.60),V3(-length*1.31,-.44,.63)],c);
+ _animalFin(b,id,[V3(-.22,0,.60+tall*.75),V3(-.12,0,.60+tall*(porpoise?1.20:1.70)),V3(.20,0,.60+tall*.85)],c);
+ for(final q in [-1.0,1.0])_animalFin(b,id,[V3(.17,q*depth*.64,.57),V3(-.20,q*(depth+.28),.38),V3(-.20,q*depth,.54)],c);
+ if(sword)_rod(b,id,V3(length*.95,0,.61),V3(length*1.67,0,.61),.026,_silverCity);
+}
+void _animalTentacles(MeshBuilder b,String id,int n){
+ final jelly=n==14,squid=n==10,c=jelly?_glass:squid?_pink:_purple;
+ _oval(b,id,0,0,.97,.42,.40,jelly ? .27:squid ? .56:.38,c);
+ if(!jelly)_animalEye(b,id,.20,.35,.94,1.3);
+ final count=squid?10:8;
+ for(var i=0;i<count;i++){final a=i*math.pi*2/count;
+ for(var j=0;j<12;j++){V3 p(int k){final t=k/12,r=.20+(jelly ? .10:.63)*t;return V3(r*math.cos(a+.35*math.sin(t*4)),r*math.sin(a+.35*math.sin(t*4)),.75-(jelly ? .66:.52)*t);}
+ _rod(b,id,p(j),p(j+1),(jelly ? .019:.078)*(1-j/15),c);}
+ }
+}
+void _marineStudy(MeshBuilder b,String id,int n){
+ switch(n){
+ case 4:case 10:case 14:_animalTentacles(b,id,n);break;
+ case 5:case 22:
+ for(var i=0;i<30;i++){V3 p(int k){final t=k/30;return V3(-.93+1.86*t,.23*math.sin(t*math.pi*3),.28+.10*math.sin(t*math.pi*2));}_rod(b,id,p(i),p(i+1),n==5 ? .105:.055,n==5?_grayAnimal:_pink);}
+ if(n==5)_animalEye(b,id,.91,.12,.32,.65);else b.vessel(0,0,.23,.07,.12,_tan,_pink,id:id,wall:.018,sides:16);
+ break;
+ case 11:case 12:case 13:_fishStudy(b,id,length:n==12 ? .80:.64,depth:n==13 ? .11:.24,tall:n==13 ? .22:.34,c:n==11?_green:_silverCity,sword:n==12,flat:n==13);break;
+ case 15:foodPrism(b,id,[for(var i=0;i<10;i++)Offset((i.isEven ? .76:.28)*math.cos(i*math.pi/5),(i.isEven ? .76:.28)*math.sin(i*math.pi/5))],.08,.15,_red);for(var i=0;i<5;i++)_oval(b,id,.42*math.cos(i*math.pi*2/5),.42*math.sin(i*math.pi*2/5),.25,.046,.046,.032,_gold);break;
+ case 16:
+ _oval(b,id,0,0,.39,.43,.32,.22,_red);
+ for(final q in [-1.0,1.0]){for(var i=0;i<4;i++){_rod(b,id,V3(q*.28,-.24+i*.16,.38),V3(q*.62,-.35+i*.20,.13),.044,_red);}_rod(b,id,V3(q*.31,.23,.37),V3(q*.65,.45,.42),.06,_red);_oval(b,id,q*.70,.49,.42,.18,.12,.10,_red);_animalEye(b,id,q*.16,.29,.55,.9);}break;
+ case 17:case 18:
+ for(final q in [-1.0,1.0])_oval(b,id,q*.10,0,.36,n==17 ? .25:.43,n==17 ? .59:.45,.17,n==17?_ink:_pink);
+ for(var i=0;i<13;i++){final a=-1.2+i*.20;_rod(b,id,const V3(0,-.32,.34),V3(.42*math.sin(a),.43,.48),.021,_tan);}break;
+ case 19:
+ for(var i=0;i<9;i++){final a=i*.24;_oval(b,id,.51*math.sin(a)-.30,0,.28+.39*math.cos(a),.13-i*.006,.14-i*.006,.12,_pink);}
+ for(final q in [-1.0,1.0])_rod(b,id,V3(-.30,0,.66),V3(-.80,q*.21,.96),.012,_red);break;
+ case 20:
+ _oval(b,id,0,0,.58,.43,.43,.43,_purple);
+ for(var j=1;j<7;j++)for(var i=0;i<12;i++){final a=i*math.pi/6,h=j*math.pi/7;V3 p(double r)=>V3(r*math.sin(h)*math.cos(a),r*math.sin(h)*math.sin(a),.58+r*math.cos(h));_rod(b,id,p(.41),p(.63),.017,_ink);}break;
+ case 21:
+ b.cylinder(0,0,.08,.30,.39,_pink,id:id,sides:28);
+ for(var i=0;i<24;i++){final a=i*2.399,r=.14+(i%4)*.07;_rod(b,id,V3(r*math.cos(a),r*math.sin(a),.47),V3((r+.17)*math.cos(a),(r+.17)*math.sin(a),.75+.07*math.sin(i)),.032,_pink);}break;
+ case 23:
+ for(var i=0;i<17;i++){final a=i*.20;_oval(b,id,.23*math.sin(a),0,.42+.41*math.cos(a),.10,.10,.105,_gold);}
+ _oval(b,id,.14,0,.94,.18,.13,.20,_gold);_rod(b,id,const V3(.20,0,.92),const V3(.48,0,.88),.075,_gold);_animalEye(b,id,.23,.13,1.00,.8);break;
+ case 24:
+ _oval(b,id,0,0,.17,.63,.23,.11,_tan);_oval(b,id,-.13,0,.49,.36,.25,.36,_wood);
+ for(var i=0;i<35;i++){final a=i*.28,r=.32*(1-i/38);_rod(b,id,V3(-.13+r*math.cos(a),.25,.49+r*math.sin(a)),V3(-.13+r*math.cos(a+.28),.25,.49+r*math.sin(a+.28)),.014,_gold);}
+ for(final q in [-1.0,1.0])_rod(b,id,V3(.47,q*.08,.23),V3(.63,q*.14,.48),.018,_tan);break;
+ case 129:case 130:case 131:_fishStudy(b,id,length:n==129 ? .93:.70,depth:n==129 ? .35:.21,tall:n==129 ? .43:.23,c:n==129?_navy:_grayAnimal,mammal:true,porpoise:n==131);if(n==130)_rod(b,id,const V3(.61,0,.60),const V3(.93,0,.60),.11,_grayAnimal);break;
+ case 132:case 133:case 134:case 135:
+ final c=n==132?_fur:n==135?_wood:_grayAnimal;
+ _oval(b,id,0,0,.46,n==135 ? .68:.72,.32,.31,c);_oval(b,id,.53,0,.66,.29,.24,.27,c);_animalEye(b,id,.65,.22,.73,1);
+ for(final q in [-1.0,1.0])_animalFin(b,id,[V3(.20,q*.23,.43),V3(-.15,q*.57,.12),V3(-.28,q*.27,.43)],c);
+ if(n==132)for(final q in [-1.0,1.0])_rod(b,id,V3(.73,q*.12,.60),V3(.77,q*.12,.15),.055,_white);
+ if(n==134)for(final q in [-1.0,1.0])_oval(b,id,.44,q*.22,.77,.065,.06,.10,c);
+ if(n==135)_rod(b,id,const V3(-.55,0,.43),const V3(-1.04,0,.19),.11,c);
+ else for(final q in [-1.0,1.0])_animalFin(b,id,[const V3(-.56,0,.36),V3(-1.03,q*.28,.15),V3(-.83,0,.23)],c);
+ break;
+ }
+}
+void _birdStudy(MeshBuilder b,String id,int n,{bool domestic=false}){
+ final c=domestic?(n==6?_red:_tan):n==7?_navy:n==17?_fur:n==12?_ink:n==15?_green:n==14?_white:n==6?_fur:n==10?_wood:n==11?_green:_grayAnimal;
+ final h=n==12 ? .69:.55,headZ=n==14?1.35:n==12?1.19:.90;
+ _oval(b,id,0,0,h,.38,.27,.39,c);
+ if(n==12)_oval(b,id,.08,.23,.66,.25,.09,.31,_white);
+ if(n==14)_rod(b,id,const V3(.25,0,.68),V3(.37,0,headZ),.10,_white);
+ _oval(b,id,.30,0,headZ,.19,.17,.18,c);
+ _animalEye(b,id,.36,.16,headZ+.04,1);
+ if(n==6&&!domestic)_animalEye(b,id,.39,-.15,headZ+.04,1.35);
+ _animalFin(b,id,[V3(.44,-.085,headZ),V3(.44,.085,headZ),V3(n==11 ? .94:.61,0,headZ-.05)],_gold);
+ for(final q in [-1.0,1.0]){
+ _oval(b,id,-.07,q*.24,h,.29,.065,.22,n==7?_glass:c);
+ _rod(b,id,V3(q*.11,0,.30),V3(q*.11,0,.10),.028,_gold);
+ for(var i=0;i<3;i++)_rod(b,id,V3(q*.11,0,.10),V3(q*.11+.08,.13+(i-1)*.055,.08),.014,_gold);
+ }
+ if(n==15){for(var i=0;i<11;i++){final a=-1.20+i*.24;_rod(b,id,const V3(-.28,0,.55),V3(-.45,.83*math.sin(a),.67+.86*math.cos(a)),.037,_green);_oval(b,id,-.45,.83*math.sin(a),.67+.86*math.cos(a),.07,.07,.12,_navy);}}
+ else for(var i=0;i<(domestic&&n==6?5:3);i++)_animalFin(b,id,[const V3(-.26,0,.60),V3(-.79,(i-1)*.11,.75+(domestic&&n==6 ? .14*i:0)),V3(-.53,(i-1)*.11,.46)],c);
+ if(domestic&&n==6)for(var i=0;i<3;i++)_oval(b,id,.24+i*.08,0,headZ+.20,.055,.05,.10,_red);
+ if(n==17&&!domestic)_oval(b,id,.23,.23,.55,.21,.07,.25,_red);
+ if(n==9&&!domestic)_oval(b,id,.30,0,headZ+.17,.13,.12,.055,_red);
+}
+void _insectStudy(MeshBuilder b,String id,int n){
+ final spider=n==30||n==31, c=n==27?_red:n==26||n==18?_gold:_ink;
+ _oval(b,id,-.22,0,.38,.31,.23,.22,c);_oval(b,id,.14,0,.37,.19,.16,.17,c);_oval(b,id,.35,0,.40,.12,.12,.11,_ink);
+ for(final q in [-1.0,1.0])for(var i=0;i<(spider?4:3);i++){final x=-.34+i*.23;_rod(b,id,V3(x,q*.13,.38),V3(x-.07,q*.43,.33),.023,_ink);_rod(b,id,V3(x-.07,q*.43,.33),V3(x-.16,q*.64,.09),.018,_ink);}
+ if([18,22,23,26].contains(n))for(final q in [-1.0,1.0])_animalFin(b,id,[const V3(.08,0,.50),V3(-.33,q*.65,.55),V3(-.63,q*.40,.52),const V3(-.14,0,.44)],n==22?_tan:_glass);
+ if(n==27){for(var i=0;i<5;i++)_oval(b,id,-.39+i*.08,(i.isEven?-.10:.10),.57,.036,.036,.018,_ink);}
+ if(n==18||n==26)for(var i=0;i<3;i++)b.vessel(-.39+i*.16,0,.35,.21,.025,_ink,_ink,id:id,wall:.018,sides:20);
+ if(n==31){for(var i=0;i<8;i++){final a=i*.24;_oval(b,id,-.47-.30*math.sin(a),0,.38+.55*(1-math.cos(a)),.09,.08,.08,_wood);}for(final q in [-1.0,1.0]){_rod(b,id,V3(.32,q*.10,.40),V3(.60,q*.40,.45),.047,_wood);_oval(b,id,.68,q*.41,.45,.14,.08,.07,_wood);}}
+ if(n==23)_rod(b,id,const V3(.40,0,.40),const V3(.75,0,.35),.012,_ink);
+}
+void _birdInsectStudy(MeshBuilder b,String id,int n){
+ if(n==2||n==5){for(var i=0;i<(n==2?9:1);i++){final a=-.40+i*.12;_animalFin(b,id,[const V3(-.45,0,.15),V3(.70,.47*math.sin(a),.17+i*.055),V3(.38,.20,.14+i*.045)],_tan);}_rod(b,id,const V3(-.45,0,.15),const V3(.70,0,.20),.020,_wood);}
+ else if(n==3){for(var i=0;i<7;i++)_officeLoop(b,id,0,0,.09+i*.038,.55-i*.022,.49-i*.019,.029,_wood);for(final x in [-.14,.14])_oval(b,id,x,0,.36,.11,.11,.15,_white);}
+ else if(n>=18)_insectStudy(b,id,n);
+ else _birdStudy(b,id,n);
+}
+void _quadStudy(MeshBuilder b,String id,{Color c=_fur,double body=.62,double bulk=.31,double leg=.50,double neck=.16,double head=.23,double tail=.36,int ears=0,int horn=0,int pattern=0,bool mane=false,bool trunk=false,bool hump=false,bool upright=false}){
+ final z=leg+bulk,headZ=z+neck;
+ _oval(b,id,0,0,z,body,bulk*.72,bulk,c);
+ _rod(b,id,V3(body*.70,0,z),V3(body*.88,0,headZ),head*.69,c);
+ _oval(b,id,body*.91,0,headZ,head,head*.78,head,c);
+ _oval(b,id,body*.91+head*.65,0,headZ-head*.22,head*.64,head*.65,head*.45,pattern==3?_pink:_tan);
+ _animalEye(b,id,body*.91+head*.22,head*.76,headZ+.045,.75+head);
+ for(final x in [-body*.64,body*.63])for(final q in [-1.0,1.0]){
+ _rod(b,id,V3(x,q*bulk*.48,z-bulk*.46),V3(x,q*bulk*.54,.13),bulk*.22,c);
+ _oval(b,id,x+.045,q*bulk*.54,.10,bulk*.24,bulk*.20,.085,_ink);
+ }
+ for(final q in [-1.0,1.0]){
+ if(ears==2)_rod(b,id,V3(body*.91,q*head*.55,headZ+head*.60),V3(body*.85,q*head*.67,headZ+head*2.2),head*.30,c);
+ else if(ears==3)_oval(b,id,body*.78,q*head*.90,headZ,head*.45,head*.48,head*.75,c);
+ else _animalFin(b,id,[V3(body*.73,q*head*.45,headZ+head*.45),V3(body*.89,q*head*.70,headZ+head*(ears==1?1.55:1.0)),V3(body*1.03,q*head*.48,headZ+head*.50)],c);
+ if(horn>0)_rod(b,id,V3(body*.85,q*head*.56,headZ+head*.72),V3(body*.77,q*head*(horn==2?1.7:.80),headZ+head*1.65),head*.17,_tan);
+ if(horn==2)_rod(b,id,V3(body*.77,q*head*1.50,headZ+head*1.46),V3(body*.56,q*head*2.1,headZ+head*1.85),head*.13,_tan);
+ }
+ if(tail>0){_rod(b,id,V3(-body*.90,0,z),V3(-body-tail*.55,0,z+.12),bulk*.15,c);_rod(b,id,V3(-body-tail*.55,0,z+.12),V3(-body-tail,0,z-.12),bulk*.13,c);}
+ if(mane)for(var i=0;i<12;i++){final a=i*math.pi/6;_oval(b,id,body*.77,head*.95*math.cos(a),headZ+head*.95*math.sin(a),head*.49,head*.50,head*.50,_wood);}
+ if(hump)_oval(b,id,-.13,0,z+bulk*.83,body*.45,bulk*.60,bulk*.80,c);
+ if(trunk){for(var i=0;i<8;i++)_oval(b,id,body*.91+head*.80+.025*i,0,headZ-.075*i,head*.29,head*.31,head*.35,c);}
+ if(pattern==1||pattern==2||pattern==4)for(var i=0;i<8;i++){final x=-body*.75+i*body*.21,y=bulk*.66; if(pattern==1)_oval(b,id,x,y,z+.09*math.sin(i),.07,.018,.07,_ink);else _rod(b,id,V3(x,y,z-.14),V3(x+.05,y,z+.15),pattern==2 ? .029:.043,_ink);}
+ if(pattern==5)_oval(b,id,0,bulk*.72,z,.30,.025,.19,_white);
+ if(upright)_oval(b,id,body*.80,0,headZ+.08,head*.82,head*.70,head*.65,c);
+}
+void _rodentStudy(MeshBuilder b,String id,int n){
+ final c=n==21?_fur:n==20?_tan:n==17?_grayAnimal:n==18?_ink:_fur;
+ _oval(b,id,0,0,.40,.48,.26,.31,c);_oval(b,id,.37,0,.51,.24,.20,.22,c);_animalEye(b,id,.48,.19,.56,.85);
+ for(final q in [-1.0,1.0]){_oval(b,id,.29,q*.15,.72,.095,.065,n==13 ? .28:.11,c);_oval(b,id,.20,q*.19,.12,.16,.12,.085,c);}
+ if(n==21||n==20)_oval(b,id,-.61,0,.80,.26,.20,.54,c);
+ else if(n==17||n==18)_rod(b,id,const V3(-.44,0,.26),V3(n==18?-1.04:-.85,.13,.15),.028,_pink);
+ else _oval(b,id,-.47,0,.31,.12,.12,.13,_white);
+ if(n==20)for(var i=0;i<3;i++)_rod(b,id,V3(-.28+i*.16,.25,.32),V3(-.28+i*.16,.25,.58),.023,_ink);
+}
+void _domesticStudy(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:_quadStudy(b,id,c:_white,horn:1,neck:.22,tail:.16);break;
+ case 2:_quadStudy(b,id,c:_grayAnimal,leg:.64,ears:2,neck:.32);break;
+ case 3:_farmCow(b,id);break;
+ case 4:_quadStudy(b,id,c:_wood,leg:.75,neck:.45,mane:true,tail:.55);break;
+ case 5:case 6:_birdStudy(b,id,n,domestic:true);break;
+ case 7:_quadStudy(b,id,c:_white,bulk:.37,leg:.35,tail:.12);for(var i=0;i<10;i++)_oval(b,id,-.43+i*.095,.17,.75+.08*math.sin(i),.14,.14,.14,_white);break;
+ case 8:_quadStudy(b,id,c:_pink,bulk:.37,leg:.29,head:.26,pattern:3,tail:.12);break;
+ case 9:case 10:_quadStudy(b,id,c:_tan,body:n==9 ? .53:.34,leg:n==9 ? .35:.23,bulk:n==9 ? .22:.19,head:n==9 ? .18:.20,ears:1,tail:.43);break;
+ case 11:case 12:_quadStudy(b,id,c:_fur,body:n==11 ? .60:.36,leg:n==11 ? .52:.25,bulk:.25,ears:3,head:n==11 ? .23:.21,tail:.30);break;
+ case 15:_birdStudy(b,id,11);break;
+ case 16:_fishStudy(b,id,length:.50,c:_gold);break;
+ default:_rodentStudy(b,id,n);
+ }
+}
+void _primateStudy(MeshBuilder b,String id,int n){
+ final c=n==140?_wood:n==128||n==130?_ink:n==145?_grayAnimal:_fur;
+ _oval(b,id,0,0,.76,n==130 ? .40:.30,.26,.42,c);_oval(b,id,0,0,1.31,.23,.21,.25,c);
+ _oval(b,id,0,.18,1.30,.17,.07,.15,n==145?_white:_tan);_animalEye(b,id,.075,.25,1.35,1);
+ for(final q in [-1.0,1.0]){_rod(b,id,V3(q*.24,0,.99),V3(q*.48,.07,.62),.085,c);_rod(b,id,V3(q*.48,.07,.62),V3(q*.49,.13,.28),.073,c);_rod(b,id,V3(q*.14,0,.46),V3(q*.19,.13,.10),.10,c);_oval(b,id,q*.19,.20,.10,.13,.18,.08,c);}
+ if(n==127||n==132)_rod(b,id,const V3(0,-.22,.61),const V3(-.48,-.32,.19),.039,c);
+ if(n==145)for(final q in [-1.0,1.0])_oval(b,id,q*.24,0,1.42,.14,.12,.15,c);
+ if(n==132)_oval(b,id,0,.25,1.24,.10,.12,.08,_red);
+}
+void _wildStudy(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:_quadStudy(b,id,c:_fur,body:.72,leg:.80,neck:.42,horn:2,head:.28);break;
+ case 2:_quadStudy(b,id,c:_tan,leg:.48,bulk:.27,tail:.57);break;
+ case 3:_quadStudy(b,id,c:_fur,leg:.55,bulk:.20,ears:1,tail:.43);break;
+ case 5:_quadStudy(b,id,c:_grayAnimal,leg:.61,bulk:.26,ears:1,tail:.37);break;
+ case 6:_quadStudy(b,id,c:_wood,bulk:.40,leg:.51,horn:1,hump:true,tail:.19);break;
+ case 7:_oval(b,id,0,0,.65,.16,.13,.32,_ink);for(final q in [-1.0,1.0])_animalFin(b,id,[const V3(0,0,.85),V3(q*.90,0,1.05),V3(q*.76,0,.52),V3(q*.53,0,.68),V3(q*.31,0,.37),const V3(0,0,.44)],_wood);break;
+ case 8:_quadStudy(b,id,c:_grayAnimal,body:.60,leg:.22,bulk:.27,tail:.32);for(var i=0;i<7;i++)_rod(b,id,V3(-.48+i*.14,.20,.43),V3(-.48+i*.14,.10,.77),.037,_stone);break;
+ case 9:_rodentStudy(b,id,19);_oval(b,id,-.73,0,.17,.37,.18,.06,_wood);break;
+ case 10:_rodentStudy(b,id,22);for(var i=0;i<30;i++){final a=i*2.4;_rod(b,id,V3(-.12+.29*math.cos(a),.18,.43+.23*math.sin(a)),V3(-.18+.49*math.cos(a),.27,.43+.40*math.sin(a)),.016,_ink);}break;
+ case 11:_quadStudy(b,id,c:_wood,body:.69,bulk:.43,leg:.40,head:.28,tail:.04);break;
+ case 12:_quadStudy(b,id,c:_ink,leg:.27,bulk:.22,pattern:5,tail:.50);break;
+ case 13:_quadStudy(b,id,c:_grayAnimal,leg:.30,bulk:.26,tail:.48,pattern:4);_oval(b,id,.64,.17,.65,.12,.035,.05,_ink);break;
+ case 14:_quadStudy(b,id,c:_tan,leg:.75,neck:.42,horn:2,tail:.12);break;
+ case 15:_quadStudy(b,id,c:_red,leg:.40,bulk:.23,ears:1,tail:.64);break;
+ case 124:_quadStudy(b,id,c:_grayAnimal,body:.63,bulk:.25,leg:.34,tail:.60,pattern:5);_rod(b,id,const V3(.65,0,.75),const V3(1.07,0,.58),.071,_grayAnimal);break;
+ case 125:_quadStudy(b,id,c:_gold,leg:.49,tail:.62,pattern:1);break;
+ case 126:_quadStudy(b,id,c:_white,leg:.64,neck:.78,head:.17,ears:2,tail:.14);break;
+ case 127:case 128:case 130:case 132:case 140:case 145:_primateStudy(b,id,n);break;
+ case 129:_quadStudy(b,id,c:_grayAnimal,bulk:.41,leg:.36,head:.30,tail:.13);_rod(b,id,const V3(.88,0,.85),const V3(1.04,0,1.24),.065,_tan);break;
+ case 131:_quadStudy(b,id,c:_tan,leg:.54,neck:.30,pattern:1,tail:.25);break;
+ case 133:_quadStudy(b,id,c:_gold,leg:.83,neck:1.10,head:.18,horn:1,pattern:1,tail:.27);break;
+ case 134:_quadStudy(b,id,c:_white,leg:.69,neck:.37,pattern:2,mane:true,tail:.38);break;
+ case 135:_quadStudy(b,id,c:_tan,leg:.79,neck:.36,horn:1,bulk:.22,tail:.16);break;
+ case 136:_quadStudy(b,id,c:_gold,leg:.52,mane:true,tail:.57);break;
+ case 137:_quadStudy(b,id,c:_red,leg:.47,pattern:2,tail:.56);break;
+ case 138:_quadStudy(b,id,c:_tan,leg:.80,neck:.68,hump:true,tail:.23);break;
+ case 139:_quadStudy(b,id,c:_ink,leg:.47,tail:.63);break;
+ case 141:_quadStudy(b,id,c:_white,bulk:.44,leg:.34,head:.30,tail:.04);_oval(b,id,.58,.22,1.02,.12,.04,.11,_ink);_oval(b,id,.43,.18,1.31,.11,.10,.12,_ink);break;
+ case 142:_quadStudy(b,id,c:_grayAnimal,body:.75,bulk:.48,leg:.62,head:.35,ears:3,trunk:true,tail:.25);break;
+ case 143:_quadStudy(b,id,c:_grayAnimal,body:.77,bulk:.47,leg:.25,head:.34,tail:.09);break;
+ case 144:_primateStudy(b,id,127);_rod(b,id,const V3(0,-.20,.50),const V3(-.85,-.20,.10),.11,_fur);_oval(b,id,0,.15,.43,.23,.17,.20,_tan);break;
+ case 146:_rodentStudy(b,id,19);_oval(b,id,.68,0,.44,.25,.19,.075,_wood);_oval(b,id,-.69,0,.16,.35,.16,.08,_wood);break;
+ }
+}
+MeshBuilder _animalStudy(String id){final b=MeshBuilder(),n=int.parse(id.split('_').last);
+ if(id.startsWith('t099_'))_marineStudy(b,id,n);
+ else if(id.startsWith('t100_'))_birdInsectStudy(b,id,n);
+ else if(id.startsWith('t101_'))_domesticStudy(b,id,n);
+ else _wildStudy(b,id,n);
+ return b;
+}
+String? animalStudyNote(String id)=>animalStudyIds.contains(id)?'Stylized original animal vocabulary model; anatomy, size, markings and colors are simplified, not a species identification guide.':null;
