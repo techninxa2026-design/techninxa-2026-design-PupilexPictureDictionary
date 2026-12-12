@@ -20,6 +20,7 @@ class AppShell extends StatefulWidget{
 }
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleTickerProviderStateMixin{
   int tab=0,requested=0;
+  final visited=<int>{0};
   bool changing=false;
   Timer? refresh;
   late final AnimationController fade=AnimationController(vsync:this,value:1);
@@ -28,12 +29,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
     refresh=Timer.periodic(const Duration(minutes:1),(_){if(mounted)setState((){});});
   }
   @override void didChangeAppLifecycleState(AppLifecycleState state){
-    if(state==AppLifecycleState.resumed&&mounted)setState((){});
+    if(state==AppLifecycleState.resumed&&mounted){
+      refresh??=Timer.periodic(const Duration(minutes:1),(_){if(mounted)setState((){});});
+      setState((){});
+    }else{refresh?.cancel();refresh=null;}
   }
   @override void didChangeDependencies(){
     super.didChangeDependencies();
     if(MediaQuery.disableAnimationsOf(context)&&changing){
-      fade.stop();fade.value=1;tab=requested;
+      fade.stop();fade.value=1;tab=requested;visited.add(tab);
     }
   }
   @override void dispose(){refresh?.cancel();fade.dispose();WidgetsBinding.instance.removeObserver(this);super.dispose();}
@@ -41,14 +45,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
     if(i==requested)return;
     requested=i;
     HapticPrefs.play(context,PxHaptic.selection);
-    if(MediaQuery.disableAnimationsOf(context)){fade.stop();fade.value=1;setState(()=>tab=i);return;}
+    if(MediaQuery.disableAnimationsOf(context)){fade.stop();fade.value=1;setState((){tab=i;visited.add(i);});return;}
     if(changing)return;
     changing=true;
     try{
       while(mounted&&tab!=requested){
         await fade.animateTo(0,duration:const Duration(milliseconds:150),curve:Curves.easeIn).orCancel;
         if(!mounted)return;
-        setState(()=>tab=requested);
+        setState((){tab=requested;visited.add(tab);});
         await fade.animateTo(1,duration:PxTokens.short,curve:Curves.easeOut).orCancel;
       }
     }on TickerCanceled{
@@ -61,9 +65,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
   @override Widget build(BuildContext context){
     final screens=IndexedStack(index:tab,children:[
       TickerMode(enabled:tab==0,child:HomeScreen(onLibrary:()=>unawaited(select(1)),onProgress:()=>unawaited(select(3)))),
-      TickerMode(enabled:tab==1,child:const LibraryScreen()),
-      TickerMode(enabled:tab==2,child:const PracticeHubScreen()),
-      TickerMode(enabled:tab==3,child:ProgressScreen(asOf:DateTime.now())),
+      TickerMode(enabled:tab==1,child:visited.contains(1)?const LibraryScreen():const SizedBox.shrink()),
+      TickerMode(enabled:tab==2,child:visited.contains(2)?const PracticeHubScreen():const SizedBox.shrink()),
+      TickerMode(enabled:tab==3,child:visited.contains(3)?ProgressScreen(asOf:DateTime.now()):const SizedBox.shrink()),
     ]);
     final largeText=MediaQuery.textScalerOf(context).scale(12)>18;
     final bg=Theme.of(context).brightness==Brightness.dark?PxTokens.indigoDeep:PxTokens.indigo;

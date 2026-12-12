@@ -59,7 +59,7 @@ class _SearchScreenState extends State<SearchScreen>{
         ])),
         Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s12),child:_searchHero(TextField(controller:field,onChanged:(v)=>setState(()=>query=v),
           textInputAction:TextInputAction.search,style:PxText.bodyM.copyWith(color:PxTokens.inkLight),
-          decoration:InputDecoration(hintText:'Search vocabulary',hintStyle:PxText.bodyM.copyWith(color:PxTokens.secondaryLight),
+          decoration:InputDecoration(labelText:'Search vocabulary',hintStyle:PxText.bodyM.copyWith(color:PxTokens.secondaryLight),
             fillColor:Colors.white,filled:true,prefixIcon:const Icon(Icons.search_rounded,color:PxTokens.indigo),
             suffixIcon:query.isEmpty?null:IconButton(tooltip:'Clear search',onPressed:(){field.clear();setState(()=>query='');},icon:const Icon(Icons.close_rounded,color:PxTokens.inkLight)),
             border:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
@@ -85,7 +85,7 @@ class _SearchScreenState extends State<SearchScreen>{
             title:start<0?Text(title,style:PxText.titleM):Text.rich(TextSpan(style:PxText.titleM.copyWith(color:ink),children:[
               TextSpan(text:title.substring(0,start)),TextSpan(text:title.substring(start,end),style:TextStyle(backgroundColor:PxTokens.sun,color:PxTokens.inkLight,fontWeight:FontWeight.w900)),TextSpan(text:title.substring(end)),
             ])),subtitle:Text(t.title,style:PxText.label.copyWith(color:PxTokens.secondary(b))),onTap:()=>unawaited(_details(w)),
-            trailing:IconButton(tooltip:p.isStarred(w.id)?'Remove saved word':'Save word',icon:Icon(p.isStarred(w.id)?Icons.star_rounded:Icons.star_border_rounded),onPressed:()=>p.toggleStar(w)));
+            trailing:IconButton(tooltip:p.isStarred(w.id)?'Remove saved word: $title':'Save word: $title',icon:Icon(p.isStarred(w.id)?Icons.star_rounded:Icons.star_border_rounded),onPressed:()=>p.toggleStar(w)));
         })),
     ])))));
   }

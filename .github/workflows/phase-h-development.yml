@@ -1,0 +1,38 @@
+name: Pupilex Phase H quality gates
+on:
+  push:
+    branches: [development/phase-h-quality-gates]
+permissions:
+  contents: read
+concurrency:
+  group: pupilex-phase-h-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Analyze entire Flutter app
+        run: flutter analyze --no-fatal-infos
+      - name: Fixture resources and offline presentation guard
+        run: |
+          test ! -e assets/data/pupilex.json
+          test ! -e assets/data/approved_pictures.json
+          test -f assets/fonts/Nunito-Variable.ttf
+          if grep -R -nE 'Image[.]network\(|NetworkImage\(|GoogleFonts[.]|HttpClient\(|package:http/|package:dio/' lib; then
+            echo "::error::Network image, font or client introduced in presentation"; exit 1
+          fi
+      - name: Accessibility, responsive and lifecycle acceptance
+        run: flutter test test/phase_h_quality_gates_test.dart test/redesign_quality_test.dart test/ui_quality_test.dart test/phase_g_motion_haptics_test.dart test/phase_a_component_compliance_test.dart test/phase6_navigation_test.dart --reporter expanded --timeout 60s
+      - name: Full fixture regression
+        run: flutter test --reporter expanded --timeout 60s

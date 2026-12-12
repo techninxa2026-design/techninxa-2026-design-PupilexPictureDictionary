@@ -35,7 +35,7 @@ class OptionTile extends StatelessWidget{
   @override Widget build(BuildContext context){
     final color=switch(state){OptState.correct=>PX.good,OptState.wrong=>PX.bad,_=>Theme.of(context).colorScheme.outlineVariant};
     final fill=state==OptState.correct||state==OptState.wrong?PxTokens.feedback(Theme.of(context).brightness,state==OptState.correct):context.cardColor;
-    return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:correctionPulse?1:0),
+    return Semantics(value:switch(state){OptState.correct=>'Correct answer',OptState.wrong=>'Incorrect answer',OptState.dim=>'Not selected',OptState.idle=>null},child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:correctionPulse?1:0),
       duration:MotionPrefs.movement(context,MotionPrefs.wrongShake),
       builder:(context,v,child)=>Transform.scale(scale:correctionPulse&&!MotionPrefs.reduced(context)?1+.045*math.sin(math.pi*v):1,child:child),
       child:AnimatedOpacity(opacity:state==OptState.dim ? .45 : 1,duration:PxTokens.motion(context,PxTokens.short),child:WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
@@ -47,7 +47,7 @@ class OptionTile extends StatelessWidget{
           Padding(padding:EdgeInsets.only(right:state==OptState.correct||state==OptState.wrong?24:0),child:child),
           if(state==OptState.correct||state==OptState.wrong)Positioned(right:0,child:TweenAnimationBuilder<double>(key:ValueKey(state),tween:Tween(begin:MotionPrefs.reduced(context)?1:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.optionCorrect),curve:Curves.easeOutBack,builder:(context,v,child)=>Transform.scale(scale:v,child:child),child:Icon(
             state==OptState.correct?Icons.check_circle:Icons.cancel,color:color,size:20)))
-        ]))))));
+        ])))))));
   }
 }
 class SpeakerButton extends StatelessWidget{
@@ -331,8 +331,9 @@ class _QuestionViewState extends State<QuestionView>{
       ClipRRect(borderRadius:BorderRadius.circular(PxTokens.md),child:ColoredBox(color:const Color(0xffeaf1f3),
         child:AspectRatio(aspectRatio:MeshWorld.canvasSize.aspectRatio,child:InteractiveViewer(
           transformationController:transform,maxScale:4,
-          child:LayoutBuilder(builder:(context,c)=>GestureDetector(
+          child:Semantics(image:true,label:'3D scene. Locate the requested object, or use Skip without penalty.',child:LayoutBuilder(builder:(context,c)=>GestureDetector(
             key:const ValueKey('scene:mesh-target'),
+            excludeFromSemantics:true,
             behavior:HitTestBehavior.opaque,
             onTapUp:canAnswer?(d){
               final point=Offset(d.localPosition.dx/c.maxWidth,d.localPosition.dy/c.maxHeight);
@@ -340,7 +341,7 @@ class _QuestionViewState extends State<QuestionView>{
               if(id!=null&&builder.repo.word(id)!=null)_submit(id==q.word.id,choice:id,point:point);
             }:null,
             child:Stack(fit:StackFit.expand,children:[
-              CustomPaint(painter:WorldMeshPainter(mesh,selected:result==null?null:q.word.id),child:const SizedBox.expand()),
+              RepaintBoundary(child:CustomPaint(painter:WorldMeshPainter(mesh,selected:result==null?null:q.word.id),child:const SizedBox.expand())),
               if(result!=null&&mesh.visiblePoint(q.word.id)!=null)
                 Positioned(left:mesh.visiblePoint(q.word.id)!.dx/MeshWorld.canvasSize.width*c.maxWidth-20,
                   top:mesh.visiblePoint(q.word.id)!.dy/MeshWorld.canvasSize.height*c.maxHeight-20,
@@ -349,7 +350,7 @@ class _QuestionViewState extends State<QuestionView>{
                 Positioned(left:sceneTap!.dx*c.maxWidth-12,top:sceneTap!.dy*c.maxHeight-12,
                   child:const IgnorePointer(child:Icon(Icons.cancel,key:ValueKey('scene:wrong-tap'),color:PxTokens.wrong,size:24))),
             ]),
-          )),
+          ))),
         )))),
       TextButton.icon(onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset zoom')),
       TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty')),
