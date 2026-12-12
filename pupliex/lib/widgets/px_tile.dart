@@ -14,6 +14,10 @@ class PxTile extends StatefulWidget{
 }
 class _PxTileState extends State<PxTile>{
   bool pressed=false;
+  @override void didUpdateWidget(covariant PxTile oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(widget.onTap==null)pressed=false;
+  }
   @override Widget build(BuildContext context){
     final radius=BorderRadius.circular(PxTokens.lg);
     final b=Theme.of(context).brightness;
@@ -23,7 +27,7 @@ class _PxTileState extends State<PxTile>{
       ])));
     if(widget.onTap==null)return content;
     return Semantics(button:true,label:widget.semanticLabel,child:AnimatedScale(scale:pressed&&!MediaQuery.disableAnimationsOf(context)?PxTokens.tileScale:1,
-      duration:PxTokens.motion(context,PxTokens.micro),curve:Curves.easeOutBack,
+      duration:PxTokens.motion(context,PxTokens.micro),curve:pressed?Curves.easeOutCubic:PxTokens.releaseSpring,
       child:Material(type:MaterialType.transparency,borderRadius:radius,child:InkWell(
         borderRadius:radius,splashFactory:NoSplash.splashFactory,highlightColor:Colors.transparent,
         enableFeedback:false,onTap:UiFeedback.action(context,widget.onTap),onHighlightChanged:(v){if(mounted)setState(()=>pressed=v);},

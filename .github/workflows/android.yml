@@ -43,7 +43,9 @@ jobs:
         run: flutter test --reporter expanded --timeout 60s
         timeout-minutes: 6
       - name: Run flutter build apk --debug
-        if: success()
+        # Development-only period: retain analysis and tests on every push/PR.
+        # An explicit manual dispatch is required to compile an APK.
+        if: github.event_name == 'workflow_dispatch' && success()
         run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch' && success() && github.ref == 'refs/heads/main'

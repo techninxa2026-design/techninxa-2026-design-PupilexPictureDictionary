@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../core/progress_store.dart';
 import '../theme/tokens.dart';
 import '../theme/px_text.dart';
+import '../theme/motion_prefs.dart';
 import '../core/repository.dart';
 import 'guided_lesson_screen.dart';
 import 'home_screen.dart';
@@ -28,6 +29,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
   }
   @override void didChangeAppLifecycleState(AppLifecycleState state){
     if(state==AppLifecycleState.resumed&&mounted)setState((){});
+  }
+  @override void didChangeDependencies(){
+    super.didChangeDependencies();
+    if(MediaQuery.disableAnimationsOf(context)&&changing){
+      fade.stop();fade.value=1;tab=requested;
+    }
   }
   @override void dispose(){refresh?.cancel();fade.dispose();WidgetsBinding.instance.removeObserver(this);super.dispose();}
   Future<void> select(int i)async{
@@ -81,11 +88,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
           height:largeText?100:78,padding:const EdgeInsets.fromLTRB(PxTokens.s4,PxTokens.s8,PxTokens.s4,PxTokens.s4),
           child:LayoutBuilder(builder:(context,c){
             final cell=(c.maxWidth-76)/4;
-            final left=cell*tab+(tab>=2?76:0)+(cell-48)/2;
+            final pillWidth=(tab==0?48.0:56.0).clamp(0.0,cell).toDouble();
+            final left=cell*tab+(tab>=2?76:0)+(cell-pillWidth)/2;
             return Stack(children:[
               AnimatedPositioned(key:const ValueKey('nav:indicator'),
                 duration:PxTokens.motion(context,PxTokens.standard),curve:const _NavSpring(),
-                left:left,top:4,width:48,height:30,
+                left:left,top:4,width:pillWidth,height:30,
                 child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(
                   color:Colors.white.withValues(alpha:.20),borderRadius:BorderRadius.circular(PxTokens.md))))),
               Positioned.fill(child:Row(children:[
@@ -106,11 +114,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
         child:ConstrainedBox(constraints:const BoxConstraints(minHeight:48),
           child:Column(mainAxisAlignment:MainAxisAlignment.start,children:[
             const SizedBox(height:PxTokens.s4),
-            SizedBox(width:48,height:30,child:Icon(selected?filled[i]:icons[i],size:24,color:Colors.white)),
+            SizedBox(width:48,height:30,child:Icon(selected?filled[i]:icons[i],size:26,color:Colors.white)),
             const SizedBox(height:2),
-            Flexible(child:Text(labels[i],textAlign:TextAlign.center,softWrap:true,maxLines:2,
-              overflow:TextOverflow.ellipsis,style:PxText.label.copyWith(fontSize:12,color:Colors.white,
-              fontWeight:selected?FontWeight.w900:FontWeight.w600))),
+            Flexible(child:ExcludeSemantics(child:AnimatedOpacity(
+              opacity:selected?1:0,
+              duration:MotionPrefs.fade(context,PxTokens.short),
+              child:Text(labels[i],textAlign:TextAlign.center,softWrap:true,maxLines:2,
+                overflow:TextOverflow.ellipsis,style:PxText.label.copyWith(fontSize:12,color:Colors.white,
+                fontWeight:FontWeight.w900,fontVariations:const [FontVariation('wght',900)])),
+            ))),
           ])),
       )),
     ));

@@ -55,13 +55,13 @@ class _DevGalleryState extends State<DevGallery>{
         const SizedBox(height:PxTokens.s12),
         PxProgressBar(value:progress,combo:progress>.7?3:0),
         Slider(value:progress,onChanged:(v)=>setState(()=>progress=v)),
-        Center(child:PxRing(value:progress,child:Text('${(progress*100).round()}%',style:PxText.titleM.copyWith(color:ink)))),
+        Center(child:PxRing(value:progress,size:96+(MediaQuery.textScalerOf(context).scale(20)-20).clamp(0.0,80.0).toDouble()*2,child:Text('${(progress*100).round()}%',style:PxText.titleM.copyWith(color:ink)))),
         const SizedBox(height:PxTokens.s12),
         for(var box=0;box<=5;box++)Padding(padding:const EdgeInsets.symmetric(vertical:PxTokens.s4),child:MasteryPips(box:box)),
         const SizedBox(height:PxTokens.s20),
         Text('Pip moods',style:PxText.titleL.copyWith(color:ink)),
         Wrap(spacing:PxTokens.s12,runSpacing:PxTokens.s12,children:[for(final mood in PipMood.values)Column(mainAxisSize:MainAxisSize.min,children:[
-          PipMascot(mood:mood,size:56,animate:mood==PipMood.idle),Text(mood.name),
+          PipMascot(mood:mood,size:56,animate:mood==PipMood.idle),Text(mood.name,style:PxText.label.copyWith(color:ink)),
         ])]),
         const SizedBox(height:PxTokens.s20),
         PxButton(label:'Open draggable sheet',onTap:()=>PxSheet.show<void>(context,builder:(context,controller)=>ListView(

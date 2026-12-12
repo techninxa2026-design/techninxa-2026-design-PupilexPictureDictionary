@@ -1,0 +1,34 @@
+name: Pupilex Phase A development checks
+on:
+  push:
+    branches: [development/phase-a-component-compliance]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pupilex-phase-a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  components:
+    if: github.ref == 'refs/heads/development/phase-a-component-compliance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze Phase A production files
+        run: |
+          flutter analyze --no-fatal-infos lib/theme lib/widgets/px_button.dart lib/widgets/px_tile.dart lib/widgets/px_progress.dart lib/widgets/px_sheet.dart lib/widgets/pip_mascot.dart lib/widgets/glass_bar.dart lib/widgets/skeleton.dart lib/screens/dev_gallery.dart test/phase_a_component_compliance_test.dart
+      - name: Phase A component and accessibility checks
+        run: flutter test test/phase_a_component_compliance_test.dart test/motion_prefs_test.dart test/redesign_quality_test.dart --reporter expanded
+      - name: Full fixture regression suite
+        run: flutter test --reporter expanded --timeout 60s

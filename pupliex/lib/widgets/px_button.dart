@@ -31,11 +31,11 @@ class _PxButtonState extends State<PxButton>{
     final duration=PxTokens.motion(context,PxTokens.micro);
     final down=_pressed&&enabled&&!reduced;
     final radius=BorderRadius.circular(PxTokens.md+(down?6:0));
-    return Semantics(button:true,enabled:enabled,child:AnimatedScale(scale:down?PxTokens.pressScale:1,duration:duration,curve:Curves.easeOutBack,
+    return Semantics(button:true,enabled:enabled,child:AnimatedScale(scale:down?PxTokens.pressScale:1,duration:duration,curve:down?Curves.easeOutCubic:PxTokens.releaseSpring,
       child:AnimatedContainer(duration:duration,curve:Curves.easeOutCubic,decoration:BoxDecoration(color:edge,borderRadius:radius),
         padding:EdgeInsets.only(top:down?3:0,bottom:filled?(down?1:PxTokens.keycap):0),
         child:Material(color:color,borderRadius:radius,clipBehavior:Clip.antiAlias,
-          child:InkWell(borderRadius:radius,enableFeedback:false,onHighlightChanged:_highlight,
+          child:InkWell(borderRadius:radius,enableFeedback:false,splashFactory:NoSplash.splashFactory,highlightColor:Colors.transparent,onHighlightChanged:_highlight,
             onTap:enabled?(){if(context.read<ProgressStore?>()?.haptics??true){HapticFeedback.selectionClick();}UiFeedback.tap(context);widget.onTap!();}:null,
             child:ConstrainedBox(constraints:BoxConstraints(minHeight:filled?PxTokens.buttonHeight-PxTokens.keycap:PxTokens.buttonHeight,minWidth:PxTokens.target),
               child:Padding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s16,vertical:PxTokens.s12),
