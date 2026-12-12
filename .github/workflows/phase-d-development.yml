@@ -1,0 +1,30 @@
+name: Pupilex Phase D development checks
+on:
+  push:
+    branches: [development/phase-d-session-results]
+permissions:
+  contents: read
+concurrency:
+  group: pupilex-phase-d-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sessions-results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Analyze Phase D
+        run: flutter analyze --no-fatal-infos lib/screens/session_screen.dart lib/screens/question_views.dart lib/screens/result_screen.dart test/phase_d_session_presentation_test.dart
+      - name: Session, rewards and exercise acceptance
+        run: flutter test test/phase_d_session_presentation_test.dart test/phase5_session_test.dart test/phase3_engine_test.dart test/phase4_widgets_test.dart test/mesh_only_learning_test.dart test/redesign_quality_test.dart --reporter expanded
+      - name: Full fixture regression
+        run: flutter test --reporter expanded --timeout 60s
