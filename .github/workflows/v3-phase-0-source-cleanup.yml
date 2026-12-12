@@ -24,38 +24,25 @@ jobs:
           flutter-version: '3.50.2'
           channel: stable
           cache: true
-      - uses: actions/download-artifact@v4
-        with:
-          name: v3-mechanical-source-diff
-          run-id: 48960115821
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: /tmp/v3-tested-patch
-      - name: Apply the exact previously tested source patch
-        working-directory: .
+      - run: flutter pub get
+      - name: Repeat mechanical fixes until stable
+        shell: bash
         run: |
           set -euo pipefail
-          git apply --check /tmp/v3-tested-patch/v3-mechanical.patch
-          git apply /tmp/v3-tested-patch/v3-mechanical.patch
-      - run: flutter pub get
-      - name: Fix nine library-private painter entry points without behavior changes
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import re
-          directory = Path("lib/illustrations")
-          names = ["paintBedBath", "paintConcept", "paintDeliPack", "paintFamily", "paintHousing",
-                   "paintKitchenTools", "paintMaintenance", "paintMarket", "paintProduce"]
-          for name in names:
-              pattern = re.compile(r"\b" + name + r"\b")
-              hits = [(path, len(pattern.findall(path.read_text()))) for path in Path("lib").rglob("*.dart")]
-              hits = [(path, count) for path, count in hits if count]
-              assert sum(count for _, count in hits) == 2, (name, hits)
-              assert all(path.parent == directory for path, _ in hits), (name, hits)
-              for path, _ in hits:
-                  path.write_text(pattern.sub("_" + name, path.read_text()))
-          PY
-          dart format lib test quality_tests visual_tests
+          # Dart fix can leave nested or overlapping edits for a second pass.
+          for round in {1..8}; do
+            before="$(git diff --binary -- lib test quality_tests visual_tests | sha256sum)"
+            dart fix --apply --code=curly_braces_in_flow_control_structures
+            dart format lib test quality_tests visual_tests
+            after="$(git diff --binary -- lib test quality_tests visual_tests | sha256sum)"
+            if [ "$before" = "$after" ]; then
+              echo "Mechanical fixes stabilized after pass $round"
+              break
+            fi
+          done
           dart format --output=none --set-exit-if-changed lib test quality_tests visual_tests
+      - name: Inspect SDK deprecation fix availability without changing dependencies
+        run: dart fix --dry-run --code=deprecated_member_use
       - name: Record exact source diff
         run: |
           git diff --stat
