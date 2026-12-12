@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'pilot_catalog.dart';
 
+enum PilotImageState { loading, ready, unavailable }
+
 /// Local contained 2D image. No network fallback or generated vocabulary art.
 /// A failed asset stays explicitly unavailable; it never becomes a graded cue.
 class PilotImage extends StatefulWidget {
@@ -12,6 +14,7 @@ class PilotImage extends StatefulWidget {
   final ImageRole role;
   final bool answerFree;
   final VoidCallback? onUnavailable;
+  final ValueChanged<PilotImageState>? onStateChanged;
   const PilotImage({
     super.key,
     required this.catalog,
@@ -19,6 +22,7 @@ class PilotImage extends StatefulWidget {
     this.role = ImageRole.normal,
     this.answerFree = false,
     this.onUnavailable,
+    this.onStateChanged,
   });
   @override
   State<PilotImage> createState() => _PilotImageState();
@@ -26,6 +30,18 @@ class PilotImage extends StatefulWidget {
 
 class _PilotImageState extends State<PilotImage> {
   late Future<Uint8List> bytes;
+  int _generation = 0;
+  PilotImageState? _reported;
+  void _report(PilotImageState next) {
+    if (_reported == next) {return;}
+    _reported = next;
+    final generation = _generation;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || generation != _generation) {return;}
+      widget.onStateChanged?.call(next);
+      if (next == PilotImageState.unavailable) {widget.onUnavailable?.call();}
+    });
+  }
   PilotVariant get variant =>
       widget.asset.variants[widget.role] ??
       widget.asset.variants[ImageRole.low]!;
@@ -46,6 +62,8 @@ class _PilotImageState extends State<PilotImage> {
   }
 
   void _load() {
+    ++_generation;
+    _reported = null;
     bytes = widget.catalog.read(variant);
     // Error state is surfaced through FutureBuilder; caller may disable grading.
   }
@@ -60,14 +78,11 @@ class _PilotImageState extends State<PilotImage> {
         future: bytes,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
+            _report(PilotImageState.loading);
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError || !snapshot.hasData) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                widget.onUnavailable?.call();
-              }
-            });
+            _report(PilotImageState.unavailable);
             return const Center(
               child: Text(
                 'Picture unavailable — skip without penalty',
@@ -82,12 +97,12 @@ class _PilotImageState extends State<PilotImage> {
               cacheWidth: variant.width,
               cacheHeight: variant.height,
               gaplessPlayback: false,
+              frameBuilder: (context, child, frame, synchronous) {
+                _report(synchronous || frame != null ? PilotImageState.ready : PilotImageState.loading);
+                return child;
+              },
               errorBuilder: (context, error, stack) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) {
-                    widget.onUnavailable?.call();
-                  }
-                });
+                _report(PilotImageState.unavailable);
                 return const Center(
                   child: Text(
                     'Picture unavailable — skip without penalty',
