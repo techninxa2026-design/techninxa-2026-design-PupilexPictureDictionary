@@ -43,29 +43,39 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
   int index=0,firstCount=0,correct=0,recovered=0,xp=0,combo=0,skipped=0,bestCombo=0;
   bool flipped=false,ready=false,audioReady=false,busy=false,finishing=false,cueBeforeReveal=false;
   int round=0,startingLevel=1;
+  double swipeOffset=0;
+  bool get canSwipe=>!busy&&!finishing&&flipped&&cueBeforeReveal;
+  void _drag(double delta){if(canSwipe)setState(()=>swipeOffset=(swipeOffset+delta).clamp(-180.0,180.0).toDouble());}
+  void _endDrag(double velocity){
+    if(!canSwipe)return;
+    final distance=swipeOffset;
+    final accepted=distance.abs()>=72||velocity.abs()>300;
+    setState(()=>swipeOffset=0);
+    if(accepted)unawaited(_rate(distance.abs()>=72?distance>0:velocity>0));
+  }
   late Stopwatch watch;
   SessionSummary? summary;
   @override void initState(){super.initState();store=context.read<ProgressStore>();repo=context.read<Repository>();speaker=context.read<Speaker>();_reset();}
   void _reset(){
     startingLevel=store.level;deck=distinctPracticeWords(widget.words);firstCount=deck.length;index=0;correct=0;recovered=0;xp=0;combo=0;bestCombo=0;
     missed.clear();skipped=0;flipped=false;ready=false;audioReady=false;cueBeforeReveal=false;busy=false;finishing=false;summary=null;round++;
-    watch=Stopwatch()..start();
+    swipeOffset=0;watch=Stopwatch()..start();
   }
   bool get retry=>index>=firstCount;
   Word get word=>deck[index];
   bool get picture=>(widget.meshOnly?hasMeshObject(word):word.hasPic||hasVectorArt(word))&&widget.approved.contains(word.id);
   @override void dispose(){watch.stop();unawaited(speaker.stop());unawaited(store.flush());super.dispose();}
   Future<void> _hear({bool slow=false})async{
-    final w=word,id=w.id,turn=index;
+    final w=word,id=w.id,turn=index,generation=round;
     await speaker.say(w.speech,slow:slow);
-    if(!mounted||summary!=null||index!=turn||word.id!=id)return;
+    if(!mounted||summary!=null||round!=generation||index!=turn||word.id!=id)return;
     setState(()=>audioReady=speaker.available);
     if(!speaker.available)showSnack(context,'English voice unavailable. Reveal the card to study it.');
   }
   void _flip(){if(busy||finishing)return;speaker.tap();setState((){if(!flipped)cueBeforeReveal=cueBeforeReveal||ready||audioReady;flipped=!flipped;});}
   Future<void> _rate(bool known,{bool ungraded=false})async{
-    if(busy||!flipped||finishing)return;
-    setState(()=>busy=true);
+    if(busy||!flipped||finishing||(!ungraded&&!cueBeforeReveal))return;
+    setState((){busy=true;swipeOffset=0;});
     final w=word;
     // Self-rated recall is recorded once per original word; retries are practice only.
     if(ungraded){store.markSeen(w);if(!retry){skipped++;combo=0;}}
@@ -91,7 +101,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
     if(summary!=null)return ResultScreen(key:ValueKey(round),summary:summary!,onAgain:()=>setState(_reset),onDone:()=>Navigator.pop(context));
     if(deck.isEmpty)return Scaffold(appBar:AppBar(title:const Text('Flashcards')),body:const Center(child:EmptyState(
       emoji:'📚',title:'No words available',message:'Choose another topic.')));
-    final w=word;
+    final w=word,generation=round;
     return Scaffold(appBar:AppBar(title:const Text('Flashcards')),body:SafeArea(child:ListView(
       padding:const EdgeInsets.all(PxTokens.s20),children:[
         Wrap(spacing:8,runSpacing:8,children:[StatPill(emoji:'📚',text:retry?'Mistake review':'${index+1}/$firstCount'),
@@ -100,9 +110,12 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
         const SizedBox(height:PxTokens.s20),
         Text(flipped?'Did you remember it?':'Recall the word, then reveal',style:Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height:14),
-        GestureDetector(onHorizontalDragEnd:busy||!flipped||!cueBeforeReveal?null:(d){final velocity=d.primaryVelocity??0;if(velocity.abs()>120)unawaited(_rate(velocity>0));},child:Stack(alignment:Alignment.topCenter,children:[
-          for(var depth=2;depth>=1;depth--)if(index+depth<deck.length)Positioned(top:depth*11.0,left:depth*10.0,right:depth*10.0,bottom:0,child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.tonal(Theme.of(context).brightness),border:Border.all(color:PxTokens.outline(Theme.of(context).brightness)),borderRadius:BorderRadius.circular(PxTokens.lg)))),
-          Padding(padding:EdgeInsets.only(bottom:math.min(2,deck.length-index-1)*11.0),child:BouncyTap(onTap:busy?null:_flip,semanticLabel:flipped?'Hide answer':'Reveal answer',child:TweenAnimationBuilder<double>(
+        GestureDetector(key:const ValueKey('flashcard:swipe'),onHorizontalDragUpdate:canSwipe?(d)=>_drag(d.delta.dx):null,
+          onHorizontalDragEnd:canSwipe?(d)=>_endDrag(d.primaryVelocity??0):null,
+          onHorizontalDragCancel:canSwipe?()=>setState(()=>swipeOffset=0):null,
+          child:Stack(alignment:Alignment.topCenter,children:[
+          for(var depth=2;depth>=1;depth--)if(index+depth<deck.length)Positioned.fill(child:Transform.translate(offset:Offset(0,depth*14.0),child:Transform.scale(key:ValueKey('flashcard:depth:$depth'),scale:1-depth*.06,alignment:Alignment.topCenter,child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.tonal(Theme.of(context).brightness),border:Border.all(color:PxTokens.outline(Theme.of(context).brightness)),borderRadius:BorderRadius.circular(PxTokens.lg)))))),
+          Padding(padding:EdgeInsets.only(bottom:math.min(2,deck.length-index-1)*14.0),child:Transform.translate(offset:Offset(MotionPrefs.reduced(context)?0:swipeOffset*.55,0),child:Transform.rotate(angle:MotionPrefs.reduced(context)?0:swipeOffset/1800,child:BouncyTap(onTap:busy?null:_flip,semanticLabel:flipped?'Hide answer':'Reveal answer',child:TweenAnimationBuilder<double>(
           key:ValueKey((round,index)),tween:Tween(begin:0,end:flipped?math.pi:0),
           duration:MotionPrefs.movement(context,MotionPrefs.cardFlip),
           builder:(context,angle,_){
@@ -110,18 +123,25 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
             return Transform(alignment:Alignment.center,transform:Matrix4.identity()..setEntry(3,2,.0012)..rotateY(angle),
               child:Transform(alignment:Alignment.center,transform:Matrix4.identity()..rotateY(back?math.pi:0),
                 child:PxCard(radius:28,child:ConstrainedBox(constraints:const BoxConstraints(minHeight:210),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-                  if(back)...[Text(w.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
-                    const SizedBox(height:PxTokens.s8),Text(w.kind,style:TextStyle(color:context.subtle))]
-                  else if(picture)PictureCrop(key:ValueKey(w.id),topic:repo.topicOfWord(w),word:w,aspect:1.5,ring:true,meshOnly:widget.meshOnly,
-                    onReady:(ok){if(mounted&&index<deck.length&&word.id==w.id&&ready!=ok)setState(()=>ready=ok);})
+                  if(back)...[Text(w.display,textAlign:TextAlign.center,style:PxText.titleL),
+                    const SizedBox(height:PxTokens.s8),Text(w.kind,style:TextStyle(color:context.subtle)),
+                    const SizedBox(height:PxTokens.s12),Wrap(alignment:WrapAlignment.center,spacing:8,runSpacing:8,children:[
+                      IconButton.filledTonal(tooltip:'Hear pronunciation',onPressed:busy?null:()=>unawaited(_hear()),icon:const Icon(Icons.volume_up_rounded)),
+                      IconButton.filledTonal(tooltip:'Slow pronunciation',onPressed:busy?null:()=>unawaited(_hear(slow:true)),icon:const Icon(Icons.slow_motion_video_rounded)),
+                    ])]
+                  else if(picture)Stack(children:[PictureCrop(key:ValueKey(w.id),topic:repo.topicOfWord(w),word:w,aspect:1.5,ring:true,meshOnly:widget.meshOnly,
+                    onReady:(ok){if(mounted&&round==generation&&index<deck.length&&word.id==w.id&&ready!=ok)setState(()=>ready=ok);}),
+                    Positioned.fill(child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(borderRadius:BorderRadius.circular(PxTokens.md),border:Border.all(color:PxTokens.coral,width:3)))))])
                   else Icon(Icons.record_voice_over_rounded,size:70,color:Theme.of(context).colorScheme.primary),
                   const SizedBox(height:PxTokens.s12),Text(back?'Tap to hide':'Tap to reveal',style:TextStyle(color:context.subtle))
                 ])))));
-          }))),
+          }))))),
+          if(swipeOffset.abs()>12)Positioned(top:12,left:12,right:12,child:IgnorePointer(child:Semantics(liveRegion:true,child:Container(
+            padding:const EdgeInsets.all(PxTokens.s12),decoration:BoxDecoration(color:PxTokens.feedback(Theme.of(context).brightness,swipeOffset>0),borderRadius:BorderRadius.circular(PxTokens.md)),
+            child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(swipeOffset>0?Icons.check_rounded:Icons.refresh_rounded),const SizedBox(width:8),Flexible(child:Text(swipeOffset>0?'Got it':'Still learning',style:PxText.titleM))]))))),
         ])),
         const SizedBox(height:PxTokens.s12),
-        OutlinedButton.icon(onPressed:busy?null:()=>unawaited(_hear()),icon:const Icon(Icons.volume_up_rounded),label:const Text('Hear pronunciation')),
-        if(flipped)TextButton.icon(onPressed:busy?null:()=>unawaited(_hear(slow:true)),icon:const Icon(Icons.slow_motion_video_rounded),label:const Text('Slow pronunciation')),
+        if(!flipped)OutlinedButton.icon(onPressed:busy?null:()=>unawaited(_hear()),icon:const Icon(Icons.volume_up_rounded),label:const Text('Hear pronunciation')),
         if(!picture&&!audioReady&&!flipped)const Text('You can listen first, or reveal the word for self-study.',textAlign:TextAlign.center),
         if(flipped)...[
           if(cueBeforeReveal)...[

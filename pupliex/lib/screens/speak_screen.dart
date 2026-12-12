@@ -34,20 +34,39 @@ bool speechPasses(String expected,String recognized)=>speechSimilarity(expected,
 
 /// The plugin is a singleton. Its initialize callbacks are installed once and
 /// routed to the active screen, avoiding a disposed State callback on replay.
-class _SpeechBridge{
+abstract interface class SpeechRecognition {
+  Future<bool> initialize(void Function(String) onError);
+  Future<List<String>> locales();
+  Future<void> listen(String locale,{required void Function(double) onLevel,required void Function(String,bool) onResult});
+  Future<void> cancel();
+}
+class DeviceSpeechRecognition implements SpeechRecognition {
   static final speech=stt.SpeechToText();
   static void Function(String)? error;
-  static Future<bool> initialize()=>speech.initialize(onError:(e)=>error?.call(e.errorMsg));
+  @override Future<bool> initialize(void Function(String) onError){
+    error=onError;
+    return speech.initialize(onError:(e)=>error?.call(e.errorMsg));
+  }
+  @override Future<List<String>> locales()async=>(await speech.locales()).map((l)=>l.localeId).toList();
+  @override Future<void> listen(String locale,{required void Function(double) onLevel,required void Function(String,bool) onResult})async{
+    await speech.listen(listenOptions:stt.SpeechListenOptions(
+      localeId:locale,listenFor:const Duration(seconds:8),pauseFor:const Duration(seconds:3),
+      onDevice:true,partialResults:true,cancelOnError:true),
+      onSoundLevelChange:onLevel,onResult:(res)=>onResult(res.recognizedWords,res.finalResult));
+  }
+  @override Future<void> cancel()async{await speech.cancel();}
 }
 class SpeakScreen extends StatefulWidget{
   final List<Word> words;
-  const SpeakScreen({super.key,required this.words});
+  final SpeechRecognition? recognition;
+  const SpeakScreen({super.key,required this.words,this.recognition});
   @override State<SpeakScreen> createState()=>_SpeakScreenState();
 }
 class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
   late final ProgressStore store;
   late final Repository repo;
   late final Speaker speaker;
+  late final SpeechRecognition recognition=widget.recognition??DeviceSpeechRecognition();
   late List<Word> deck;
   final missed=<Word>[];
   final Stopwatch watch=Stopwatch();
@@ -63,7 +82,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
   Word get word=>deck[index];
   bool get retry=>index>=initial;
   @override void initState(){
-    super.initState();store=context.read<ProgressStore>();repo=context.read<Repository>();speaker=context.read<Speaker>();WidgetsBinding.instance.addObserver(this);_SpeechBridge.error=_error;_reset();
+    super.initState();store=context.read<ProgressStore>();repo=context.read<Repository>();speaker=context.read<Speaker>();WidgetsBinding.instance.addObserver(this);_reset();
   }
   void _reset(){
     startingLevel=store.level;
@@ -76,7 +95,8 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
     if(!mounted||(!busy&&!listening)||finishing)return;
     timeout?.cancel();ticket++;
     setState((){busy=false;listening=false;notice='On-device English recognition is unavailable or no speech was detected. Try again or use listen and repeat.';});
-    unawaited(_SpeechBridge.speech.cancel().then<void>((_){}).catchError((Object _){}));
+    soundLevel.value=0;
+    unawaited(recognition.cancel().catchError((Object _){}));
   }
   Future<void> _start()async{
     if(busy||listening||feedback!=null||finishing)return;
@@ -84,26 +104,24 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
     final t=++ticket;
     try{
       await speaker.stop();
-      final ok=await _SpeechBridge.initialize().timeout(const Duration(seconds:15));
+      final ok=await recognition.initialize((message){if(mounted&&ticket==t)_error(message);}).timeout(const Duration(seconds:15));
       if(!mounted||ticket!=t)return;
       if(!ok){_error('unavailable');return;}
-      final locales=await _SpeechBridge.speech.locales().timeout(const Duration(seconds:5));
+      final locales=await recognition.locales().timeout(const Duration(seconds:5));
       if(!mounted||ticket!=t)return;
-      final english=locales.where((l)=>l.localeId.toLowerCase().startsWith('en')).toList();
+      final english=locales.where((l)=>l.toLowerCase().startsWith('en')).toList();
       if(english.isEmpty){_error('English unavailable');return;}
-      final locale=english.firstWhere((l)=>l.localeId.replaceAll('-','_').toLowerCase()=='en_us',orElse:()=>english.first);
+      final locale=english.firstWhere((l)=>l.replaceAll('-','_').toLowerCase()=='en_us',orElse:()=>english.first);
       soundLevel.value=0;
       setState((){busy=false;listening=true;});
       timeout=Timer(const Duration(seconds:12),(){if(mounted&&ticket==t)_error('timeout');});
-      await _SpeechBridge.speech.listen(listenOptions:stt.SpeechListenOptions(
-        localeId:locale.localeId,listenFor:const Duration(seconds:8),pauseFor:const Duration(seconds:3),
-        onDevice:true,partialResults:true,cancelOnError:true),
-        onSoundLevelChange:(level){if(mounted&&ticket==t&&listening)soundLevel.value=level.isFinite?level:0;},
-        onResult:(res){
+      await recognition.listen(locale,
+        onLevel:(level){if(mounted&&ticket==t&&listening)soundLevel.value=level.isFinite?level:0;},
+        onResult:(heard,finalResult){
           if(!mounted||ticket!=t||!listening)return;
-          setState(()=>transcript=res.recognizedWords);
-          if(res.finalResult){
-            timeout?.cancel();ticket++;
+          setState(()=>transcript=heard);
+          if(finalResult){
+            timeout?.cancel();ticket++;soundLevel.value=0;
             setState(()=>listening=false);
             if(speechText(transcript).isEmpty){setState(()=>notice='Nothing recognized. Try again or skip.');return;}
             _grade(transcript);
@@ -124,8 +142,8 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
   }
   Future<void> _cancel()async{
     timeout?.cancel();ticket++;
-    if(mounted)setState((){busy=false;listening=false;});
-    try{await _SpeechBridge.speech.cancel();}catch(_){}
+    if(mounted){soundLevel.value=0;setState((){busy=false;listening=false;});}
+    try{await recognition.cancel();}catch(_){}
   }
   Future<void> _advance({bool skip=false})async{
     if(finishing||busy||listening||(!skip&&feedback==null))return;
@@ -149,8 +167,9 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
     if((state==AppLifecycleState.paused||state==AppLifecycleState.detached||state==AppLifecycleState.hidden)&&(listening||busy))unawaited(_cancel());
   }
   @override void dispose(){
-    WidgetsBinding.instance.removeObserver(this);timeout?.cancel();ticket++;watch.stop();_SpeechBridge.error=null;
-    unawaited(_SpeechBridge.speech.cancel().then<void>((_){}).catchError((Object _){}));
+    WidgetsBinding.instance.removeObserver(this);timeout?.cancel();ticket++;watch.stop();
+    if(recognition is DeviceSpeechRecognition)DeviceSpeechRecognition.error=null;
+    unawaited(recognition.cancel().catchError((Object _){}));
     soundLevel.dispose();unawaited(speaker.stop());unawaited(store.flush());super.dispose();
   }
   @override Widget build(BuildContext context){
@@ -162,17 +181,22 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
       const SizedBox(height:PxTokens.s12),const Text('Say the displayed English word. The check compares recognized text, not pronunciation quality.'),
       const SizedBox(height:PxTokens.s12),PxProgressBar(value:initial==0?0:(index/initial).clamp(0.0,1.0).toDouble()),
       const SizedBox(height:PxTokens.s16),Column(children:[
-        if(hasMeshObject(word))SizedBox(height:148,child:MeshObjectPreview(word:word)),
+        if(hasMeshObject(word))ClipRRect(borderRadius:BorderRadius.circular(PxTokens.lg),child:ColoredBox(color:const Color(0xffedf4f8),child:AspectRatio(aspectRatio:1.6,child:MeshObjectPreview(word:word)))),
         Text(word.display,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
         const SizedBox(height:10),
         OutlinedButton.icon(onPressed:busy||listening?null:()=>unawaited(speaker.say(word.speech)),icon:const Icon(Icons.volume_up),label:const Text('Listen to example')),
         const SizedBox(height:PxTokens.s12),
         SizedBox.square(dimension:122,child:Stack(alignment:Alignment.center,children:[
           Positioned.fill(child:RepaintBoundary(child:ValueListenableBuilder<double>(valueListenable:soundLevel,builder:(context,level,_)=>CustomPaint(painter:_MicRing(active:listening,level:reduceMotion(context)?0:level,color:PxTokens.mint))))),
-          IconButton.filled(tooltip:listening?'Stop listening':'Start microphone',style:IconButton.styleFrom(minimumSize:const Size.square(96)),
-          onPressed:busy||feedback!=null||finishing?null:listening?()=>unawaited(_cancel()):()=>unawaited(_start()),
-          icon:Icon(listening?Icons.stop_rounded:Icons.mic_rounded,size:40))])),
-        const SizedBox(height:PxTokens.s8),Text(busy?'Preparing microphone…':listening?'Listening on device…':'Tap the microphone'),
+          SizedBox.square(key:const ValueKey('speak:mic'),dimension:96,child:DecoratedBox(
+            decoration:BoxDecoration(color:PxTokens.indigoDeep,borderRadius:BorderRadius.circular(48)),
+            child:Padding(padding:const EdgeInsets.only(bottom:PxTokens.keycap),child:IconButton.filled(
+              tooltip:listening?'Stop listening':'Start microphone',
+              style:IconButton.styleFrom(backgroundColor:PxTokens.indigo,foregroundColor:Colors.white,
+                shape:const CircleBorder(),minimumSize:const Size.square(48)),
+              onPressed:busy||feedback!=null||finishing?null:listening?()=>unawaited(_cancel()):()=>unawaited(_start()),
+              icon:Icon(listening?Icons.stop_rounded:Icons.mic_rounded,size:40)))))])),
+        const SizedBox(height:PxTokens.s8),Semantics(liveRegion:true,child:Text(busy?'Preparing microphone…':listening?'Listening on device…':'Tap the microphone')),
         if(transcript.isNotEmpty)Padding(padding:const EdgeInsets.only(top:PxTokens.s12),child:Text('Recognized: $transcript',textAlign:TextAlign.center)),
         if(notice.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(notice,textAlign:TextAlign.center))
       ]),
@@ -189,8 +213,10 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
           const Text('Self-check only: no automatic grade or XP.'),
           TextButton.icon(onPressed:()=>unawaited(speaker.say(word.speech,slow:true)),icon:const Icon(Icons.volume_up_rounded),label:const Text('Listen slowly')),
           PxButton(label:'I repeated it',onTap:(){store.markSeen(word);unawaited(_advance(skip:true));}),
+          PxButton(label:'Still learning',outlined:true,onTap:(){store.markSeen(word);unawaited(_advance(skip:true));}),
           TextButton(onPressed:()=>unawaited(_start()),child:const Text('Try recognition again')),
         ],
+        if(notice.isEmpty&&!busy&&!listening)TextButton(onPressed:()=>setState(()=>notice='Use self-check without the microphone.'),child:const Text('Listen and repeat instead')),
         const SizedBox(height:PxTokens.s16),PxButton(label:'Skip without penalty',outlined:true,onTap:busy||listening||finishing?null:()=>unawaited(_advance(skip:true)))
       ],
       if(finishing)const Center(child:CircularProgressIndicator()),

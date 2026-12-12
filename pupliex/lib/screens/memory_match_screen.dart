@@ -42,14 +42,14 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
   final Stopwatch watch=Stopwatch();
   Timer? flipTimer,tick;
   int? first,second;
-  int moves=0,xp=0,round=0;
+  int moves=0,xp=0,round=0,startingLevel=1;
   bool finishing=false;
   SessionSummary? summary;
   @override void initState(){super.initState();store=context.read<ProgressStore>();repo=context.read<Repository>();_reset();}
   void _reset(){
     flipTimer?.cancel();tick?.cancel();watch..stop()..reset();
     deck=memoryDeck(widget.words,widget.approved,meshOnly:widget.meshOnly);matched.clear();loaded.clear();first=null;second=null;
-    moves=0;xp=0;round++;finishing=false;summary=null;
+    moves=0;xp=0;startingLevel=store.level;round++;finishing=false;summary=null;
     if(deck.isNotEmpty)tick=Timer.periodic(const Duration(seconds:1),(_){if(mounted&&!finishing&&watch.isRunning)setState((){});});
   }
   bool get ready=>deck.isNotEmpty&&deck.asMap().entries.where((e)=>e.value.picture).every((e)=>loaded[e.key]==true);
@@ -78,58 +78,61 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
     setState(()=>finishing=true);watch.stop();tick?.cancel();flipTimer?.cancel();
     // Matching is recognition, not an independent first-attempt recall test.
     store.finishSession(perfect:false,memoryWin:true);
-    final badges=store.checkBadges(repo:repo);await store.flush();
+    final badges=store.checkBadges(repo:repo);
+    // Persist completion immediately, even if the route closes during the final pulse.
+    final reveal=Future<void>.delayed(MotionPrefs.movement(context,const Duration(milliseconds:360)+MotionPrefs.memoryMatch));
+    await store.flush();await reveal;
     if(!mounted)return;
     setState(()=>summary=SessionSummary(planned:6,attempted:6,correct:6,skipped:0,recovered:0,xp:xp,
-      elapsedSeconds:watch.elapsed.inSeconds,badges:badges,saveFailed:store.saveError!=null));
+      elapsedSeconds:watch.elapsed.inSeconds,badges:badges,saveFailed:store.saveError!=null,memoryMoves:moves,levelBefore:startingLevel,levelAfter:store.level,levelFraction:store.levelFraction));
   }
   @override void dispose(){flipTimer?.cancel();tick?.cancel();watch.stop();unawaited(store.flush());super.dispose();}
   @override Widget build(BuildContext context){
-    if(summary!=null)return Scaffold(appBar:AppBar(title:const Text('Memory match results')),body:SafeArea(child:ListView(
-      padding:const EdgeInsets.all(PxTokens.s20),children:[
-        const Center(child:PipMascot(mood:PipMood.cheer,size:100,animate:false)),
-        Text('All six pairs matched!',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height:PxTokens.s16),PxCard(gradient:PX.hero,child:Text('+$xp XP',textAlign:TextAlign.center,style:PxText.numeral.copyWith(color:Colors.white))),
-        const SizedBox(height:PxTokens.s12),Wrap(spacing:8,children:[StatPill(emoji:'🎯',text:'$moves moves'),StatPill(emoji:'⏱️',text:'${watch.elapsed.inSeconds}s')]),
-        for(final b in summary!.badges)ListTile(leading:Text(b.emoji),title:Text(b.title),subtitle:Text(b.desc)),
-        if(summary!.saveFailed)const Text('Progress could not be confirmed saved.'),
-        const SizedBox(height:PxTokens.s20),PxButton(label:'Play again',outlined:true,onTap:()=>setState(_reset)),
-        const SizedBox(height:PxTokens.s8),PxButton(label:'Done',onTap:()=>Navigator.pop(context))
-      ])));
+    if(summary!=null)return ResultScreen(key:ValueKey(round),summary:summary!,onAgain:()=>setState(_reset),onDone:()=>Navigator.pop(context));
     return Scaffold(appBar:AppBar(title:const Text('Memory match')),body:SafeArea(child:deck.isEmpty?
       const Center(child:EmptyState(emoji:'🧩',title:'Six reviewed pictures required',message:'Choose a topic with six distinct approved images.')):
       ListView(padding:const EdgeInsets.all(PxTokens.s16),children:[
-        Wrap(spacing:8,runSpacing:8,children:[StatPill(emoji:'🎯',text:'$moves moves'),StatPill(emoji:'⏱️',text:'${watch.elapsed.inSeconds}s'),
-          StatPill(emoji:'🧩',text:'${matched.length~/2}/6')]),
+        Wrap(spacing:16,runSpacing:8,children:[_metric('Moves','$moves'),_metric('Time','${watch.elapsed.inSeconds}s'),_metric('Pairs','${matched.length~/2}/6')]),
         const SizedBox(height:PxTokens.s12),
         if(failed)const Text('An illustration failed to load. Leave this round and check the resource pack.')
         else if(!ready)const Text('Loading the six reviewed illustrations…')
         else const Text('Turn over two cards to match a picture with its word.'),
         const SizedBox(height:PxTokens.s12),
         LayoutBuilder(builder:(context,c){
-          final cols=c.maxWidth>=540?4:3;
+          const cols=3;
+          final width=(c.maxWidth-16)/cols;
+          var height=width/.8;
+          // Keep all twelve cards in the 3-column grid, growing the rows
+          // to fit the longest word at the actual accessibility text scale.
+          final style=DefaultTextStyle.of(context).style.merge(const TextStyle(fontWeight:FontWeight.w800));
+          for(final tile in deck.where((tile)=>!tile.picture)){
+            final measure=TextPainter(text:TextSpan(text:tile.word.display,style:style),textDirection:Directionality.of(context),textScaler:MediaQuery.textScalerOf(context))
+              ..layout(maxWidth:max(1.0,width-12));
+            height=max(height,measure.height+20);measure.dispose();
+          }
           return GridView.count(crossAxisCount:cols,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
-            crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:.8,children:[
+            crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:width/height,children:[
               for(var i=0;i<deck.length;i++)_tile(i)
             ]);
         }),
         if(finishing)const Center(child:CircularProgressIndicator())
       ])));
   }
+  Widget _metric(String label,String value)=>Semantics(label:'$label $value',excludeSemantics:true,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label,style:PxText.label),Text(value,style:PxText.numeral.copyWith(fontSize:24))]));
   Widget _tile(int i){
     final t=deck[i],face=first==i||second==i||matched.contains(i),generation=round;
     return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:matched.contains(i)?1:0),duration:MotionPrefs.movement(context,MotionPrefs.memoryMatch),
       builder:(context,v,child){
         final pulse=reduceMotion(context)?0.0:sin(pi*v)*.32;
         return Stack(fit:StackFit.expand,children:[child!,if(pulse>0)Positioned.fill(child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(color:PxTokens.correct.withValues(alpha:pulse),borderRadius:BorderRadius.circular(PxTokens.md),border:Border.all(color:PxTokens.correct,width:3*pulse/.32)))))]);
-      },child:BouncyTap(onTap:ready&&!failed&&!finishing&&!matched.contains(i)&&second==null?()=>_pick(i):null,
-      semanticLabel:face?(t.picture?'Revealed picture':'Word ${t.word.text}'):'Hidden card ${i+1}',
+      },child:BouncyTap(key:ValueKey('memory:tile:$i'),onTap:ready&&!failed&&!finishing&&!matched.contains(i)&&second==null?()=>_pick(i):null,
+      semanticLabel:matched.contains(i)?'Matched card ${i+1}, ${t.picture?'picture':'word'}':face?(t.picture?'Revealed picture':'Word ${t.word.text}'):'Hidden card ${i+1}',
       child:TweenAnimationBuilder<double>(key:ValueKey((round,i)),tween:Tween(begin:0,end:face?1:0),
         duration:reduceMotion(context)?Duration.zero:const Duration(milliseconds:360),builder:(context,v,_){
           final show=v>=.5;
           return AnimatedOpacity(opacity:matched.contains(i)&&v>=1 ? .50:1,duration:MotionPrefs.fade(context,MotionPrefs.memoryMatch),child:Transform(alignment:Alignment.center,transform:Matrix4.identity()..setEntry(3,2,.0012)..rotateY(pi*v),
             child:Transform(alignment:Alignment.center,transform:Matrix4.identity()..rotateY(show?pi:0),
-              child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[
+              child:ClipRRect(borderRadius:BorderRadius.circular(14),child:ExcludeSemantics(child:Stack(fit:StackFit.expand,children:[
                 // Keep the image mounted and decode it even while hidden.
                 if(t.picture)PictureCrop(key:ValueKey((round,i,'picture')),topic:repo.topicOfWord(t.word),word:t.word,aspect: .8,radius:14,meshOnly:widget.meshOnly,
                   onReady:(ok)=>_decoded(i,ok,generation))
@@ -138,7 +141,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
                 if(!show)const DecoratedBox(decoration:BoxDecoration(gradient:PxTokens.indigoGradient),child:Center(child:PipMascot(size:48,animate:false))),
                 if(show&&matched.contains(i))Align(alignment:Alignment.topRight,child:Container(
                   padding:const EdgeInsets.all(3),decoration:const BoxDecoration(color:PX.good,shape:BoxShape.circle),child:const Icon(Icons.check,color:Colors.white,size:18)))
-              ])))));
+              ]))))));
         })));
   }
 }
