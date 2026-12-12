@@ -244,3 +244,7 @@ PR53 and PR54 passed both exact-head workflows and merged. All 40 t060 source in
 ### Health — Hospital (stacked candidate; 55% milestone)
 
 32 of 33 t065 source entries implemented: original beds, monitors, hospital supplies, clinical role context and other equipment. Source t065_126 is corrupted (“emergency medical te77- 37 (EMT”) and explicitly excluded pending correction. Registry/cache, study-only exclusion, notes and three regression tests. Candidate 1543/2786 (55.38%; 1243 remaining), exceeds 55% requested milestone. Main 1455/2786 after PR55 merge. PR56 and hospital exact-head CI and semantic/device review remain required. No private corpus committed.
+
+### Community — City Streets, Intersection and Mall (candidate)
+
+PR56 and PR57 passed exact-head Android and visual checks and merged. Added 81 original context/object models across t066–t068 (29, 30, 22 respectively). Excluded t067_122 (“copy”, ambiguous in street context). Distinct urban architecture, storefront inventory, signs and road infrastructure, registry/cache, study-only exclusion and three tests. Candidate 1624/2786; main 1543/2786. 187 to 65% (1811). Exact-head CI and semantic/device review pending.
