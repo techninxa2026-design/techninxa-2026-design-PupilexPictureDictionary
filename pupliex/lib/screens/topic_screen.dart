@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+import '../worlds/native_model_review.dart';
 import 'package:flutter/material.dart';
 import '../worlds/kitchen_screen.dart';
 import '../worlds/mesh_object.dart';
@@ -44,7 +47,7 @@ class PictureApprovals{
   final Set<String> ids;
   final bool invalid;
   const PictureApprovals.empty():ids=const {},invalid=false;
-  PictureApprovals._(Set<String> ids):ids=Set.unmodifiable(ids),invalid=false;
+  PictureApprovals._(Set<String> ids,{this.invalid=false}):ids=Set.unmodifiable(ids);
   factory PictureApprovals.fromJson(Object? value,Repository repo){
     if(value is! Map<String,dynamic>||value['version']!=1||value['approvedWordIds'] is! List){
       throw const FormatException('Invalid picture approval manifest');
@@ -58,8 +61,16 @@ class PictureApprovals{
   }
   /// The old crop approval manifest is intentionally ignored. This registry
   /// describes independently drawn art, never coordinates from the book.
-  static Future<PictureApprovals> load(Repository repo,{AssetBundle? bundle})async=>
-    PictureApprovals._(repo.allWords.where((w)=>vectorQuizEligible(w)&&hasMeshObject(w)&&!isClassroomStudyOnly(w.id)&&!hasTimeCalendarModel(w.id)&&!hasRecordModel(w.id)&&!contrastMeshIds.contains(w.id)&&!hairStudyMeshIds.contains(w.id)&&!ageDescriptionMeshIds.contains(w.id)&&!familyMeshIds.contains(w.id)&&!feelingMeshIds.contains(w.id)&&!routineMeshIds.contains(w.id)&&!lifeMeshIds.contains(w.id)&&!graduationMeshIds.contains(w.id)&&!housingPlaceIds.contains(w.id)&&!findingHomeIds.contains(w.id)&&!apartmentMeshIds.contains(w.id)&&!gardenActionIds.contains(w.id)&&!roomExtraIds.contains(w.id)&&!houseworkIds.contains(w.id)&&!repairMeshIds.contains(w.id)&&!mealIds.contains(w.id)&&!restaurantIds.contains(w.id)&&!marketMeshIds.contains(w.id)&&!foodStudyIds.contains(w.id)&&!clothingIds.contains(w.id)&&!laundryIds.contains(w.id)&&!anatomyIds.contains(w.id)&&!hygieneIds.contains(w.id)&&!symptomIds.contains(w.id)&&!conditionIds.contains(w.id)&&!healthcareIds.contains(w.id)&&!clinicalIds.contains(w.id)&&!hospitalIds.contains(w.id)&&!cityIds.contains(w.id)&&!civicIds.contains(w.id)&&!transportIds.contains(w.id)&&!practicalIds.contains(w.id)&&!workplaceIds.contains(w.id)&&!toolSupplyIds.contains(w.id)&&!academicIds.contains(w.id)&&!botanicalIds.contains(w.id)&&!travelStudyIds.contains(w.id)&&!landscapeWorkIds.contains(w.id)&&!fieldWorkIds.contains(w.id)&&!recreationIds.contains(w.id)&&!craftMediaIds.contains(w.id)&&!learningCelebrationIds.contains(w.id)&&!animalStudyIds.contains(w.id)&&!occupationIds.contains(w.id)&&!communityStudyIds.contains(w.id)&&!sportsVenueIds.contains(w.id)&&!celebrationMediaIds.contains(w.id)&&!reconciledSourceIds.contains(w.id)).map((w)=>w.id).toSet());
+  static Future<PictureApprovals> load(Repository repo,{AssetBundle? bundle})async{
+    final builtIn=repo.allWords.where((w)=>vectorQuizEligible(w)&&hasMeshObject(w)&&!isClassroomStudyOnly(w.id)&&!hasTimeCalendarModel(w.id)&&!hasRecordModel(w.id)&&!contrastMeshIds.contains(w.id)&&!hairStudyMeshIds.contains(w.id)&&!ageDescriptionMeshIds.contains(w.id)&&!familyMeshIds.contains(w.id)&&!feelingMeshIds.contains(w.id)&&!routineMeshIds.contains(w.id)&&!lifeMeshIds.contains(w.id)&&!graduationMeshIds.contains(w.id)&&!housingPlaceIds.contains(w.id)&&!findingHomeIds.contains(w.id)&&!apartmentMeshIds.contains(w.id)&&!gardenActionIds.contains(w.id)&&!roomExtraIds.contains(w.id)&&!houseworkIds.contains(w.id)&&!repairMeshIds.contains(w.id)&&!mealIds.contains(w.id)&&!restaurantIds.contains(w.id)&&!marketMeshIds.contains(w.id)&&!foodStudyIds.contains(w.id)&&!clothingIds.contains(w.id)&&!laundryIds.contains(w.id)&&!anatomyIds.contains(w.id)&&!hygieneIds.contains(w.id)&&!symptomIds.contains(w.id)&&!conditionIds.contains(w.id)&&!healthcareIds.contains(w.id)&&!clinicalIds.contains(w.id)&&!hospitalIds.contains(w.id)&&!cityIds.contains(w.id)&&!civicIds.contains(w.id)&&!transportIds.contains(w.id)&&!practicalIds.contains(w.id)&&!workplaceIds.contains(w.id)&&!toolSupplyIds.contains(w.id)&&!academicIds.contains(w.id)&&!botanicalIds.contains(w.id)&&!travelStudyIds.contains(w.id)&&!landscapeWorkIds.contains(w.id)&&!fieldWorkIds.contains(w.id)&&!recreationIds.contains(w.id)&&!craftMediaIds.contains(w.id)&&!learningCelebrationIds.contains(w.id)&&!animalStudyIds.contains(w.id)&&!occupationIds.contains(w.id)&&!communityStudyIds.contains(w.id)&&!sportsVenueIds.contains(w.id)&&!celebrationMediaIds.contains(w.id)&&!reconciledSourceIds.contains(w.id)).map((w)=>w.id).toSet();
+    final assets=bundle??rootBundle;
+    try{
+      final manifest=await AssetManifest.loadFromAssetBundle(assets);
+      if(!manifest.listAssets().contains(nativeReviewAsset))return PictureApprovals._(builtIn);
+      final additional=readNativeReview(jsonDecode(await assets.loadString(nativeReviewAsset)),repo);
+      return PictureApprovals._({...builtIn,...additional});
+    }catch(_){return PictureApprovals._(builtIn,invalid:true);}
+  }
 
 }
 

@@ -34,7 +34,7 @@ class SessionBuilder {
   final bool audioAvailable,nativeArt,meshArt;
   SessionBuilder(this.repo,this.store,{Random? rnd,Set<String> approvedPictures=const {},this.audioAvailable=true,this.nativeArt=false,this.meshArt=false})
     :rnd=rnd??Random(),approvedPictures=Set.unmodifiable(approvedPictures);
-  bool visual(Word w)=>approvedPictures.contains(w.id)&&(meshArt?hasMeshObject(w)&&vectorQuizEligible(w):nativeArt?vectorQuizEligible(w):w.hasPic);
+  bool visual(Word w)=>approvedPictures.contains(w.id)&&(meshArt?hasMeshObject(w):nativeArt?vectorQuizEligible(w):w.hasPic);
   double _distance(Word a,Word b){
     final page=repo.topicOfWord(a).pages[a.page];
     final dx=a.hx!-b.hx!,dy=(a.hy!-b.hy!)/page.aspect;
