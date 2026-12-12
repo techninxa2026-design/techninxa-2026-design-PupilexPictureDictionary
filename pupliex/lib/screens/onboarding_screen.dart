@@ -81,12 +81,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>{
                 const SizedBox(height:PxTokens.s12),
                 Text('Choose your avatar',style:PxText.titleM.copyWith(color:ink)),const SizedBox(height:PxTokens.s12),
                 LayoutBuilder(builder:(context,c){
-                  final width=(c.maxWidth-24)/4;
+                  final columns=c.maxWidth>=280?4:3;
+                  final width=(c.maxWidth-(columns-1)*PxTokens.s8)/columns;
+                  final circle=width.clamp(48.0,64.0).toDouble();
                   return Wrap(spacing:8,runSpacing:12,alignment:WrapAlignment.center,children:[
                     for(final a in avatars)SizedBox(width:width,child:Semantics(button:true,selected:avatar==a,label:'Avatar $a',
                       child:InkWell(borderRadius:BorderRadius.circular(40),onTap:saving?null:(){if(context.read<ProgressStore>().haptics)unawaited(HapticFeedback.selectionClick());setState(()=>avatar=a);},
                         child:Center(child:AnimatedScale(scale:avatar==a&&!MediaQuery.disableAnimationsOf(context)?1.1:1,duration:PxTokens.motion(context,PxTokens.short),
-                          curve:Curves.easeOutBack,child:AnimatedContainer(duration:PxTokens.motion(context,PxTokens.short),width:64,height:64,
+                          curve:PxTokens.releaseSpring,child:AnimatedContainer(duration:PxTokens.motion(context,PxTokens.short),width:circle,height:circle,
                             alignment:Alignment.center,decoration:BoxDecoration(shape:BoxShape.circle,color:PxTokens.tonal(b),
                               border:Border.all(color:avatar==a?PxTokens.indigo:PxTokens.outline(b),width:avatar==a?3:1)),
                             child:Text(a,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling))))))),
@@ -153,11 +155,11 @@ class _WelcomeSceneState extends State<_WelcomeScene>{
           for(var i=0;i<ids.length;i++)Positioned(
             left:(mesh.visiblePoint(ids[i])!.dx/MeshWorld.canvasSize.width*c.maxWidth-24).clamp(0.0,(c.maxWidth-48).clamp(0.0,double.infinity)).toDouble(),
             top:(mesh.visiblePoint(ids[i])!.dy/MeshWorld.canvasSize.height*c.maxHeight-24).clamp(0.0,(c.maxHeight-48).clamp(0.0,double.infinity)).toDouble(),
-            child:Semantics(button:true,selected:selected==i,label:'Explore object ${i+1}',child:InkWell(
+            child:Semantics(button:true,selected:selected==i,label:repo.word(ids[i])==null?'Explore object ${i+1}':'Explore ${repo.word(ids[i])!.display}',child:InkWell(
               onTap:(){timer?.cancel();timer=null;demonstrated=true;setState(()=>selected=i);final w=repo.word(ids[i]);if(w!=null)unawaited(context.read<Speaker>().say(w.speech));},
               borderRadius:BorderRadius.circular(24),child:SizedBox.square(dimension:48,child:Center(child:TweenAnimationBuilder<double>(
                 key:ValueKey((i,selected)),tween:Tween(begin:reduced?1:.8,end:1),
-                duration:PxTokens.motion(context,PxTokens.emphasized),curve:Curves.easeOutBack,
+                duration:PxTokens.motion(context,PxTokens.emphasized),curve:PxTokens.releaseSpring,
                 builder:(context,v,child)=>Transform.scale(scale:v,child:child),
                 child:Container(width:32,height:32,alignment:Alignment.center,decoration:BoxDecoration(shape:BoxShape.circle,
                   color:selected==i?PxTokens.mint:PxTokens.indigo,border:Border.all(color:Colors.white,width:2)),
