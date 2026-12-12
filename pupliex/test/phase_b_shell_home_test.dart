@@ -6,6 +6,10 @@ import 'package:pupliex/core/audio.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/home_screen.dart';
+import 'package:pupliex/screens/guided_lesson_screen.dart';
+import 'package:pupliex/widgets/px_button.dart';
+import 'package:pupliex/widgets/pip_mascot.dart';
+import 'package:pupliex/main.dart';
 import 'package:pupliex/screens/splash_screen.dart';
 import 'package:pupliex/screens/topic_screen.dart';
 import 'package:pupliex/theme/app_theme.dart';
@@ -64,4 +68,54 @@ void main(){
       });
     }
   }
+  testWidgets('resume opens saved last topic without granting XP',(t)async{
+    SharedPreferences.setMockInitialValues({});
+    final store=await ProgressStore.load(),repo=makeRepo();
+    store.completeOnboarding(name:'Student',avatar:'🦊',goal:60);
+    store.updateSettings(haptics:false,autoSpeak:false);
+    store.openTopic('t');
+    await t.pumpWidget(MultiProvider(providers:[
+      Provider<Repository>.value(value:repo),
+      ChangeNotifierProvider<ProgressStore>.value(value:store),
+      Provider<Speaker>.value(value:Speaker(store)),
+      Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
+    ],child:MaterialApp(theme:pupilexTheme(Brightness.light),
+      builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),
+      home:Scaffold(body:HomeScreen(onLibrary:(){})),
+    )));
+    await t.pumpAndSettle();
+    final resume=find.byKey(const ValueKey('home:resume'));
+    await t.scrollUntilVisible(resume,160,scrollable:find.byType(Scrollable).first);
+    await t.ensureVisible(resume);
+    await t.pumpAndSettle();
+    expect(t.widget<PxButton>(resume).label,'Continue: Demo');
+    expect(find.byWidgetPredicate((w)=>w is PipMascot&&w.mood==PipMood.sleepy),findsWidgets);
+    await t.tap(resume);
+    await t.pumpAndSettle();
+    expect(find.byType(GuidedLessonScreen),findsOneWidget);
+    expect(store.lastTopicId,'t');
+    expect(store.xp,0);
+    await t.pumpWidget(const SizedBox());
+    await store.flush();store.dispose();
+  });
+
+  testWidgets('persisted onboarding profile and chosen goal survive reopening',(t)async{
+    SharedPreferences.setMockInitialValues({});
+    final original=await ProgressStore.load();
+    original.completeOnboarding(name:'Explorer Ada',avatar:'🐼',goal:100);
+    original.updateSettings(haptics:false,autoSpeak:false);
+    await original.flush();
+    original.dispose();
+    final store=await ProgressStore.load(),repo=makeRepo();
+    await t.pumpWidget(Pupilex(repo:repo,progress:store,speaker:Speaker(store)));
+    await t.pumpAndSettle();
+    expect(find.text('See it. Hear it. Own it.'),findsNothing);
+    expect(find.text('Hi, Explorer Ada'),findsOneWidget);
+    expect(find.text('🐼'),findsWidgets);
+    expect(find.text('0 / 100 XP'),findsOneWidget);
+    expect(store.onboarded,isTrue);
+    await t.pumpWidget(const SizedBox());
+    await store.flush();store.dispose();
+  });
+
 }
