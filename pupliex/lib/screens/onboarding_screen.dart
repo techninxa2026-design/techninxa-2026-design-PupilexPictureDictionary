@@ -168,7 +168,7 @@ class _WelcomeSceneState extends State<_WelcomeScene>{
                   key:ValueKey('welcome:pulse:$i'),
                   enabled:selected==null||selected==i,
                   initialDelay:Duration(milliseconds:1800+i*400),
-                  interval:const Duration(milliseconds:2100),
+                  interval:MotionPrefs.hotspotPulse,
                   duration:MotionPrefs.hotspotPulse,
                   builder:(context,t,child)=>Stack(alignment:Alignment.center,children:[
                     if(t<1)IgnorePointer(child:Transform.scale(scale:1+.9*t,child:Container(
