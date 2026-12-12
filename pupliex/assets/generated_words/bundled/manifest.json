@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "status": "development-preview",
+  "entries": [
+    {
+      "wordId": "t001_113",
+      "identitySha256": "7417428351f8c774ddd4499986e2e465b933eb4441f8ac9a2831c4da19d35167",
+      "file": "t001_113.png",
+      "sha256": "add51afd927ab0935a79d7881932aefd2fd4ca2ddfe2e870cd9124a3b0768b37",
+      "bytes": 5898,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original individually authored 2D raster illustration; static PNG; AI-assisted vector drawing rasterized offline"
+    },
+    {
+      "wordId": "t001_114",
+      "identitySha256": "5ffbe90f573bd09ef2b9549a3df21a2903f0f7cf35b6bc730c7de1aab93f84fb",
+      "file": "t001_114.png",
+      "sha256": "6f6fe97a72a2844ff2f70e85abf76ac16e271af0afe77187d2dc3e0134c430d1",
+      "bytes": 6423,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original individually authored 2D raster illustration; static PNG; AI-assisted vector drawing rasterized offline"
+    },
+    {
+      "wordId": "t001_115",
+      "identitySha256": "418ba416bc788566f7efa24f8a4ba4974d30685cde558097352c0bd0a8ab400f",
+      "file": "t001_115.png",
+      "sha256": "a280fcd7dc40ee2313c0b02f49802ce41012924250ddcbaf48621aeda9e752ca",
+      "bytes": 5470,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original individually authored 2D raster illustration; static PNG; AI-assisted vector drawing rasterized offline"
+    },
+    {
+      "wordId": "t001_116",
+      "identitySha256": "c50c27f55dc5bf9c7e2a8fe9e435e9f96b7df307730a7b2aefb20082df9b3d2e",
+      "file": "t001_116.png",
+      "sha256": "d58197a51dd1fdddb4c3d8e0520f88a29778a71e7be59ff53500817893690347",
+      "bytes": 6759,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original individually authored 2D raster illustration; static PNG; AI-assisted vector drawing rasterized offline"
+    },
+    {
+      "wordId": "t001_117",
+      "identitySha256": "aa035c29dd99ea13f79c82a0ee8a24fc55b100f2fd21f128eceda118b7b98333",
+      "file": "t001_117.png",
+      "sha256": "049374b72712566c1021ba94ec77fe121fc35855109d22902389968b23267a13",
+      "bytes": 5653,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original individually authored 2D raster illustration; static PNG; AI-assisted vector drawing rasterized offline"
+    },
+    {
+      "wordId": "t001_118",
+      "identitySha256": "01ac7ada291716460844c7fcca47403c25b33db2509308d37f2bfa171ac2296f",
+      "file": "t001_118.png",
+      "sha256": "b2a2585f43e0c3e3d252edef3109f1d7e0125b7ec646406aa8c2902e004dd4ca",
+      "bytes": 4875,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original individually authored 2D raster illustration; static PNG; AI-assisted vector drawing rasterized offline"
+    },
+    {
+      "wordId": "t001_119",
+      "identitySha256": "fd2c59abb36e4eb0f989dacd9c03af739c30869fbb181bbc8713ba02d41648da",
+      "file": "t001_119.png",
+      "sha256": "35850159a5a4378dd4f2afee108a61a914f6b005854a763e99add2b84b01e774",
+      "bytes": 5387,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original individually authored 2D raster illustration; static PNG; AI-assisted vector drawing rasterized offline"
+    },
+    {
+      "wordId": "t001_120",
+      "identitySha256": "20d7336486e472304c63fe7a2eea812c6d72d3157e499dcb0606fc8c2099d406",
+      "file": "t001_120.png",
+      "sha256": "9774e5c971e2815cdfb03fd8503316cc975446c53350804468683c9de5aaffb0",
+      "bytes": 4671,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original individually authored 2D raster illustration; static PNG; AI-assisted vector drawing rasterized offline"
+    },
+    {
+      "wordId": "t001_121",
+      "identitySha256": "139f2230a7914444d5f2337488f1f17473b2bc836c5b6168895c11b81d2151cf",
+      "file": "t001_121.png",
+      "sha256": "50a23c72e57cf29060d7915fb33a209e770c98964ec9f44626da96bd46568235",
+      "bytes": 5404,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original individually authored 2D raster illustration; static PNG; AI-assisted vector drawing rasterized offline"
+    }
+  ]
+}
