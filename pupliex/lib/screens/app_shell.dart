@@ -106,7 +106,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
         child:ConstrainedBox(constraints:const BoxConstraints(minHeight:48),
           child:Column(mainAxisAlignment:MainAxisAlignment.start,children:[
             const SizedBox(height:PxTokens.s4),
-            SizedBox(width:48,height:30,child:Icon(selected?filled[i]:icons[i],size:24,color:Colors.white)),
+            SizedBox(width:48,height:30,child:Icon(selected?filled[i]:icons[i],size:26,color:Colors.white)),
             const SizedBox(height:2),
             Flexible(child:Text(labels[i],textAlign:TextAlign.center,softWrap:true,maxLines:2,
               overflow:TextOverflow.ellipsis,style:PxText.label.copyWith(fontSize:12,color:Colors.white,
