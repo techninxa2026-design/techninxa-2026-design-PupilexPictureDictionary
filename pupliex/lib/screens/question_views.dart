@@ -320,6 +320,7 @@ class _QuestionViewState extends State<QuestionView>{
         child:AspectRatio(aspectRatio:MeshWorld.canvasSize.aspectRatio,child:InteractiveViewer(
           transformationController:transform,maxScale:4,
           child:LayoutBuilder(builder:(context,c)=>GestureDetector(
+            key:const ValueKey('scene:mesh-target'),
             behavior:HitTestBehavior.opaque,
             onTapUp:canAnswer?(d){
               final point=Offset(d.localPosition.dx/c.maxWidth,d.localPosition.dy/c.maxHeight);
