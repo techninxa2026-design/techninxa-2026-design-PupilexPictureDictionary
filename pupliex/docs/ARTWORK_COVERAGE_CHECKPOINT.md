@@ -312,3 +312,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Legal, public safety, natural disasters, civics and continents (candidate)
 
 67 original non-graphic source-matched study models, including contextual action scenes. Candidate 2651/2786; CI, semantic and device validation required.
+
+### Places to go and Sports (candidate)
+
+82 source-matched models, including eleven animated sport verbs. Candidate 2733/2786; CI and semantic/device validation required.
