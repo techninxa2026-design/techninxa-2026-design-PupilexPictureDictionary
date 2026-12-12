@@ -1379,3 +1379,183 @@ MeshBuilder _toolSupply(String id){
  return b;
 }
 String? toolSupplyStudyNote(String id)=>toolSupplyIds.contains(id)?'Illustrative equipment vocabulary, not instructions for using tools or performing repairs.':null;
+
+
+/// Original mathematical, laboratory and astronomy study models.
+const mathematicsIds=<String>{'t089_01','t089_02','t089_03','t089_04','t089_05','t089_06','t089_07','t089_08','t089_09','t089_010','t089_011','t089_012','t089_013','t089_014','t089_015','t089_016','t089_017','t089_018','t089_019','t089_020','t089_021','t089_022','t089_023','t089_024','t089_025','t089_026','t089_027','t089_028'};
+const scienceIds=<String>{'t090_01','t090_02','t090_03','t090_04','t090_05','t090_09','t090_010','t090_011','t090_012','t090_013','t090_014','t090_017','t090_018','t090_019','t090_020','t090_021'};
+const universeIds=<String>{'t096_01','t096_02','t096_03','t096_04','t096_05','t096_06','t096_07','t096_08','t096_09','t096_010','t096_011','t096_012','t096_013','t096_014','t096_015','t096_016','t096_017','t096_018','t096_019','t096_020','t096_021','t096_022','t096_023','t096_024','t096_025','t096_026'};
+const academicIds=<String>{...mathematicsIds,...scienceIds,...universeIds};
+List<MeshFace> academicFaces(String id)=>academicIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_academic(id).faces)):const [];
+void _studyLine(MeshBuilder b,String id,double x,double y,double xx,double yy,{Color c=_gold,double r=.027,double z=.14})=>_rod(b,id,V3(x,y,z),V3(xx,yy,z),r,c);
+void _studyPolygon(MeshBuilder b,String id,int count,{double rx=.68,double ry=.68,Color c=_navy,double angle=0}){
+ foodPrism(b,id,[for(var i=0;i<count;i++)Offset(rx*math.cos(angle+i*math.pi*2/count),ry*math.sin(angle+i*math.pi*2/count))],.05,.08,c);
+}
+void _studyCircle(MeshBuilder b,String id,int mode){
+ b.cylinder(0,0,.05,.67,.07,_navy,id:id,sides:48);
+ if(mode==15)_officeLoop(b,id,0,0,.13,.67,.67,.03,_gold);
+ if(mode==16||mode==17)_studyLine(b,id,mode==16?0:-.64,0,.64,0);
+ _oval(b,id,0,0,.14,.036,.036,.022,_white);
+}
+void _mathModel(MeshBuilder b,String id,int n){
+ if(n<=4){
+  _ground(b,id,w:3.1,d:1.7,c:_wall);
+  for(var i=0;i<3;i++)b.cylinder(-1.12+i*.28,-.18,.08,.11,.11,_navy,id:id,sides:20);
+  if(n==3){for(var i=0;i<3;i++)b.cylinder(-1.12+i*.28,.19,.08,.11,.11,_green,id:id,sides:20);}
+  else if(n==4){for(var i=0;i<3;i++)b.cylinder(-1.12+i*.28,.19,.08,.11,.11,_navy,id:id,sides:20);}
+  else for(var i=0;i<2;i++)b.cylinder(.17+i*.28,-.18,.08,.11,.11,_green,id:id,sides:20);
+  if(n==1||n==2)_studyLine(b,id,-.37,-.18,-.05,-.18,c:_ink);
+  if(n==1)_studyLine(b,id,-.21,-.34,-.21,-.02,c:_ink);
+  if(n==3){_studyLine(b,id,-.21,-.35,.04,-.10,c:_ink);_studyLine(b,id,-.21,-.10,.04,-.35,c:_ink);}
+  if(n==4){_studyLine(b,id,-.35,-.18,.02,-.18,c:_ink);for(final y in [-.34,-.02])b.cylinder(-.165,y,.13,.04,.035,_ink,id:id,sides:12);}
+  for(final y in [-.25,-.12])_studyLine(b,id,.72,y,.92,y,c:_ink);
+  final count=n==1?5:n==2?1:n==3?6:3;
+  for(var i=0;i<count;i++)b.cylinder(1.06+(i%2)*.25,-.43+(i~/2)*.28,.08,.09,.11,_gold,id:id,sides:20);
+  return;
+ }
+ switch(n){
+ case 5:b.cylinder(0,0,.05,.70,.09,_navy,id:id,sides:48);break;
+ case 6:_studyPolygon(b,id,4,angle:math.pi/4);break;
+ case 7:_studyPolygon(b,id,3,angle:math.pi/2);break;
+ case 8:b.box(-.82,-.43,.05,1.64,.86,.10,_navy,id:id);break;
+ case 9:_studyPolygon(b,id,48,rx:.83,ry:.47);break;
+ case 10:b.box(-.50,-.50,.05,1,1,1,_navy,id:id);break;
+ case 11:b.cylinder(0,0,.05,.60,1.23,_gold,id:id,sides:40,topRadius:.004);break;
+ case 12:b.cylinder(0,0,.05,.52,1.10,_green,id:id,sides:40);break;
+ case 13:b.cylinder(0,0,.05,.77,1.20,_red,id:id,sides:4,topRadius:.004);break;
+ case 14:_oval(b,id,0,0,.70,.65,.65,.65,_glass);break;
+ case 15:case 16:case 17:_studyCircle(b,id,n);break;
+ case 18:_studyLine(b,id,-.85,0,.85,0,c:_navy,r:.055);break;
+ case 19:for(var i=0;i<30;i++){final a=i*math.pi/30,q=(i+1)*math.pi/30;_studyLine(b,id,.79*math.cos(a),.55*math.sin(a),.79*math.cos(q),.55*math.sin(q),c:_navy,r:.048);}break;
+ case 20:case 21:
+ _ground(b,id,w:1.8,d:1.5,c:_wall);
+ _studyLine(b,id,-.74,0,.74,0,c:_navy,r:.04);
+ if(n==20){_studyLine(b,id,0,-.62,0,.62,c:_gold,r:.04);_studyLine(b,id,.13,0,.13,.13,c:_ink,r:.012);_studyLine(b,id,.13,.13,0,.13,c:_ink,r:.012);}
+ else _studyLine(b,id,-.74,.34,.74,.34,c:_gold,r:.04);break;
+ case 22:case 23:case 24:
+ _studyPolygon(b,id,n==24?3:4,angle:n==24?math.pi/2:math.pi/4);
+ if(n==22)_studyLine(b,id,-.48,-.48,.48,-.48);
+ if(n==23)_studyLine(b,id,-.48,-.48,.48,.48);
+ if(n==24){for(var i=0;i<10;i++){final a=.1+i*.12,q=a+.12;_studyLine(b,id,-.40+.24*math.cos(a),-.29+.24*math.sin(a),-.40+.24*math.cos(q),-.29+.24*math.sin(q));}}break;
+ case 25:
+ _ground(b,id,w:2.5,d:1.7,c:_wall);
+ _studyLine(b,id,-1.0,0,1.0,0,c:_ink,r:.04);_rod(b,id,const V3(0,0,.10),const V3(0,0,.72),.045,_stone);
+ for(final x in [-.72,.72]){b.vessel(x,0,.76,.39,.09,_silverCity,_white,id:id,wall:.035,sides:28);}
+ b.box(-.88,-.14,.85,.30,.28,.30,_navy,id:id);
+ for(var i=0;i<3;i++)b.cylinder(.49+i*.23,0,.85,.095,.16,_gold,id:id,sides:20);break;
+ case 26:_studyPolygon(b,id,3,rx:.83,ry:.69,angle:math.pi/2);_studyLine(b,id,-.71,-.34,.71,-.34);_studyLine(b,id,0,.69,0,-.34,c:_white);break;
+ case 27:case 28:
+ _ground(b,id,w:2.5,d:1.8,c:_wall);_studyLine(b,id,-1.1,0,1.1,0,c:_ink);_studyLine(b,id,0,-.78,0,.78,c:_ink);
+ for(var i=0;i<40;i++){final x=-1+i*.05,q=x+.05;double f(double a)=>n==27 ? .62*math.sin(a*math.pi):.70*a*a-.30;_studyLine(b,id,x,f(x),q,f(q),c:_navy,r:.03);}
+ if(n==28)_studyLine(b,id,-.15,-.58,.80,.36,c:_red);break;
+ }
+}
+void _studyScope(MeshBuilder b,String id){
+ b.box(-.59,-.35,.05,1.18,.70,.14,_ink,id:id);
+ _rod(b,id,const V3(.40,0,.19),const V3(.40,0,.94),.10,_navy);
+ _rod(b,id,const V3(.40,0,.94),const V3(.06,0,1.30),.11,_navy);
+ _rod(b,id,const V3(.06,0,1.30),const V3(-.14,0,1.51),.075,_ink);
+ _rod(b,id,const V3(.08,0,1.28),const V3(-.12,0,.76),.095,_silverCity);
+ b.box(-.42,-.28,.55,.72,.56,.075,_stone,id:id);
+ b.box(-.25,-.12,.63,.37,.24,.018,_glass,id:id);
+}
+void _labVessel(MeshBuilder b,String id,int n){
+ final r=n==10 ? .24:.49,h=n==10?1.43:.75;
+ b.vessel(0,0,.05,r,h,_glass,_white,id:id,wall:.035,sides:32);
+ b.cylinder(0,0,.05+h*.50,r-.04,.022,_navy,id:id,sides:32);
+ for(var i=0;i<8;i++)b.box(-.03,r+.005,.15+i*(h-.15)/9,.11,.014,.018,_white,id:id);
+ if(n==10)b.cylinder(0,0,.04,.39,.065,_stone,id:id,sides:32);
+}
+void _atom(MeshBuilder b,String id){
+ _oval(b,id,0,0,.68,.16,.16,.16,_red);
+ for(var j=0;j<3;j++)for(var i=0;i<36;i++){
+ final a=i*math.pi/18,q=(i+1)*math.pi/18;
+ V3 p(double k)=>V3(.61*math.cos(k),.61*math.sin(k)*math.cos(j*math.pi/3),.68+.61*math.sin(k)*math.sin(j*math.pi/3));
+ _rod(b,id,p(a),p(q),.013,_stone);
+ if(i==j*9)_oval(b,id,p(a).x,p(a).y,p(a).z,.065,.065,.065,_navy);
+ }
+}
+void _labModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:_studyScope(b,id);_oval(b,id,-.76,.15,.28,.22,.17,.18,_green);break;
+ case 2:_labVessel(b,id,13);_oval(b,id,.75,0,.31,.25,.25,.25,_purple);_rod(b,id,const V3(.75,0,.56),const V3(.75,0,.90),.095,_glass);break;
+ case 3:_ground(b,id);b.box(-1.15,-.32,.08,.85,.64,.25,_wood,id:id);_oval(b,id,.39,0,.40,.25,.25,.25,_red);_studyLine(b,id,-.26,0,.13,0);break;
+ case 4:_studyScope(b,id);break;
+ case 5:b.box(-.71,-.28,.05,1.42,.56,.065,_glass,id:id);_oval(b,id,.10,0,.13,.12,.10,.02,_purple);b.box(-.16,-.17,.13,.34,.34,.015,_white,id:id);break;
+ case 9:b.cylinder(0,0,.05,.45,.10,_stone,id:id,sides:32);b.cylinder(0,0,.15,.10,.74,_silverCity,id:id,sides:24);_oval(b,id,0,0,1.07,.10,.10,.23,_glass);_oval(b,id,0,0,1.01,.055,.055,.15,_gold);break;
+ case 10:case 13:_labVessel(b,id,n);break;
+ case 11:_rod(b,id,const V3(0,0,.10),const V3(0,0,1.05),.055,_stone);_rod(b,id,const V3(-.72,0,.96),const V3(.72,0,.96),.045,_stone);for(final x in [-.66,.66]){for(final q in [-1.0,1.0])_rod(b,id,V3(x,0,.96),V3(x+q*.25,0,.48),.016,_stone);b.vessel(x,0,.43,.31,.075,_gold,_white,id:id,wall:.035,sides:28);}break;
+ case 12:b.cylinder(0,0,.05,.075,.63,_glass,id:id,sides:24);b.cylinder(0,0,.68,.075,.57,_glass,id:id,sides:32,topRadius:.57);b.vessel(0,0,1.25,.57,.06,_glass,_white,id:id,wall:.045,sides:32);break;
+ case 14:_rod(b,id,const V3(0,0,.13),const V3(0,0,.90),.048,_glass);_oval(b,id,0,0,1.10,.16,.16,.25,_ink);_oval(b,id,0,0,.05,.045,.045,.055,_glass);break;
+ case 17:_atom(b,id);break;
+ case 18:_oval(b,id,0,0,.57,.27,.27,.27,_red);for(final x in [-.53,.53]){_rod(b,id,const V3(0,0,.57),V3(x,0,.20),.07,_stone);_oval(b,id,x,0,.20,.18,.18,.18,_white);}break;
+ case 19:_paper(b,id,0,0,.05,lines:2);for(var i=0;i<3;i++){_oval(b,id,-.25+i*.25,.058,.68,.07,.022,.075,i==0?_red:_navy);b.box(-.22+i*.25,.06,.52,.12,.014,.04,_ink,id:id);}break;
+ case 20:foodPrism(b,id,const [Offset(-.53,-.35),Offset(.53,-.35),Offset(0,.57)],.05,.85,_glass);for(var i=0;i<5;i++)_rod(b,id,const V3(0,.10,.49),V3(.92,-.42+i*.20,.49),.016,[_red,_gold,_green,_glass,_purple][i]);break;
+ case 21:for(var i=0;i<24;i++){final a=i*math.pi/24,q=(i+1)*math.pi/24;_rod(b,id,V3(.47*math.cos(a),0,.70+.47*math.sin(a)),V3(.47*math.cos(q),0,.70+.47*math.sin(q)),.13,_red);}for(final x in [-.47,.47])b.box(x-.13,-.13,.18,.26,.26,.52,_stone,id:id);break;
+ }
+}
+void _planet(MeshBuilder b,String id,int n,{double x=0,double y=0,double z=.72,double s=1}){
+ final c=[_stone,_blueCity,_glass,_gold,_wood,_red,_glass,_gold,_stone,_gold][n-1];
+ _oval(b,id,x,y,z,.63*s,.63*s,.63*s,c);
+ if(n==4){
+  b.vessel(x,y,z-.035*s,1.02*s,.025*s,_wall,_wall,id:id,wall:.27*s,sides:48);
+  b.vessel(x,y,z-.035*s,.92*s,.027*s,_stone,_stone,id:id,wall:.06*s,sides:48);
+ }else if(n==5||n==8){
+  for(var j=0;j<5;j++){final h=(-.42+j*.21)*s,rr=math.sqrt(.63*.63-h*h/(s*s))*s;
+   b.vessel(x,y,z+h,rr,.028*s,n==5?(j.isEven?_wall:_red):_white,_white,id:id,wall:.018*s,sides:40);}
+  if(n==5)_oval(b,id,x+.18*s,y+.58*s,z-.12*s,.13*s,.03*s,.07*s,_red);
+ }else if(n==7){
+  for(var i=0;i<10;i++){final a=i*2.4,h=(-.43+i*.09)*s,rr=math.sqrt(.63*.63-h*h/(s*s))*s;_oval(b,id,x+rr*math.cos(a),y+rr*math.sin(a),z+h,.13*s,.10*s,.07*s,_green);}
+ }else if(n==1||n==6||n==9){
+  for(var i=0;i<8;i++){final a=i*2.4,h=(-.34+i*.09)*s,rr=math.sqrt(.63*.63-h*h/(s*s))*s;_oval(b,id,x+rr*math.cos(a),y+rr*math.sin(a),z+h,.075*s,.07*s,.045*s,n==6?_wood:_ink);}
+ }
+ if(n==10){for(var i=0;i<12;i++){final a=i*math.pi/6;_rod(b,id,V3(x+.65*s*math.cos(a),y,z+.65*s*math.sin(a)),V3(x+.85*s*math.cos(a),y,z+.85*s*math.sin(a)),.03*s,_gold);}}
+}
+void _scopeTube(MeshBuilder b,String id){
+ for(var i=0;i<3;i++){final a=i*math.pi*2/3;_rod(b,id,const V3(0,0,.86),V3(.58*math.cos(a),.58*math.sin(a),.06),.042,_stone);}
+ _rod(b,id,const V3(-.53,0,.71),const V3(.45,0,1.41),.20,_navy);
+ _rod(b,id,const V3(.45,0,1.41),const V3(.51,0,1.45),.18,_glass);
+ _rod(b,id,const V3(-.53,0,.71),const V3(-.68,0,.60),.08,_ink);
+}
+void _spaceModel(MeshBuilder b,String id,int n){
+ if(n<=10){_planet(b,id,n);return;}
+ switch(n){
+ case 11:case 12:
+ _planet(b,id,10,z:.36,s:.39);
+ for(var i=0;i<48;i++){final a=i*math.pi/24,q=(i+1)*math.pi/24;_studyLine(b,id,1.15*math.cos(a),.76*math.sin(a),1.15*math.cos(q),.76*math.sin(q),c:_stone,r:.015,z:.36);if(n==12&&i%2==0)_oval(b,id,1.05*math.cos(a),.72*math.sin(a),.36,.05,.045,.04,_wood);}
+ if(n==11)_planet(b,id,7,x:.94,y:.43,z:.36,s:.24);break;
+ case 13:case 14:case 15:case 16:
+ _oval(b,id,0,0,.70,.63,.63,.63,_ink);
+ // Lighting is a schematic surface overlay, not lunar geography.
+ for(var i=0;i<28;i++)for(var j=0;j<14;j++){
+ final a=i*math.pi/14,h=-.59+j*.087,rr=math.sqrt(.63*.63-h*h);
+ final x=rr*math.cos(a),y=rr*math.sin(a);
+ if(n==16||(n==15&&x>0)||(n==14&&x>.36))_oval(b,id,x,y,.70+h,.045,.045,.045,_wall);
+ }break;
+ case 17:_person(b,id,0,0,s:1.35,c:_white);_oval(b,id,0,.02,1.67,.28,.27,.28,_white);_oval(b,id,0,.24,1.67,.22,.07,.17,_glass);b.box(-.28,-.30,.63,.56,.22,.61,_stone,id:id);break;
+ case 18:
+ _rod(b,id,const V3(-.69,0,.69),const V3(.69,0,.69),.20,_white);
+ for(final x in [-.85,.85])for(final q in [-1.0,1.0]){b.box(x-.44,q*.56-.20,.65,.88,.40,.045,_navy,id:id);for(var i=0;i<7;i++)b.box(x-.40+i*.12,q*.56-.19,.699,.016,.38,.008,_glass,id:id);}
+ _rod(b,id,const V3(0,-.70,.69),const V3(0,.70,.69),.13,_stone);break;
+ case 19:_ground(b,id);b.cylinder(0,0,.08,.75,.68,_wall,id:id,sides:36);_oval(b,id,0,0,.85,.76,.76,.53,_stone);b.box(-.12,-.80,.08,.24,.08,.59,_navy,id:id);break;
+ case 20:_person(b,id,-.65,0,s:1.15);final p=MeshBuilder();_scopeTube(p,id);_place(b,p,id,.57,.10,.05,s:.73);break;
+ case 21:_scopeTube(b,id);break;
+ case 22:case 24:case 26:
+ for(var i=0;i<(n==26?70:19);i++){
+ final a=i*2.399,r=(n==26 ? .13+i*.012:.24+(i%5)*.17);
+ final x=r*math.cos(a),z=.70+r*math.sin(a);
+ _oval(b,id,x,.02*math.sin(i),z,n==26 ? .028:.045,n==26 ? .028:.045,n==26 ? .028:.045,i%3==0?_gold:_white);
+ if(n==24&&i<7&&i>0){final p=(i-1)*2.399,rr=.24+((i-1)%5)*.17;_rod(b,id,V3(rr*math.cos(p),0,.70+rr*math.sin(p)),V3(x,0,z),.012,_glass);}
+ }if(n==22)_planet(b,id,7,x:.26,z:.58,s:.32);break;
+ case 23:_planet(b,id,10,s:.85);break;
+ case 25:_oval(b,id,.60,0,.89,.20,.19,.20,_white);for(var i=0;i<11;i++)_rod(b,id,const V3(.60,0,.89),V3(-.82,.02*i-.10,.25+i*.045),.012,_glass);break;
+ }
+}
+MeshBuilder _academic(String id){
+ final b=MeshBuilder(),n=int.parse(id.split('_').last);
+ if(id.startsWith('t089_'))_mathModel(b,id,n);
+ else if(id.startsWith('t090_'))_labModel(b,id,n);
+ else _spaceModel(b,id,n);
+ return b;
+}
+String? academicStudyNote(String id)=>academicIds.contains(id)?'Schematic learning model, not to scale. Mathematical marks and astronomical lighting are simplified; laboratory equipment is not an operating guide.':null;

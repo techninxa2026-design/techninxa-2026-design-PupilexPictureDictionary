@@ -268,3 +268,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Tools and Building Supplies (candidate)
 
 51 original t114 models, registry and rendering tests. Candidate 1934/2786. Exact-head CI, upstream merges and semantic/device review required.
+
+### Mathematics, Science and Universe (candidate)
+
+70 original source inventory mappings (28/16/26), including 3D geometric shapes, highlighted mathematical relationships, lab apparatus and schematic astronomy. Candidate 2004/2786; 86 to 75%. Exact-head CI, upstream merges, scientific/semantic and device review required.
