@@ -4,13 +4,35 @@ import '../theme/tokens.dart';
 import '../theme/motion_prefs.dart';
 
 double _fraction(double v)=>v.isFinite?v.clamp(0.0,1.0).toDouble():0;
-class PxProgressBar extends StatelessWidget{
+class PxProgressBar extends StatefulWidget{
   final double value;
   final int combo;
   final Color color;
   const PxProgressBar({super.key,required this.value,this.combo=0,this.color=PxTokens.indigo});
+  @override State<PxProgressBar> createState()=>_PxProgressBarState();
+}
+class _PxProgressBarState extends State<PxProgressBar> with SingleTickerProviderStateMixin {
+  late final AnimationController _bump=AnimationController(vsync:this,duration:MotionPrefs.comboPop);
+  late final Animation<double> _scale=TweenSequence<double>([
+    TweenSequenceItem(tween:Tween(begin:1.0,end:1.08).chain(CurveTween(curve:Curves.easeOutCubic)),weight:40),
+    TweenSequenceItem(tween:Tween(begin:1.08,end:1.0).chain(CurveTween(curve:Curves.easeOutCubic)),weight:60),
+  ]).animate(_bump);
+  @override void didChangeDependencies(){
+    super.didChangeDependencies();
+    if(!MotionPrefs.canRepeat(context)){_bump.stop();_bump.value=1;}
+  }
+  @override void didUpdateWidget(covariant PxProgressBar oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(widget.combo>oldWidget.combo&&MotionPrefs.canRepeat(context)){
+      _bump.forward(from:0);
+    }else if(widget.combo<oldWidget.combo){
+      _bump.stop();_bump.value=1;
+    }
+  }
+  @override void dispose(){_bump.dispose();super.dispose();}
   @override Widget build(BuildContext context){
     final b=Theme.of(context).brightness;
+    final value=widget.value,color=widget.color;
     return Semantics(
       value:'${(_fraction(value)*100).round()} percent',
       child:TweenAnimationBuilder<double>(
@@ -40,10 +62,9 @@ class PxProgressBar extends StatelessWidget{
               ),
             )),
           );
-          return TweenAnimationBuilder<double>(
-            key:ValueKey(combo),tween:Tween(begin:combo>=3?1.08:1.0,end:1.0),
-            duration:MotionPrefs.movement(context,MotionPrefs.comboPop),
-            builder:(context,bump,child)=>Transform.scale(scaleY:bump,child:child),
+          return AnimatedBuilder(
+            animation:_scale,
+            builder:(context,child)=>Transform.scale(scaleY:_scale.value,child:child),
             child:track,
           );
         },
