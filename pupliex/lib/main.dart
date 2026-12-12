@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'v3/pilot/pilot_preview.dart';
 import 'package:provider/provider.dart';
 
 import 'core/repository.dart';
@@ -66,6 +68,7 @@ class ResourceSetup extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
+                if(kDebugMode) Builder(builder:(context)=>OutlinedButton(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const PilotPreviewScreen())),child:const Text('Review local 2D pilot'))),
                 const SizedBox(height: 12),
                 const Text(
                   'The authorized local vocabulary dataset is missing or could not be loaded. Install the local JSON dataset and rebuild. Native vector illustrations are compiled with the application.',

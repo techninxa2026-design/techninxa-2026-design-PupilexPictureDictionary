@@ -149,14 +149,29 @@ final class PilotCatalog {
   final Map<String,Json> rights;
   final bool reviewOnly;
   PilotCatalog._(this.directory,this.assets,this.scenes,this.rights,this.reviewOnly);
-  static Future<PilotCatalog> open(Directory directory,{bool allowReviewCandidates=false}) async {
+  static Future<PilotCatalog> open(Directory directory,{bool allowReviewCandidates=false,PackManifest? signedManifest,Map<String,List<int>> trustedKeys=const {},String appVersion='0.1.0'}) async {
+    requireData(await FileSystemEntity.type(directory.path,followLinks:false)==FileSystemEntityType.directory,'Unsafe pack root');
     final path='${directory.path}${Platform.pathSeparator}manifest.json';
     final file=File(path);
     requireData(await FileSystemEntity.type(path,followLinks:false)==FileSystemEntityType.file && await file.length()<=4*1024*1024,'Missing or oversized manifest');
-    final root=jsonMap(jsonDecode(await file.readAsString()));
+    final raw=await file.readAsBytes();
+    final root=jsonMap(jsonDecode(utf8.decode(raw)));
     requireData(root['schemaVersion']==1,'Unknown pilot version');
     final reviewOnly=root['status']=='candidate-review-only';
     requireData(root['status']=='approved'||(reviewOnly&&allowReviewCandidates),'Candidate pack not eligible for learning');
+    if(!reviewOnly) {
+      requireData(signedManifest!=null,'Approved catalog requires trusted signed manifest');
+      final verified=PackManifest.parse(signedManifest!.toJson());
+      await verified.verify(trustedKeys,appVersion);
+      final entry=verified.files.where((f)=>f.path=='manifest.json').toList();
+      requireData(entry.length==1&&entry.single.bytes==raw.length&&entry.single.sha256==sha256.convert(raw).toString(),'Catalog not bound to signature');
+      for(final j in records(root,'media')) {
+        for(final v in records(j,'variants')) {
+          final match=verified.files.where((f)=>f.path==v['path']).toList();
+          requireData(match.length==1&&match.single.bytes==v['bytes']&&match.single.sha256==v['sha256'],'Image not bound to signature');
+        }
+      }
+    }
     final rights=<String,Json>{};
     for(final row in records(root,'rights')) {
       final id=stableId(row['rightsId']);

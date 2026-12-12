@@ -1,0 +1,158 @@
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+
+import 'pilot_catalog.dart';
+
+/// Local contained 2D image. No network fallback or generated vocabulary art.
+/// A failed asset stays explicitly unavailable; it never becomes a graded cue.
+class PilotImage extends StatefulWidget {
+  final PilotCatalog catalog;
+  final PilotAsset asset;
+  final ImageRole role;
+  final bool answerFree;
+  final VoidCallback? onUnavailable;
+  const PilotImage({super.key,required this.catalog,required this.asset,this.role=ImageRole.normal,this.answerFree=false,this.onUnavailable});
+  @override
+  State<PilotImage> createState()=>_PilotImageState();
+}
+class _PilotImageState extends State<PilotImage> {
+  late Future<Uint8List> bytes;
+  PilotVariant get variant=>widget.asset.variants[widget.role]??widget.asset.variants[ImageRole.low]!;
+  @override
+  void initState(){super.initState();_load();}
+  @override
+  void didUpdateWidget(PilotImage old){
+    super.didUpdateWidget(old);
+    if(old.catalog!=widget.catalog||old.asset!=widget.asset||old.role!=widget.role) {_load();}
+  }
+  void _load(){
+    bytes=widget.catalog.read(variant);
+    // Error state is surfaced through FutureBuilder; caller may disable grading.
+  }
+  @override
+  Widget build(BuildContext context)=>Semantics(
+    image:true,
+    label:widget.answerFree?'Picture clue':widget.asset.description,
+    child:AspectRatio(aspectRatio:variant.width/variant.height,child:FutureBuilder<Uint8List>(
+      future:bytes,
+      builder:(context,snapshot){
+        if(snapshot.connectionState!=ConnectionState.done){
+          return const Center(child:CircularProgressIndicator());
+        }
+        if(snapshot.hasError||!snapshot.hasData){
+          WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted) {widget.onUnavailable?.call();}});
+          return const Center(child:Text('Picture unavailable — skip without penalty',textAlign:TextAlign.center));
+        }
+        return ExcludeSemantics(child:Image.memory(snapshot.data!,fit:BoxFit.contain,cacheWidth:variant.width,cacheHeight:variant.height,gaplessPlayback:false,
+          errorBuilder:(context,error,stack){
+            WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted) {widget.onUnavailable?.call();}});
+            return const Center(child:Text('Picture unavailable — skip without penalty',textAlign:TextAlign.center));
+          },
+        ));
+      },
+    )),
+  );
+}
+
+/// Scene coordinates are expressed in the original image's normalized space.
+/// GestureDetector lives inside the transformed child, so hit positions remain
+/// correct after pinch zoom and pan. The accessible list is independent of zoom.
+class PilotSceneExplorer extends StatefulWidget {
+  final PilotCatalog catalog;
+  final List<PilotScene> pages;
+  final bool lowMemory;
+  const PilotSceneExplorer({super.key,required this.catalog,required this.pages,this.lowMemory=false});
+  @override
+  State<PilotSceneExplorer> createState()=>_PilotSceneExplorerState();
+}
+class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
+  final controller=TransformationController();
+  final selected=<String,String>{};
+  final transforms=<String,Matrix4>{};
+  int page=0;
+  PilotScene get scene=>widget.pages[page];
+  PilotAsset get asset=>widget.catalog.assets[scene.assetId]!;
+  void _switch(int i){
+    transforms[scene.id]=controller.value.clone();
+    setState((){
+      page=i;
+      controller.value=transforms[scene.id]?.clone()??Matrix4.identity();
+    });
+  }
+  void _select(SceneRegion region)=>setState(()=>selected[scene.id]=region.senseId);
+  @override
+  void dispose(){controller.dispose();super.dispose();}
+  @override
+  Widget build(BuildContext context){
+    final role=widget.lowMemory?ImageRole.low:ImageRole.normal;
+    final variant=asset.variants[role]!;
+    final current=selected[scene.id];
+    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      if(widget.pages.length>1) Wrap(spacing:8,runSpacing:8,children:[
+        for(var i=0;i<widget.pages.length;i++) ChoiceChip(label:Text(widget.catalog.assets[widget.pages[i].assetId]!.label),selected:page==i,onSelected:(_)=>_switch(i),materialTapTargetSize:MaterialTapTargetSize.padded),
+      ]),
+      Row(children:[
+        Expanded(child:Text(asset.label,style:Theme.of(context).textTheme.titleLarge)),
+        IconButton(tooltip:'Reset scene zoom',onPressed:()=>controller.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map)),
+      ]),
+      LayoutBuilder(builder:(context,constraints){
+        final width=constraints.maxWidth,height=width*variant.height/variant.width;
+        return SizedBox(width:width,height:height,child:InteractiveViewer(
+          transformationController:controller,minScale:1,maxScale:4,
+          child:GestureDetector(
+            key:ValueKey('pilot-scene:${scene.id}'),
+            excludeFromSemantics:true,
+            behavior:HitTestBehavior.opaque,
+            onTapUp:(details){
+              final region=scene.hit(Offset(details.localPosition.dx/width,details.localPosition.dy/height));
+              if(region!=null) {_select(region);}
+            },
+            child:Stack(fit:StackFit.expand,children:[
+              PilotImage(key:ValueKey(asset.id),catalog:widget.catalog,asset:asset,role:role),
+              IgnorePointer(child:CustomPaint(painter:_RegionPainter(scene.regions,current,Theme.of(context).colorScheme.primary))),
+            ]),
+          ),
+        ));
+      }),
+      const SizedBox(height:12),
+      Text(current==null?'Select an object on the scene or in the list.':'Selected: ${scene.regions.firstWhere((r)=>r.senseId==current).label}',key:const ValueKey('pilot-selection')),
+      const SizedBox(height:8),
+      Text('Objects',style:Theme.of(context).textTheme.titleMedium),
+      for(final region in scene.regions) Semantics(
+        selected:current==region.senseId,
+        child:ListTile(
+          key:ValueKey('pilot-object:${region.senseId}'),
+          title:Text(region.label),
+          minTileHeight:48,
+          leading:CircleAvatar(child:Text('${region.order+1}')),
+          trailing:current==region.senseId?const Icon(Icons.check_circle_outline):null,
+          selected:current==region.senseId,
+          onTap:()=>_select(region),
+        ),
+      ),
+    ]);
+  }
+}
+class _RegionPainter extends CustomPainter {
+  final List<SceneRegion> regions;
+  final String? selected;
+  final Color color;
+  _RegionPainter(this.regions,this.selected,this.color);
+  @override
+  void paint(Canvas canvas,Size size){
+    for(final region in regions){
+      final path=Path()..addPolygon(region.polygon.map((p)=>Offset(p.dx*size.width,p.dy*size.height)).toList(),true);
+      final active=selected==region.senseId;
+      if(active){canvas.drawPath(path,Paint()..color=color.withValues(alpha:.18));}
+      canvas.drawPath(path,Paint()..color=color..style=PaintingStyle.stroke..strokeWidth=active?3:1.5);
+      final center=region.bounds.center;
+      final p=Offset(center.dx*size.width,center.dy*size.height);
+      canvas.drawCircle(p,10,Paint()..color=color);
+      final text=TextPainter(text:TextSpan(text:'${region.order+1}',style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.bold)),textDirection:TextDirection.ltr)..layout();
+      text.paint(canvas,p-Offset(text.width/2,text.height/2));
+      text.dispose();
+    }
+  }
+  @override
+  bool shouldRepaint(covariant _RegionPainter old)=>old.regions!=regions||old.selected!=selected||old.color!=color;
+}
