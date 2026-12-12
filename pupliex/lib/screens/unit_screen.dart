@@ -8,6 +8,7 @@ import '../theme/px_text.dart';
 import '../widgets/cover_art.dart';
 import '../widgets/pip_mascot.dart';
 import '../widgets/px_progress.dart';
+import '../widgets/phase_b_motion.dart';
 import '../worlds/mesh_object.dart';
 import 'topic_screen.dart';
 
@@ -79,7 +80,7 @@ class _PathTopic extends StatelessWidget{
             Flexible(child:Text('Up next',style:PxText.label.copyWith(color:ink))),
           ]),
           Text(topic.title,textAlign:left?TextAlign.start:TextAlign.end,style:PxText.titleM.copyWith(color:ink)),
-          Text(stats.total==0?'Reference topic':'${stats.mastered}/${stats.total} words mastered',textAlign:left?TextAlign.start:TextAlign.end,
+          Text(stats.total==0?'Reference topic':'${stats.mastered}/${stats.total} words mastered · ${topic.pages.length} page${topic.pages.length==1?'':'s'}',textAlign:left?TextAlign.start:TextAlign.end,
             style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
           if(stats.total>0)...[const SizedBox(height:6),Semantics(label:'Average word mastery',child:MasteryPips(box:average))],
         ],
@@ -87,9 +88,12 @@ class _PathTopic extends StatelessWidget{
     ));
     return CustomPaint(painter:_PathConnector(left:left,first:index==0,last:last,color:PxTokens.outline(b)),
       child:Padding(padding:const EdgeInsets.symmetric(vertical:14),child:Row(children:[
-        if(left)...[node,const SizedBox(width:PxTokens.s12),info]else...[info,const SizedBox(width:PxTokens.s12),node],
+        if(left)...[_recommendedNode(node),const SizedBox(width:PxTokens.s12),info]else...[info,const SizedBox(width:PxTokens.s12),_recommendedNode(node)],
       ])));
   }
+  Widget _recommendedNode(Widget node)=>PhaseBPeriodicMotion(enabled:recommended,
+    interval:const Duration(seconds:3),duration:const Duration(milliseconds:900),
+    builder:(context,t,child)=>Transform.scale(scale:1+.04*(1-(2*t-1).abs()),child:child),child:node);
 }
 class _PathConnector extends CustomPainter{
   final bool left,first,last;final Color color;
@@ -115,7 +119,7 @@ class TopicTile extends StatelessWidget{
         const SizedBox(width:PxTokens.s12),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(topic.title,style:PxText.titleM.copyWith(color:PxTokens.ink(b))),
-          Text(stats.total==0?'Reference topic':'${stats.total} words · ${topic.words.where(hasMeshObject).length} 3D models',
+          Text(stats.total==0?'Reference topic':'${stats.total} words · ${topic.pages.length} page${topic.pages.length==1?'':'s'} · ${topic.words.where(hasMeshObject).length} 3D models',
             style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
           if(stats.total>0)...[const SizedBox(height:PxTokens.s8),PxProgressBar(value:p.topicFraction(topic))],
         ])),
