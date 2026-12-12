@@ -126,6 +126,19 @@ class SessionBuilder {
 
   List<Word> _choices(Word w, {bool pictures = false}) {
     final seen = {normalizedText(w.text)}, out = <Word>[];
+    // Different stable legacy IDs can represent the same reviewed sense.
+    // Do not let synonyms or identical artwork compete as distractors.
+    Set<String> cueIdentities(Word word) {
+      final image = reviewed2D?.wordImage(word.id);
+      if (image == null) {return <String>{};}
+      return {
+        'asset:${image.id}',
+        'sense:${image.senseId}',
+        'master:${image.masterHash}',
+        for (final variant in image.variants.values) 'bytes:${variant.hash}',
+      };
+    }
+    final seenCues = cueIdentities(w);
     final topic = repo.topicOfWord(w);
     void add(Iterable<Word> input) {
       final items =
@@ -161,7 +174,12 @@ class SessionBuilder {
             )) {
           continue;
         }
-        if (seen.add(normalizedText(c.text))) out.add(c);
+        final cues = cueIdentities(c);
+        if (cues.any(seenCues.contains)) {continue;}
+        if (seen.add(normalizedText(c.text))) {
+          out.add(c);
+          seenCues.addAll(cues);
+        }
       }
     }
 

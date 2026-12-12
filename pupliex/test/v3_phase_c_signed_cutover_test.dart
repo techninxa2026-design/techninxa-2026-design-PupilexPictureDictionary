@@ -24,6 +24,8 @@ Repository repositoryFixture({String cupText = 'cup'}) => Repository.fromJson({
      'words':[
        {'id':'old-cup','label':'1','text':cupText,'kind':'word','page':0,'hx':.8,'hy':.8},
        {'id':'old-apple','label':'2','text':'apple','kind':'word','page':1,'hx':.8,'hy':.8},
+       // Three text aliases deliberately share the cup sense but no page hotspot.
+       for(final i in [1,2,3]) {'id':'alias-$i','label':'alias-$i','text':'cup alias $i','kind':'word','page':0},
      ]},
     {'id':'gallery','unit':'u','title':'Reference','emoji':'x',
      'pages':[{'image':'p3.webp','w':100,'h':100,'book':3}],'words':<Json>[]},
@@ -97,6 +99,10 @@ void main() {
          'assetId':a['assetId'],'masterSha256':a['masterSha256'],'imageRevision':a['revision'],
          'reviewStatus':'approved','reviewerId':'synthetic-test-reviewer','reviewedAt':1},
     ];
+    final cupBinding=words.firstWhere((w)=>w['wordId']=='old-cup');
+    for(final i in [1,2,3]) {
+      words.add({...cupBinding,'wordId':'alias-$i'});
+    }
     final pages=<Json>[
       for(final p in [
         ('t',0,'kitchen-scene',<String,String>{'old-cup':'v3-cup'}),
@@ -141,6 +147,7 @@ void main() {
     expect(builder.make(QType.sceneHunt,cup),isNotNull);
     expect(builder.sceneHit(cup,center.dx,center.dy),isTrue);
     expect(builder.sceneHit(cup,.8,.8),isFalse);
+    expect(builder.make(QType.pictureQuiz,cup),isNull); // Text aliases are the same reviewed sense.
     expect(builder.make(QType.wordToPicture,cup),isNull); // Not enough distinct approved distractors.
     expect(store.progressOf(cup.id),isNull); // Building and inspecting questions never awards progress.
     store.dispose();
