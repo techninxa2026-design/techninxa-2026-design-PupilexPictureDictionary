@@ -785,3 +785,277 @@ String? conditionStudyNote(String id)=>switch(id){
  't059_014'=>'Heart disease includes different conditions; this is a broad anatomical cue, not a diagnosis.',
  _=>conditionIds.contains(id)?'Schematic vocabulary example, not to scale. Appearance alone does not identify the condition; this is not a diagnostic guide.':null,
 };
+
+
+/// Original healthcare study objects and non-instructional contextual actions.
+const healthcareIds=<String>{'t060_01','t060_02','t060_03','t060_04','t060_05','t060_06','t060_07','t060_08','t060_09','t060_010','t060_011','t060_012','t060_013','t060_014','t060_015','t060_116','t060_117','t060_118','t060_119','t060_120','t060_121','t060_122','t060_123','t060_124','t060_125','t060_126','t060_127','t060_128','t060_129','t060_130','t060_131','t060_133','t060_135','t060_136','t060_0A','t060_0B','t060_0C','t060_0D','t060_0E','t060_0F'};
+const healthcareActionIds=<String>{'t060_0A','t060_0B','t060_0C','t060_0D','t060_0E','t060_0F'};
+bool hasHealthcareAction(String id)=>healthcareActionIds.contains(id);
+List<MeshFace> healthcareFaces(String id)=>healthcareIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_healthcare(id,.5).faces)):const [];
+List<MeshFace> healthcareActionFaces(String id,double phase)=>hasHealthcareAction(id)
+ ?List.unmodifiable(_healthcare(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _careRing(MeshBuilder b,String id,double x,double y,double z,double rx,double rz,double r,Color c){
+ for(var i=0;i<36;i++){
+  V3 p(int j){final a=j*math.pi/18;return V3(x+rx*math.cos(a),y,z+rz*math.sin(a));}
+  _rod(b,id,p(i),p(i+1),r,c);
+ }
+}
+void _careCrutch(MeshBuilder b,String id,double x){
+ _rod(b,id,V3(x,0,.10),V3(x,0,.73),.041,_silverH);
+ for(final q in [-1.0,1.0])_rod(b,id,V3(x,0,.73),V3(x+q*.15,0,1.72),.033,_silverH);
+ _rod(b,id,V3(x-.13,0,1.21),V3(x+.13,0,1.21),.047,_dark);
+ _ell(b,id,x,0,1.75,.24,.08,.07,_dark);
+ b.cylinder(x,0,.04,.074,.11,_dark,id:id,sides:16);
+}
+void _careWalker(MeshBuilder b,String id){
+ for(final x in [-.53,.53])for(final y in [-.40,.40]){
+  _rod(b,id,V3(x,y,.11),V3(x*.90,y*.85,1.23),.035,_silverH);
+  b.cylinder(x,y,.04,.058,.10,_dark,id:id,sides:16);
+ }
+ for(final x in [-.477,.477]){
+  _rod(b,id,V3(x,-.34,1.23),V3(x,.34,1.23),.044,_silverH);
+  _rod(b,id,V3(x,-.24,1.23),V3(x,.16,1.23),.060,_dark);
+  _rod(b,id,V3(x,-.40,.64),V3(x,.40,.64),.030,_silverH);
+ }
+ _rod(b,id,const V3(-.477,-.34,1.23),const V3(.477,-.34,1.23),.038,_silverH);
+ _rod(b,id,const V3(-.50,-.37,.70),const V3(.50,-.37,.70),.034,_silverH);
+}
+void _careWheel(MeshBuilder b,String id){
+ b.box(-.43,-.40,.78,.86,.74,.11,_blueH,id:id);
+ b.box(-.43,-.47,.88,.86,.12,.75,_blueH,id:id);
+ for(final x in [-.50,.50]){
+  _rod(b,id,V3(x,-.43,.37),V3(x,-.43,1.73),.042,_silverH);
+  _rod(b,id,V3(x,-.43,1.73),V3(x,-.73,1.73),.052,_dark);
+  _rod(b,id,V3(x,-.36,1.13),V3(x,.34,1.13),.06,_dark);
+  _rod(b,id,V3(x,.34,.42),V3(x,.34,1.13),.036,_silverH);
+  for(var i=0;i<32;i++){
+   V3 p(int j){final a=j*math.pi/16;return V3(x,.52*math.cos(a)-.25,.57+.52*math.sin(a));}
+   _rod(b,id,p(i),p(i+1),.053,_dark);
+   if(i%4==0)_rod(b,id,V3(x,-.25,.57),p(i),.018,_silverH);
+  }
+  _rod(b,id,V3(x-.04,.46,.18),V3(x+.04,.46,.18),.15,_dark);
+  _rod(b,id,V3(x,.30,.81),V3(x,.70,.26),.035,_silverH);
+  b.box(x-.17,.60,.22,.32,.29,.06,_dark,id:id);
+ }
+}
+void _carePaper(MeshBuilder b,String id,int kind){
+ b.box(-.62,-.08,.04,1.24,.16,1.44,_white,id:id);
+ b.box(-.51,.083,1.20,1.02,.018,.18,kind==2?_goldH:_blueH,id:id);
+ for(var i=0;i<7;i++)b.box(-.46,.084,.17+i*.13,(i%3==0 ? .72 : .90),.013,.027,_grayAnatomy,id:id);
+ if(kind==2){
+  b.face([const V3(-.17,.12,.94),const V3(.17,.12,.94),const V3(0,.12,1.22)],_dark,id:id);
+  b.box(-.018,.13,1.01,.036,.018,.10,_goldH,id:id);
+ }
+}
+void _carePill(MeshBuilder b,String id,double x,double y,double z,int shape,Color c){
+ if(shape==0){b.cylinder(x,y,z,.15,.075,c,id:id,sides:24);b.box(x-.12,y-.009,z+.075,.24,.018,.008,_grayAnatomy,id:id);}
+ else if(shape==1)_ell(b,id,x,y,z+.085,.24,.12,.085,c);
+ else {
+  _rod(b,id,V3(x-.19,y,z+.10),V3(x,y,z+.10),.10,c);
+  _rod(b,id,V3(x,y,z+.10),V3(x+.19,y,z+.10),.10,_white);
+  _ell(b,id,x-.19,y,z+.10,.10,.10,.10,c);
+  _ell(b,id,x+.19,y,z+.10,.10,.10,.10,_white);
+ }
+}
+void _careMedicine(MeshBuilder b,String id,Color c,{int shape=0,int form=0}){
+ if(form==0){
+  b.box(-.49,-.24,.05,.80,.48,1.16,c,id:id);
+  b.box(-.42,.244,.41,.66,.022,.38,_white,id:id);
+  for(var i=0;i<3;i++)b.box(-.35,.268,.48+i*.09,.53,.012,.028,_dark,id:id);
+  for(var i=0;i<3;i++)_carePill(b,id,.58,.10-i*.26,.05,shape,_bone);
+ }else{
+  _hBottle(b,id,c,r:.34,h:1.10,cap:3);
+  for(var i=0;i<3;i++)_carePill(b,id,.67,.10-i*.26,.05,shape,_white);
+ }
+}
+void _careClinic(MeshBuilder b,String id,{int type=0}){
+ b.box(-1.18,-.55,.04,2.36,1.10,.08,_grayAnatomy,id:id);
+ if(type==0||type==1){
+  b.box(-1.08,-.44,.12,2.16,.15,1.62,_white,id:id);
+  for(var j=0;j<3;j++){
+   b.box(-1.04,-.28,.53+j*.43,2.08,.34,.06,_blueH,id:id);
+   for(var i=0;i<6;i++)b.box(-.98+i*.33,-.25,.59+j*.43,.24,.23,.28,[_mintH,_goldH,_pinkH][(i+j)%3],id:id);
+  }
+  b.box(-1.05,.33,.12,2.10,.37,.65,_cloth,id:id);
+  b.box(-1.10,.30,.77,2.20,.43,.08,_white,id:id);
+  if(type==1){
+   final p=MeshBuilder();_symBust(p,id);
+   for(final f in p.faces)b.face(f.vertices.map((v)=>V3(v.x*.46,v.y*.46+.09,v.z*.46+.42)).toList(),f.color==_cloth?_white:f.color,id:id);
+  }else{
+   b.box(-.23,-.245,1.79,.46,.10,.12,_mintH,id:id);
+   b.box(-.06,-.245,1.62,.12,.10,.46,_mintH,id:id);
+  }
+ }else{
+  final p=MeshBuilder();_figure(p,id,0);
+  for(final f in p.faces)b.face(f.vertices.map((v)=>V3(v.x*.52-.55,v.y*.52,v.z*.52+.12)).toList(),f.color==_cloth?_white:f.color,id:id);
+  b.box(.12,-.37,.12,.91,.73,.40,_silverH,id:id);
+  b.box(.08,-.40,.52,.99,.79,.09,_blueH,id:id);
+  if(type==2){
+   _rod(b,id,const V3(.33,.06,.69),const V3(.88,.06,.69),.13,_body);
+   _rod(b,id,const V3(.45,.06,.69),const V3(.73,.06,.69),.145,_bone);
+  }else{
+   _rod(b,id,const V3(.30,.06,.69),const V3(.64,.06,1.02),.10,_body);
+   _rod(b,id,const V3(.64,.06,1.02),const V3(.94,.06,.77),.10,_body);
+   _ell(b,id,.64,.06,1.02,.12,.12,.12,_mark);
+  }
+ }
+}
+void _careBrace(MeshBuilder b,String id,bool cast){
+ _rod(b,id,const V3(0,0,.15),const V3(0,0,1.43),.22,_body);
+ if(cast){
+  _rod(b,id,const V3(0,0,.35),const V3(0,0,1.18),.27,_bone);
+  for(var i=0;i<9;i++)b.vessel(0,0,.37+i*.085,.275,.030,_white,_bone,id:id,wall:.018,sides:24);
+ }else{
+  for(final x in [-.25,.25])_rod(b,id,V3(x,0,.25),V3(x,0,1.35),.047,_silverH);
+  for(final z in [.35,.70,1.04])b.vessel(0,0,z,.29,.12,_dark,_blueH,id:id,wall:.045,sides:28);
+ }
+}
+void _careGlasses(MeshBuilder b,String id){
+ for(final x in [-.39,.39]){
+  _careRing(b,id,x,0,.58,.31,.24,.035,_dark);
+  _rod(b,id,V3(x+(x<0?-.30:.30),0,.60),V3(x+(x<0?-.34:.34),-.70,.58),.029,_dark);
+ }
+ _rod(b,id,const V3(-.08,0,.60),const V3(.08,0,.60),.027,_dark);
+}
+void _careGlass(MeshBuilder b,String id,double x,double y,double z){
+ b.vessel(x,y,z,.19,.37,_blueH,_white,id:id,wall:.026,sides:28);
+ b.cylinder(x,y,z+.20,.16,.025,_mintH,id:id,sides:24);
+}
+MeshBuilder _healthcare(String id,double t){
+ final b=MeshBuilder(),wave=math.sin(t*math.pi);
+ switch(id){
+ case 't060_01':_careCrutch(b,id,-.38);_careCrutch(b,id,.38);break;
+ case 't060_02':
+  b.cylinder(0,0,.04,.49,.29,_white,id:id,sides:32);
+  _ell(b,id,0,0,.69,.45,.45,.39,_blueH);
+  b.cylinder(0,0,1.02,.17,.10,_white,id:id,sides:24);
+  for(var i=0;i<5;i++)_ell(b,id,.045*math.sin(i),0,1.20+i*.095,.045,.045,.045,_silverH);
+  break;
+ case 't060_03':
+  b.box(-.67,-.43,.05,1.34,.86,.12,_pinkH,id:id);
+  for(var i=0;i<7;i++)_rod(b,id,V3(-.54+i*.18,-.33,.18),V3(-.54+i*.18,.33,.18),.012,_white);
+  _tube(b,id,const [V3(.67,0,.11),V3(.90,0,.11),V3(.98,.37,.11),V3(1.24,.42,.11)],.025,_dark);
+  b.box(1.16,.30,.05,.31,.23,.14,_white,id:id);break;
+ case 't060_04':
+  b.box(-.45,-.36,.04,.90,.72,1.43,_white,id:id);
+  for(var i=0;i<12;i++)b.box(-.36,.365,.22+i*.082,.72,.025,.031,_grayAnatomy,id:id);
+  b.box(-.30,-.24,1.48,.60,.48,.045,_dark,id:id);
+  for(var i=0;i<7;i++)b.box(-.26+i*.08,-.22,1.53,.03,.44,.013,_silverH,id:id);
+  break;
+ case 't060_05':_careWalker(b,id);break;
+ case 't060_06':_careWheel(b,id);break;
+ case 't060_07':
+  _rod(b,id,const V3(0,0,.06),const V3(0,0,1.32),.045,_woodCare);
+  for(var i=0;i<18;i++){
+   V3 p(int j){final a=math.pi-j*math.pi/18;return V3(.20+.20*math.cos(a),0,1.32+.20*math.sin(a));}
+   _rod(b,id,p(i),p(i+1),.049,_woodCare);
+  }
+  b.cylinder(0,0,.03,.065,.12,_dark,id:id,sides:16);break;
+ case 't060_08':
+  _symBust(b,id);
+  _rod(b,id,const V3(.47,0,.60),const V3(.58,.24,.30),.105,_body);
+  _rod(b,id,const V3(.58,.24,.30),const V3(-.21,.31,.46),.10,_body);
+  b.face([const V3(-.32,.38,.42),const V3(.63,.38,.27),const V3(.43,.38,.64)],_white,id:id);
+  _rod(b,id,const V3(-.32,.38,.42),const V3(-.20,.10,.86),.045,_white);
+  _rod(b,id,const V3(-.20,.10,.86),const V3(.53,.38,.52),.045,_white);break;
+ case 't060_09':_careClinic(b,id);break;
+ case 't060_010':_careClinic(b,id,type:1);break;
+ case 't060_011':_careMedicine(b,id,_goldH,shape:0,form:1);break;
+ case 't060_012':_careMedicine(b,id,_blueH,shape:1);break;
+ case 't060_013':_carePaper(b,id,0);break;
+ case 't060_014':
+  _hBottle(b,id,_goldH,r:.43,h:1.18,cap:3);
+  b.box(-.28,.435,.36,.56,.025,.45,_white,id:id);
+  for(var i=0;i<5;i++)b.box(-.23,.46,.40+i*.075,.46,.015,.025,_dark,id:id);break;
+ case 't060_015':_carePaper(b,id,2);break;
+ case 't060_0A':
+  b.box(-.82,-.46,.14,1.64,.92,.25,_woodCare,id:id);
+  b.box(-.80,-.45,.39,1.60,.90,.16,_white,id:id);
+  b.box(-.82,-.47,.14,.11,.94,.91,_woodCare,id:id);
+  _ell(b,id,-.57,0,.62,.22,.31,.07,_white);
+  _ell(b,id,-.50,0,.77,.18,.17,.15,_body);
+  b.box(-.29,-.32,.55,.96,.64,.11+.035*wave,_blueH,id:id);
+  _ell(b,id,-.50,-.02,.90,.16,.15,.065,_hair);break;
+ case 't060_0B':
+  _symBust(b,id);
+  final z=.43+.73*wave;
+  _careGlass(b,id,.28,.44,z);
+  _symArm(b,id,const V3(.53,0,.64),const V3(.70,.26,.50),V3(.44,.44,z+.15));break;
+ case 't060_0C':
+  b.vessel(0,0,.04,.71,.11,_white,_white,id:id,wall:.04,sides:32);
+  for(var i=0;i<5;i++){
+   final a=i*math.pi*2/5;
+   _ell(b,id,.39*math.cos(a),.39*math.sin(a),.19,.17,.12,.09,[_mintH,_goldH,_pinkH][i%3]);
+  }
+  final x=.97-.65*t;
+  _ell(b,id,x,.22,.22+.36*wave,.17,.14,.10,_mintH);
+  _hHand(b,id,V3(x+.15,.23,.31+.36*wave));break;
+ case 't060_0D':
+  _symBust(b,id);
+  final z=.55+.45*wave;
+  for(final q in [-1.0,1.0]){
+   _symArm(b,id,V3(q*.48,0,.63),V3(q*.75,0,.52),V3(q*.90,.04,z));
+   _rod(b,id,V3(q*.90-.12,.04,z),V3(q*.90+.12,.04,z),.045,_dark);
+   for(final s in [-1.0,1.0])_ell(b,id,q*.90+s*.14,.04,z,.09,.10,.10,_blueH);
+  }break;
+ case 't060_0E':
+  // Non-instructional clinical encounter: clinician presents covered equipment.
+  _careClinic(b,id,type:2);
+  final x=.48+.14*wave;
+  b.box(x-.13,.34,.76,.26,.14,.08,_white,id:id);
+  _ell(b,id,x,.34,.88,.10,.06,.06,_blueH);
+  break;
+ case 't060_0F':
+  // Medicine and glass moved toward the patient, without a dose or instructions.
+  _symBust(b,id);_careGlass(b,id,-.67,.30,.10);
+  final z=.37+.61*wave;
+  _symArm(b,id,const V3(.50,0,.64),const V3(.66,.26,.50),V3(.20,.44,z));
+  _carePill(b,id,.18,.50,z+.07,1,_white);break;
+ case 't060_116':_careMedicine(b,id,_pinkH,shape:0);break;
+ case 't060_117':_careMedicine(b,id,_purpleH,shape:0);break;
+ case 't060_118':_careMedicine(b,id,_mintH,shape:0,form:1);break;
+ case 't060_119':_careMedicine(b,id,_goldH,shape:2,form:1);break;
+ case 't060_120':_hBottle(b,id,_woodCare,r:.36,h:1.13,cap:3);_careGlass(b,id,.61,0,.05);break;
+ case 't060_121':_careMedicine(b,id,_goldH,shape:1);break;
+ case 't060_122':
+  _hBottle(b,id,_white,r:.22,h:.64);
+  b.cylinder(0,0,.84,.10,.24,_blueH,id:id,sides:20,topRadius:.025);
+  _ell(b,id,.34,0,.22,.065,.055,.085,_blueH);break;
+ case 't060_123':
+  _hBottle(b,id,_blueH,r:.24,h:.67,cap:1);
+  b.cylinder(.12,0,1.06,.055,.28,_white,id:id,sides:20,topRadius:.032);break;
+ case 't060_124':_hTube(b,id,_white,label:_pinkH);break;
+ case 't060_125':_carePill(b,id,0,0,.05,0,_white);break;
+ case 't060_126':_carePill(b,id,0,0,.05,1,_blueH);break;
+ case 't060_127':_carePill(b,id,0,0,.05,2,_pinkH);break;
+ case 't060_128':_careClinic(b,id,type:2);break;
+ case 't060_129':_careBrace(b,id,true);break;
+ case 't060_130':_careClinic(b,id,type:3);break;
+ case 't060_131':_careBrace(b,id,false);break;
+ case 't060_133':
+  _ell(b,id,-.30,0,.63,.20,.12,.33,_body);
+  for(var i=0;i<18;i++){
+   V3 p(int j){final a=j*math.pi/18;return V3(-.10+.25*math.cos(a),0,.72+.32*math.sin(a));}
+   _rod(b,id,p(i),p(i+1),.04,_silverH);
+  }
+  _ell(b,id,.15,0,.63,.08,.065,.10,_dark);break;
+ case 't060_135':_careGlasses(b,id);break;
+ case 't060_136':
+  for(final x in [-.42,.42]){
+   b.vessel(x,0,.05,.32,.14,_white,_white,id:id,wall:.04,sides:32);
+   for(var i=0;i<24;i++){
+    final a=i*math.pi/12,q=(i+1)*math.pi/12;
+    b.face([V3(x+.25*math.cos(a),.25*math.sin(a),.22),V3(x+.25*math.cos(q),.25*math.sin(q),.22),V3(x,0,.12)],_blueH,id:id);
+   }
+  }break;
+ }
+ return b;
+}
+const _woodCare=Color(0xffa97e59);
+String? healthcareStudyNote(String id)=>switch(id){
+ 't060_0E'=>'Illustrative clinical encounter, not an injection technique.',
+ 't060_0F'||'t060_011'||'t060_012'||'t060_116'||'t060_117'||'t060_118'||'t060_119'||'t060_120'||'t060_121'=>'Vocabulary example only. Packaging and appearance cannot identify medicine or dose; follow professional advice and actual labels.',
+ 't060_125'||'t060_126'||'t060_127'=>'Pill is a broad term; tablets and capsules can both be called pills.',
+ _=>healthcareIds.contains(id)?'Simplified vocabulary illustration, not instructions for treatment or equipment use.':null,
+};
