@@ -63,3 +63,6 @@ app.*.map.json
 /branding/generated/
 *.p12
 *.pfx
+
+# Owner-only original mesh approvals
+/assets/data/approved_native_models.json

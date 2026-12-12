@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+import '../worlds/native_model_review.dart';
 import 'package:flutter/material.dart';
 import '../worlds/kitchen_screen.dart';
 import '../worlds/mesh_object.dart';
@@ -44,7 +47,7 @@ class PictureApprovals{
   final Set<String> ids;
   final bool invalid;
   const PictureApprovals.empty():ids=const {},invalid=false;
-  PictureApprovals._(Set<String> ids):ids=Set.unmodifiable(ids),invalid=false;
+  PictureApprovals._(Set<String> ids,{this.invalid=false}):ids=Set.unmodifiable(ids);
   factory PictureApprovals.fromJson(Object? value,Repository repo){
     if(value is! Map<String,dynamic>||value['version']!=1||value['approvedWordIds'] is! List){
       throw const FormatException('Invalid picture approval manifest');
@@ -58,8 +61,16 @@ class PictureApprovals{
   }
   /// The old crop approval manifest is intentionally ignored. This registry
   /// describes independently drawn art, never coordinates from the book.
-  static Future<PictureApprovals> load(Repository repo,{AssetBundle? bundle})async=>
-    PictureApprovals._(repo.allWords.where((w)=>vectorQuizEligible(w)&&hasMeshObject(w)&&!isClassroomStudyOnly(w.id)&&!hasTimeCalendarModel(w.id)&&!hasRecordModel(w.id)&&!contrastMeshIds.contains(w.id)&&!hairStudyMeshIds.contains(w.id)&&!ageDescriptionMeshIds.contains(w.id)&&!familyMeshIds.contains(w.id)&&!feelingMeshIds.contains(w.id)&&!routineMeshIds.contains(w.id)&&!lifeMeshIds.contains(w.id)&&!graduationMeshIds.contains(w.id)&&!housingPlaceIds.contains(w.id)&&!findingHomeIds.contains(w.id)&&!apartmentMeshIds.contains(w.id)&&!gardenActionIds.contains(w.id)&&!roomExtraIds.contains(w.id)&&!houseworkIds.contains(w.id)&&!repairMeshIds.contains(w.id)&&!mealIds.contains(w.id)&&!restaurantIds.contains(w.id)&&!marketMeshIds.contains(w.id)&&!foodStudyIds.contains(w.id)&&!clothingIds.contains(w.id)&&!laundryIds.contains(w.id)&&!anatomyIds.contains(w.id)&&!hygieneIds.contains(w.id)&&!symptomIds.contains(w.id)&&!conditionIds.contains(w.id)&&!healthcareIds.contains(w.id)&&!clinicalIds.contains(w.id)&&!hospitalIds.contains(w.id)&&!cityIds.contains(w.id)&&!civicIds.contains(w.id)&&!transportIds.contains(w.id)&&!practicalIds.contains(w.id)&&!workplaceIds.contains(w.id)&&!toolSupplyIds.contains(w.id)&&!academicIds.contains(w.id)&&!botanicalIds.contains(w.id)&&!travelStudyIds.contains(w.id)&&!landscapeWorkIds.contains(w.id)&&!fieldWorkIds.contains(w.id)&&!recreationIds.contains(w.id)&&!craftMediaIds.contains(w.id)&&!learningCelebrationIds.contains(w.id)&&!animalStudyIds.contains(w.id)&&!occupationIds.contains(w.id)&&!communityStudyIds.contains(w.id)&&!sportsVenueIds.contains(w.id)&&!celebrationMediaIds.contains(w.id)&&!reconciledSourceIds.contains(w.id)).map((w)=>w.id).toSet());
+  static Future<PictureApprovals> load(Repository repo,{AssetBundle? bundle})async{
+    final builtIn=repo.allWords.where((w)=>vectorQuizEligible(w)&&hasMeshObject(w)&&!isClassroomStudyOnly(w.id)&&!hasTimeCalendarModel(w.id)&&!hasRecordModel(w.id)&&!contrastMeshIds.contains(w.id)&&!hairStudyMeshIds.contains(w.id)&&!ageDescriptionMeshIds.contains(w.id)&&!familyMeshIds.contains(w.id)&&!feelingMeshIds.contains(w.id)&&!routineMeshIds.contains(w.id)&&!lifeMeshIds.contains(w.id)&&!graduationMeshIds.contains(w.id)&&!housingPlaceIds.contains(w.id)&&!findingHomeIds.contains(w.id)&&!apartmentMeshIds.contains(w.id)&&!gardenActionIds.contains(w.id)&&!roomExtraIds.contains(w.id)&&!houseworkIds.contains(w.id)&&!repairMeshIds.contains(w.id)&&!mealIds.contains(w.id)&&!restaurantIds.contains(w.id)&&!marketMeshIds.contains(w.id)&&!foodStudyIds.contains(w.id)&&!clothingIds.contains(w.id)&&!laundryIds.contains(w.id)&&!anatomyIds.contains(w.id)&&!hygieneIds.contains(w.id)&&!symptomIds.contains(w.id)&&!conditionIds.contains(w.id)&&!healthcareIds.contains(w.id)&&!clinicalIds.contains(w.id)&&!hospitalIds.contains(w.id)&&!cityIds.contains(w.id)&&!civicIds.contains(w.id)&&!transportIds.contains(w.id)&&!practicalIds.contains(w.id)&&!workplaceIds.contains(w.id)&&!toolSupplyIds.contains(w.id)&&!academicIds.contains(w.id)&&!botanicalIds.contains(w.id)&&!travelStudyIds.contains(w.id)&&!landscapeWorkIds.contains(w.id)&&!fieldWorkIds.contains(w.id)&&!recreationIds.contains(w.id)&&!craftMediaIds.contains(w.id)&&!learningCelebrationIds.contains(w.id)&&!animalStudyIds.contains(w.id)&&!occupationIds.contains(w.id)&&!communityStudyIds.contains(w.id)&&!sportsVenueIds.contains(w.id)&&!celebrationMediaIds.contains(w.id)&&!reconciledSourceIds.contains(w.id)).map((w)=>w.id).toSet();
+    final assets=bundle??rootBundle;
+    try{
+      final manifest=await AssetManifest.loadFromAssetBundle(assets);
+      if(!manifest.listAssets().contains(nativeReviewAsset))return PictureApprovals._(builtIn);
+      final additional=readNativeReview(jsonDecode(await assets.loadString(nativeReviewAsset)),repo);
+      return PictureApprovals._({...builtIn,...additional});
+    }catch(_){return PictureApprovals._(builtIn,invalid:true);}
+  }
 
 }
 
@@ -88,6 +99,35 @@ extension PracticeKindInfo on PracticeKind{
     PracticeKind.lightning=>e.lightning(pool,count:20),
     PracticeKind.flashcards||PracticeKind.memory||PracticeKind.speak=>const []};
 }
+
+/// Visual activities need different prerequisites. A collection with one
+/// reviewed illustration does not automatically have a six-pair memory deck,
+/// four visually distinct choices, or an authored scene.
+String? visualPracticeBlock(PracticeKind kind,Repository repo,Iterable<Word> pool,Set<String> approved){
+ if(!kind.needsPictures)return null;
+ final reviewed=pool.where((w)=>approved.contains(w.id)&&hasMeshObject(w)).toList();
+ if(kind==PracticeKind.scene){
+  return reviewed.any((w)=>meshForTopic(w.topicId)?.visibleIds.contains(w.id)??false)
+    ?null:'Needs a reviewed object in a shared 3D scene.';
+ }
+ if(kind==PracticeKind.memory){
+  return reviewed.map((w)=>normalizedText(w.text)).toSet().length>=6
+    ?null:'Needs six distinct reviewed vocabulary illustrations.';
+ }
+ if(reviewed.isEmpty)return 'Needs individually reviewed 3D models.';
+ if(kind==PracticeKind.find||kind==PracticeKind.picture){
+  final alternatives=<String,Set<String>>{};
+  for(final w in repo.allWords){
+   if(kind==PracticeKind.find&&(!approved.contains(w.id)||!hasMeshObject(w)))continue;
+   alternatives.putIfAbsent(w.kind,()=> <String>{}).add(normalizedText(w.text));
+  }
+  if(!reviewed.any((w)=>(alternatives[w.kind]?.length??0)>=4)){
+   return kind==PracticeKind.find?'Needs four distinct reviewed picture choices.':'Needs four distinct vocabulary choices.';
+  }
+ }
+ return null;
+}
+
 final Set<NavigatorState> _launching={};
 Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic,List<Word>? words})async{
   final nav=Navigator.of(context);
@@ -311,13 +351,15 @@ class _TopicScreenState extends State<TopicScreen>{
       });
   }
   Widget _activities(){
-    final approvals=context.read<PictureApprovals>();
-    final visual=topic.words.any((w)=>approvals.ids.contains(w.id));
+    final approvals=context.read<PictureApprovals>(),repo=context.read<Repository>();
     final kinds=PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily);
+    final blocked={for(final k in kinds)k:visualPracticeBlock(k,repo,topic.words,approvals.ids)};
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Wrap(spacing:8,runSpacing:8,children:[for(final k in kinds)ActionChip(avatar:Icon(k.icon,size:20),label:Text(k.title),
-        onPressed:k.needsPictures&&!visual?null:()=>unawaited(launchPractice(context,k,topic:topic)))]),
-      if(!visual)const Text('Visual games will become available as original artwork is added.',style:TextStyle(fontSize:12))
+      Wrap(spacing:8,runSpacing:8,children:[for(final k in kinds)
+        Tooltip(message:blocked[k]??k.title,child:ActionChip(
+          avatar:Icon(blocked[k]!=null?Icons.lock_outline:k.icon,size:20),label:Text(k.title),
+          onPressed:blocked[k]!=null?null:()=>unawaited(launchPractice(context,k,topic:topic))))]),
+      if(blocked.values.any((v)=>v!=null))const Text('Locked activities need reviewed illustrations, enough choices or a shared scene.',style:PxText.label)
     ]);
   }
 }
