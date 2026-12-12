@@ -288,3 +288,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Farming and Construction (candidate)
 
 39 source-matched original field-work vocabulary models (19/20), including four animated farming contexts. Candidate 2199/2786. CI and semantic/device validation outstanding.
+
+### Park, Outdoor Recreation, Beach and Sports Equipment (candidate)
+
+81 source-matched original models, including three park action animations. Candidate 2280/2786. CI, semantic and device review required.

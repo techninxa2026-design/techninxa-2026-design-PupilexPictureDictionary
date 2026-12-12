@@ -2125,3 +2125,178 @@ void _constructionModel(MeshBuilder b,String id,int n){
 }
 MeshBuilder _fieldWork(String id,double t){final b=MeshBuilder();if(id.startsWith('t112_'))_farmModel(b,id,t);else _constructionModel(b,id,int.parse(id.split('_').last));return b;}
 String? fieldWorkStudyNote(String id)=>fieldWorkIds.contains(id)?'Simplified vocabulary model; agricultural and construction scenes do not teach equipment operation or procedures.':null;
+
+const parkIds=<String>{'t116_01','t116_02','t116_03','t116_04','t116_05','t116_08','t116_09','t116_010','t116_011','t116_012','t116_0A','t116_0B','t116_0C'};
+const outdoorIds=<String>{'t117_01','t117_02','t117_03','t117_04','t117_05','t117_06','t117_07','t117_08','t117_09','t117_010','t117_011','t117_012','t117_015','t117_016','t117_017','t117_020','t117_021','t117_022'};
+const beachIds=<String>{'t118_01','t118_02','t118_03','t118_04','t118_05','t118_06','t118_07','t118_08','t118_09','t118_010','t118_011','t118_012','t118_014','t118_015','t118_016','t118_017','t118_018','t118_019','t118_020','t118_021','t118_022','t118_023','t118_024'};
+const sportEquipmentIds=<String>{'t123_01','t123_02','t123_03','t123_04','t123_05','t123_06','t123_07','t123_08','t123_09','t123_010','t123_011','t123_012','t123_013','t123_014','t123_015','t123_016','t123_017','t123_018','t123_019','t123_020','t123_021','t123_022','t123_023','t123_024','t123_025','t123_026','t123_027'};
+const recreationIds=<String>{...parkIds,...outdoorIds,...beachIds,...sportEquipmentIds};
+const recreationActionIds=<String>{'t116_0A','t116_0B','t116_0C'};
+bool hasRecreationAction(String id)=>recreationActionIds.contains(id);
+List<MeshFace> recreationFaces(String id)=>recreationIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_recreation(id,.35).faces)):const [];
+List<MeshFace> recreationActionFaces(String id,double t)=>hasRecreationAction(id)?List.unmodifiable(_recreation(id,t.isFinite?t.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _recBike(MeshBuilder b,String id,{bool tri=false,bool mountain=false}){
+ final r=mountain ? .32 : .28;
+ for(final x in [-.57,.57]){for(final y in tri&&x<0?[-.25,.25]:[0.0]){_vWheel(b,id,x,y,r,r);for(var i=0;i<10;i++){final a=i*math.pi/5;_rod(b,id,V3(x,y+.05,r),V3(x+r*.86*math.cos(a),y+.05,r+r*.86*math.sin(a)),.012,_silverCity);}}}
+ final points=[const V3(-.57,0,.28),const V3(-.23,0,.79),const V3(.35,0,.71),const V3(.04,0,.34),const V3(-.57,0,.28),const V3(-.23,0,.79),const V3(.04,0,.34),const V3(.35,0,.71),const V3(.57,0,.28)];
+ for(var i=0;i<points.length-1;i++)_rod(b,id,points[i],points[i+1],.038,mountain?_green:_red);
+ _rod(b,id,const V3(-.23,0,.79),const V3(-.23,0,.94),.027,_stone);b.box(-.38,-.095,.94,.30,.19,.055,_ink,id:id);
+ _rod(b,id,const V3(.35,0,.71),const V3(.42,0,1.02),.03,_stone);_rod(b,id,const V3(.42,-.27,1.02),const V3(.42,.27,1.02),.032,_ink);
+ _rod(b,id,const V3(.04,-.20,.34),const V3(.04,.20,.34),.027,_stone);
+}
+void _recSwing(MeshBuilder b,String id,double t,{bool occupied=false}){
+ for(final x in [-.78,.78])for(final y in [-.53,.53])_rod(b,id,V3(x,y,.08),V3(x,0,1.74),.045,_stone);
+ _rod(b,id,const V3(-.83,0,1.74),const V3(.83,0,1.74),.048,_red);
+ final y=occupied ? .34*math.sin(t*math.pi*2):0.0,z=.49+(occupied ? .18*math.sin(t*math.pi).abs():0.0);
+ for(final x in [-.24,.24])_rod(b,id,V3(x,0,1.70),V3(x,y,z),.022,_silverCity);
+ b.box(-.31,y-.15,z,.62,.30,.07,_wood,id:id);
+ if(occupied)_person(b,id,0,y,z:z+.07,s:.62,c:_pink);
+}
+void _recTent(MeshBuilder b,String id){
+ final p=[const V3(-.77,-.57,.08),const V3(.77,-.57,.08),const V3(0,-.57,1.14)],q=p.map((v)=>V3(v.x,.57,v.z)).toList();
+ b.face(p,_green,id:id);b.face(q,_green,id:id);
+ b.face([p[0],p[2],q[2],q[0]],_gold,id:id);b.face([p[1],p[2],q[2],q[1]],_gold,id:id);
+ b.face([const V3(-.36,-.59,.09),const V3(.36,-.59,.09),const V3(0,-.59,.69)],_ink,id:id);
+ _rod(b,id,p[2],q[2],.018,_stone);
+}
+void _recFire(MeshBuilder b,String id){
+ for(var i=0;i<6;i++){final a=i*math.pi/3;_rod(b,id,V3(.37*math.cos(a),.37*math.sin(a),.15),V3(-.37*math.cos(a),-.37*math.sin(a),.15),.07,_wood);}
+ for(var i=0;i<5;i++){final a=i*2.4;_oval(b,id,.15*math.cos(a),.15*math.sin(a),.36,.12,.10,.25,_red);_oval(b,id,.07*math.cos(a),.07*math.sin(a),.49,.09,.08,.21,_gold);}
+ for(var i=0;i<9;i++){final a=i*math.pi*2/9;_oval(b,id,.54*math.cos(a),.54*math.sin(a),.14,.13,.12,.08,_stone);}
+}
+void _recBoat(MeshBuilder b,String id,int kind){
+ final w=kind==4 ? .52:kind==3 ? .27:.40;
+ foodPrism(b,id,[Offset(-1.02,0),Offset(-.69,-w),Offset(.67,-w),const Offset(1.02,0),Offset(.67,w),Offset(-.69,w)],.09,.16,kind==4?_gold:_wood);
+ for(final x in [-.43,.43])b.box(x-.08,-w*.78,.25,.16,w*1.56,.045,_wood,id:id);
+ if(kind==2){_rod(b,id,const V3(0,0,.25),const V3(0,0,1.44),.028,_stone);b.face([const V3(0,0,1.43),const V3(0,0,.31),const V3(.76,0,.31)],_white,id:id);}
+ else{for(final q in [-1.0,1.0]){_rod(b,id,V3(-.23,q*.15,.45),V3(.38,q*.78,.15),.023,_wood);_oval(b,id,.39,q*.78,.15,.14,.065,.035,_gold);}}
+}
+void _recPack(MeshBuilder b,String id){
+ _oval(b,id,0,0,.67,.44,.25,.61,_navy);b.box(-.31,.19,.22,.62,.13,.45,_red,id:id);for(final x in [-.26,.26]){_rod(b,id,V3(x,-.22,.32),V3(x,-.39,.90),.06,_ink);_rod(b,id,V3(x,-.39,.90),V3(x,-.18,1.08),.06,_ink);}
+}
+void _recUmbrella(MeshBuilder b,String id,{double x=0,double y=0,double h=1.53,double s=1}){
+ _rod(b,id,V3(x,y,.08),V3(x,y,h),.031,_wood);
+ for(var i=0;i<10;i++){final a=i*math.pi/5,q=(i+1)*math.pi/5; b.face([V3(x,y,h),V3(x+.76*s*math.cos(a),y+.76*s*math.sin(a),h-.33*s),V3(x+.76*s*math.cos(q),y+.76*s*math.sin(q),h-.33*s)],i.isEven?_red:_white,id:id);}
+}
+void _recChair(MeshBuilder b,String id){
+ for(final x in [-.37,.37]){_rod(b,id,V3(x,-.41,.08),V3(x,.39,.62),.035,_wood);_rod(b,id,V3(x,.36,.08),V3(x,-.39,1.03),.035,_wood);}
+ b.face([const V3(-.36,-.38,1.02),const V3(.36,-.38,1.02),const V3(.36,.08,.36),const V3(-.36,.08,.36)],_navy,id:id);
+ b.face([const V3(-.36,.08,.36),const V3(.36,.08,.36),const V3(.36,.39,.62),const V3(-.36,.39,.62)],_navy,id:id);
+}
+void _recLifeRing(MeshBuilder b,String id){
+ b.vessel(0,0,.09,.64,.18,_white,_white,id:id,wall:.22,sides:40);
+ for(var i=0;i<4;i++){final a=i*math.pi/2;_rod(b,id,V3(.43*math.cos(a),.43*math.sin(a),.20),V3(.64*math.cos(a),.64*math.sin(a),.20),.09,_red);}
+}
+void _parkModel(MeshBuilder b,String id,double t){
+ final key=id.split('_').last;
+ if(recreationActionIds.contains(id)){
+ _ground(b,id,c:_green);
+ if(key=='0A'){b.box(-.52+.63*t,-.30,.22,.82,.60,.29,_red,id:id);for(final x in [-.39+.63*t,.18+.63*t])for(final y in [-.34,.34])_vWheel(b,id,x,y,.14,.13);_rod(b,id,V3(.30+.63*t,0,.43),V3(.70+.45*t,0,.72),.025,_stone);_person(b,id,.85+.32*t,0,s:.71);}
+ else if(key=='0B'){_recSwing(b,id,t,occupied:true);_person(b,id,.88,.35,s:.73);}
+ else{for(final x in [-.62,.62])for(final y in [-.40,.40])_rod(b,id,V3(x,y,.08),V3(x,y,1.56),.035,_stone);for(var i=0;i<6;i++)_rod(b,id,V3(-.62,-.40+i*.16,1.56),V3(.62,-.40+i*.16,1.56),.028,_red);_person(b,id,-.43+.86*t,0,z:.14+.32*t,s:.75);}
+ return;}
+ final n=int.parse(key);
+ switch(n){
+ case 1:_ground(b,id,c:_green);_studyLine(b,id,-.99,-.60,.99,-.60,c:_white);_studyLine(b,id,-.99,.60,.99,.60,c:_white);_studyLine(b,id,-.99,-.60,-.99,.60,c:_white);_studyLine(b,id,.99,-.60,.99,.60,c:_white);_studyLine(b,id,0,-.60,0,.60,c:_white);_officeLoop(b,id,0,0,.14,.28,.28,.015,_white);break;
+ case 2:_ground(b,id,c:_green);b.box(-1.4,-.26,.08,2.8,.52,.035,_stone,id:id);for(var i=0;i<6;i++)b.box(-1.26+i*.45,-.02,.12,.24,.04,.01,_white,id:id);_tree(b,id,.74,-.64,s:.55);break;
+ case 3:_recBike(b,id);_person(b,id,-.24,0,z:.48,s:.65);break;
+ case 4:_recBike(b,id);break;
+ case 5:_officeLoop(b,id,0,0,.10,.70,.45,.022,_red);for(final x in [-.74,.74])_rod(b,id,V3(x,-.30,.10),V3(x,.01,.10),.055,_wood);break;
+ case 8:b.box(-.72,-.37,.73,1.44,.74,.08,_wood,id:id);for(final x in [-.55,.55]){for(final y in [-.58,.58])_rod(b,id,V3(x,y,.08),V3(x,y*.50,.73),.038,_wood);for(final y in [-.62,.62])b.box(x-.07,y-.17,.40,.14,.34,.06,_wood,id:id);}for(final y in [-.62,.62])b.box(-.72,y-.13,.46,1.44,.26,.07,_wood,id:id);break;
+ case 9:_recBike(b,id,tri:true);break;
+ case 10:_bench(b,id,0,0,s:1.70);break;
+ case 11:b.cylinder(0,0,.08,.19,.86,_stone,id:id,sides:24);b.vessel(0,0,.94,.43,.15,_stone,_glass,id:id,wall:.055,sides:32);_rod(b,id,const V3(.28,0,1.08),const V3(.08,0,1.26),.025,_silverCity);break;
+ case 12:_recSwing(b,id,0);break;
+ }
+}
+void _outdoorModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:_ground(b,id,c:_green);final p=MeshBuilder();_recTent(p,id);_place(b,p,id,-.55,0,.08,s:.72);final q=MeshBuilder();_recFire(q,id);_place(b,q,id,.75,.31,.08,s:.52);break;
+ case 2:case 3:case 4:_ground(b,id,c:_waterLand);_recBoat(b,id,n);_person(b,id,-.40,0,z:.25,s:.62,c:_red);if(n==4)_person(b,id,.40,0,z:.25,s:.62,c:_gold);break;
+ case 5:_ground(b,id,c:_waterLand);_person(b,id,-.77,0,s:.90);_rod(b,id,const V3(-.50,.14,.87),const V3(.52,.19,1.48),.021,_wood);_rod(b,id,const V3(.52,.19,1.48),const V3(.67,.20,.12),.009,_stone);_oval(b,id,.67,.20,.13,.13,.065,.04,_red);break;
+ case 6:case 7:_ground(b,id,c:_green);_landTerrain(b,id,(x,y)=>_landHill(x,y,.40,-.50,.82,.55),_green);_person(b,id,0,0,z:.40,s:1.08);if(n==7){final p=MeshBuilder();_recPack(p,id);_place(b,p,id,0,-.17,.80,s:.42);}else _rod(b,id,const V3(.32,.14,.50),const V3(.50,.12,1.27),.019,_wood);break;
+ case 8:_recBike(b,id,mountain:true);_person(b,id,-.23,0,z:.49,s:.70);break;
+ case 9:
+ _oval(b,id,0,0,.84,.57,.22,.31,_wood);_rod(b,id,const V3(.41,0,.87),const V3(.62,0,1.32),.13,_wood);_oval(b,id,.70,0,1.30,.25,.14,.15,_wood);
+ for(final x in [-.35,.35])for(final y in [-.15,.15])_rod(b,id,V3(x,y,.72),V3(x,y,.09),.055,_wood);
+ _person(b,id,0,0,z:1.05,s:.66);break;
+ case 10:_recTent(b,id);break;
+ case 11:_recFire(b,id);break;
+ case 12:_oval(b,id,0,0,.22,.40,.83,.16,_navy);_oval(b,id,0,-.60,.35,.35,.23,.13,_stone);break;
+ case 15:_recPack(b,id);break;
+ case 16:b.box(-.59,-.33,.08,1.18,.66,.20,_green,id:id);for(final x in [-.31,.31])b.vessel(x,0,.29,.21,.08,_ink,_stone,id:id,wall:.07,sides:24);break;
+ case 17:_officeLoop(b,id,0,0,.45,.48,.36,.034,_stone);_rod(b,id,const V3(.48,0,.45),const V3(1.01,0,.12),.045,_wood);for(var i=0;i<8;i++){final a=i*math.pi/4;_rod(b,id,V3(.48*math.cos(a),.36*math.sin(a),.45),const V3(0,0,.08),.012,_white);}break;
+ case 20:b.box(-.55,-.12,.08,1.10,.24,.16,_red,id:id);b.face([const V3(.45,0,.24),const V3(.91,0,.57),const V3(.45,0,.46)],_silverCity,id:id);break;
+ case 21:b.box(-.54,-.37,.08,1.08,.74,.17,_wood,id:id);b.box(-.50,-.33,.25,.70,.66,.065,_white,id:id);for(var i=0;i<5;i++){_rod(b,id,V3(.26,-.29+i*.13,.27),V3(.81,-.29+i*.13,.27),.016,_wood);_oval(b,id,.81,-.29+i*.13,.27,.04,.034,.03,_red);}break;
+ case 22:b.cylinder(0,0,.08,.34,.17,_navy,id:id,sides:28);b.cylinder(0,0,.25,.27,.63,_glass,id:id,sides:28);b.cylinder(0,0,.88,.36,.12,_navy,id:id,sides:28);_oval(b,id,0,0,.56,.11,.11,.21,_gold);_officeLoop(b,id,0,0,1.18,.27,.18,.028,_stone);break;
+ }
+}
+void _beachModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:_terrainModel(b,id,6);break;
+ case 2:for(final x in [-.34,.34]){_oval(b,id,x,-.33,.17,.23,.32,.13,_navy);foodPrism(b,id,[Offset(x-.15,-.08),Offset(x+.15,-.08),Offset(x+.29,.65),Offset(x-.29,.65)],.08,.06,_gold);}break;
+ case 3:for(final x in [-.26,.26]){_oval(b,id,x,0,.34,.30,.13,.24,_navy);_oval(b,id,x,.10,.34,.24,.05,.18,_glass);}_rod(b,id,const V3(-.12,-.13,.34),const V3(.12,-.13,.34),.035,_ink);break;
+ case 4:_recBoat(b,id,2);break;
+ case 5:_oval(b,id,0,0,.14,.29,.89,.10,_red);_studyLine(b,id,0,-.76,0,.76,c:_white,r:.015,z:.24);break;
+ case 6:for(var i=0;i<25;i++){final a=i*math.pi/25,q=(i+1)*math.pi/25; b.face([V3(-.95,.70*math.cos(a),.13+.79*math.sin(a)),V3(.95,.70*math.cos(a),.13+.79*math.sin(a)),V3(.95,.70*math.cos(q),.13+.79*math.sin(q)),V3(-.95,.70*math.cos(q),.13+.79*math.sin(q))],i>18?_white:_waterLand,id:id);}break;
+ case 7:b.box(-.26,-.10,.65,.52,.20,.72,_ink,id:id);for(final q in [-1.0,1.0]){_rod(b,id,V3(q*.24,0,1.24),V3(q*.62,0,.81),.10,_navy);_rod(b,id,V3(q*.15,0,.69),V3(q*.18,0,.08),.105,_ink);}break;
+ case 8:b.cylinder(0,0,.13,.29,1.18,_silverCity,id:id,sides:32);_oval(b,id,0,0,1.30,.29,.29,.15,_silverCity);b.cylinder(0,0,1.44,.12,.13,_ink,id:id,sides:20);_rod(b,id,const V3(.12,0,1.53),const V3(.52,0,.95),.038,_ink);break;
+ case 9:_recUmbrella(b,id);break;
+ case 10:_ground(b,id,c:_sandLand);b.box(-.61,-.45,.08,1.22,.90,.53,_sandLand,id:id);for(final x in [-.58,.58])for(final y in [-.39,.39]){b.cylinder(x,y,.08,.20,.87,_sandLand,id:id,sides:20);for(var i=0;i<6;i++){final a=i*math.pi/3;b.box(x+.15*math.cos(a)-.045,y+.15*math.sin(a)-.045,.95,.09,.09,.13,_sandLand,id:id);}}break;
+ case 11:b.box(-.61,-.40,.08,1.22,.80,.70,_navy,id:id);b.box(-.64,-.43,.78,1.28,.86,.14,_white,id:id);_rod(b,id,const V3(-.45,0,.92),const V3(.45,0,.92),.035,_stone);break;
+ case 12:_ground(b,id,c:_sandLand);_recUmbrella(b,id);_oval(b,id,0,0,.13,.73,.70,.02,_wood);break;
+ case 14:_recChair(b,id);break;
+ case 15:b.box(-.48,-.84,.08,.96,1.68,.055,_pink,id:id);for(var i=0;i<9;i++)b.box(-.48,-.79+i*.18,.136,.96,.065,.006,_white,id:id);break;
+ case 16:_ground(b,id,c:_waterLand);for(var j=0;j<9;j++)b.box(-.42,-.94+j*.21,.37,.84,.19,.07,_wood,id:id);for(final y in [-.80,.0,.80])for(final x in [-.35,.35])_rod(b,id,V3(x,y,.08),V3(x,y,.37),.045,_wood);break;
+ case 17:_ground(b,id,c:_sandLand);b.box(-.54,-.86,.08,1.08,1.72,.055,_pink,id:id);_oval(b,id,0,-.55,.29,.15,.15,.14,_skin);_oval(b,id,0,-.18,.22,.22,.32,.10,_navy);for(final x in [-.11,.11])_rod(b,id,V3(x,.07,.21),V3(x,.64,.21),.065,_skin);break;
+ case 18:_person(b,id,0,0,s:1.30,c:_red);_rod(b,id,const V3(.25,.10,.91),const V3(.54,.10,1.32),.045,_red);break;
+ case 19:_recLifeRing(b,id);break;
+ case 20:_ground(b,id,c:_sandLand);for(final x in [-.45,.45])for(final y in [-.38,.38])_rod(b,id,V3(x,y,.08),V3(x,y,.81),.045,_wood);b.box(-.54,-.44,.81,1.08,.88,.10,_wood,id:id);b.box(-.54,-.44,.91,1.08,.88,.61,_white,id:id);b.box(-.38,.445,1.05,.76,.025,.37,_glass,id:id);_roof(b,id,1.20,.99,1.52,_red);_constructionLadder(b,id,0,.72,.84);break;
+ case 21:for(var i=0;i<13;i++){final a=-1.08+i*.18;_rod(b,id,const V3(0,-.36,.15),V3(.66*math.sin(a),.44,.24+.18*math.cos(a)),.045,_pink);}break;
+ case 22:b.vessel(0,0,.08,.44,.75,_red,_red,id:id,wall:.05,sides:32);_officeLoop(b,id,0,0,.92,.44,.30,.027,_stone);break;
+ case 23:_landTerrain(b,id,(x,y)=>_landHill(x,y,0,0,.83,.39),_sandLand);break;
+ case 24:for(var i=0;i<3;i++)_oval(b,id,-.46+i*.46,0,.28,.30,.26,.23,_stone);break;
+ }
+}
+void _sportBall(MeshBuilder b,String id,int n){
+ final r=.56;
+ _oval(b,id,0,0,.64,r,r,r,n==4?_gold:n==5?_purple:_white);
+ if(n==5){for(var i=0;i<3;i++)_oval(b,id,-.16+i*.16,.29,1.10,.065,.065,.023,_ink);return;}
+ for(var j=0;j<(n==4?4:3);j++)for(var i=0;i<36;i++){final a=i*math.pi/18,q=(i+1)*math.pi/18;V3 p(double k)=>V3(r*math.cos(k),r*math.sin(k)*math.cos(j*math.pi/3),.64+r*math.sin(k)*math.sin(j*math.pi/3));_rod(b,id,p(a),p(q),n==18 ? .010:.016,n==18?_red:_ink);}
+ if(n==12)for(var i=0;i<6;i++){final a=i*math.pi/3;_oval(b,id,.47*math.cos(a),.47*math.sin(a),.90,.11,.11,.035,_ink);}
+}
+void _sportSkate(MeshBuilder b,String id,int n){
+ for(final x in [-.35,.35]){
+ _oval(b,id,x,.06,.34,.24,.41,.23,_navy);b.box(x-.18,-.30,.35,.36,.31,.35,_navy,id:id);
+ if(n==9){_rod(b,id,V3(x,-.37,.13),V3(x,.38,.13),.028,_silverCity);for(final y in [-.25,.25])_rod(b,id,V3(x,y,.13),V3(x,y,.23),.027,_silverCity);}
+ else if(n==10)for(var i=0;i<4;i++)_rod(b,id,V3(x-.07,-.28+i*.18,.12),V3(x+.07,-.28+i*.18,.12),.10,_ink);
+ else b.box(x-.24,-.43,.08,.48,.86,.12,_ink,id:id);
+ }
+}
+void _sportModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:_rod(b,id,const V3(-.18,0,.08),const V3(.17,0,1.46),.025,_stone);b.box(-.45,-.12,.08,.35,.24,.15,_ink,id:id);_rod(b,id,const V3(.12,0,1.24),const V3(.17,0,1.46),.055,_ink);break;
+ case 2:_rod(b,id,const V3(0,0,.08),const V3(0,0,.62),.064,_wood);for(var i=0;i<40;i++){final a=i*math.pi/20,q=(i+1)*math.pi/20;_rod(b,id,V3(.35*math.cos(a),0,1.06+.48*math.sin(a)),V3(.35*math.cos(q),0,1.06+.48*math.sin(q)),.038,_red);}for(var i=0;i<7;i++){final x=-.27+i*.09,zz=.48*math.sqrt(1-x*x/(.35*.35));_rod(b,id,V3(x,0,1.06-zz),V3(x,0,1.06+zz),.009,_white);}for(var i=0;i<9;i++){final z=-.40+i*.10,x=.35*math.sqrt(1-z*z/(.48*.48));_rod(b,id,V3(-x,0,1.06+z),V3(x,0,1.06+z),.009,_white);}break;
+ case 3:case 4:case 5:case 12:case 18:_sportBall(b,id,n);break;
+ case 6:for(var i=0;i<32;i++){final a=-1.0+i*2/32,q=a+2/32;_rod(b,id,V3(.63*math.cos(a),0,.80+.85*math.sin(a)),V3(.63*math.cos(q),0,.80+.85*math.sin(q)),.028,_wood);}_rod(b,id,const V3(.34,0,.085),const V3(.34,0,1.515),.009,_stone);break;
+ case 7:_rod(b,id,const V3(0,0,.08),const V3(0,0,1.42),.024,_wood);b.face([const V3(-.10,0,1.32),const V3(.10,0,1.32),const V3(0,0,1.53)],_stone,id:id);for(final q in [-1.0,1.0])b.face([const V3(0,0,.08),V3(q*.12,0,.18),const V3(0,0,.38)],_red,id:id);break;
+ case 8:for(var i=0;i<5;i++)_rod(b,id,V3(0,.015*i,.72),V3(0,.015*(i+1),.72),.66-i*.115,[_white,_ink,_glass,_red,_gold][i]);break;
+ case 9:case 10:case 26:_sportSkate(b,id,n);break;
+ case 11:_rod(b,id,const V3(0,0,.18),const V3(.35,0,1.50),.035,_wood);b.box(-.42,-.055,.08,.48,.11,.13,_ink,id:id);break;
+ case 13:for(final x in [-.35,.35]){_oval(b,id,x,0,.62,.23,.13,.54,_navy);for(final z in [.35,.81])_rod(b,id,V3(x-.22,0,z),V3(x+.22,0,z),.026,_ink);}break;
+ case 14:_rod(b,id,const V3(0,0,.08),const V3(0,0,.65),.045,_wood);b.cylinder(0,0,.65,.045,.66,_wood,id:id,sides:24,topRadius:.13);b.cylinder(0,0,1.31,.13,.21,_wood,id:id,sides:24);break;
+ case 15:for(var j=0;j<5;j++)for(var i=0;i<20;i++){final a=i*math.pi/10,q=(i+1)*math.pi/10;_rod(b,id,V3(.42*math.cos(a),.18,.32+j*.17+.05*math.sin(a)),V3(.42*math.cos(q),.18,.32+j*.17+.05*math.sin(q)),.023,_stone);}for(final x in [-.39,.39])_rod(b,id,V3(x,.18,.25),V3(x,.18,1.09),.03,_stone);break;
+ case 16:b.box(-.27,-.11,.68,.54,.22,.60,_navy,id:id);for(final q in [-1.0,1.0]){b.box(q*.42-.15,-.11,1.00,.30,.22,.26,_navy,id:id);b.box(q*.15-.13,-.11,.08,.26,.22,.55,_white,id:id);}b.box(-.15,.115,.95,.30,.02,.15,_gold,id:id);break;
+ case 17:_oval(b,id,0,0,.48,.38,.18,.43,_wood);for(var i=0;i<4;i++)_oval(b,id,-.27+i*.17,0,.86,.085,.11,.21,_wood);_oval(b,id,-.43,0,.50,.10,.12,.18,_wood);break;
+ case 19:for(final y in [-.32,.32]){_rod(b,id,V3(-.66,y,.24),V3(.66,y,.24),.045,_stone);for(final x in [-.53,.53])_rod(b,id,V3(x-.09,y,.24),V3(x+.09,y,.24),.23,_ink);}break;
+ case 20:_oval(b,id,0,0,.78,.44,.38,.46,_navy);for(var i=0;i<3;i++)_rod(b,id,V3(-.39,.18,.45+i*.12),V3(.39,.18,.45+i*.12),.027,_stone);break;
+ case 21:for(final x in [-.40,.40]){_oval(b,id,x,0,.62,.37,.29,.22,_navy);b.box(x-.26,-.18,.10,.52,.36,.47,_ink,id:id);}break;
+ case 22:_oval(b,id,0,0,.50,.35,.78,.35,_wood);for(var i=0;i<6;i++)_rod(b,id,V3(-.10,-.30+i*.12,.82),V3(.10,-.30+i*.12,.82),.015,_white);break;
+ case 23:_oval(b,id,0,0,.14,.32,.92,.07,_navy);for(final y in [-.38,.38])b.box(-.20,y-.08,.21,.40,.16,.12,_ink,id:id);break;
+ case 24:for(final x in [-.22,.22]){b.box(x-.11,-.90,.09,.22,1.64,.065,_red,id:id);_oval(b,id,x,.80,.16,.11,.21,.09,_red);b.box(x-.09,-.13,.16,.18,.27,.09,_ink,id:id);}break;
+ case 25:for(final x in [-.24,.24]){_rod(b,id,V3(x,0,.09),V3(x,0,1.46),.024,_stone);_rod(b,id,V3(x,0,1.30),V3(x,0,1.47),.045,_ink);b.vessel(x,0,.18,.13,.04,_navy,_navy,id:id,wall:.055,sides:20);}break;
+ case 27:b.vessel(0,0,.09,.65,.10,_red,_red,id:id,wall:.085,sides:40);b.cylinder(0,0,.15,.59,.035,_gold,id:id,sides:40);break;
+ }
+}
+MeshBuilder _recreation(String id,double t){final b=MeshBuilder();if(id.startsWith('t116_'))_parkModel(b,id,t);else{final n=int.parse(id.split('_').last);if(id.startsWith('t117_'))_outdoorModel(b,id,n);else if(id.startsWith('t118_'))_beachModel(b,id,n);else _sportModel(b,id,n);}return b;}
+String? recreationStudyNote(String id)=>recreationIds.contains(id)?'Simplified recreation vocabulary model; not instructions for operating equipment or participating safely in a sport.':null;
