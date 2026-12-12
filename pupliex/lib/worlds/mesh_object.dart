@@ -32,6 +32,19 @@ import 'city_meshes.dart';
 import 'clothing_meshes.dart';
 import 'meal_meshes.dart';
 
+/// A bounded preview cache keyed by stable native model identity. The study
+/// route can prewarm adjacent objects without retaining the entire dictionary.
+final _previewFaces=<String,List<MeshFace>>{};
+List<MeshFace> cachedObjectFaces(Word word){
+ final key='${word.topicId}:${word.id}';
+ final hit=_previewFaces.remove(key);
+ if(hit!=null){_previewFaces[key]=hit;return hit;}
+ final faces=List<MeshFace>.unmodifiable(objectFaces(word));
+ _previewFaces[key]=faces;
+ if(_previewFaces.length>96)_previewFaces.remove(_previewFaces.keys.first);
+ return faces;
+}
+
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
  if(reconciledSourceIds.contains(word.id))return reconciledSourceFaces(word.id);
@@ -231,7 +244,7 @@ class MeshObjectPreview extends StatelessWidget{
  final Word word;
  const MeshObjectPreview({super.key,required this.word});
  @override Widget build(BuildContext context)=>RepaintBoundary(child:CustomPaint(
-   painter:MeshObjectPainter(objectFaces(word)),child:const SizedBox.expand()));
+   painter:MeshObjectPainter(cachedObjectFaces(word)),child:const SizedBox.expand()));
 }
 Future<void> inspectMeshObject(BuildContext context,Word word)=>showModalBottomSheet<void>(
  context:context,showDragHandle:true,isScrollControlled:true,
