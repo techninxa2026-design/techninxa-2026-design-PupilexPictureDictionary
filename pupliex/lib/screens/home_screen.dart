@@ -251,7 +251,7 @@ class _GoalHero extends StatelessWidget{
       child:Padding(padding:const EdgeInsets.all(PxTokens.s16),child:Column(
         crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       Row(children:[
-      PxRing(key:const ValueKey('home:goal-ring'),value:fraction,size:84,color:PxTokens.mint,trackColor:Colors.white.withValues(alpha:.55),child:Padding(padding:const EdgeInsets.all(PxTokens.s12),child:FittedBox(
+      PxRing(key:const ValueKey('home:goal-ring'),value:fraction,size:84,color:PxTokens.mint,trackColor:Colors.white.withValues(alpha:.68),child:Padding(padding:const EdgeInsets.all(PxTokens.s12),child:FittedBox(
         fit:BoxFit.scaleDown,child:Text('${(fraction*100).round()}%',style:PxText.numeral.copyWith(color:Colors.white))))),
       const SizedBox(width:PxTokens.s12),
       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
