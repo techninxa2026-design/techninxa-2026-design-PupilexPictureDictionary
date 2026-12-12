@@ -535,7 +535,7 @@ const transportIds=<String>{...transitIds,...motionIds,...vehicleIds,...trafficS
 const transportActionIds=<String>{...motionIds};
 bool hasTransportAction(String id)=>transportActionIds.contains(id);
 List<MeshFace> transportFaces(String id)=>transportIds.contains(id)
- ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_transport(id,.5).faces)):const [];
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_transport(id,.35).faces)):const [];
 List<MeshFace> transportActionFaces(String id,double phase)=>hasTransportAction(id)
  ?List.unmodifiable(_transport(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
 void _vWheel(MeshBuilder b,String id,double x,double y,double z,double r){
