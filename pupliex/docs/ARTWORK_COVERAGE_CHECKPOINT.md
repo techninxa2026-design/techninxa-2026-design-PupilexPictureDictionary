@@ -252,3 +252,7 @@ PR56 and PR57 passed exact-head Android and visual checks and merged. Added 81 o
 ### Community — Mail, Bank and Library (stacked candidate)
 
 51 source IDs across t070–t072 (15/14/22). Original envelopes, address/mark highlights, parcels, bank equipment, six action scenes, library media, books and desks. Synthetic details only, no personal information. Registry/cache, study-only exclusion and four tests. Candidate 1675/2786; 136 remaining to 65%. Exact-head CI and semantic/device review pending.
+
+### Transportation — Transit, motion, cars/trucks and traffic signs (stacked candidate)
+
+63 original t077–t080 mappings (23/11/17/12); all eleven motion examples animate. Ambiguous source t080_012 “20 parking” excluded. Registry/cache, study-only exclusion, contextual notes and tests. Candidate 1738/2786; 73 to 65%. Exact-head CI, upstream merges and semantic/device review pending.

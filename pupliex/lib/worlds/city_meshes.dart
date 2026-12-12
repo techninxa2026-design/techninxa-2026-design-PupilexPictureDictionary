@@ -524,3 +524,248 @@ MeshBuilder _civic(String id,double t){
 }
 String? civicStudyNote(String id)=>civicIds.contains(id)
  ?'Illustrative vocabulary model; forms, service names and equipment may vary. No real account or address information is shown.':null;
+
+
+/// Original transport vocabulary and motion scenes.
+const transitIds=<String>{'t077_01','t077_02','t077_03','t077_04','t077_05','t077_06','t077_07','t077_08','t077_09','t077_010','t077_011','t077_012','t077_013','t077_014','t077_015','t077_016','t077_017','t077_018','t077_019','t077_020','t077_021','t077_022','t077_023'};
+const motionIds=<String>{'t078_01','t078_02','t078_03','t078_04','t078_05','t078_06','t078_07','t078_08','t078_09','t078_010','t078_011'};
+const vehicleIds=<String>{'t079_01','t079_02','t079_03','t079_04','t079_05','t079_06','t079_07','t079_08','t079_09','t079_010','t079_015','t079_016','t079_017','t079_041','t079_042','t079_043','t079_044'};
+const trafficSignIds=<String>{'t080_01','t080_02','t080_03','t080_04','t080_05','t080_06','t080_07','t080_08','t080_09','t080_010','t080_013','t080_014'};
+const transportIds=<String>{...transitIds,...motionIds,...vehicleIds,...trafficSignIds};
+const transportActionIds=<String>{...motionIds};
+bool hasTransportAction(String id)=>transportActionIds.contains(id);
+List<MeshFace> transportFaces(String id)=>transportIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_transport(id,.35).faces)):const [];
+List<MeshFace> transportActionFaces(String id,double phase)=>hasTransportAction(id)
+ ?List.unmodifiable(_transport(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _vWheel(MeshBuilder b,String id,double x,double y,double z,double r){
+ _rod(b,id,V3(x,y-.045,z),V3(x,y+.045,z),r,_ink);
+ _rod(b,id,V3(x,y-.052,z),V3(x,y+.052,z),r*.52,_stone);
+}
+void _vBody(MeshBuilder b,String id,{double l=1.60,double w=.72,double roof=.82,double cabin=.45,Color c=_navy,int type=0}){
+ final a=l/2;
+ b.box(-a,-w/2,.21,l,w,.25,c,id:id);
+ for(final x in [-a*.67,a*.67])for(final q in [-1.0,1.0])_vWheel(b,id,x,q*w*.52,.20,.19);
+ if(type!=1){
+  final x0=-a*cabin,x1=a*cabin;
+  final p=[V3(x0-.13,-w*.43,.46),V3(x1+.17,-w*.43,.46),V3(x1,-w*.43,roof),V3(x0,-w*.43,roof)];
+  final q=p.map((v)=>V3(v.x,w*.43,v.z)).toList();
+  b.face(p,_glass,id:id);b.face(q,_glass,id:id);
+  for(var i=0;i<4;i++)b.face([p[i],p[(i+1)%4],q[(i+1)%4],q[i]],i==2?c:_glass,id:id);
+  for(final yy in [-w*.44,w*.44])_rod(b,id,V3(0,yy,.46),V3(0,yy,roof),.025,c);
+ }else{
+  for(final x in [-.20,.20])b.box(x-.12,-.19,.46,.24,.38,.13,_ink,id:id);
+  b.face([V3(.25,-w*.40,.46),V3(.25,w*.40,.46),V3(.10,w*.40,.77),V3(.10,-w*.40,.77)],_glass,id:id);
+ }
+ for(final yy in [-w*.30,w*.30]){
+  b.box(a,yy-.06,.28,.025,.12,.10,_gold,id:id);
+  b.box(-a-.025,yy-.06,.28,.025,.12,.08,_red,id:id);
+ }
+}
+void _vTruck(MeshBuilder b,String id,int type){
+ final l=type==0?2.70:type==1?1.06:type==2?2.12:2.32;
+ if(type!=2){
+  final cx=-l/2+.38;
+  b.box(cx-.34,-.38,.20,.70,.76,.38,_navy,id:id);
+  b.box(cx-.30,-.36,.58,.58,.72,.53,_navy,id:id);
+  b.box(cx-.31,.363,.73,.56,.022,.28,_glass,id:id);
+  b.box(cx-.32,-.33,.77,.022,.66,.27,_glass,id:id);
+ }
+ if(type!=1){
+  final x=type==2?-l/2:-l/2+.80,w=type==2?l:l-.80;
+  b.box(x,-.41,.20,w,.82,.15,_stone,id:id);
+  if(type==3){
+   b.box(x,-.43,.35,w,.86,.62,_white,id:id);b.box(x+.12,.435,.68,w-.24,.020,.18,_glass,id:id);
+  }else if(type==4){
+   b.box(x,-.43,.35,w,.86,.10,_wood,id:id);for(final y in [-.43,.35])b.box(x,y,.45,w,.08,.48,_gold,id:id);
+   b.box(x+w-.07,-.43,.45,.07,.86,.48,_gold,id:id);
+  }else if(type==5){
+   _rod(b,id,V3(x+.10,0,.35),V3(x+w*.66,0,1.17),.055,_silverCity);
+   _rod(b,id,V3(x+w*.66,0,1.17),V3(x+w*.66,0,.65),.023,_ink);
+   _oval(b,id,x+w*.66,0,.61,.07,.045,.08,_gold);
+  }else{
+   b.box(x,-.43,.35,w,.86,.72,type==6?_wood:_white,id:id);
+   for(var i=0;i<5;i++)b.box(x+w*.06+i*w*.18,.434,.43,.024,.018,.58,_stone,id:id);
+  }
+ }
+ final xs=type==1?[-.30,.30]:type==2?[-.50,.76]:[-l/2+.36,l/2-.34,l/2-.70];
+ for(final x in xs)for(final y in [-.45,.45])_vWheel(b,id,x,y,.18,.18);
+ if(type==1)b.box(-.05,-.25,.34,.45,.50,.09,_ink,id:id);
+}
+const _silverCity=Color(0xffc0cdd3);
+void _vTrain(MeshBuilder b,String id,{bool subway=false,int cars=2}){
+ final c=subway?_silverCity:_navy;
+ for(var j=0;j<cars;j++){
+  final x=(j-(cars-1)*.5)*1.12;
+  b.box(x-.53,-.32,.20,1.06,.64,.55,c,id:id);
+  b.box(x-.50,-.29,.75,1.00,.58,.10,_stone,id:id);
+  for(var i=0;i<3;i++)b.box(x-.43+i*.30,.324,.47,.23,.018,.18,_glass,id:id);
+  for(final xx in [x-.33,x+.33])for(final y in [-.34,.34])_vWheel(b,id,xx,y,.15,.13);
+  if(j<cars-1)_rod(b,id,V3(x+.53,0,.32),V3(x+.60,0,.32),.045,_ink);
+ }
+}
+void _vTrack(MeshBuilder b,String id){
+ for(var i=0;i<12;i++)b.box(-1.43+i*.25,-.43,.08,.12,.86,.07,_wood,id:id);
+ for(final y in [-.28,.28])b.box(-1.50,y-.025,.15,3.0,.05,.065,_stone,id:id);
+}
+void _vFerry(MeshBuilder b,String id){
+ foodPrism(b,id,const [Offset(-1.18,-.36),Offset(.66,-.36),Offset(1.13,0),Offset(.66,.36),Offset(-1.18,.36)],.07,.27,_navy);
+ b.box(-.76,-.30,.34,1.42,.60,.45,_white,id:id);
+ for(var i=0;i<5;i++)b.box(-.68+i*.26,.304,.52,.19,.020,.17,_glass,id:id);
+ b.box(-.79,-.33,.79,1.48,.66,.08,_stone,id:id);
+ b.cylinder(-.31,0,.87,.095,.30,_red,id:id,sides:20);
+}
+void _vStop(MeshBuilder b,String id){
+ _ground(b,id);
+ _bench(b,id,0,-.20,s:1.24);
+ for(final x in [-.77,.77])_rod(b,id,V3(x,-.55,.08),V3(x,-.55,1.45),.035,_navy);
+ b.box(-.84,-.58,1.45,1.68,.84,.09,_glass,id:id);
+ _rod(b,id,const V3(1.10,.15,.08),const V3(1.10,.15,1.62),.035,_stone);
+ b.box(.91,.12,1.27,.38,.06,.40,_navy,id:id);
+}
+void _vTicket(MeshBuilder b,String id,{int type=0}){
+ b.box(-.63,-.05,.05,1.26,.10,.78,type==1?_pink:_white,id:id);
+ b.box(-.56,.055,.60,1.12,.016,.17,_navy,id:id);
+ for(var i=0;i<9;i++)b.box(.12+i*.044,.056,.16,.018,.012,.34,_ink,id:id);
+ for(var i=0;i<3;i++)b.box(-.53,.055,.20+i*.12,.46,.010,.025,_stone,id:id);
+ if(type==2)b.box(-.54,.073,.62,.57,.008,.13,_gold,id:id);
+}
+void _vRoute(MeshBuilder b,String id,{bool schedule=false}){
+ b.box(-.82,-.05,.05,1.64,.10,1.31,_white,id:id);
+ if(schedule){
+  for(var i=0;i<5;i++)b.box(-.72,.055,.22+i*.22,1.44,.012,.022,_stone,id:id);
+  for(var i=0;i<4;i++)b.box(-.72+i*.47,.057,.22,.022,.012,.90,_stone,id:id);
+ }else{
+  final pts=[const V3(-.62,.07,.30),const V3(-.27,.07,.55),const V3(.06,.07,.55),const V3(.06,.07,.90),const V3(.63,.07,1.18)];
+  for(var i=0;i<pts.length-1;i++)_rod(b,id,pts[i],pts[i+1],.031,_navy);
+  for(final p in pts)_oval(b,id,p.x,p.y+.022,p.z,.053,.022,.053,_gold);
+ }
+}
+void _vArrow(MeshBuilder b,String id,double x,double y,double z,{double s=1,bool bend=false}){
+ final p=[V3(x-.26*s,y,z),V3(x+.24*s,y,z)];
+ if(bend){_rod(b,id,V3(x-.25*s,y,z-.24*s),p[0],.030*s,_white);}
+ _rod(b,id,p[0],p[1],.030*s,_white);
+ for(final q in [-1.0,1.0])_rod(b,id,p[1],V3(x+.09*s,y,z+q*.14*s),.030*s,_white);
+}
+void _vSign(MeshBuilder b,String id,int n){
+ _rod(b,id,const V3(0,0,.06),const V3(0,0,1.40),.035,_stone);
+ if(n==3){
+  final p=[for(var i=0;i<8;i++)V3(.53*math.cos(i*math.pi/4+math.pi/8),.025,1.26+.53*math.sin(i*math.pi/4+math.pi/8))];
+  b.face(p,_red,id:id);b.face(p.reversed.toList(),_red,id:id);
+  for(var i=0;i<8;i++)_rod(b,id,p[i],p[(i+1)%8],.017,_white);
+  // Raised letter-like STOP mark: the octagonal sign is the main visual cue.
+  for(var i=0;i<4;i++)b.box(-.33+i*.18,.055,1.17,.12,.020,.16,_white,id:id);
+ }else if(n==4){
+  _rod(b,id,const V3(0,0,1.26),const V3(0,.055,1.26),.48,_red);
+  b.box(-.34,.06,1.19,.68,.02,.14,_white,id:id);
+ }else if(n==5){
+  b.box(-.35,-.04,.88,.70,.08,.81,_white,id:id);
+  for(final x in [-.32,.30])b.box(x,.045,.92,.022,.016,.73,_ink,id:id);
+  for(final z in [.92,1.62])b.box(-.32,.045,z,.64,.016,.022,_ink,id:id);
+  b.box(-.24,.05,1.48,.48,.014,.07,_ink,id:id);
+  for(var i=0;i<2;i++)b.box(-.19+i*.24,.05,1.16,.13,.015,.18,_ink,id:id);
+ }else if(n==10||n==13){
+  final p=[const V3(0,.04,1.79),const V3(.52,.04,1.26),const V3(0,.04,.73),const V3(-.52,.04,1.26)];
+  b.face(p,_gold,id:id);b.face(p.reversed.toList(),_gold,id:id);
+  for(final x in n==13?[-.12,.12]:[0.0]){
+   _oval(b,id,x,.065,1.44,.052,.018,.055,_ink);
+   _rod(b,id,V3(x,.07,1.35),V3(x,.07,1.15),.028,_ink);
+   for(final q in [-1.0,1.0])_rod(b,id,V3(x,.07,1.18),V3(x+q*.085,.07,1.04),.021,_ink);
+  }
+ }else{
+  b.box(-.55,-.035,.95,1.10,.07,.59,n==14?_blueCity:n==8?_gold:_navy,id:id);
+  if(n==6||n==9)_vArrow(b,id,0,.045,1.25,s:1.45,bend:n==9);
+  if(n==7){for(var i=0;i<16;i++){final a=i*math.pi/16;_rod(b,id,V3(.22*math.cos(a),.05,1.23+.18*math.sin(a)),V3(.22*math.cos(a+.196),.05,1.23+.18*math.sin(a+.196)),.028,_white);}for(final x in [-.22,.22])_rod(b,id,V3(x,.05,1.23),V3(x,.05,1.08),.028,_white);}
+  if(n==8){b.box(-.05,.045,1.04,.10,.025,.32,_ink,id:id);b.box(-.21,.045,1.35,.42,.025,.07,_red,id:id);}
+  if(n==14){_oval(b,id,-.06,.06,1.43,.065,.023,.065,_white);for(var i=0;i<24;i++){final a=i*math.pi/12;_rod(b,id,V3(-.02+.17*math.cos(a),.06,1.15+.16*math.sin(a)),V3(-.02+.17*math.cos(a+.262),.06,1.15+.16*math.sin(a+.262)),.021,_white);}_rod(b,id,const V3(-.06,.07,1.37),const V3(-.02,.07,1.23),.03,_white);_rod(b,id,const V3(-.02,.07,1.23),const V3(.20,.07,1.23),.025,_white);}
+ }
+}
+MeshBuilder _transport(String id,double t){
+ final b=MeshBuilder(),n=int.parse(id.split('_').last);
+ if(id.startsWith('t077_')){
+  switch(n){
+   case 1:_vStop(b,id);break;
+   case 2:_vRoute(b,id);break;
+   case 3:_vRoute(b,id,schedule:true);break;
+   case 4:_car(b,id,c:_blueCity,kind:1,length:2.42,height:.57);break;
+   case 5:_cash(b,id,-.32,0,.05);_vTicket(b,id,type:1);break;
+   case 6:_vTicket(b,id,type:2);_vArrow(b,id,.04,.08,1.04,s:.70);break;
+   case 7:_bench(b,id,0,0,s:1.2);_person(b,id,0,.20,s:.85);break;
+   case 8:_person(b,id,-.50,0,s:1.1);final p=MeshBuilder();_car(p,id,c:_blueCity,kind:1,length:2.2,height:.52);_place(b,p,id,.55,.15,.06,s:.66);break;
+   case 9:_ground(b,id,c:_road);_vTrack(b,id);final p=MeshBuilder();_vTrain(p,id,subway:true);_place(b,p,id,0,0,.13);break;
+   case 10:_ground(b,id);_vTrack(b,id);break;
+   case 11:b.vessel(0,0,.05,.50,.10,_gold,_gold,id:id,wall:.06,sides:40);b.cylinder(0,0,.09,.43,.045,_gold,id:id,sides:40);_oval(b,id,0,0,.14,.10,.08,.025,_stone);break;
+   case 12:_bankCard(b,id,0,0,.05,s:1.35);_vArrow(b,id,.06,.08,.72,s:.55);break;
+   case 13:_ground(b,id);b.box(-1.36,-.88,.08,2.72,.62,.27,_stone,id:id);for(final x in [-1.10,1.10])_rod(b,id,V3(x,-.67,.35),V3(x,-.67,1.55),.045,_navy);b.box(-1.28,-.91,1.55,2.56,.80,.08,_glass,id:id);_vTrack(b,id);final p=MeshBuilder();_vTrain(p,id);_place(b,p,id,0,.22,.15,s:.90);break;
+   case 14:_vTicket(b,id);break;
+   case 15:_ground(b,id);_vTrack(b,id);b.box(-1.50,-1.05,.08,3.0,.58,.29,_stone,id:id);b.box(-1.49,-.49,.37,2.98,.05,.022,_gold,id:id);break;
+   case 16:_person(b,id,-.48,0,s:1.15,c:_navy);_vTicket(b,id);break;
+   case 17:_vTrain(b,id,cars:3);break;
+   case 18:_vBody(b,id,c:_gold);b.box(-.18,-.14,.82,.36,.28,.13,_white,id:id);break;
+   case 19:_vStop(b,id);final p=MeshBuilder();_vBody(p,id,c:_gold);p.box(-.16,-.12,.82,.32,.24,.10,_white,id:id);_place(b,p,id,.18,.63,.08,s:.66);break;
+   case 20:_person(b,id,-.60,0,s:1.1);final p=MeshBuilder();_vBody(p,id,c:_gold);p.box(-.16,-.12,.82,.32,.24,.10,_white,id:id);_place(b,p,id,.60,.10,.08,s:.66);break;
+   case 21:b.box(-.54,-.22,.05,1.08,.44,.69,_ink,id:id);b.box(-.43,.224,.31,.86,.02,.29,_glass,id:id);for(var i=0;i<4;i++)b.box(-.35+i*.19,.248,.39,.12,.012,.10,_white,id:id);break;
+   case 22:_vTicket(b,id,type:1);_oval(b,id,-.38,.077,.34,.13,.02,.15,_stone);break;
+   case 23:_ground(b,id,c:_glass);_vFerry(b,id);break;
+  }return b;
+ }
+ if(id.startsWith('t079_')){
+  switch(n){
+   case 1:_vBody(b,id,l:1.15,w:.62,roof:.79,cabin:.60,c:_green);break;
+   case 2:_vBody(b,id,l:1.37,w:.67,roof:.80,cabin:.51,c:_navy);break;
+   case 3:_vBody(b,id,l:1.58,w:.72,roof:.82,cabin:.46,c:_red);break;
+   case 4:_vBody(b,id,l:1.90,w:.80,roof:.85,cabin:.44,c:_stone);break;
+   case 5:_vBody(b,id,l:1.60,roof:.80,c:_pink,type:1);break;
+   case 6:_vBody(b,id,l:1.78,w:.84,roof:.67,cabin:.32,c:_red);break;
+   case 7:_vBody(b,id,l:1.90,w:.81,roof:.90,cabin:.34,c:_navy);b.box(-.92,-.40,.46,.52,.80,.09,_ink,id:id);for(final y in [-.40,.33])b.box(-.93,y,.53,.54,.07,.20,_navy,id:id);break;
+   case 8:_vBody(b,id,l:1.95,w:.75,roof:.86,cabin:.72,c:_wood);break;
+   case 9:_vBody(b,id,l:1.94,w:.88,roof:1.10,cabin:.71,c:_green);break;
+   case 10:_car(b,id,c:_navy,kind:2,length:1.94,height:.67);break;
+   case 15:_vTruck(b,id,0);break;
+   case 16:_vTruck(b,id,1);break;
+   case 17:_vTruck(b,id,2);break;
+   case 41:_vTruck(b,id,3);break;
+   case 42:_vTruck(b,id,4);break;
+   case 43:_vTruck(b,id,5);break;
+   case 44:_vTruck(b,id,6);break;
+  }return b;
+ }
+ if(id.startsWith('t080_')){
+  if(n==1)_roadScene(b,id,117);
+  else if(n==2){_ground(b,id,c:_road);b.box(-.82,-.68,.08,1.64,1.36,.17,_stone,id:id);for(final x in [-.49,.49])for(final y in [-.36,.36])b.box(x-.24,y-.23,.25,.48,.46,.52,_wall,id:id);}
+  else _vSign(b,id,n);
+  return b;
+ }
+ _ground(b,id,c:n==1||n==2||n==3?_glass:_road);
+ if(n==1||n==2){
+  for(final x in [-1.0,1.0])b.box(x-.16,-.49,.08,.32,.98,.78,_stone,id:id);
+  b.box(-1.30,-.56,.86,2.60,1.12,.12,_stone,id:id);
+  for(final y in [-.55,.55])b.box(-1.30,y,.98,2.60,.045,.17,_navy,id:id);
+  final p=MeshBuilder();if(n==1)_vFerry(p,id);else _vBody(p,id,c:_red);
+  _place(b,p,id,-.92+1.84*t,n==1 ? .12 : 0,n==1 ? .08 : 1.00,s:.44);
+ }else if(n==3){final p=MeshBuilder();_vFerry(p,id);_place(b,p,id,-.96+1.92*t,0,.08,s:.51);}
+ else if(n==4||n==5){
+  final p=MeshBuilder();_vBody(p,id,c:_gold);p.box(-.15,-.13,.82,.30,.26,.11,_white,id:id);_place(b,p,id,.33,-.28,.08,s:.75);
+  final q=n==4?t:1-t;_person(b,id,-.81+.83*q,.74-.54*q,s:.68,c:_pink);
+ }else if(n==6||n==7){
+  b.box(-1.5,-.30,.08,3.0,.60,.02,_stone,id:id);
+  for(var i=0;i<5;i++)b.box(-1.32+i*.56,-.02,.105,.35,.04,.014,_gold,id:id);
+  final p=MeshBuilder();_vBody(p,id,c:_red);final q=n==6?t:1-t;_place(b,p,id,-.98+1.96*q,.85-.85*q,.12,s:.49);
+ }else if(n==8||n==9){
+  for(var i=0;i<7;i++)b.box(-1.12+i*.32,-.50,.08,.32,1.0,.13+i*.16,_stone,id:id);
+  final q=n==9?t:1-t;
+  _person(b,id,-1.0+1.95*q,0,z:.21+.96*q,s:.55,c:_red);
+ }else if(n==10){
+  b.box(-1.50,-1.05,.08,1.55,1.25,.26,_stone,id:id);
+  final a=-math.pi/2+t*math.pi/2;_person(b,id,.12+.75*math.cos(a),.22+.75*math.sin(a),s:.62,c:_red);
+ }else{
+  for(var i=0;i<16;i++){
+   final a=i*math.pi/16,q=(i+1)*math.pi/16;
+   b.face([V3(-1.18,.65*math.cos(a),.10+.72*math.sin(a)),V3(1.18,.65*math.cos(a),.10+.72*math.sin(a)),V3(1.18,.65*math.cos(q),.10+.72*math.sin(q)),V3(-1.18,.65*math.cos(q),.10+.72*math.sin(q))],_stone,id:id);
+  }
+  final p=MeshBuilder();_vBody(p,id,c:_red);_place(b,p,id,-1.02+2.04*t,0,.09,s:.52);
+ }
+ return b;
+}
+String? transportStudyNote(String id)=>transportIds.contains(id)
+ ?'Illustrative transport or traffic vocabulary. Traffic rules, sign details, fares and vehicle classes vary by location.':null;
