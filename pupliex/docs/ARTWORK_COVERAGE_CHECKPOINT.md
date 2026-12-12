@@ -316,3 +316,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Places to go and Sports (candidate)
 
 82 source-matched models, including eleven animated sport verbs. Candidate 2733/2786; CI and semantic/device validation required.
+
+### Entertainment and Holidays (candidate)
+
+34 original source-matched models, incomplete t127_01 “New” excluded pending source review. Candidate 2767/2786 based on preceding checkpoint. Every nonempty topic now has a registry. Exact missing-ID audit, corrupted label reconciliation, CI and semantic/device validation remain required.
