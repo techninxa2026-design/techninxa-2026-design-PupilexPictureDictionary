@@ -13,7 +13,7 @@ class ReviewedFixture {
   final Reviewed2DTransition transition;
   final Directory directory;
   const ReviewedFixture(this.repository, this.transition, this.directory);
-  Future<void> dispose() => directory.delete(recursive: true);
+  Future<void> dispose() async { await directory.delete(recursive: true); }
 }
 Future<ReviewedFixture> makeReviewedFixture() async {
   final source = Directory('content/v3_pilot/compiled');

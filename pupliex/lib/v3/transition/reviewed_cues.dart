@@ -63,6 +63,8 @@ class _ReviewedSceneQuestionState extends State<ReviewedSceneQuestion> {
   final _transform=TransformationController();
   PilotImageState _state=PilotImageState.loading;
   bool _resolved=false;
+  bool? _correct;
+  Offset? _answerPoint;
   bool get _eligible=>widget.transition.sceneEligible(widget.wordId,widget.topicId,widget.page);
   @override
   void didUpdateWidget(ReviewedSceneQuestion old) {
@@ -74,6 +76,8 @@ class _ReviewedSceneQuestionState extends State<ReviewedSceneQuestion> {
     if (questionChanged) {
       _transform.value = Matrix4.identity();
       _resolved = false;
+      _correct = null;
+      _answerPoint = null;
     }
     if (questionChanged || old.lowMemory != widget.lowMemory) {
       // Decode quality changes are not new questions; a previously scored
@@ -88,8 +92,13 @@ class _ReviewedSceneQuestionState extends State<ReviewedSceneQuestion> {
   }
   void _answer(Offset p) {
     if(_resolved||!widget.enabled||!_eligible||_state!=PilotImageState.ready) {return;}
-    setState(()=>_resolved=true);
-    widget.onAnswer(widget.transition.sceneHit(widget.wordId,widget.topicId,widget.page,p));
+    final correct = widget.transition.sceneHit(widget.wordId,widget.topicId,widget.page,p);
+    setState(() {
+      _resolved = true;
+      _correct = correct;
+      _answerPoint = p;
+    });
+    widget.onAnswer(correct);
   }
   @override
   void dispose() {_transform.dispose();super.dispose();}
@@ -101,6 +110,8 @@ class _ReviewedSceneQuestionState extends State<ReviewedSceneQuestion> {
     final role=widget.lowMemory?ImageRole.low:ImageRole.normal;
     final variant=asset?.variants[role];
     final current=(widget.transition,widget.wordId,widget.topicId,widget.page,role);
+    final targetSense = widget.transition.bindings.words[widget.wordId]?.senseId;
+    final target = scene?.regions.where((r)=>r.senseId==targetSense).firstOrNull;
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       if(!_eligible||asset==null||variant==null)
         const Text('Reviewed scene unavailable. Skip without penalty.',textAlign:TextAlign.center)
@@ -116,13 +127,31 @@ class _ReviewedSceneQuestionState extends State<ReviewedSceneQuestion> {
             child:GestureDetector(key:const ValueKey('reviewed-scene-target'),
               behavior:HitTestBehavior.opaque,excludeFromSemantics:true,
               onTapUp:(d)=>_answer(Offset(d.localPosition.dx/w,d.localPosition.dy/h)),
-              child:PilotImage(key:ValueKey(current),catalog:widget.transition.catalog,
-                asset:asset,role:role,answerFree:true,onStateChanged:(state){
-                  if(mounted && current==(widget.transition,widget.wordId,widget.topicId,widget.page,
-                    widget.lowMemory?ImageRole.low:ImageRole.normal) && _state!=state) {
-                    setState(()=>_state=state);
-                  }
-                }),
+              child: Stack(fit: StackFit.expand, children: [
+                PilotImage(key:ValueKey(current),catalog:widget.transition.catalog,
+                  asset:asset,role:role,answerFree:true,onStateChanged:(state){
+                    if(mounted && current==(widget.transition,widget.wordId,widget.topicId,widget.page,
+                      widget.lowMemory?ImageRole.low:ImageRole.normal) && _state!=state) {
+                      setState(()=>_state=state);
+                    }
+                  }),
+                if (_correct != null && target != null)
+                  Positioned(
+                    left: (target.bounds.center.dx*w-16).clamp(0.0,(w-32).clamp(0.0,w)).toDouble(),
+                    top: (target.bounds.center.dy*h-16).clamp(0.0,(h-32).clamp(0.0,h)).toDouble(),
+                    child: const IgnorePointer(child: Icon(Icons.check_circle,
+                      key:ValueKey('scene:correct-ring'),semanticLabel:'Correct location',
+                      color:Color(0xff087c53),size:32)),
+                  ),
+                if (_correct == false && _answerPoint != null)
+                  Positioned(
+                    left: (_answerPoint!.dx*w-12).clamp(0.0,(w-24).clamp(0.0,w)).toDouble(),
+                    top: (_answerPoint!.dy*h-12).clamp(0.0,(h-24).clamp(0.0,h)).toDouble(),
+                    child: const IgnorePointer(child: Icon(Icons.cancel,
+                      key:ValueKey('scene:wrong-tap'),semanticLabel:'Your selection',
+                      color:Color(0xffbd3b42),size:24)),
+                  ),
+              ]),
             ),
           ));
         }),
