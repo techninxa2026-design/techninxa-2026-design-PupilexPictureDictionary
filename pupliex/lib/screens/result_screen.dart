@@ -43,6 +43,11 @@ class _ResultScreenState extends State<ResultScreen> with WidgetsBindingObserver
   @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
   @override void didChangeAppLifecycleState(AppLifecycleState state){if(state!=AppLifecycleState.resumed)_confetti.stop();}
   final _playedStars=<int>{};
+  final _playedRewards=<String>{};
+  void _rewardHaptic(String id){
+    if(!mounted||!_playedRewards.add(id))return;
+    HapticPrefs.play(context,PxHaptic.medium,enabled:context.read<ProgressStore?>()?.haptics??false);
+  }
   void _starHaptic(int index){
     if(!mounted||index>=widget.summary.stars||!_playedStars.add(index))return;
     if(!reduceMotion(context))HapticPrefs.play(context,PxHaptic.light,enabled:context.read<ProgressStore?>()?.haptics??false);
@@ -89,7 +94,7 @@ class _ResultScreenState extends State<ResultScreen> with WidgetsBindingObserver
               const SizedBox(height:PxTokens.s4),Text('Level ${s.levelAfter}',style:PxText.bodyM.copyWith(color:Colors.white)),
             ],
           ])),
-          if(s.leveledUp)...[const SizedBox(height:PxTokens.s12),_RewardReveal(duration:MotionPrefs.levelUp,child:Container(padding:const EdgeInsets.all(PxTokens.s16),decoration:BoxDecoration(color:PxTokens.tonal(Theme.of(context).brightness),borderRadius:BorderRadius.circular(PxTokens.md)),child:Row(children:[const Icon(Icons.trending_up_rounded,color:PxTokens.mint),const SizedBox(width:PxTokens.s8),Expanded(child:Text('Level up! Level ${s.levelAfter}',style:PxText.titleM))])))],
+          if(s.leveledUp)...[const SizedBox(height:PxTokens.s12),_RewardReveal(duration:MotionPrefs.levelUp,onEnd:()=>_rewardHaptic('level'),child:Container(padding:const EdgeInsets.all(PxTokens.s16),decoration:BoxDecoration(color:PxTokens.tonal(Theme.of(context).brightness),borderRadius:BorderRadius.circular(PxTokens.md)),child:Row(children:[const Icon(Icons.trending_up_rounded,color:PxTokens.mint),const SizedBox(width:PxTokens.s8),Expanded(child:Text('Level up! Level ${s.levelAfter}',style:PxText.titleM))])))],
           const SizedBox(height:14),
           Wrap(spacing:8,runSpacing:8,alignment:WrapAlignment.center,children:[
             if(s.memoryMoves!=null)StatPill(icon:Icons.touch_app_rounded,text:'${s.memoryMoves} moves',color:PX.accent),
@@ -111,7 +116,7 @@ class _ResultScreenState extends State<ResultScreen> with WidgetsBindingObserver
           ]),
           if(s.badges.isNotEmpty)...[
             const SectionTitle('New achievements'),
-            for(final (index,b) in s.badges.indexed)Padding(padding:const EdgeInsets.only(bottom:PxTokens.s8),child:_RewardReveal(duration:MotionPrefs.badgeUnlock,delay:Duration(milliseconds:index*90),child:PxCard(child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            for(final (index,b) in s.badges.indexed)Padding(padding:const EdgeInsets.only(bottom:PxTokens.s8),child:_RewardReveal(duration:MotionPrefs.badgeUnlock,delay:Duration(milliseconds:index*90),onEnd:()=>_rewardHaptic(b.id),child:PxCard(child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text(b.emoji,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling),const SizedBox(width:PxTokens.s12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(b.title,style:PxText.titleM),Text(b.desc)]))]))))
           ],
           if(s.saveFailed)const Padding(padding:EdgeInsets.only(top:PxTokens.s12),child:Text('Progress could not be confirmed saved. Check device storage.')),
@@ -131,10 +136,11 @@ class _ResultScreenState extends State<ResultScreen> with WidgetsBindingObserver
 class _RewardReveal extends StatelessWidget{
   final Duration duration,delay;
   final Widget child;
-  const _RewardReveal({required this.duration,required this.child,this.delay=Duration.zero});
+  final VoidCallback? onEnd;
+  const _RewardReveal({required this.duration,required this.child,this.delay=Duration.zero,this.onEnd});
   @override Widget build(BuildContext context){
     final reduced=MotionPrefs.reduced(context);
-    return TweenAnimationBuilder<double>(tween:Tween(begin:reduced?1:0,end:1),duration:MotionPrefs.movement(context,duration+delay),curve:Interval(delay.inMilliseconds/(duration+delay).inMilliseconds,1),builder:(context,v,c){
+    return TweenAnimationBuilder<double>(tween:Tween(begin:reduced?1:0,end:1),duration:MotionPrefs.movement(context,duration+delay),curve:Interval(delay.inMilliseconds/(duration+delay).inMilliseconds,1),onEnd:onEnd,builder:(context,v,c){
       return Opacity(opacity:v,child:Transform.translate(offset:Offset(0,12*(1-v)),child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.md),child:Stack(children:[
         c!,if(!reduced&&v<1)Positioned.fill(child:IgnorePointer(child:FractionallySizedBox(alignment:Alignment(-1+2*v,0),widthFactor:.24,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[Colors.transparent,Colors.white.withValues(alpha:.24),Colors.transparent])))))),
       ]))));
