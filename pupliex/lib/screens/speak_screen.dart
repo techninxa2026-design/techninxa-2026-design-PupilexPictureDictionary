@@ -188,9 +188,14 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver{
         const SizedBox(height:PxTokens.s12),
         SizedBox.square(dimension:122,child:Stack(alignment:Alignment.center,children:[
           Positioned.fill(child:RepaintBoundary(child:ValueListenableBuilder<double>(valueListenable:soundLevel,builder:(context,level,_)=>CustomPaint(painter:_MicRing(active:listening,level:reduceMotion(context)?0:level,color:PxTokens.mint))))),
-          IconButton.filled(key:const ValueKey('speak:mic'),tooltip:listening?'Stop listening':'Start microphone',style:IconButton.styleFrom(fixedSize:const Size.square(96),minimumSize:const Size.square(96),backgroundColor:PxTokens.indigo,foregroundColor:Colors.white),
-          onPressed:busy||feedback!=null||finishing?null:listening?()=>unawaited(_cancel()):()=>unawaited(_start()),
-          icon:Icon(listening?Icons.stop_rounded:Icons.mic_rounded,size:40))])),
+          SizedBox.square(key:const ValueKey('speak:mic'),dimension:96,child:DecoratedBox(
+            decoration:BoxDecoration(color:PxTokens.indigoDeep,borderRadius:BorderRadius.circular(48)),
+            child:Padding(padding:const EdgeInsets.only(bottom:PxTokens.keycap),child:IconButton.filled(
+              tooltip:listening?'Stop listening':'Start microphone',
+              style:IconButton.styleFrom(backgroundColor:PxTokens.indigo,foregroundColor:Colors.white,
+                shape:const CircleBorder(),minimumSize:const Size.square(48)),
+              onPressed:busy||feedback!=null||finishing?null:listening?()=>unawaited(_cancel()):()=>unawaited(_start()),
+              icon:Icon(listening?Icons.stop_rounded:Icons.mic_rounded,size:40)))))])),
         const SizedBox(height:PxTokens.s8),Semantics(liveRegion:true,child:Text(busy?'Preparing microphone…':listening?'Listening on device…':'Tap the microphone')),
         if(transcript.isNotEmpty)Padding(padding:const EdgeInsets.only(top:PxTokens.s12),child:Text('Recognized: $transcript',textAlign:TextAlign.center)),
         if(notice.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(notice,textAlign:TextAlign.center))
