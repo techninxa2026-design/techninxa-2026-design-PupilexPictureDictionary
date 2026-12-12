@@ -33,16 +33,16 @@ class PictureCrop extends StatelessWidget{
   @override Widget build(BuildContext context){
     final available=meshOnly?hasMeshObject(word):hasVectorArt(word);
     WidgetsBinding.instance.addPostFrameCallback((_){if(context.mounted)onReady?.call(available);});
-    return AspectRatio(aspectRatio:aspect,child:ClipRRect(borderRadius:BorderRadius.circular(radius),
+    return Semantics(image:true,label:available?'Vocabulary illustration':'Illustration unavailable',child:AspectRatio(aspectRatio:aspect,child:ClipRRect(borderRadius:BorderRadius.circular(radius),
       child:ColoredBox(color:const Color(0xfff4f1e9),child:available?ArtReveal(key:ValueKey((word.id,meshOnly)),child:meshOnly?MeshObjectPreview(word:word):VectorWordArt(word:word)):
-        const Center(child:Padding(padding:EdgeInsets.all(12),child:Text('Illustration not available yet',textAlign:TextAlign.center,style:TextStyle(color:Color(0xff535d54))))))));
+        const Center(child:Padding(padding:EdgeInsets.all(12),child:Text('Illustration not available yet',textAlign:TextAlign.center,style:TextStyle(color:Color(0xff535d54)))))))));
   }
 }
 class WordThumb extends StatelessWidget{
   final Topic topic;final Word word;final double size;
   const WordThumb({super.key,required this.topic,required this.word,this.size=56});
-  @override Widget build(BuildContext context)=>SizedBox.square(dimension:size,child:ClipRRect(
-    borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff7f2e8),child:hasMeshObject(word)?MeshObjectPreview(word:word):const Tooltip(message:'Audio and text only',child:Icon(Icons.volume_up_outlined,color:Color(0xff486277))))));
+  @override Widget build(BuildContext context)=>ExcludeSemantics(child:SizedBox.square(dimension:size,child:ClipRRect(
+    borderRadius:BorderRadius.circular(12),child:ColoredBox(color:const Color(0xfff7f2e8),child:hasMeshObject(word)?MeshObjectPreview(word:word):const Tooltip(message:'Audio and text only',child:Icon(Icons.volume_up_outlined,color:Color(0xff486277)))))));
 }
 class ScenePreview extends StatelessWidget{
   final Topic topic;final int page;final Color? tint;final int maxDecodeWidth;
