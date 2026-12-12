@@ -178,7 +178,7 @@ class _WelcomeSceneState extends State<_WelcomeScene>{
                     child!,
                   ]),
                   child:AnimatedOpacity(
-                    opacity:selected!=null&&selected!=i?.60:1,
+                    opacity:selected!=null&&selected!=i ? .60 : 1,
                     duration:MotionPrefs.fade(context,PxTokens.short),
                     child:AnimatedScale(
                       scale:selected==i&&!reduced?1.25:1,
