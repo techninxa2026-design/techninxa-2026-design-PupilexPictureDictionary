@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/physics.dart';
 import 'package:provider/provider.dart';
 import '../theme/motion_prefs.dart';
 import '../widgets/px_progress.dart';
@@ -38,7 +39,7 @@ class ResultScreen extends StatefulWidget{
   @override State<ResultScreen> createState()=>_ResultScreenState();
 }
 class _ResultScreenState extends State<ResultScreen>{
-  late final ConfettiController _confetti=ConfettiController(duration:widget.summary.leveledUp?MotionPrefs.levelUp:PxTokens.celebrate);
+  late final ConfettiController _confetti=ConfettiController(duration:PxTokens.celebrate);
   bool _celebrated=false;
   final _playedStars=<int>{};
   void _starHaptic(int index){
@@ -68,7 +69,7 @@ class _ResultScreenState extends State<ResultScreen>{
           Semantics(label:'${s.stars} out of 3 stars',child:ExcludeSemantics(child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[
             for(var i=0;i<3;i++)Padding(padding:const EdgeInsets.symmetric(horizontal:6),child:TweenAnimationBuilder<double>(
               tween:Tween(begin:reduce?1:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.resultStar+MotionPrefs.resultStarStagger*i),
-              curve:Interval(i*150/(450+i*150),1,curve:Curves.easeOutBack),onEnd:()=>_starHaptic(i),builder:(context,value,child)=>Transform.scale(scale:value,child:child),
+              curve:Interval(i*150/(450+i*150),1,curve:const _ResultStarSpring()),onEnd:()=>_starHaptic(i),builder:(context,value,child)=>Transform.scale(scale:value,child:child),
               child:Icon(i<s.stars?Icons.star_rounded:Icons.star_outline_rounded,color:i<s.stars?PX.sun:Theme.of(context).colorScheme.outline,size:52)))
           ]))),
           const SizedBox(height:PxTokens.s20),Text(heading,textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineLarge),
@@ -83,7 +84,7 @@ class _ResultScreenState extends State<ResultScreen>{
               duration:reduce?Duration.zero:const Duration(milliseconds:800),
               builder:(context,value,_)=>FittedBox(fit:BoxFit.scaleDown,child:Text('+$value XP',style:PxText.numeral.copyWith(color:Colors.white)))),
             if(s.levelFraction!=null&&s.levelAfter!=null)...[
-              const SizedBox(height:PxTokens.s12),PxRing(value:s.levelFraction!,color:PxTokens.sun,size:84,child:Padding(padding:const EdgeInsets.all(10),child:FittedBox(child:Text('${s.levelAfter}',style:PxText.titleL.copyWith(color:Colors.white))))),
+              const SizedBox(height:PxTokens.s12),PxRing(value:s.levelFraction!,color:PxTokens.sun,size:84,trackColor:Colors.white.withValues(alpha:.68),child:Padding(padding:const EdgeInsets.all(10),child:FittedBox(child:Text('${s.levelAfter}',style:PxText.titleL.copyWith(color:Colors.white))))),
               const SizedBox(height:PxTokens.s4),Text('Level ${s.levelAfter}',style:PxText.bodyM.copyWith(color:Colors.white)),
             ],
           ])),
@@ -108,7 +109,7 @@ class _ResultScreenState extends State<ResultScreen>{
           ]),
           if(s.badges.isNotEmpty)...[
             const SectionTitle('New achievements'),
-            for(final b in s.badges)Padding(padding:const EdgeInsets.only(bottom:PxTokens.s8),child:_RewardReveal(duration:MotionPrefs.badgeUnlock,child:PxCard(child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            for(final (index,b) in s.badges.indexed)Padding(padding:const EdgeInsets.only(bottom:PxTokens.s8),child:_RewardReveal(duration:MotionPrefs.badgeUnlock,delay:Duration(milliseconds:index*90),child:PxCard(child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text(b.emoji,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling),const SizedBox(width:PxTokens.s12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(b.title,style:PxText.titleM),Text(b.desc)]))]))))
           ],
           if(s.saveFailed)const Padding(padding:EdgeInsets.only(top:PxTokens.s12),child:Text('Progress could not be confirmed saved. Check device storage.')),
@@ -126,15 +127,21 @@ class _ResultScreenState extends State<ResultScreen>{
 }
 
 class _RewardReveal extends StatelessWidget{
-  final Duration duration;
+  final Duration duration,delay;
   final Widget child;
-  const _RewardReveal({required this.duration,required this.child});
+  const _RewardReveal({required this.duration,required this.child,this.delay=Duration.zero});
   @override Widget build(BuildContext context){
     final reduced=MotionPrefs.reduced(context);
-    return TweenAnimationBuilder<double>(tween:Tween(begin:reduced?1:0,end:1),duration:MotionPrefs.movement(context,duration),builder:(context,v,c){
+    return TweenAnimationBuilder<double>(tween:Tween(begin:reduced?1:0,end:1),duration:MotionPrefs.movement(context,duration+delay),curve:Interval(delay.inMilliseconds/(duration+delay).inMilliseconds,1),builder:(context,v,c){
       return Opacity(opacity:v,child:Transform.translate(offset:Offset(0,12*(1-v)),child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.md),child:Stack(children:[
         c!,if(!reduced&&v<1)Positioned.fill(child:IgnorePointer(child:FractionallySizedBox(alignment:Alignment(-1+2*v,0),widthFactor:.24,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[Colors.transparent,Colors.white.withValues(alpha:.24),Colors.transparent])))))),
       ]))));
     },child:child);
   }
+}
+
+class _ResultStarSpring extends Curve {
+  const _ResultStarSpring();
+  static final _simulation=SpringSimulation(PxTokens.springBouncy,0,1,0);
+  @override double transformInternal(double t)=>_simulation.x(t*.45)/_simulation.x(.45);
 }
