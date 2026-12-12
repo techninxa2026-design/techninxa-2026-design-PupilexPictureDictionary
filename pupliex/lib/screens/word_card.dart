@@ -19,10 +19,10 @@ class WordCard extends StatelessWidget{
     final ink=PxTokens.ink(b);
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       const Divider(height:20),
-      Text(word.display,style:PxText.titleL.copyWith(color:ink)),
+      Semantics(header:true,child:Text(word.display,style:PxText.titleL.copyWith(color:ink))),
       const SizedBox(height:PxTokens.s8),
-      Row(children:[
-        Expanded(child:Text('${word.kind} · Memory box $box/5',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b)))),
+      Wrap(spacing:PxTokens.s12,runSpacing:PxTokens.s4,crossAxisAlignment:WrapCrossAlignment.center,children:[
+        Text('${word.kind} · Memory box $box/5',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
         MasteryPips(box:box),
       ]),
       const SizedBox(height:PxTokens.s16),
