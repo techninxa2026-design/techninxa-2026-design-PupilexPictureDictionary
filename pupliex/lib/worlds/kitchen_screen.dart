@@ -136,10 +136,13 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
      _resetZoom();
      setState(()=>showCollection=true);
    }
-   if(page!=w.page){_rememberPage();_resetZoom();}
+   final needsLayout=page!=w.page;
+   if(needsLayout){_rememberPage();_resetZoom();}
    setState((){selected=w;reveal=revealOnSelect;feedback=null;section=0;page=w.page;if(visibleIds.contains(id))discovered.add(id);});
    _panelTop();_snap(.42);
-   WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&selected?.id==id&&!collection)_focus(id);});
+   if(needsLayout){
+     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&selected?.id==id&&!collection)_focus(id);});
+   }else if(!collection){_focus(id);}
    final store=context.read<ProgressStore>();
    store.markSeen(w);
    if(userInitiated&&store.haptics)unawaited(HapticFeedback.lightImpact().catchError((Object _){}));
