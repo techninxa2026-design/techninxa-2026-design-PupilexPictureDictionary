@@ -111,7 +111,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
       bestCombo:bestCombo,timedOut:timedOut,saveFailed:widget.builder.store.saveError!=null,badges:badges,
       levelBefore:startingLevel,levelAfter:widget.builder.store.level,levelFraction:widget.builder.store.levelFraction);
     setState(()=>summary=value);
-    if(value.perfect||value.leveledUp||badges.isNotEmpty)speaker.celebrate();
+    if(value.perfect&&!value.leveledUp&&badges.isEmpty)speaker.celebrate();
   }
   void _again(){
     if(summary==null||leaving)return;
