@@ -769,3 +769,340 @@ MeshBuilder _transport(String id,double t){
 }
 String? transportStudyNote(String id)=>transportIds.contains(id)
  ?'Illustrative transport or traffic vocabulary. Traffic rules, sign details, fares and vehicle classes vary by location.':null;
+
+
+/// Vehicle-part vocabulary and childcare objects, with original study geometry.
+const carPartIds=<String>{'t081_01','t081_02','t081_03','t081_04','t081_05','t081_06','t081_07','t081_010','t081_011','t081_012','t081_013','t081_014','t081_015','t081_016','t081_019','t081_020','t081_021','t081_022','t081_023','t081_024','t081_025','t081_028','t081_029','t081_030','t081_031','t081_032','t081_033','t081_134','t081_135','t081_136','t081_137','t081_143','t081_144','t081_145','t081_146','t081_148','t081_149','t081_152','t081_153','t081_154','t081_155','t081_156','t081_157','t081_158'};
+const childcareIds=<String>{'t069_01','t069_02','t069_03','t069_04','t069_05','t069_06','t069_0A','t069_0B','t069_0C','t069_0D','t069_0E','t069_0F','t069_0G','t069_0H','t069_17','t069_18','t069_19','t069_110','t069_112','t069_113','t069_118','t069_119','t069_120','t069_121','t069_122','t069_126','t069_127','t069_128','t069_129'};
+const practicalIds=<String>{...carPartIds,...childcareIds};
+const practicalActionIds=<String>{'t069_0A','t069_0B','t069_0C','t069_0D','t069_0E','t069_0F','t069_0G','t069_0H'};
+bool hasPracticalAction(String id)=>practicalActionIds.contains(id);
+List<MeshFace> practicalFaces(String id)=>practicalIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_practical(id,.35).faces)):const [];
+List<MeshFace> practicalActionFaces(String id,double phase)=>hasPracticalAction(id)
+ ?List.unmodifiable(_practical(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _partGauge(MeshBuilder b,String id,int n){
+ _rod(b,id,const V3(0,0,.74),const V3(0,.15,.74),.60,_ink);
+ _rod(b,id,const V3(0,.153,.74),const V3(0,.18,.74),.51,_white);
+ for(var i=0;i<12;i++){
+  final a=math.pi*.25+i*math.pi*1.5/11;
+  _rod(b,id,V3(.39*math.cos(a),.19,.74+.39*math.sin(a)),V3(.47*math.cos(a),.19,.74+.47*math.sin(a)),.013,_ink);
+ }
+ final a=n==19 ? .7:n==20?1.7:n==22?2.6:3.9;
+ _rod(b,id,const V3(0,.21,.74),V3(.36*math.cos(a),.21,.74+.36*math.sin(a)),.025,_red);
+ _oval(b,id,0,.22,.74,.045,.027,.045,_ink);
+ if(n==19){
+  b.box(-.12,.185,.33,.24,.022,.09,_wood,id:id);_rod(b,id,const V3(.12,.20,.39),const V3(.21,.20,.44),.022,_wood);
+ }else if(n==22){
+  b.box(-.085,.185,.32,.17,.022,.17,_ink,id:id);b.box(-.05,.21,.36,.10,.008,.09,_white,id:id);
+ }else if(n==23){
+  _rod(b,id,const V3(0,.185,.34),const V3(0,.185,.49),.022,_red);
+  _oval(b,id,0,.20,.33,.045,.015,.045,_red);
+ }else if(n==20){
+  for(var i=0;i<5;i++)b.box(-.17+i*.075,.185,.31,.042,.025,.075,_ink,id:id);
+ }
+}
+void _partSeat(MeshBuilder b,String id,{double w=.64,bool belt=false}){
+ b.box(-w/2,-.35,.12,w,.71,.18,_navy,id:id);
+ b.box(-w/2,-.35,.30,w,.20,.84,_navy,id:id);
+ b.box(-w*.24,-.31,1.17,w*.48,.14,.25,_ink,id:id);
+ for(var i=0;i<4;i++)b.box(-w*.44+i*w*.22,-.135,.41,.012,.015,.63,_stone,id:id);
+ if(belt){
+  _rod(b,id,V3(-w*.45,-.11,1.09),V3(w*.40,.21,.36),.040,_gold);
+  _rod(b,id,V3(-w*.42,.20,.36),V3(w*.40,.21,.36),.035,_gold);
+  b.box(w*.37,.17,.29,.09,.08,.14,_red,id:id);
+ }
+}
+void _partBattery(MeshBuilder b,String id){
+ b.box(-.57,-.33,.05,1.14,.66,.77,_ink,id:id);
+ b.box(-.59,-.35,.82,1.18,.70,.10,_stone,id:id);
+ for(final x in [-.35,.35]){
+  b.cylinder(x,0,.92,.095,.13,x<0?_red:_silverCity,id:id,sides:20);
+  b.box(x-.12,.337,.36,.24,.018,.05,_white,id:id);
+  if(x<0)b.box(x-.025,.339,.26,.05,.018,.25,_white,id:id);
+ }
+}
+void _partRadio(MeshBuilder b,String id,int n){
+ b.box(-.72,-.21,.05,1.44,.42,.64,_ink,id:id);
+ b.box(-.60,.214,.36,1.20,.020,.21,_navy,id:id);
+ if(n==30)b.box(-.38,.235,.42,.76,.023,.085,_ink,id:id);
+ else for(var i=0;i<5;i++)b.box(-.46+i*.19,.235,.41,.11,.008,.075,_glass,id:id);
+ for(final x in [-.52,.52])_rod(b,id,V3(x,.214,.19),V3(x,.27,.19),.092,_silverCity);
+ for(var i=0;i<4;i++)b.box(-.26+i*.17,.22,.13,.11,.025,.07,_stone,id:id);
+}
+void _partVent(MeshBuilder b,String id,bool heat){
+ b.box(-.63,-.19,.05,1.26,.38,.79,_ink,id:id);
+ for(var i=0;i<7;i++)b.box(-.56,.195,.15+i*.085,1.12,.03,.038,_stone,id:id);
+ for(var i=0;i<4;i++)for(var j=0;j<4;j++){
+  final x=-.48+i*.30,y=.22+j*.15,z=.92+j*.09;
+  _rod(b,id,V3(x,y,z),V3(x+.04*math.sin(j),y+.12,z+.07),.015,heat?_red:_glass);
+ }
+}
+void _partCan(MeshBuilder b,String id,int n){
+ final c=n==155?_wood:n==156?_green:_red;
+ b.box(-.36,-.22,.05,.72,.44,.92,c,id:id);
+ b.box(-.19,-.10,.97,.38,.20,.14,_ink,id:id);
+ b.box(-.23,.226,.34,.46,.014,.30,_white,id:id);
+ if(n==154){_rod(b,id,const V3(.34,0,.91),const V3(.59,0,1.13),.048,_ink);}
+ if(n==155)b.cylinder(0,0,1.11,.10,.11,_wood,id:id,sides:20);
+ if(n==156)b.cylinder(0,0,1.11,.12,.075,_white,id:id,sides:24);
+}
+void _partHighlight(MeshBuilder b,String id,int n){
+ _vBody(b,id,l:1.85,w:.83,roof:.87,c:_navy);
+ switch(n){
+ case 1:
+  b.box(-.27,-.09,.79,.32,.18,.12,_gold,id:id);_rod(b,id,const V3(-.11,0,.78),const V3(.01,0,.87),.025,_silverCity);break;
+ case 2:
+  b.face([const V3(.57,-.35,.46),const V3(.57,.35,.46),const V3(.39,.35,.87),const V3(.39,-.35,.87)],_gold,id:id);break;
+ case 3:
+  for(final y in [-.21,.21])_rod(b,id,V3(.56,y,.50),V3(.43,y-.10,.73),.027,_gold);
+  break;
+ case 4:
+  for(final y in [-.27,.27])b.box(.93,y-.07,.38,.035,.14,.07,_gold,id:id);break;
+ case 5:
+  for(final y in [-.28,.28])b.box(.927,y-.09,.29,.035,.18,.12,_white,id:id);break;
+ case 6:
+  b.box(.57,-.41,.461,.35,.82,.04,_gold,id:id);break;
+ case 7:
+  b.box(.927,-.43,.19,.08,.86,.09,_gold,id:id);break;
+ case 13:
+  for(final y in [-.28,.28])b.box(-.965,y-.09,.29,.04,.18,.12,_red,id:id);
+  b.box(-.97,-.18,.38,.04,.36,.055,_gold,id:id);break;
+ case 14:
+  for(final y in [-.28,.28])b.box(-.966,y-.09,.29,.04,.18,.12,_gold,id:id);break;
+ case 15:b.box(-.973,-.24,.19,.045,.48,.14,_white,id:id);for(var i=0;i<5;i++)b.box(-1.019,-.18+i*.075,.23,.013,.037,.06,_ink,id:id);break;
+ case 149:b.box(-.93,-.41,.46,.36,.82,.045,_gold,id:id);break;
+ }
+}
+void _partTire(MeshBuilder b,String id,bool spare){
+ b.vessel(0,0,.05,.66,.32,_ink,_ink,id:id,wall:.20,sides:40);
+ if(!spare){b.cylinder(0,0,.09,.45,.23,_silverCity,id:id,sides:32);for(var i=0;i<5;i++){final a=i*math.pi*2/5;_rod(b,id,V3(.16*math.cos(a),.16*math.sin(a),.33),V3(.36*math.cos(a),.36*math.sin(a),.33),.045,_ink);}}
+ else{b.cylinder(0,0,.09,.45,.21,_stone,id:id,sides:32);b.vessel(0,0,.31,.16,.03,_ink,_ink,id:id,wall:.07,sides:24);}
+ for(var i=0;i<24;i++){final a=i*math.pi/12;_rod(b,id,V3(.655*math.cos(a),.655*math.sin(a),.07),V3(.655*math.cos(a+.07),.655*math.sin(a+.07),.34),.015,_stone);}
+}
+MeshBuilder _carPart(String id){
+ final b=MeshBuilder(),n=int.parse(id.split('_').last);
+ if([1,2,3,4,5,6,7,13,14,15,149].contains(n)){_partHighlight(b,id,n);return b;}
+ switch(n){
+ case 10:_partTire(b,id,false);break;
+ case 11:
+  _rod(b,id,const V3(-.75,0,.29),const V3(-.40,0,.29),.095,_silverCity);_oval(b,id,0,0,.29,.47,.25,.23,_silverCity);_rod(b,id,const V3(.40,0,.29),const V3(.89,0,.29),.095,_silverCity);break;
+ case 12:
+  b.box(-.60,-.39,.05,1.20,.78,.53,_stone,id:id);for(var i=0;i<4;i++)b.box(-.51+i*.26,-.41,.05,.05,.82,.56,_ink,id:id);_rod(b,id,const V3(.45,0,.58),const V3(.79,0,.89),.070,_silverCity);break;
+ case 16:
+  _rod(b,id,const V3(0,-.12,.68),const V3(0,.03,.68),.41,_ink);
+  for(final q in [-1.0,1.0])_rod(b,id,const V3(0,.05,.68),V3(q*.31,.05,.92),.055,_ink);
+  _oval(b,id,0,.17,.76,.54,.26,.46,_white);break;
+ case 19:case 20:case 22:case 23:_partGauge(b,id,n);break;
+ case 21:
+  b.box(-.68,-.15,.05,1.36,.30,.68,_ink,id:id);
+  b.box(-.59,.155,.22,1.18,.020,.31,_white,id:id);
+  for(var i=0;i<6;i++)b.box(-.52+i*.18,.18,.29,.11,.012,.17,_stone,id:id);break;
+ case 24:
+  _rod(b,id,const V3(0,0,.10),const V3(0,0,.56),.13,_ink);b.cylinder(0,0,.56,.14,.48,_silverCity,id:id,sides:24,topRadius:.43);b.vessel(0,0,1.04,.44,.10,_silverCity,_ink,id:id,wall:.055,sides:32);break;
+ case 25:case 134:
+  _rod(b,id,const V3(0,0,.66),const V3(0,.12,.66),.36,_stone);
+  b.box(-.045,.122,.47,.09,.016,.38,_ink,id:id);
+  b.box(.31,.03,.57,.57,.085,.13,_silverCity,id:id);
+  _oval(b,id,.91,.03,.64,.20,.09,.18,n==25?_navy:_gold);break;
+ case 28:case 29:_partVent(b,id,n==29);break;
+ case 30:case 31:_partRadio(b,id,n);break;
+ case 32:
+  b.cylinder(0,0,.05,.19,.54,_silverCity,id:id,sides:28);b.cylinder(0,0,.59,.28,.18,_ink,id:id,sides:24);b.cylinder(0,0,.77,.20,.10,_ink,id:id,sides:24);break;
+ case 33:
+  b.box(-.65,-.39,.05,1.30,.78,.57,_navy,id:id);b.box(-.57,.395,.16,1.14,.04,.37,_ink,id:id);
+  b.face([const V3(-.57,.44,.18),const V3(.57,.44,.18),const V3(.57,.82,.06),const V3(-.57,.82,.06)],_stone,id:id);break;
+ case 135:_partSeat(b,id);break;
+ case 136:_partSeat(b,id,belt:true);break;
+ case 137:_partSeat(b,id,w:1.36);break;
+ case 143:_partBattery(b,id);break;
+ case 144:
+  b.box(-.48,-.22,.05,.96,.44,.14,_stone,id:id);
+  _rod(b,id,const V3(-.30,0,.18),const V3(.38,0,.67),.075,_ink);_rod(b,id,const V3(.38,0,.67),const V3(.46,0,.72),.045,_silverCity);break;
+ case 145:case 146:
+  _rod(b,id,const V3(0,0,.11),const V3(.20,0,.89),.048,_silverCity);
+  b.box(n==145?-.19:-.35,-.10,.08,n==145 ? .38:.70,.20,.39,_ink,id:id);
+  for(var i=0;i<4;i++)b.box(n==145?-.17:-.31,.103,.12+i*.08,n==145 ? .34:.62,.012,.025,_stone,id:id);break;
+ case 148:
+  b.vessel(0,0,.05,.40,.16,_ink,_ink,id:id,wall:.13,sides:32);
+  _rod(b,id,const V3(0,0,.18),const V3(.16,0,.96),.055,_silverCity);
+  _oval(b,id,.16,0,1.03,.20,.17,.17,_ink);break;
+ case 152:
+  for(final q in [-1.0,1.0]){
+   final c=q<0?_red:_ink;
+   for(var i=0;i<25;i++){
+    final a=i*math.pi*2/25,k=(i+1)*math.pi*2/25;
+    _rod(b,id,V3(q*.47+.36*math.cos(a),.36*math.sin(a),.10),V3(q*.47+.36*math.cos(k),.36*math.sin(k),.10),.03,c);
+   }
+   for(final y in [-.055,.055])_rod(b,id,V3(q*.47,y,.17),V3(q*.47+.29,y,.34),.06,c);
+  }break;
+ case 153:_partTire(b,id,true);break;
+ case 154:case 155:case 156:
+  final p=MeshBuilder();_vBody(p,id,c:_navy);_place(b,p,id,-.58,0,.05,s:.80);
+  final v=MeshBuilder();_partCan(v,id,n);_place(b,v,id,.78,.12,.05,s:.78);break;
+ case 157:
+  final p=MeshBuilder();_vBody(p,id,c:_navy);_place(b,p,id,-.50,0,.05,s:.80);
+  b.box(.60,-.22,.05,.46,.44,.82,_stone,id:id);b.box(.65,.226,.55,.36,.02,.18,_glass,id:id);_rod(b,id,const V3(.60,0,.36),const V3(-1.18,0,.35),.027,_ink);break;
+ case 158:
+  _partBattery(b,id);b.box(.70,-.23,.05,.49,.46,.68,_navy,id:id);b.box(.76,.235,.49,.37,.02,.13,_glass,id:id);_rod(b,id,const V3(.70,.12,.20),const V3(.35,.12,.98),.033,_red);break;
+ }
+ return b;
+}
+void _baby(MeshBuilder b,String id,double x,double y,double z,{double s=1,Color c=_pink}){
+ _oval(b,id,x,y,z+.26*s,.19*s,.13*s,.27*s,c);
+ _oval(b,id,x,y,z+.57*s,.17*s,.16*s,.17*s,_skin);
+ for(final q in [-1.0,1.0]){
+  _oval(b,id,x+q*.16*s,y,z+.40*s,.068*s,.065*s,.09*s,_skin);
+  _oval(b,id,x+q*.085*s,y+.035*s,z+.06*s,.075*s,.10*s,.08*s,c);
+ }
+}
+void _childBottle(MeshBuilder b,String id,{double x=0,double y=0,double z=.05,double s=1}){
+ b.cylinder(x,y,z,.22*s,.61*s,_white,id:id,sides:24);
+ b.cylinder(x,y,z+.61*s,.23*s,.12*s,_blueCity,id:id,sides:24);
+ _oval(b,id,x,y,z+.82*s,.11*s,.11*s,.13*s,_skin);
+ for(var i=0;i<4;i++)b.box(x+.08*s,y+.21*s,z+(.15+i*.11)*s,.10*s,.008,.016*s,_navy,id:id);
+}
+void _childSeat(MeshBuilder b,String id,int kind){
+ final high=kind==1,walker=kind==2;
+ final h=high ? .86:walker ? .48:.25;
+ b.box(-.38,-.30,h,.76,.60,.10,_pink,id:id);
+ b.box(-.38,-.32,h+.10,.76,.12,.52,_pink,id:id);
+ if(high||walker){
+  for(final x in [-.36,.36])for(final y in [-.30,.30])_rod(b,id,V3(x*1.3,y*1.2,.09),V3(x,y,h),.039,_stone);
+  b.box(-.48,.10,h+.32,.96,.34,.07,_white,id:id);
+  if(walker){b.vessel(0,0,.10,.66,.09,_blueCity,_blueCity,id:id,wall:.09,sides:32);for(final x in [-.43,.43])for(final y in [-.36,.36])_vWheel(b,id,x,y,.09,.08);}
+ }else{
+  for(final q in [-1.0,1.0])_rod(b,id,V3(q*.30,-.17,h+.57),V3(0,.13,h+.17),.034,_ink);
+  b.box(-.065,.13,h+.12,.13,.08,.10,_gold,id:id);
+  b.box(-.48,-.35,.05,.96,.70,.13,_ink,id:id);
+ }
+}
+void _childDiaper(MeshBuilder b,String id,bool cloth){
+ final c=cloth?_blueCity:_white;
+ foodPrism(b,id,const [Offset(-.50,-.43),Offset(.50,-.43),Offset(.24,0),Offset(.45,.43),Offset(-.45,.43),Offset(-.24,0)],.05,.075,c);
+ for(final q in [-1.0,1.0])b.box(q*.40-.07,-.35,.13,.14,.15,.025,cloth?_white:_pink,id:id);
+ if(cloth)for(var i=0;i<5;i++)b.box(-.16+i*.08,-.21,.13,.018,.42,.007,_white,id:id);
+}
+void _childRocking(MeshBuilder b,String id){
+ for(final x in [-.36,.36]){
+  for(var i=0;i<16;i++){final a=-.85+i*1.7/16,q=a+1.7/16;_rod(b,id,V3(x,.69*math.sin(a),.07+.26*(1-math.cos(a))),V3(x,.69*math.sin(q),.07+.26*(1-math.cos(q))),.035,_wood);}
+  for(final y in [-.30,.30])_rod(b,id,V3(x,y,.14),V3(x,y,.56),.037,_wood);
+ }
+ b.box(-.42,-.36,.56,.84,.72,.10,_wood,id:id);
+ b.box(-.42,-.38,.66,.84,.09,.75,_wood,id:id);
+ for(final x in [-.45,.45])_rod(b,id,V3(x,-.28,.90),V3(x,.31,.90),.035,_wood);
+}
+void _childStroller(MeshBuilder b,String id){
+ for(final x in [-.37,.37])for(final y in [-.42,.42])_vWheel(b,id,x,y,.14,.13);
+ for(final x in [-.37,.37]){
+  _rod(b,id,V3(x,-.42,.14),V3(x,.24,.78),.034,_silverCity);
+  _rod(b,id,V3(x,.42,.14),V3(x,-.30,1.18),.034,_silverCity);
+ }
+ b.box(-.40,-.30,.55,.80,.62,.12,_navy,id:id);
+ b.box(-.40,-.34,.67,.80,.09,.56,_navy,id:id);
+ _oval(b,id,0,-.17,1.22,.43,.30,.22,_pink);
+ _rod(b,id,const V3(-.37,-.30,1.18),const V3(.37,-.30,1.18),.047,_ink);
+}
+void _childTable(MeshBuilder b,String id){
+ b.box(-.72,-.39,.08,1.44,.78,.74,_wood,id:id);
+ b.box(-.76,-.43,.82,1.52,.86,.10,_white,id:id);
+ b.box(-.72,-.39,.92,1.44,.07,.12,_pink,id:id);
+ for(var i=0;i<2;i++)b.box(-.64,.395,.18+i*.26,1.28,.025,.16,_wall,id:id);
+}
+void _childToys(MeshBuilder b,String id){
+ for(var i=0;i<4;i++)b.box(-.61+i*.29,-.22,.05,.26,.26,.25,[_red,_gold,_green,_blueCity][i],id:id);
+ _oval(b,id,-.42,.27,.23,.19,.19,.19,_pink);
+ _oval(b,id,.45,.26,.25,.20,.12,.20,_wood);
+ _oval(b,id,.45,.26,.54,.13,.11,.13,_wood);
+ for(final q in [-1.0,1.0])_oval(b,id,.45+q*.10,.26,.63,.065,.055,.068,_wood);
+}
+void _childPacifier(MeshBuilder b,String id){
+ _oval(b,id,0,0,.20,.41,.28,.08,_blueCity);
+ _oval(b,id,0,0,.36,.12,.12,.18,_skin);
+ for(var i=0;i<24;i++){final a=i*math.pi/12,q=(i+1)*math.pi/12;_rod(b,id,V3(.18*math.cos(a),0,.12+.13*math.sin(a)),V3(.18*math.cos(q),0,.12+.13*math.sin(q)),.029,_pink);}
+}
+MeshBuilder _childcare(String id,double t){
+ final b=MeshBuilder(),wave=math.sin(math.pi*t);
+ switch(id){
+ case 't069_01':
+  _person(b,id,-.35,0,s:1.35);_baby(b,id,.30,.17,.72,s:.75);break;
+ case 't069_02':_childStroller(b,id);break;
+ case 't069_03':
+  _person(b,id,-.58,0,s:1.18,c:_green);final p=MeshBuilder();_childToys(p,id);_place(b,p,id,.49,.24,.05,s:.60);break;
+ case 't069_04':
+  b.box(-.72,-.32,.05,1.44,.64,1.23,_wood,id:id);
+  for(var i=0;i<3;i++)for(var j=0;j<2;j++){
+   final x=-.66+i*.45,z=.15+j*.56;
+   b.box(x,.325,z,.39,.025,.48,_ink,id:id);
+   b.box(x+.07,.353,z+.09,.25,.18,.24,[_pink,_green,_gold][i],id:id);
+  }break;
+ case 't069_05':_childToys(b,id);break;
+ case 't069_06':_childRocking(b,id);break;
+ case 't069_0A':case 't069_0G':
+  _ground(b,id);_person(b,id,-.72,0,s:1.25);_person(b,id,.72,0,s:1.20,c:_green);
+  final q=id=='t069_0A'?t:1-t;
+  _baby(b,id,-.51+1.02*q,.20,.59+.08*wave,s:.78);break;
+ case 't069_0B':
+  _person(b,id,0,0,s:1.40);_baby(b,id,.20,.22,.68+.29*t,s:.83);break;
+ case 't069_0C':
+  // Caregiver and fully clothed, blanket-covered baby, no anatomical exposure.
+  _childRocking(b,id);_person(b,id,0,-.10,z:.30,s:.90,c:_green);
+  _baby(b,id,.23,.24,.82+.035*wave,s:.62);
+  _oval(b,id,.23,.34,.93+.035*wave,.24,.11,.24,_white);break;
+ case 't069_0D':
+  _childSeat(b,id,1);_baby(b,id,0,0,.98,s:.64);
+  final x=.85-.55*t;_childBottle(b,id,x,.25,1.08+.13*wave,s:.42);
+  break;
+ case 't069_0E':
+  _childTable(b,id);_oval(b,id,-.31,.04,1.06,.20,.17,.14,_skin);
+  _oval(b,id,.05,.04,1.03,.26,.16,.10,_pink);
+  // Fully clothed infant; diaper held above the changing mat.
+  final p=MeshBuilder();_childDiaper(p,id,false);_place(b,p,id,.47-.38*t,.07,1.16+.18*wave,s:.42);break;
+ case 't069_0F':
+  _childRocking(b,id);_person(b,id,0,-.10,z:.30,s:.89,c:_green);_baby(b,id,.32,.28,.76,s:.60);
+  _openBook(b,id,x:.30,y:.46,z:1.12+.045*wave,s:.40);break;
+ case 't069_0H':
+  final p=MeshBuilder();_childRocking(p,id);_person(p,id,0,-.10,z:.30,s:.90,c:_green);_baby(p,id,.25,.24,.83,s:.62);
+  final a=.10*math.sin(t*math.pi*2);
+  for(final f in p.faces)b.face(f.vertices.map((v)=>V3(v.x,v.y*math.cos(a)-v.z*math.sin(a),.13+v.y*math.sin(a)+v.z*math.cos(a))).toList(),f.color,id:id);break;
+ case 't069_17':_childSeat(b,id,1);break;
+ case 't069_18':
+  _oval(b,id,0,0,.18,.42,.39,.07,_pink);
+  b.vessel(0,-.29,.20,.24,.05,_pink,_white,id:id,wall:.045,sides:24);
+  _oval(b,id,0,.10,.26,.09,.08,.022,_gold);break;
+ case 't069_19':_childTable(b,id);break;
+ case 't069_110':
+  b.vessel(0,0,.05,.51,.28,_pink,_white,id:id,wall:.10,sides:32);
+  b.vessel(0,0,.33,.50,.07,_white,_white,id:id,wall:.10,sides:32);
+  b.box(-.30,-.40,.37,.60,.13,.33,_pink,id:id);break;
+ case 't069_112':_childSeat(b,id,2);break;
+ case 't069_113':_childSeat(b,id,3);break;
+ case 't069_118':
+  b.cylinder(0,0,.05,.32,.85,_white,id:id,sides:28);
+  b.cylinder(0,0,.90,.32,.12,_pink,id:id,sides:28);
+  for(var i=0;i<7;i++){final a=i*2.4;b.cylinder(.17*math.cos(a),.17*math.sin(a),1.02,.023,.013,_ink,id:id,sides:8);}break;
+ case 't069_119':
+  b.box(-.30,-.18,.05,.60,.36,.84,_white,id:id);b.cylinder(0,0,.89,.14,.17,_green,id:id,sides:20);b.box(-.12,-.08,1.06,.40,.16,.08,_green,id:id);
+  _cross(b,id,0,.185,.51,.42,_green);break;
+ case 't069_120':_childDiaper(b,id,false);break;
+ case 't069_121':_childDiaper(b,id,true);break;
+ case 't069_122':
+  for(final x in [-.30,.30]){
+   for(var i=0;i<20;i++){final a=i*math.pi/10,q=(i+1)*math.pi/10;_rod(b,id,V3(x+.10*math.cos(a),0,.18+.10*math.sin(a)),V3(x+.10*math.cos(q),0,.18+.10*math.sin(q)),.022,_silverCity);}
+   for(final q in [-1.0,1.0])_rod(b,id,V3(x+q*.10,0,.18),V3(x+q*.07,0,.85),.021,_silverCity);
+   b.box(x-.12,-.05,.81,.24,.10,.14,_pink,id:id);
+  }break;
+ case 't069_126':_childBottle(b,id);break;
+ case 't069_127':
+  b.vessel(0,0,.05,.36,.12,_white,_white,id:id,wall:.05,sides:28);_oval(b,id,0,0,.40,.17,.17,.25,_skin);break;
+ case 't069_128':
+  b.vessel(0,0,.05,.37,.47,_gold,_white,id:id,wall:.05,sides:28);
+  b.cylinder(0,0,.52,.39,.10,_pink,id:id,sides:28);
+  b.box(-.22,.37,.19,.44,.02,.24,_white,id:id);break;
+ case 't069_129':_childPacifier(b,id);break;
+ }
+ return b;
+}
+MeshBuilder _practical(String id,double t)=>id.startsWith('t069_')?_childcare(id,t):_carPart(id);
+String? practicalStudyNote(String id)=>practicalIds.contains(id)
+ ?'Illustrative study model; not instructions for vehicle repair, childcare, feeding or equipment installation.':null;

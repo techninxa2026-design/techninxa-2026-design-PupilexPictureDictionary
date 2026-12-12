@@ -256,3 +256,7 @@ PR56 and PR57 passed exact-head Android and visual checks and merged. Added 81 o
 ### Transportation — Transit, motion, cars/trucks and traffic signs (stacked candidate)
 
 63 original t077–t080 mappings (23/11/17/12); all eleven motion examples animate. Ambiguous source t080_012 “20 parking” excluded. Registry/cache, study-only exclusion, contextual notes and tests. Candidate 1738/2786; 73 to 65%. Exact-head CI, upstream merges and semantic/device review pending.
+
+### Car parts and Childcare (stacked candidate; 65% milestone)
+
+Added 44 source-matched t081 car parts/maintenance concepts and 29 t069 childcare concepts including eight animated actions. Original component highlights, gauges, equipment, accessories, non-explicit caregiver scenes; no procedural treatment or repair advice. Registry/cache, study-only exclusion and four regression tests. Candidate 1811/2786 (65.0036%, 975 remaining); requested 65% implementation milestone reached. Exact-head CI, upstream merges, source and semantic/device review remain required.
