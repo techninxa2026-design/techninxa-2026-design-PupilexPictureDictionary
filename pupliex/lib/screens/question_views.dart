@@ -74,6 +74,8 @@ class QuestionView extends StatefulWidget{
 }
 class _QuestionViewState extends State<QuestionView>{
   final input=TextEditingController();
+  final inputFocus=FocusNode();
+  final inputKey=GlobalKey();
   final transform=TransformationController();
   final Map<String,bool> images={};
   late final List<String> tiles;
@@ -98,6 +100,7 @@ class _QuestionViewState extends State<QuestionView>{
   bool get broken=>requiredImages.any((id)=>images[id]==false);
   @override void initState(){
     super.initState();
+    inputFocus.addListener(_revealInput);
     tiles=q.type==QType.spell?builder.scramble(q.word.letters):[];
     _trayKeys=List.generate(tiles.length,(_)=>GlobalKey());
     _slotKeys=List.generate(tiles.length,(_)=>GlobalKey());
@@ -105,7 +108,16 @@ class _QuestionViewState extends State<QuestionView>{
       WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&active&&context.read<Speaker>().store.autoSpeak)unawaited(_speak());});
     }
   }
-  @override void dispose(){input.dispose();transform.dispose();super.dispose();}
+  void _revealInput(){
+    if(!inputFocus.hasFocus)return;
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      final target=inputKey.currentContext;
+      if(mounted&&inputFocus.hasFocus&&target!=null){
+        unawaited(Scrollable.ensureVisible(target,alignment:.35,duration:MotionPrefs.movement(context,const Duration(milliseconds:180))));
+      }
+    });
+  }
+  @override void dispose(){inputFocus.removeListener(_revealInput);inputFocus.dispose();input.dispose();transform.dispose();super.dispose();}
   Future<void> _speak()async{
     final sp=context.read<Speaker>();await sp.say(q.word.speech);
     if(!mounted||terminal)return;
@@ -276,7 +288,7 @@ class _QuestionViewState extends State<QuestionView>{
   ]);
   Widget _typeIt()=>Column(children:[
     _spellingPrompt(),
-    WrongShake(active:result==false,child:TextField(controller:input,enabled:active,
+    WrongShake(active:result==false,child:TextField(key:inputKey,focusNode:inputFocus,controller:input,enabled:active,scrollPadding:const EdgeInsets.all(32),
       autocorrect:false,enableSuggestions:false,textCapitalization:TextCapitalization.none,
       textInputAction:TextInputAction.done,onChanged:(_)=>setState((){}),
       onSubmitted:(_)=>_checkTyped(),decoration:InputDecoration(labelText:'Type your answer',helperText:'Starts with ${q.word.letters[0].toUpperCase()}'),
