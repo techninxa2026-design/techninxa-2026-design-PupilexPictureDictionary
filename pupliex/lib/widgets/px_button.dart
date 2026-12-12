@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../core/progress_store.dart';
@@ -18,14 +17,6 @@ class PxButton extends StatefulWidget{
   const PxButton({super.key,required this.label,this.onTap,this.icon,this.color,this.variant=PxButtonVariant.filled});
   @override State<PxButton> createState()=>_PxButtonState();
 }
-/// The catalogue's bouncy spring, normalized to land at exactly 120 ms.
-class _KeycapSpring extends Curve {
-  const _KeycapSpring();
-  static final _simulation = SpringSimulation(PxTokens.springBouncy, 0, 1, 0);
-  @override
-  double transformInternal(double t) => _simulation.x(t * .12) / _simulation.x(.12);
-}
-
 class _PxButtonState extends State<PxButton>{
   bool _pressed=false;
   void _highlight(bool v){if(mounted&&_pressed!=v)setState(()=>_pressed=v);}
@@ -40,7 +31,7 @@ class _PxButtonState extends State<PxButton>{
     final duration=PxTokens.motion(context,PxTokens.micro);
     final down=_pressed&&enabled&&!reduced;
     final radius=BorderRadius.circular(PxTokens.md+(down?6:0));
-    return Semantics(button:true,enabled:enabled,child:AnimatedScale(scale:down?PxTokens.pressScale:1,duration:duration,curve:down?Curves.easeOutCubic:const _KeycapSpring(),
+    return Semantics(button:true,enabled:enabled,child:AnimatedScale(scale:down?PxTokens.pressScale:1,duration:duration,curve:down?Curves.easeOutCubic:PxTokens.releaseSpring,
       child:AnimatedContainer(duration:duration,curve:Curves.easeOutCubic,decoration:BoxDecoration(color:edge,borderRadius:radius),
         padding:EdgeInsets.only(top:down?3:0,bottom:filled?(down?1:PxTokens.keycap):0),
         child:Material(color:color,borderRadius:radius,clipBehavior:Clip.antiAlias,
