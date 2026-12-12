@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -6,10 +7,12 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'v3/pilot/pilot_preview.dart';
 
 import 'package:provider/provider.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'core/repository.dart';
 import 'v3/data/foundation.dart';
 import 'v3/transition/reviewed_bindings.dart';
+import 'v3/transition/reviewed_startup.dart';
 import 'theme/app_theme.dart';
 import 'theme/tokens.dart';
 import 'core/progress_store.dart';
@@ -27,14 +30,35 @@ Future<void> main() async {
       Repository.load(),
       ProgressStore.load(),
     ).wait;
+    const require2D = bool.fromEnvironment('PUPILEX_REQUIRE_REVIEWED_2D');
+    const keyId = String.fromEnvironment('PUPILEX_CONTENT_KEY_ID');
+    const publicKey = String.fromEnvironment('PUPILEX_CONTENT_PUBLIC_KEY');
+    final useReviewed2D = require2D || keyId.isNotEmpty || publicKey.isNotEmpty;
+    Reviewed2DTransition? reviewed;
+    if (useReviewed2D) {
+      final support = await getApplicationSupportDirectory();
+      reviewed = await loadReviewed2D(
+        repository: repo,
+        directory: Directory(
+          '${support.path}${Platform.pathSeparator}reviewed_2d',
+        ),
+        trustedKeys: reviewedBuildTrust(keyId, publicKey),
+        appVersion: const String.fromEnvironment(
+          'PUPILEX_APP_VERSION', defaultValue: '0.1.0',
+        ),
+      );
+    }
     final speaker = Speaker(progress);
-    final approvals = await PictureApprovals.load(repo);
+    final approvals = reviewed == null
+        ? await PictureApprovals.load(repo)
+        : const PictureApprovals.empty();
     runApp(
       Pupilex(
         repo: repo,
         progress: progress,
         speaker: speaker,
         approvals: approvals,
+        reviewed2D: reviewed,
       ),
     );
     // The audio adapter serializes initialization and playback. Do not block
@@ -85,7 +109,7 @@ class ResourceSetup extends StatelessWidget {
                   ),
                 const SizedBox(height: 12),
                 const Text(
-                  'The authorized local vocabulary dataset is missing or could not be loaded. Install the local JSON dataset and rebuild. Native vector illustrations are compiled with the application.',
+                  'The authorized local vocabulary dataset or required reviewed image pack could not be loaded. Verify the installed content and restart.',
                   textAlign: TextAlign.center,
                 ),
               ],
