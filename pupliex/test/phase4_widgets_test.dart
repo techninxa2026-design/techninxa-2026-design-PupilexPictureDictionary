@@ -204,7 +204,7 @@ void main() {
       var skips = 0;
       await tester.pumpWidget(host(q, answers.add, () => skips++));
       await tester.pumpAndSettle();
-      expect(find.text('Question unavailable'), findsOneWidget);
+      expect(find.text('Reviewed scene unavailable.'), findsOneWidget);
       await tapText(tester, 'Skip without penalty');
       expect(skips, 1);
       await tester.pumpWidget(host(q, answers.add, () => skips++, key: 1));

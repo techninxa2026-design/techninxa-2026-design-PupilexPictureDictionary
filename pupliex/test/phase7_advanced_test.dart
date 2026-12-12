@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupliex/core/audio.dart';
-import 'package:pupliex/core/models.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/main.dart';
@@ -15,6 +14,7 @@ import 'package:pupliex/screens/progress_screen.dart';
 import 'package:pupliex/screens/settings_screen.dart';
 
 import 'phase3_engine_test.dart' show makeRepo;
+import 'support/reviewed_fixture.dart';
 
 class SettingsTestVoice extends Speaker {
   SettingsTestVoice(super.store);
@@ -34,28 +34,14 @@ void main() {
     expect(list.map((w) => w.id).toSet().length, list.length);
     expect(list.map((w) => normalizedText(w.text)).toSet().length, list.length);
   });
-  test('Memory deck requires six approved, distinct picture pairs', () {
-    final repo = makeRepo();
-    final words = [
-      for (var i = 0; i < 6; i++)
-        Word(
-          id: 'm$i',
-          label: '$i',
-          text: 'Object $i',
-          kind: 'word',
-          page: 0,
-          topicId: 't',
-          hx: .2,
-          hy: .3,
-        ),
-    ];
-    expect(memoryDeck(repo.allWords, {}), isEmpty);
-    expect(memoryDeck(words, {'m0', 'm1', 'm2', 'm3', 'm4'}), isEmpty);
-    final deck = memoryDeck(
-      words,
-      words.map((w) => w.id).toSet(),
-      random: Random(1),
-    );
+  test('Memory deck requires six signed, distinct raster picture pairs', () async {
+    final fixture = await makeReviewedFixture();
+    addTearDown(fixture.dispose);
+    final words = fixture.repository.allWords;
+    final ids = words.map((w) => w.id).toSet();
+    expect(memoryDeck(words, ids), isEmpty);
+    expect(memoryDeck(words.take(5), ids, reviewed2D: fixture.transition), isEmpty);
+    final deck = memoryDeck(words, ids, random: Random(1), reviewed2D: fixture.transition);
     expect(deck.length, 12);
     for (final tile in deck) {
       expect(deck.where(tile.matches).length, 1);

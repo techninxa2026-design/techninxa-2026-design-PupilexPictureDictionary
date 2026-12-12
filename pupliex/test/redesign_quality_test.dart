@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupliex/core/audio.dart';
 import 'package:pupliex/core/models.dart';
-import 'package:pupliex/worlds/kitchen_screen.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/home_screen.dart';
@@ -95,37 +94,10 @@ void main() {
           await mount(
             TopicScreen(
               topic: repo.topicOfWord(repo.word('w0')!),
-              meshOnly: true,
             ),
           );
           expect(find.byType(TopicScreen), findsOneWidget);
-          final fruit = Topic(
-            id: 't037',
-            unitId: 'food',
-            title: 'Fruit',
-            emoji: '',
-            pages: const [],
-            words: [
-              const Word(
-                id: 't037_04',
-                label: '',
-                text: 'apple',
-                kind: 'word',
-                page: 0,
-                topicId: 't037',
-              ),
-              const Word(
-                id: 't037_06',
-                label: '',
-                text: 'pear',
-                kind: 'word',
-                page: 0,
-                topicId: 't037',
-              ),
-            ],
-          );
-          await mount(MeshWorldScreen(topic: fruit));
-          expect(find.byTooltip('Expand vocabulary panel'), findsOneWidget);
+          expect(find.text('Reviewed scene unavailable. Vocabulary and audio remain available.'), findsOneWidget);
           await mount(const Scaffold(body: PracticeHubScreen()));
           expect(find.text('Practice studio'), findsOneWidget);
           final practiceScroll = find
