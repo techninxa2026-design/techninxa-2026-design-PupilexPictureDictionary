@@ -276,6 +276,182 @@
       "height": 320,
       "reviewStatus": "pending",
       "origin": "Original individually authored 2D raster illustration; AI-assisted static artwork"
+    },
+    {
+      "wordId": "t002_01",
+      "identitySha256": "e726bf0fed9bea231880fa6e856e4520c46003e212087090cb3d73a991c0163c",
+      "file": "t002_01.png",
+      "sha256": "bf44b929da5d00dee69cc271cbacf3aa43cd3c260420e548d001253c645f71e8",
+      "bytes": 5668,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_02",
+      "identitySha256": "2abc59d2b77283ce946f8f5043bccf6054330d1c4145a895cd24c50b074204ac",
+      "file": "t002_02.png",
+      "sha256": "9fa99377d3453e008370c508c751d15abb003001afff19d87fab869b0e46f863",
+      "bytes": 5154,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_03",
+      "identitySha256": "27a18e943ddd10779eec599f9b56d9bde1c68197bf956c9089eb850a039cb252",
+      "file": "t002_03.png",
+      "sha256": "d0e0d365426fd8676595d327c1389275a10e1e1d22faccdf29270694fa9c992d",
+      "bytes": 5225,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_04",
+      "identitySha256": "0b24bb2eaa26540c0042a4322396b822f040f368b419fd934ca527e72b55d860",
+      "file": "t002_04.png",
+      "sha256": "16aaf718d37652a42c356baa146b51699b3e1ad38eecdee67836bf9bebc8b290",
+      "bytes": 5151,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_05",
+      "identitySha256": "789bcb47e0b2be5d0280b0714e5852f6703f34f10fdcc520ead9fc8dbbd9db23",
+      "file": "t002_05.png",
+      "sha256": "ed58e41609a5d307d6b93392e03515d52a028a77ac9314aed599ec9a7d24914f",
+      "bytes": 5792,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_06",
+      "identitySha256": "1c1a20a201d2d78a50e9e6548f580975bf4a019fd1df3888614c02bfa3425559",
+      "file": "t002_06.png",
+      "sha256": "ca2ddd24fcc65a4d39201871600d9fc497ab20f3c2ce3da0ee17d28ff9302c20",
+      "bytes": 4449,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_07",
+      "identitySha256": "0efcd05ac2c96ab4515ad3936eec7f16f4d71838bb154ccbb7e4c35d0cce90e5",
+      "file": "t002_07.png",
+      "sha256": "7d8eedbbd7dfb97d704e62e4caa4b772e64d7fc08dd1a112a49eec66cb9afbe0",
+      "bytes": 5318,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_08",
+      "identitySha256": "b69678a07fdbc239a4a74cee0357bd5008088d2d4bd369bd100beb4339475fa5",
+      "file": "t002_08.png",
+      "sha256": "2ec6d03128431df42027185c0bfefacb9659dd385f64e02650ced461f49ddd33",
+      "bytes": 7043,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_010",
+      "identitySha256": "dbb0a25d254a88a22239d01edd9408db4afb58edfaca163bef2864944a4d00b5",
+      "file": "t002_010.png",
+      "sha256": "77f21e5fcff5969ffd05fbb7f4640602bcbc6dc31807528ea6cfd0cffae82583",
+      "bytes": 6062,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_011",
+      "identitySha256": "b723646b7c9ea4c5f29213736a42c9f80d5ca38d2733bc5887c87a4cd225ada9",
+      "file": "t002_011.png",
+      "sha256": "188b4a62f10be2035814306b592e2f3a2355b25d4e728f9854dabe6733828431",
+      "bytes": 4256,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_013",
+      "identitySha256": "a97d6ee12e67dda111d2bac8053926849d92e538d5bcd3b58c735d0afd18b33e",
+      "file": "t002_013.png",
+      "sha256": "d6a8884f8d8f3b0e69cf1e55b73af88ea9d56dd913c8a6a2c4b8b943bd2f75d2",
+      "bytes": 7457,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_014",
+      "identitySha256": "8d63122f02a3169b71e850d8472580262d7d776c8ca9fe7fdad8672f01ded9ce",
+      "file": "t002_014.png",
+      "sha256": "9ba0530fb7398957b9bdba8c1874c6436974b1ff22b03f8622d8aee5d71f7d1f",
+      "bytes": 7745,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_016",
+      "identitySha256": "80385a8133c8f1e5ebe168f11c8161e579534e5a1171dca847d49aaab8bbe0f0",
+      "file": "t002_016.png",
+      "sha256": "46726e8a24010157df087782aaa674592f2d7a4e6c4d579b1bcf3ccded865c2c",
+      "bytes": 5539,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_017",
+      "identitySha256": "8446667fc8ca24fc86d84eb0557a146063f6345fee9c9c6086ef30b80bbc1c94",
+      "file": "t002_017.png",
+      "sha256": "87b435dda5989507958bc461a51ccb81208e6f0bee4e67cdaca4be17b2d4e07c",
+      "bytes": 6603,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_018",
+      "identitySha256": "d7289094f44e27bd83fecc67f828e1ea244b94be8387f1f76284818cf7b3e56c",
+      "file": "t002_018.png",
+      "sha256": "60104e17d1337cdb957447828bc43774971a850751b4db6f951aa873b2068ff4",
+      "bytes": 5194,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
+    },
+    {
+      "wordId": "t002_09",
+      "identitySha256": "350def1691d671ed8af8a5f8cd97a70761d4d3dc1b7c8c6710285bb94b2e7126",
+      "file": "t002_09.png",
+      "sha256": "0e92ddb0601b80994d575b7adfa31fc5ef1451d82c25d63cd61ba97f97d220ac",
+      "bytes": 4702,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; independently drawn; fictional examples on personal-information diagrams"
     }
   ]
 }
