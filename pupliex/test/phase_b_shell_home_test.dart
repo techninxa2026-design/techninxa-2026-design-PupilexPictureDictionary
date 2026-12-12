@@ -15,6 +15,12 @@ import 'package:pupliex/screens/topic_screen.dart';
 import 'package:pupliex/theme/app_theme.dart';
 import 'phase3_engine_test.dart' show makeRepo;
 
+class _PhaseBTestSpeaker extends Speaker {
+  _PhaseBTestSpeaker(super.store);
+  @override Future<void> stop() async {}
+  @override Future<void> say(String text,{bool slow=false}) async { available=true; }
+}
+
 void main(){
   testWidgets('splash finishes within 1200ms and skips movement when reduced',(t)async{
     Widget host(bool reduced)=>MaterialApp(
@@ -46,7 +52,7 @@ void main(){
         await t.pumpWidget(MultiProvider(providers:[
           Provider<Repository>.value(value:repo),
           ChangeNotifierProvider<ProgressStore>.value(value:store),
-          Provider<Speaker>.value(value:Speaker(store)),
+          Provider<Speaker>.value(value:_PhaseBTestSpeaker(store)),
           Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
         ],child:MaterialApp(theme:pupilexTheme(brightness),
           builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(
@@ -77,7 +83,7 @@ void main(){
     await t.pumpWidget(MultiProvider(providers:[
       Provider<Repository>.value(value:repo),
       ChangeNotifierProvider<ProgressStore>.value(value:store),
-      Provider<Speaker>.value(value:Speaker(store)),
+      Provider<Speaker>.value(value:_PhaseBTestSpeaker(store)),
       Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
     ],child:MaterialApp(theme:pupilexTheme(Brightness.light),
       builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),
@@ -107,7 +113,7 @@ void main(){
     await original.flush();
     original.dispose();
     final store=await ProgressStore.load(),repo=makeRepo();
-    await t.pumpWidget(Pupilex(repo:repo,progress:store,speaker:Speaker(store)));
+    await t.pumpWidget(Pupilex(repo:repo,progress:store,speaker:_PhaseBTestSpeaker(store)));
     await t.pumpAndSettle();
     expect(find.text('See it. Hear it. Own it.'),findsNothing);
     expect(find.text('Hi, Explorer Ada'),findsOneWidget);
