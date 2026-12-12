@@ -8,6 +8,8 @@ import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/home_screen.dart';
 import 'package:pupliex/screens/guided_lesson_screen.dart';
 import 'package:pupliex/widgets/px_button.dart';
+import 'package:pupliex/widgets/px_progress.dart';
+import 'package:pupliex/theme/tokens.dart';
 import 'package:pupliex/widgets/pip_mascot.dart';
 import 'package:pupliex/widgets/phase_b_motion.dart';
 import 'package:pupliex/main.dart';
@@ -61,6 +63,12 @@ void main(){
           home:Scaffold(body:HomeScreen(onLibrary:(){})),
         )));
         await t.pumpAndSettle();
+        final ring=t.widget<PxRing>(find.byKey(const ValueKey('home:goal-ring')));
+        expect(ring.value,0);
+        for(final background in [PxTokens.indigo,PxTokens.indigoDeep]){
+          final track=Color.alphaBlend(ring.trackColor!,background);
+          expect(PxTokens.contrast(track,background),greaterThanOrEqualTo(3));
+        }
         final target=find.byKey(ValueKey(scale==1?'home-practice-bento':'home-practice-stacked'));
         await t.scrollUntilVisible(target,180,scrollable:find.byType(Scrollable).first);
         await t.pumpAndSettle();
