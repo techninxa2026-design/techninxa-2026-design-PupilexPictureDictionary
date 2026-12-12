@@ -331,8 +331,9 @@ class _QuestionViewState extends State<QuestionView>{
       ClipRRect(borderRadius:BorderRadius.circular(PxTokens.md),child:ColoredBox(color:const Color(0xffeaf1f3),
         child:AspectRatio(aspectRatio:MeshWorld.canvasSize.aspectRatio,child:InteractiveViewer(
           transformationController:transform,maxScale:4,
-          child:LayoutBuilder(builder:(context,c)=>GestureDetector(
+          child:Semantics(image:true,label:'3D scene. Locate the requested object, or use Skip without penalty.',child:LayoutBuilder(builder:(context,c)=>GestureDetector(
             key:const ValueKey('scene:mesh-target'),
+            excludeFromSemantics:true,
             behavior:HitTestBehavior.opaque,
             onTapUp:canAnswer?(d){
               final point=Offset(d.localPosition.dx/c.maxWidth,d.localPosition.dy/c.maxHeight);
@@ -340,7 +341,7 @@ class _QuestionViewState extends State<QuestionView>{
               if(id!=null&&builder.repo.word(id)!=null)_submit(id==q.word.id,choice:id,point:point);
             }:null,
             child:Stack(fit:StackFit.expand,children:[
-              CustomPaint(painter:WorldMeshPainter(mesh,selected:result==null?null:q.word.id),child:const SizedBox.expand()),
+              RepaintBoundary(child:CustomPaint(painter:WorldMeshPainter(mesh,selected:result==null?null:q.word.id),child:const SizedBox.expand())),
               if(result!=null&&mesh.visiblePoint(q.word.id)!=null)
                 Positioned(left:mesh.visiblePoint(q.word.id)!.dx/MeshWorld.canvasSize.width*c.maxWidth-20,
                   top:mesh.visiblePoint(q.word.id)!.dy/MeshWorld.canvasSize.height*c.maxHeight-20,
@@ -349,7 +350,7 @@ class _QuestionViewState extends State<QuestionView>{
                 Positioned(left:sceneTap!.dx*c.maxWidth-12,top:sceneTap!.dy*c.maxHeight-12,
                   child:const IgnorePointer(child:Icon(Icons.cancel,key:ValueKey('scene:wrong-tap'),color:PxTokens.wrong,size:24))),
             ]),
-          )),
+          ))),
         )))),
       TextButton.icon(onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset zoom')),
       TextButton(onPressed:active?_skip:null,child:const Text('Skip without penalty')),
