@@ -17,6 +17,8 @@ import '../theme/motion_prefs.dart';
 import '../widgets/pip_mascot.dart';
 import '../theme/px_text.dart';
 import '../widgets/picture_crop.dart';
+import '../v3/transition/reviewed_bindings.dart';
+
 import '../illustrations/vector_art.dart';
 import '../worlds/mesh_object.dart';
 import 'flashcards_screen.dart';
@@ -35,9 +37,24 @@ List<MatchTile> memoryDeck(
   Set<String> approved, {
   Random? random,
   bool meshOnly = false,
+  Reviewed2DTransition? reviewed2D,
 }) {
   final rng = random ?? Random();
-  final chosen = distinctPracticeWords(
+  final List<Word> chosen;
+  if (reviewed2D != null) {
+    chosen = <Word>[];
+    final seen = <String>{}, ids=<String>{}, text=<String>{};
+    final shuffled = words.toList()..shuffle(rng);
+    for(final w in shuffled) {
+      final image=reviewed2D.wordImage(w.id,gradedCapability:'recognition');
+      if(image==null || ids.contains(w.id) || text.contains(normalizedText(w.text))) {continue;}
+      final keys={'asset:${image.id}', 'sense:${image.senseId}', 'master:${image.masterHash}', for(final v in image.variants.values) 'bytes:${v.hash}'};
+      if(keys.any(seen.contains)) {continue;}
+      ids.add(w.id);text.add(normalizedText(w.text));seen.addAll(keys);chosen.add(w);
+      if(chosen.length==6) {break;}
+    }
+  } else {
+    chosen = distinctPracticeWords(
     words.where(
       (w) =>
           (meshOnly ? hasMeshObject(w) : w.hasPic || hasVectorArt(w)) &&
@@ -46,6 +63,7 @@ List<MatchTile> memoryDeck(
     limit: 6,
     random: rng,
   );
+  }
   if (chosen.length != 6) return [];
   return [
     for (final w in chosen) ...[MatchTile(w, true), MatchTile(w, false)],
@@ -91,7 +109,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
     watch
       ..stop()
       ..reset();
-    deck = memoryDeck(widget.words, widget.approved, meshOnly: widget.meshOnly);
+    deck = memoryDeck(widget.words, widget.approved, meshOnly: widget.meshOnly, reviewed2D:context.read<Reviewed2DTransition?>());
     matched.clear();
     loaded.clear();
     first = null;

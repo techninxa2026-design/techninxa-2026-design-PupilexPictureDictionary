@@ -32,6 +32,8 @@ import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
+import '../v3/transition/reviewed_bindings.dart';
+
 import '../theme/tokens.dart';
 import '../theme/px_text.dart';
 import '../widgets/px_progress.dart';
@@ -228,6 +230,7 @@ Future<void> launchPractice(
         store = context.read<ProgressStore>(),
         speaker = context.read<Speaker>();
     final approvals = context.read<PictureApprovals>();
+    final reviewed = context.read<Reviewed2DTransition?>();
     if (!speaker.available) await speaker.init();
     await speaker.stop();
     if (!context.mounted) return;
@@ -237,7 +240,8 @@ Future<void> launchPractice(
       approvedPictures: approvals.ids,
       audioAvailable: speaker.available,
       nativeArt: true,
-      meshArt: true,
+      meshArt: reviewed==null,
+      reviewed2D:reviewed,
     );
     final pool = List<Word>.unmodifiable(
       words ?? topic?.words ?? repo.allWords,
@@ -250,10 +254,10 @@ Future<void> launchPractice(
         return;
       }
       if (kind == PracticeKind.memory &&
-          memoryDeck(pool, approvals.ids, meshOnly: true).isEmpty) {
+          memoryDeck(pool, approvals.ids, meshOnly: true, reviewed2D:reviewed).isEmpty) {
         showSnack(
           context,
-          'Memory match needs six distinct native illustrations.',
+          'Memory match needs six distinct approved illustrations.',
         );
         return;
       }
@@ -280,7 +284,7 @@ Future<void> launchPractice(
         kind == PracticeKind.review
             ? 'No words are due for review right now.'
             : kind.needsPictures
-            ? 'No eligible 3D models for this activity yet.'
+            ? (reviewed!=null?'No eligible reviewed 2D pictures for this activity yet.':'No eligible 3D models for this activity yet.')
             : 'No eligible questions. Try a different activity or check the English voice settings.',
       );
       return;
@@ -323,7 +327,7 @@ void openTopic(BuildContext context, Topic topic, {Word? word}) {
   }
   // Expanded source topics may now have words AND an existing gallery.
   // Keep the vocabulary route primary; the gallery stays independently reachable.
-  if (supports3DTopic(topic) && !hasSupplementaryGallery(topic)) {
+  if (context.read<Reviewed2DTransition?>() == null && supports3DTopic(topic) && !hasSupplementaryGallery(topic)) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => MeshWorldScreen(
@@ -478,9 +482,10 @@ class _TopicScreenState extends State<TopicScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final reviewed = context.watch<Reviewed2DTransition?>();
     final p = context.watch<ProgressStore>(),
         stats = p.topicStats(topic),
-        count = widget.meshOnly
+        count = reviewed!=null ? topic.words.where((w)=>reviewed.wordImage(w.id)!=null).length : widget.meshOnly
             ? topic.words.where(hasMeshObject).length
             : vectorWords(topic).length;
     final b = Theme.of(context).brightness,
@@ -817,6 +822,7 @@ class _TopicScreenState extends State<TopicScreen> {
         ),
       );
     }
+    final reviewed=context.watch<Reviewed2DTransition?>();
     final w = selected ?? topic.words.first,
         index = topic.words.indexWhere((e) => e.id == w.id);
     return ListView(
@@ -851,7 +857,10 @@ class _TopicScreenState extends State<TopicScreen> {
             ),
           ],
         ),
-        if (widget.meshOnly ? hasMeshObject(w) : hasVectorArt(w)) ...[
+        if (reviewed!=null) ...[
+          PictureCrop(topic:topic,word:w,aspect:1.4),
+          const SizedBox(height:10),
+        ] else if (widget.meshOnly ? hasMeshObject(w) : hasVectorArt(w)) ...[
           PxCard(
             padding: const EdgeInsets.all(PxTokens.s12),
             child: Column(
@@ -912,7 +921,7 @@ class _TopicScreenState extends State<TopicScreen> {
             child: Text('Original drawing is not yet available for this word.'),
           ),
         _wordCard(w),
-        if (!widget.meshOnly && vectorSceneContains(w))
+        if (reviewed!=null ? reviewed.bindings.pages['${topic.id}:${w.page}']?.wordSenses.containsKey(w.id)==true : !widget.meshOnly && vectorSceneContains(w))
           Padding(
             padding: const EdgeInsets.only(top: PxTokens.s8),
             child: OutlinedButton.icon(
@@ -975,19 +984,15 @@ class TopicPracticePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = context.watch<ProgressStore>();
     final approved = context.read<PictureApprovals?>()?.ids ?? const <String>{};
-    final visual = topic.words.any(
-      (w) => approved.contains(w.id) && hasMeshObject(w),
-    );
-    final scene = meshForTopic(topic.id);
-    final sceneReady =
-        scene != null &&
-        topic.words.any(
-          (w) => approved.contains(w.id) && scene.visiblePoint(w.id) != null,
-        );
+    final reviewed = context.watch<Reviewed2DTransition?>();
+    final visual = topic.words.any((w)=>reviewed!=null ? reviewed.wordImage(w.id,gradedCapability:'recognition')!=null : approved.contains(w.id)&&hasMeshObject(w));
+    final scene = reviewed==null ? meshForTopic(topic.id) : null;
+    final sceneReady = reviewed!=null ? topic.words.any((w)=>reviewed.sceneEligible(w.id,topic.id,w.page)) : scene != null && topic.words.any((w)=>approved.contains(w.id)&&scene.visiblePoint(w.id)!=null);
     final memoryReady = memoryDeck(
       topic.words,
       approved,
       meshOnly: true,
+      reviewed2D:reviewed,
     ).isNotEmpty;
     bool enabled(PracticeKind k) =>
         topic.words.isNotEmpty &&
@@ -1184,7 +1189,7 @@ class VocabularyRow extends StatelessWidget {
                         ),
                       ),
                     Text(
-                      '${word.kind} · ${hasMeshObject(word) ? '3D model' : 'Audio and text'}',
+                      '${word.kind} · ${context.watch<Reviewed2DTransition?>() != null ? (context.read<Reviewed2DTransition?>()!.wordImage(word.id)!=null?'2D picture':'Audio and text') : hasMeshObject(word) ? '3D model' : 'Audio and text'}',
                       style: PxText.label.copyWith(
                         color: PxTokens.secondary(b),
                       ),

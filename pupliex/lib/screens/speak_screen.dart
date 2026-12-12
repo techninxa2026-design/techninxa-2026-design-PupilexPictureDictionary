@@ -15,6 +15,9 @@ import '../theme/px_text.dart';
 import '../widgets/pip_mascot.dart';
 import '../widgets/px_progress.dart';
 import '../worlds/mesh_object.dart';
+import '../widgets/picture_crop.dart';
+import '../v3/transition/reviewed_bindings.dart';
+
 import 'flashcards_screen.dart';
 import 'result_screen.dart';
 
@@ -428,7 +431,9 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
             const SizedBox(height: PxTokens.s16),
             Column(
               children: [
-                if (hasMeshObject(word))
+                if (context.watch<Reviewed2DTransition?>() != null)
+                  PictureCrop(topic:repo.topicOfWord(word),word:word,aspect:1.6)
+                else if (hasMeshObject(word))
                   ClipRRect(
                     borderRadius: BorderRadius.circular(PxTokens.lg),
                     child: ColoredBox(

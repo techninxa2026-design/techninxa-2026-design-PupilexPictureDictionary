@@ -15,6 +15,8 @@ import '../theme/motion_prefs.dart';
 import '../theme/px_text.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/picture_crop.dart';
+import '../v3/transition/reviewed_bindings.dart';
+
 import '../illustrations/vector_art.dart';
 import '../worlds/mesh_object.dart';
 import 'result_screen.dart';
@@ -129,11 +131,16 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
 
   bool get retry => index >= firstCount;
   Word get word => deck[index];
-  bool get picture =>
-      (widget.meshOnly
+  bool get picture {
+    final reviewed = context.read<Reviewed2DTransition?>();
+    if (reviewed != null) {
+      return reviewed.wordImage(word.id, gradedCapability:'recognition') != null;
+    }
+    return (widget.meshOnly
           ? hasMeshObject(word)
           : word.hasPic || hasVectorArt(word)) &&
       widget.approved.contains(word.id);
+  }
   @override
   void dispose() {
     watch.stop();
