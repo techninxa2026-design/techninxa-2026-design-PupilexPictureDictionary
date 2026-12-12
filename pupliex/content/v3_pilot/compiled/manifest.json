@@ -5032,7 +5032,7 @@
       "category": "scenes",
       "type": "scene",
       "master": "masters/kitchen-scene.svg",
-      "revision": 1,
+      "revision": 2,
       "description": "Original flat kitchen worktop candidate.",
       "rightsId": "original-candidate-20261212",
       "acquired": true,
@@ -5043,7 +5043,7 @@
       "gradedCapabilities": [],
       "reviewerId": null,
       "reviewedAt": null,
-      "masterSha256": "8c90e714a924122102d7f31000a2e7af384a6d75281722e8cbd9e8f54ca60e10",
+      "masterSha256": "7b50d591ea4b7c8a9102647ed452aafd8d85a17d4612c8f51c8a457a5c810bf4",
       "masterWidth": 2560,
       "masterHeight": 1600,
       "variants": [
@@ -5052,16 +5052,16 @@
           "path": "images/pilot-kitchen-scene-low.webp",
           "width": 1280,
           "height": 800,
-          "bytes": 28964,
-          "sha256": "00cc89a543c8ce26a5ecde63cbc233c793cbefb07aa52cd290bdbe7d20323d93"
+          "bytes": 28918,
+          "sha256": "f045bd2c7b02ef9a62ff1d8849ccb4783d3261468d7ce9c091849b919370ae68"
         },
         {
           "role": "normal",
           "path": "images/pilot-kitchen-scene-normal.webp",
           "width": 2048,
           "height": 1280,
-          "bytes": 48308,
-          "sha256": "ea2e1354ae037bebda694e7c1169f91397681768b900df5221736c3ff71ac273"
+          "bytes": 48062,
+          "sha256": "d60db3681fa2dbff0e3280a4b18332e42e6d453d0806b04172d4f4009a33c00c"
         }
       ]
     },
@@ -5074,7 +5074,7 @@
       "category": "scenes",
       "type": "scene",
       "master": "masters/home-scene.svg",
-      "revision": 1,
+      "revision": 2,
       "description": "Original flat living room candidate.",
       "rightsId": "original-candidate-20261212",
       "acquired": true,
@@ -5085,7 +5085,7 @@
       "gradedCapabilities": [],
       "reviewerId": null,
       "reviewedAt": null,
-      "masterSha256": "d2dc6bbb161dcb5613f70000c87532736b9c237720a1db07dfa961c9e7efb344",
+      "masterSha256": "81e451e283e7dac083ed42145121bf6a653e4a2a924406aa227792bfe62d465f",
       "masterWidth": 2560,
       "masterHeight": 1600,
       "variants": [
@@ -5094,16 +5094,16 @@
           "path": "images/pilot-home-scene-low.webp",
           "width": 1280,
           "height": 800,
-          "bytes": 25052,
-          "sha256": "45d7f42727fef7fddb626e9a582c99eafb043824135552d8a70a3628f134a075"
+          "bytes": 26304,
+          "sha256": "b892c7a18d40c1e4df1f51a16f21f9569e3f55df758a64d3dcaac51191a66be2"
         },
         {
           "role": "normal",
           "path": "images/pilot-home-scene-normal.webp",
           "width": 2048,
           "height": 1280,
-          "bytes": 41144,
-          "sha256": "ea0d205a1d2fb0681a805ba35327ae46c1344737d55a49ad45feba0c64e8bd82"
+          "bytes": 42494,
+          "sha256": "71df4adefa7c17b58edecf5a6d1462182ef63314ec72792898b151b419bc9eef"
         }
       ]
     },
@@ -5116,7 +5116,7 @@
       "category": "scenes",
       "type": "scene",
       "master": "masters/classroom-scene.svg",
-      "revision": 1,
+      "revision": 2,
       "description": "Original flat study desk candidate.",
       "rightsId": "original-candidate-20261212",
       "acquired": true,
@@ -5127,7 +5127,7 @@
       "gradedCapabilities": [],
       "reviewerId": null,
       "reviewedAt": null,
-      "masterSha256": "c3a27158b0b1c4bfd0a7e1ceeb878ffa72c7a049984cab013c02c0bff71ffa93",
+      "masterSha256": "c42aa271a9140fd147c41ee0cd0921f4aa9b280812e0e4d041c65507521a9dbd",
       "masterWidth": 2560,
       "masterHeight": 1600,
       "variants": [
@@ -5136,16 +5136,16 @@
           "path": "images/pilot-classroom-scene-low.webp",
           "width": 1280,
           "height": 800,
-          "bytes": 28380,
-          "sha256": "0bdc827f83872b956af1b8a54acae08def906c906c982365fb406dde984964f4"
+          "bytes": 27146,
+          "sha256": "07fdeb40ef82276072f64dce50f8ee014763352674cd61545c3fe99db51d3321"
         },
         {
           "role": "normal",
           "path": "images/pilot-classroom-scene-normal.webp",
           "width": 2048,
           "height": 1280,
-          "bytes": 46432,
-          "sha256": "1972bdadde0fc83af92c0f48d84d36b718aaa1de4ebd6190bf7aeddae89e9343"
+          "bytes": 44664,
+          "sha256": "ab340bb8f70b18c441371ebd8400dd63e68bf0a7df5a737f7128f398a4ad888c"
         }
       ]
     },
@@ -5158,7 +5158,7 @@
       "category": "scenes",
       "type": "scene",
       "master": "masters/market-scene.svg",
-      "revision": 1,
+      "revision": 2,
       "description": "Original flat fresh food stall candidate.",
       "rightsId": "original-candidate-20261212",
       "acquired": true,
@@ -5169,7 +5169,7 @@
       "gradedCapabilities": [],
       "reviewerId": null,
       "reviewedAt": null,
-      "masterSha256": "862494c31e9b5ec3c311669a7e06d9ebf367735566efd9590b11e6dedcd40a58",
+      "masterSha256": "43720e0bb867749dccc806cf41c49a50fe9bdd10d39aa487f6d040e161d879a4",
       "masterWidth": 2560,
       "masterHeight": 1600,
       "variants": [
@@ -5178,16 +5178,16 @@
           "path": "images/pilot-market-scene-low.webp",
           "width": 1280,
           "height": 800,
-          "bytes": 33656,
-          "sha256": "5943e718a0b63e1f76418aab8904da8a89b798a83a8e55520aac8d9f5b7dda9e"
+          "bytes": 33500,
+          "sha256": "d0432b739e440d310824442f8a0b59911918377a20e7c76eb6dd57a57b0e1636"
         },
         {
           "role": "normal",
           "path": "images/pilot-market-scene-normal.webp",
           "width": 2048,
           "height": 1280,
-          "bytes": 55938,
-          "sha256": "60b199c8c6f5bd286afab619eb22b122131e9241c2a456cddb318f2044d76aed"
+          "bytes": 56348,
+          "sha256": "f5d4fc965c3c6ece0d6d35e7c72b7413a42f9cce462729780b1ffdc13b0094ad"
         }
       ]
     },
@@ -5200,7 +5200,7 @@
       "category": "scenes",
       "type": "scene",
       "master": "masters/park-scene.svg",
-      "revision": 1,
+      "revision": 2,
       "description": "Original flat park and pond candidate.",
       "rightsId": "original-candidate-20261212",
       "acquired": true,
@@ -5211,7 +5211,7 @@
       "gradedCapabilities": [],
       "reviewerId": null,
       "reviewedAt": null,
-      "masterSha256": "7446e63cd535d312a691a667891060b8041587cadab94513b9a08ce51d780346",
+      "masterSha256": "59032aa55bdc9462cc3ceaa52ca25e1ab77cb3f90aae2dcdb65bef51c96681fc",
       "masterWidth": 2560,
       "masterHeight": 1600,
       "variants": [
@@ -5220,16 +5220,16 @@
           "path": "images/pilot-park-scene-low.webp",
           "width": 1280,
           "height": 800,
-          "bytes": 39640,
-          "sha256": "f279e9aa6afef4caf2a78c9cd3200d5dff94f713dbe317ee6431ea2bd11b911d"
+          "bytes": 33974,
+          "sha256": "d7321b476bf1ebb87971cbdc62e7349765aee49911d692bbcbbda742203120c8"
         },
         {
           "role": "normal",
           "path": "images/pilot-park-scene-normal.webp",
           "width": 2048,
           "height": 1280,
-          "bytes": 65106,
-          "sha256": "aae9fbcb58e54008a3fee9e77720eec01f36820f8843cc6a4dd8153c3d5a6bac"
+          "bytes": 57080,
+          "sha256": "52ac1b0cc2ea7cd6ec78d58cc55a247e79dd4c22a4cf60847d0808ea33e2a82b"
         }
       ]
     }
@@ -5238,7 +5238,7 @@
     {
       "sceneId": "kitchen-scene",
       "assetId": "pilot-kitchen-scene",
-      "imageRevision": 1,
+      "imageRevision": 2,
       "pageIndex": 0,
       "hotspots": [
         {
@@ -5247,20 +5247,20 @@
           "order": 0,
           "polygon": [
             [
-              0.0375,
-              0.12
+              0.05625,
+              0.09
             ],
             [
-              0.225,
-              0.12
+              0.24375,
+              0.09
             ],
             [
-              0.225,
-              0.42
+              0.24375,
+              0.39
             ],
             [
-              0.0375,
-              0.42
+              0.05625,
+              0.39
             ]
           ],
           "overlapRule": "reject",
@@ -5272,74 +5272,74 @@
           "order": 1,
           "polygon": [
             [
-              0.28125,
-              0.12
+              0.2875,
+              0.09
             ],
             [
-              0.46875,
-              0.12
+              0.475,
+              0.09
             ],
             [
-              0.46875,
-              0.42
+              0.475,
+              0.39
             ],
             [
-              0.28125,
-              0.42
+              0.2875,
+              0.39
             ]
           ],
           "overlapRule": "reject",
           "accessibleLabelKey": "v3-bowl"
         },
         {
-          "senseId": "v3-kettle",
-          "label": "kettle",
+          "senseId": "v3-bottle",
+          "label": "water bottle",
           "order": 2,
           "polygon": [
             [
               0.525,
-              0.12
+              0.08
             ],
             [
               0.7125,
-              0.12
+              0.08
             ],
             [
               0.7125,
-              0.42
+              0.38
             ],
             [
               0.525,
-              0.42
-            ]
-          ],
-          "overlapRule": "reject",
-          "accessibleLabelKey": "v3-kettle"
-        },
-        {
-          "senseId": "v3-bottle",
-          "label": "water bottle",
-          "order": 3,
-          "polygon": [
-            [
-              0.76875,
-              0.12
-            ],
-            [
-              0.95625,
-              0.12
-            ],
-            [
-              0.95625,
-              0.42
-            ],
-            [
-              0.76875,
-              0.42
+              0.38
             ]
           ],
           "overlapRule": "reject",
           "accessibleLabelKey": "v3-bottle"
+        },
+        {
+          "senseId": "v3-kettle",
+          "label": "kettle",
+          "order": 3,
+          "polygon": [
+            [
+              0.75625,
+              0.08
+            ],
+            [
+              0.94375,
+              0.08
+            ],
+            [
+              0.94375,
+              0.38
+            ],
+            [
+              0.75625,
+              0.38
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-kettle"
         },
         {
           "senseId": "v3-spoon",
@@ -5347,20 +5347,20 @@
           "order": 4,
           "polygon": [
             [
-              0.0375,
-              0.56
+              0.05,
+              0.46
             ],
             [
-              0.225,
-              0.56
+              0.23125,
+              0.46
             ],
             [
-              0.225,
-              0.86
+              0.23125,
+              0.75
             ],
             [
-              0.0375,
-              0.86
+              0.05,
+              0.75
             ]
           ],
           "overlapRule": "reject",
@@ -5373,19 +5373,19 @@
           "polygon": [
             [
               0.28125,
-              0.56
+              0.46
             ],
             [
-              0.46875,
-              0.56
+              0.4625,
+              0.46
             ],
             [
-              0.46875,
-              0.86
+              0.4625,
+              0.75
             ],
             [
               0.28125,
-              0.86
+              0.75
             ]
           ],
           "overlapRule": "reject",
@@ -5398,19 +5398,19 @@
           "polygon": [
             [
               0.525,
-              0.56
+              0.45
             ],
             [
               0.7125,
-              0.56
+              0.45
             ],
             [
               0.7125,
-              0.86
+              0.75
             ],
             [
               0.525,
-              0.86
+              0.75
             ]
           ],
           "overlapRule": "reject",
@@ -5422,20 +5422,20 @@
           "order": 7,
           "polygon": [
             [
-              0.76875,
-              0.56
+              0.7625,
+              0.45
             ],
             [
-              0.95625,
-              0.56
+              0.94375,
+              0.45
             ],
             [
-              0.95625,
-              0.86
+              0.94375,
+              0.74
             ],
             [
-              0.76875,
-              0.86
+              0.7625,
+              0.74
             ]
           ],
           "overlapRule": "reject",
@@ -5446,7 +5446,7 @@
     {
       "sceneId": "home-scene",
       "assetId": "pilot-home-scene",
-      "imageRevision": 1,
+      "imageRevision": 2,
       "pageIndex": 0,
       "hotspots": [
         {
@@ -5456,19 +5456,19 @@
           "polygon": [
             [
               0.0375,
-              0.12
+              0.07
             ],
             [
-              0.225,
-              0.12
+              0.25,
+              0.07
             ],
             [
-              0.225,
-              0.42
+              0.25,
+              0.41
             ],
             [
               0.0375,
-              0.42
+              0.41
             ]
           ],
           "overlapRule": "reject",
@@ -5480,20 +5480,20 @@
           "order": 1,
           "polygon": [
             [
-              0.28125,
-              0.12
+              0.325,
+              0.08
             ],
             [
-              0.46875,
-              0.12
+              0.4625,
+              0.08
             ],
             [
-              0.46875,
-              0.42
+              0.4625,
+              0.3
             ],
             [
-              0.28125,
-              0.42
+              0.325,
+              0.3
             ]
           ],
           "overlapRule": "reject",
@@ -5505,20 +5505,20 @@
           "order": 2,
           "polygon": [
             [
-              0.525,
-              0.12
+              0.5375,
+              0.04
             ],
             [
               0.7125,
-              0.12
+              0.04
             ],
             [
               0.7125,
-              0.42
+              0.32
             ],
             [
-              0.525,
-              0.42
+              0.5375,
+              0.32
             ]
           ],
           "overlapRule": "reject",
@@ -5530,20 +5530,20 @@
           "order": 3,
           "polygon": [
             [
-              0.76875,
+              0.80625,
               0.12
             ],
             [
-              0.95625,
+              0.9875,
               0.12
             ],
             [
-              0.95625,
-              0.42
+              0.9875,
+              0.41
             ],
             [
-              0.76875,
-              0.42
+              0.80625,
+              0.41
             ]
           ],
           "overlapRule": "reject",
@@ -5555,20 +5555,20 @@
           "order": 4,
           "polygon": [
             [
-              0.0375,
-              0.56
+              0.01875,
+              0.42
             ],
             [
-              0.225,
-              0.56
+              0.3,
+              0.42
             ],
             [
-              0.225,
-              0.86
+              0.3,
+              0.87
             ],
             [
-              0.0375,
-              0.86
+              0.01875,
+              0.87
             ]
           ],
           "overlapRule": "reject",
@@ -5580,20 +5580,20 @@
           "order": 5,
           "polygon": [
             [
-              0.28125,
-              0.56
+              0.31875,
+              0.62
             ],
             [
-              0.46875,
-              0.56
+              0.50625,
+              0.62
             ],
             [
-              0.46875,
-              0.86
+              0.50625,
+              0.92
             ],
             [
-              0.28125,
-              0.86
+              0.31875,
+              0.92
             ]
           ],
           "overlapRule": "reject",
@@ -5605,20 +5605,20 @@
           "order": 6,
           "polygon": [
             [
-              0.525,
-              0.56
+              0.5375,
+              0.43
             ],
             [
-              0.7125,
-              0.56
+              0.70625,
+              0.43
             ],
             [
-              0.7125,
-              0.86
+              0.70625,
+              0.7
             ],
             [
-              0.525,
-              0.86
+              0.5375,
+              0.7
             ]
           ],
           "overlapRule": "reject",
@@ -5630,20 +5630,20 @@
           "order": 7,
           "polygon": [
             [
-              0.76875,
-              0.56
+              0.775,
+              0.62
             ],
             [
               0.95625,
-              0.56
+              0.62
             ],
             [
               0.95625,
-              0.86
+              0.91
             ],
             [
-              0.76875,
-              0.86
+              0.775,
+              0.91
             ]
           ],
           "overlapRule": "reject",
@@ -5654,7 +5654,7 @@
     {
       "sceneId": "classroom-scene",
       "assetId": "pilot-classroom-scene",
-      "imageRevision": 1,
+      "imageRevision": 2,
       "pageIndex": 0,
       "hotspots": [
         {
@@ -5663,19 +5663,19 @@
           "order": 0,
           "polygon": [
             [
-              0.0375,
-              0.12
+              0.05,
+              0.13
             ],
             [
-              0.225,
-              0.12
+              0.23125,
+              0.13
             ],
             [
-              0.225,
+              0.23125,
               0.42
             ],
             [
-              0.0375,
+              0.05,
               0.42
             ]
           ],
@@ -5688,74 +5688,74 @@
           "order": 1,
           "polygon": [
             [
-              0.28125,
+              0.275,
               0.12
             ],
             [
-              0.46875,
+              0.45625,
               0.12
             ],
             [
-              0.46875,
-              0.42
+              0.45625,
+              0.41
             ],
             [
-              0.28125,
-              0.42
+              0.275,
+              0.41
             ]
           ],
           "overlapRule": "reject",
           "accessibleLabelKey": "v3-notebook"
         },
         {
-          "senseId": "v3-backpack",
-          "label": "backpack",
+          "senseId": "v3-calculator",
+          "label": "calculator",
           "order": 2,
           "polygon": [
             [
-              0.525,
+              0.5125,
               0.12
             ],
             [
-              0.7125,
+              0.6875,
               0.12
             ],
             [
-              0.7125,
-              0.42
+              0.6875,
+              0.4
             ],
             [
-              0.525,
-              0.42
-            ]
-          ],
-          "overlapRule": "reject",
-          "accessibleLabelKey": "v3-backpack"
-        },
-        {
-          "senseId": "v3-calculator",
-          "label": "calculator",
-          "order": 3,
-          "polygon": [
-            [
-              0.76875,
-              0.12
-            ],
-            [
-              0.95625,
-              0.12
-            ],
-            [
-              0.95625,
-              0.42
-            ],
-            [
-              0.76875,
-              0.42
+              0.5125,
+              0.4
             ]
           ],
           "overlapRule": "reject",
           "accessibleLabelKey": "v3-calculator"
+        },
+        {
+          "senseId": "v3-backpack",
+          "label": "backpack",
+          "order": 3,
+          "polygon": [
+            [
+              0.775,
+              0.14
+            ],
+            [
+              0.94375,
+              0.14
+            ],
+            [
+              0.94375,
+              0.41
+            ],
+            [
+              0.775,
+              0.41
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-backpack"
         },
         {
           "senseId": "v3-pencil",
@@ -5763,20 +5763,20 @@
           "order": 4,
           "polygon": [
             [
-              0.0375,
-              0.56
+              0.05,
+              0.62
             ],
             [
-              0.225,
-              0.56
+              0.20625,
+              0.62
             ],
             [
-              0.225,
-              0.86
+              0.20625,
+              0.87
             ],
             [
-              0.0375,
-              0.86
+              0.05,
+              0.87
             ]
           ],
           "overlapRule": "reject",
@@ -5788,20 +5788,20 @@
           "order": 5,
           "polygon": [
             [
-              0.28125,
-              0.56
+              0.275,
+              0.62
             ],
             [
-              0.46875,
-              0.56
+              0.44375,
+              0.62
             ],
             [
-              0.46875,
-              0.86
+              0.44375,
+              0.89
             ],
             [
-              0.28125,
-              0.86
+              0.275,
+              0.89
             ]
           ],
           "overlapRule": "reject",
@@ -5813,20 +5813,20 @@
           "order": 6,
           "polygon": [
             [
-              0.525,
-              0.56
+              0.5,
+              0.62
             ],
             [
-              0.7125,
-              0.56
+              0.6625,
+              0.62
             ],
             [
-              0.7125,
-              0.86
+              0.6625,
+              0.88
             ],
             [
-              0.525,
-              0.86
+              0.5,
+              0.88
             ]
           ],
           "overlapRule": "reject",
@@ -5838,20 +5838,20 @@
           "order": 7,
           "polygon": [
             [
-              0.76875,
-              0.56
+              0.74375,
+              0.6
             ],
             [
-              0.95625,
-              0.56
+              0.91875,
+              0.6
             ],
             [
-              0.95625,
-              0.86
+              0.91875,
+              0.88
             ],
             [
-              0.76875,
-              0.86
+              0.74375,
+              0.88
             ]
           ],
           "overlapRule": "reject",
@@ -5862,7 +5862,7 @@
     {
       "sceneId": "market-scene",
       "assetId": "pilot-market-scene",
-      "imageRevision": 1,
+      "imageRevision": 2,
       "pageIndex": 0,
       "hotspots": [
         {
@@ -5871,19 +5871,19 @@
           "order": 0,
           "polygon": [
             [
-              0.0375,
+              0.05,
               0.12
             ],
             [
-              0.225,
+              0.2375,
               0.12
             ],
             [
-              0.225,
+              0.2375,
               0.42
             ],
             [
-              0.0375,
+              0.05,
               0.42
             ]
           ],
@@ -5896,19 +5896,19 @@
           "order": 1,
           "polygon": [
             [
-              0.28125,
+              0.2875,
               0.12
             ],
             [
-              0.46875,
+              0.475,
               0.12
             ],
             [
-              0.46875,
+              0.475,
               0.42
             ],
             [
-              0.28125,
+              0.2875,
               0.42
             ]
           ],
@@ -5921,19 +5921,19 @@
           "order": 2,
           "polygon": [
             [
-              0.525,
+              0.53125,
               0.12
             ],
             [
-              0.7125,
+              0.71875,
               0.12
             ],
             [
-              0.7125,
+              0.71875,
               0.42
             ],
             [
-              0.525,
+              0.53125,
               0.42
             ]
           ],
@@ -5971,19 +5971,19 @@
           "order": 4,
           "polygon": [
             [
-              0.0375,
+              0.05,
               0.56
             ],
             [
-              0.225,
+              0.2375,
               0.56
             ],
             [
-              0.225,
+              0.2375,
               0.86
             ],
             [
-              0.0375,
+              0.05,
               0.86
             ]
           ],
@@ -5996,19 +5996,19 @@
           "order": 5,
           "polygon": [
             [
-              0.28125,
+              0.2875,
               0.56
             ],
             [
-              0.46875,
+              0.475,
               0.56
             ],
             [
-              0.46875,
+              0.475,
               0.86
             ],
             [
-              0.28125,
+              0.2875,
               0.86
             ]
           ],
@@ -6021,19 +6021,19 @@
           "order": 6,
           "polygon": [
             [
-              0.525,
+              0.53125,
               0.56
             ],
             [
-              0.7125,
+              0.71875,
               0.56
             ],
             [
-              0.7125,
+              0.71875,
               0.86
             ],
             [
-              0.525,
+              0.53125,
               0.86
             ]
           ],
@@ -6070,7 +6070,7 @@
     {
       "sceneId": "park-scene",
       "assetId": "pilot-park-scene",
-      "imageRevision": 1,
+      "imageRevision": 2,
       "pageIndex": 0,
       "hotspots": [
         {
@@ -6079,19 +6079,19 @@
           "order": 0,
           "polygon": [
             [
-              0.0375,
-              0.12
+              0.01875,
+              0.06
             ],
             [
-              0.225,
-              0.12
+              0.24375,
+              0.06
             ],
             [
-              0.225,
+              0.24375,
               0.42
             ],
             [
-              0.0375,
+              0.01875,
               0.42
             ]
           ],
@@ -6104,20 +6104,20 @@
           "order": 1,
           "polygon": [
             [
-              0.28125,
-              0.12
+              0.29375,
+              0.04
             ],
             [
-              0.46875,
-              0.12
+              0.45,
+              0.04
             ],
             [
-              0.46875,
-              0.42
+              0.45,
+              0.29
             ],
             [
-              0.28125,
-              0.42
+              0.29375,
+              0.29
             ]
           ],
           "overlapRule": "reject",
@@ -6129,20 +6129,20 @@
           "order": 2,
           "polygon": [
             [
-              0.525,
-              0.12
+              0.29375,
+              0.37
             ],
             [
-              0.7125,
-              0.12
+              0.43125,
+              0.37
             ],
             [
-              0.7125,
-              0.42
+              0.43125,
+              0.59
             ],
             [
-              0.525,
-              0.42
+              0.29375,
+              0.59
             ]
           ],
           "overlapRule": "reject",
@@ -6154,20 +6154,20 @@
           "order": 3,
           "polygon": [
             [
-              0.76875,
-              0.12
+              0.66875,
+              0.37
             ],
             [
-              0.95625,
-              0.12
+              0.85625,
+              0.37
             ],
             [
-              0.95625,
-              0.42
+              0.85625,
+              0.67
             ],
             [
-              0.76875,
-              0.42
+              0.66875,
+              0.67
             ]
           ],
           "overlapRule": "reject",
@@ -6179,20 +6179,20 @@
           "order": 4,
           "polygon": [
             [
-              0.0375,
-              0.56
+              0.025,
+              0.49
             ],
             [
-              0.225,
-              0.56
+              0.18125,
+              0.49
             ],
             [
-              0.225,
-              0.86
+              0.18125,
+              0.74
             ],
             [
-              0.0375,
-              0.86
+              0.025,
+              0.74
             ]
           ],
           "overlapRule": "reject",
@@ -6204,20 +6204,20 @@
           "order": 5,
           "polygon": [
             [
-              0.28125,
-              0.56
+              0.2,
+              0.61
             ],
             [
-              0.46875,
-              0.56
+              0.35,
+              0.61
             ],
             [
-              0.46875,
-              0.86
+              0.35,
+              0.85
             ],
             [
-              0.28125,
-              0.86
+              0.2,
+              0.85
             ]
           ],
           "overlapRule": "reject",
@@ -6229,20 +6229,20 @@
           "order": 6,
           "polygon": [
             [
-              0.525,
-              0.56
+              0.375,
+              0.65
             ],
             [
-              0.7125,
-              0.56
+              0.5375,
+              0.65
             ],
             [
-              0.7125,
-              0.86
+              0.5375,
+              0.91
             ],
             [
-              0.525,
-              0.86
+              0.375,
+              0.91
             ]
           ],
           "overlapRule": "reject",
@@ -6254,20 +6254,20 @@
           "order": 7,
           "polygon": [
             [
-              0.76875,
-              0.56
+              0.75625,
+              0.72
             ],
             [
-              0.95625,
-              0.56
+              0.91875,
+              0.72
             ],
             [
-              0.95625,
-              0.86
+              0.91875,
+              0.98
             ],
             [
-              0.76875,
-              0.86
+              0.75625,
+              0.98
             ]
           ],
           "overlapRule": "reject",
@@ -6288,6 +6288,6 @@
     "approvedScenes": 0,
     "hotspots": 40,
     "variants": 310,
-    "variantBytes": 3112314
+    "variantBytes": 3098184
   }
 }
