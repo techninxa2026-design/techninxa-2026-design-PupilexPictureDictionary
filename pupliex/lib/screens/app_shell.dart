@@ -29,6 +29,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
   @override void didChangeAppLifecycleState(AppLifecycleState state){
     if(state==AppLifecycleState.resumed&&mounted)setState((){});
   }
+  @override void didChangeDependencies(){
+    super.didChangeDependencies();
+    if(MediaQuery.disableAnimationsOf(context)&&changing){
+      fade.stop();fade.value=1;tab=requested;
+    }
+  }
   @override void dispose(){refresh?.cancel();fade.dispose();WidgetsBinding.instance.removeObserver(this);super.dispose();}
   Future<void> select(int i)async{
     if(i==requested)return;
@@ -110,7 +116,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver,SingleT
             const SizedBox(height:2),
             Flexible(child:Text(labels[i],textAlign:TextAlign.center,softWrap:true,maxLines:2,
               overflow:TextOverflow.ellipsis,style:PxText.label.copyWith(fontSize:12,color:Colors.white,
-              fontWeight:selected?FontWeight.w900:FontWeight.w600))),
+              fontWeight:selected?FontWeight.w900:FontWeight.w600,
+              fontVariations:[FontVariation('wght',selected?900:700)]))),
           ])),
       )),
     ));
