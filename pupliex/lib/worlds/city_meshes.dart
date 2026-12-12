@@ -213,7 +213,7 @@ void _building(MeshBuilder b,String id,int kind){
   if(kind==118){_rod(b,id,const V3(-.30,.84,1.31),const V3(.30,.84,1.31),.017,_gold);for(final x in [-.30,.30])b.vessel(x,.84,1.14,.11,.04,_gold,_gold,id:id,wall:.02,sides:16);}
   if(kind==128)for(var i=0;i<4;i++)_book(b,id,-.33+i*.17,.86,1.10,_navy,w:.14,h:.20);
  }else if(kind==7){_cross(b,id,0,.67,h-.19,.64,_red);}
- else if(kind==119){b.face([const V3(-.19,.68,h-.06),const V3(.19,.68,h-.06),const V3(.16,.68,h-.43),const V3(0,.68,h-.56),const V3(-.16,.68,h-.43)],_navy,id:id);}
+ else if(kind==119){b.face([V3(-.19,.68,h-.06),V3(.19,.68,h-.06),V3(.16,.68,h-.43),V3(0,.68,h-.56),V3(-.16,.68,h-.43)],_navy,id:id);}
  else if(kind==129){b.box(-.35,.67,h-.44,.70,.06,.34,_blueCity,id:id);b.face([V3(-.35,.735,h-.10),V3(0,.735,h-.30),V3(.35,.735,h-.10)],_white,id:id);}
  else if(kind==127){_roof(b,id,2.25,1.32,h+.08,_red);b.box(-.16,.64,h-.28,.32,.04,.19,_gold,id:id);}
  else if(kind==10||kind==11){
