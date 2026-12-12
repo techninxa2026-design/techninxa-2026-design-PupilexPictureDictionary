@@ -8,7 +8,9 @@ import '../theme/motion_prefs.dart';
 class PxSheet extends StatelessWidget {
   final Widget Function(BuildContext,ScrollController) builder;
   final double initialSize;
-  const PxSheet({super.key,required this.builder,this.initialSize=.42});
+  final DraggableScrollableController? controller;
+  final bool expand,wrapSurface;
+  const PxSheet({super.key,required this.builder,this.initialSize=.42,this.controller,this.expand=false,this.wrapSurface=true});
   static Future<T?> show<T>(BuildContext context,{required Widget Function(BuildContext,ScrollController) builder,double initialSize=.42}){
     return showModalBottomSheet<T>(
       context:context,isScrollControlled:true,useSafeArea:true,
@@ -21,10 +23,11 @@ class PxSheet extends StatelessWidget {
   }
   @override Widget build(BuildContext context){
     return DraggableScrollableSheet(
+      controller:controller,
       initialChildSize:initialSize.clamp(.18,.9).toDouble(),minChildSize:.18,maxChildSize:.9,
       snap:!MediaQuery.disableAnimationsOf(context),snapSizes:const [.42],
       snapAnimationDuration:MediaQuery.disableAnimationsOf(context)?null:const Duration(milliseconds:280),
-      expand:false,builder:(context,controller)=>Material(
+      expand:expand,shouldCloseOnMinExtent:wrapSurface,builder:(context,controller)=>!wrapSurface?builder(context,controller):Material(
         color:PxTokens.surface(Theme.of(context).brightness),
         clipBehavior:Clip.antiAlias,
         shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(PxTokens.lg))),
