@@ -228,3 +228,7 @@ Based on PR51 head 95f633967992cfda2a1164bad55e3afa63087131. All 40 t057 source 
 ### Health — Symptoms and Injuries (stacked candidate)
 
 Based on PR52 head 2e72f1cb7463a89f44ccbe7799572e6fc4dbcbf8. All 21 t058 source IDs represented by original non-graphic 3D vocabulary examples: 16 symptom/injury illustrations and five animated actions. Added contextual non-diagnostic notes, shared geometry cache, registry, action controls and study-only grading exclusion. Four targeted tests. Candidate 1400/2786 (1386 remaining); exceeds 50% intermediate milestone by seven. Exact-head CI, upstream merges and semantic/device validation pending. Next illnesses and health care.
+
+### Health — Illnesses and Medical Conditions (stacked candidate)
+
+All 15 source-matched t059 entries represented by original schematic models and contextual device/organ examples. No diagnostic inference, fabricated measurements, or graphic pathology. Explicit study-only grading exclusion and contextual notes; registry/cache and three targeted regression tests. Candidate 1415/2786 (1371 remaining). Require exact-head CI, upstream merges, medical semantic and device review. Next Health Care.
