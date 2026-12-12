@@ -42,7 +42,7 @@ class _UnitScreenState extends State<UnitScreen>{
                 const SizedBox(height:PxTokens.s8),Text(unit.title,style:PxText.display.copyWith(color:fg)),
                 const SizedBox(height:PxTokens.s8),Text('$done of ${topics.length} topics mastered',style:PxText.bodyM.copyWith(color:fg)),
               ])),
-              const SizedBox(width:PxTokens.s16),PxRing(value:fraction,size:88,color:PxTokens.mint,child:Padding(
+              const SizedBox(width:PxTokens.s16),PxRing(value:fraction,size:88,color:PxTokens.mint,trackColor:fg.withValues(alpha:.68),child:Padding(
                 padding:const EdgeInsets.all(10),child:FittedBox(child:Text('${(fraction*100).round()}%',style:PxText.titleM.copyWith(color:fg))))),
             ])),
             Container(height:28,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
