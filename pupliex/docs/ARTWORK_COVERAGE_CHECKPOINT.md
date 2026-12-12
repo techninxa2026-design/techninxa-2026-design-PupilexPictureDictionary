@@ -248,3 +248,7 @@ PR53 and PR54 passed both exact-head workflows and merged. All 40 t060 source in
 ### Community — City Streets, Intersection and Mall (candidate)
 
 PR56 and PR57 passed exact-head Android and visual checks and merged. Added 81 original context/object models across t066–t068 (29, 30, 22 respectively). Excluded t067_122 (“copy”, ambiguous in street context). Distinct urban architecture, storefront inventory, signs and road infrastructure, registry/cache, study-only exclusion and three tests. Candidate 1624/2786; main 1543/2786. 187 to 65% (1811). Exact-head CI and semantic/device review pending.
+
+### Community — Mail, Bank and Library (stacked candidate)
+
+51 source IDs across t070–t072 (15/14/22). Original envelopes, address/mark highlights, parcels, bank equipment, six action scenes, library media, books and desks. Synthetic details only, no personal information. Registry/cache, study-only exclusion and four tests. Candidate 1675/2786; 136 remaining to 65%. Exact-head CI and semantic/device review pending.
