@@ -27,9 +27,9 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
     duration:PxTokens.motion(context,PxTokens.short),
     child:done?KeyedSubtree(key:const ValueKey('ready'),child:widget.child):
       Scaffold(key:const ValueKey('splash'),body:DecoratedBox(decoration:const BoxDecoration(gradient:PxTokens.indigoGradient),
-        child:SafeArea(child:Center(child:AnimatedBuilder(animation:controller,builder:(context,_){
+        child:SafeArea(child:Center(child:SingleChildScrollView(child:AnimatedBuilder(animation:controller,builder:(context,_){
           final t=controller.value;
-          final logo=Curves.easeOutBack.transform((t/.52).clamp(0.0,1.0).toDouble());
+          final logo=PxTokens.releaseSpring.transform((t/.12).clamp(0.0,1.0).toDouble());
           final word=Curves.easeOut.transform(((t-.2)/.38).clamp(0.0,1.0).toDouble());
           return Column(mainAxisSize:MainAxisSize.min,children:[
             Stack(alignment:Alignment.bottomCenter,children:[
@@ -41,6 +41,6 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
             Opacity(opacity:word,child:Transform.translate(offset:Offset(0,10*(1-word)),
               child:Text('pupilex',style:PxText.display.copyWith(color:Colors.white)))),
           ]);
-        }))))),
+        })))))),
   );
 }
