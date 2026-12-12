@@ -3186,3 +3186,87 @@ void _winterSport(MeshBuilder b,String id,int n){
 }
 MeshBuilder _sportsVenue(String id,double t){final b=MeshBuilder();if(id.startsWith('t119_'))_sportVerb(b,id,t);else{final n=int.parse(id.split('_').last);if(id.startsWith('t115_'))_venueModel(b,id,n);else if(id.startsWith('t120_'))_teamSport(b,id,n);else if(id.startsWith('t121_'))_individualSport(b,id,n);else _winterSport(b,id,n);}return b;}
 String? sportsVenueStudyNote(String id)=>sportsVenueIds.contains(id)?'Original schematic scene for vocabulary recognition. Sports movements and equipment are simplified, not training or safety instructions.':null;
+
+const entertainmentIds=<String>{'t126_01','t126_02','t126_03','t126_04','t126_05','t126_06','t126_07','t126_08','t126_09','t126_010','t126_011','t126_012','t126_117','t126_118','t126_119','t126_120','t126_121','t126_123','t126_124','t126_125'};
+const holidayIds=<String>{'t127_02','t127_03','t127_04','t127_05','t127_08','t127_09','t127_010','t127_011','t127_012','t127_015','t127_016','t127_017','t127_018','t127_019'};
+const celebrationMediaIds=<String>{...entertainmentIds,...holidayIds};
+List<MeshFace> celebrationMediaFaces(String id)=>celebrationMediaIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_celebrationMedia(id).faces)):const [];
+void _showStage(MeshBuilder b,String id,{Color c=_red}){
+ _ground(b,id,w:2.8,d:1.9,c:_wood);b.box(-1.40,-.88,.08,2.8,.14,1.67,_ink,id:id);
+ for(final x in [-1.22,1.22])for(var i=0;i<5;i++)b.box(x-.15+i*.06,-.70,.08,.06,.20,1.67,c,id:id);
+ b.box(-1.40,-.73,1.62,2.8,.24,.15,c,id:id);
+}
+void _showScreen(MeshBuilder b,String id,{bool tv=true}){
+ b.box(-1.05,-.15,.24,2.10,.30,1.34,_ink,id:id);
+ b.box(-.94,.154,.36,1.88,.025,1.09,_glass,id:id);
+ if(tv){for(final x in [-.70,.70])_rod(b,id,V3(x,0,.24),V3(x,.20,.08),.04,_stone);}
+}
+void _showScene(MeshBuilder b,String id,int n){
+ if(n==1){_showScreen(b,id,tv:false);for(var i=0;i<3;i++)_travelSeat(b,id,-.67+i*.67,.66,.08,s:.67);return;}
+ if(n==3||n>=117){_showScreen(b,id);
+ final screen=MeshBuilder();
+ switch(n){
+ case 3:_person(screen,id,0,0,s:.83);_computer(screen,id,.72,0,.08,s:.55);break;
+ case 117:_desk(screen,id);_person(screen,id,0,-.37,s:.83);_paper(screen,id,.56,.30,.88,w:.38,h:.39,lines:4);break;
+ case 118:case 121:_bench(screen,id,0,0,s:1.5);_person(screen,id,-.55,.25,s:.85,c:_pink);_person(screen,id,.55,.25,s:.85,c:_navy);if(n==121)_flower(screen,id,0,.30,.12,_red);else _oval(screen,id,0,.33,.46,.17,.10,.09,_gold);break;
+ case 119:_person(screen,id,0,0,s:.95,c:_gold);_oval(screen,id,0,0,1.20,.25,.25,.23,_pink);_animalEye(screen,id,.09,.23,1.24,1.1);break;
+ case 120:_person(screen,id,-.62,0,s:.92);_person(screen,id,.62,0,s:.92,c:_green);_rod(screen,id,const V3(-.24,.14,.79),const V3(.03,.14,1.09),.044,_ink);break;
+ case 123:for(final x in [-.65,.65]){screen.box(x-.31,-.19,.08,.62,.38,.73,_navy,id:id);_person(screen,id,x,-.33,s:.69,c:_green);_oval(screen,id,x,0,.86,.10,.10,.04,_red);}break;
+ case 124:_childToys(screen,id);_person(screen,id,.54,-.30,s:.81,c:_purple);break;
+ case 125:_shop(screen,id,'department',_green);break;
+ }
+ _place(b,screen,id,0,.21,.39,s:.59);return;}
+ if(n==4){_mediaRadio(b,id,5);return;}
+ _showStage(b,id,c:n==11?_purple:_red);
+ switch(n){
+ case 2:_person(b,id,-.64,.03,s:1.08);_person(b,id,.65,.03,s:1.08,c:_pink);break;
+ case 5:_person(b,id,0,.03,s:1.20);_rod(b,id,const V3(.26,.17,.92),const V3(.44,.17,1.23),.045,_ink);_oval(b,id,.44,.17,1.26,.085,.075,.09,_stone);break;
+ case 6:_person(b,id,-.64,0,s:1.05);final p=MeshBuilder();_musicDrums(p,id);_place(b,p,id,.64,.05,.08,s:.64);break;
+ case 7:_athlete(b,id,0,0,.08,s:1.19,stride:.8,arm:1.0,c:_pink);b.cylinder(0,0,.65,.20,.14,_pink,id:id,sides:32,topRadius:.49);break;
+ case 8:_person(b,id,-.25,0,s:1.25,c:_navy);_openBook(b,id,x:.59,y:.37,z:.81,s:.47);_rod(b,id,const V3(.72,.20,.08),const V3(.72,.20,.81),.025,_stone);break;
+ case 9:final p=MeshBuilder();_quadStudy(p,id,c:_wood,neck:.35,leg:.68,mane:true);_place(b,p,id,.42,0,.08,s:.72);_person(b,id,-.82,0,s:.88,c:_tan);break;
+ case 10:case 11:
+ _oval(b,id,0,.02,.94,.53,.13,.62,_wall);
+ for(final x in [-.19,.19])_oval(b,id,x,.145,1.12,.070,.020,.085,_ink);
+ for(var i=0;i<16;i++){final a=i*math.pi/16,q=(i+1)*math.pi/16;_rod(b,id,V3(.27*math.cos(a),.15,.79+(n==10?-.12:.12)*math.sin(a)),V3(.27*math.cos(q),.15,.79+(n==10?-.12:.12)*math.sin(q)),.021,_ink);}break;
+ case 12:_planet(b,id,7,x:-.65,z:.75,s:.51);_planet(b,id,4,x:.64,z:1.04,s:.41);_person(b,id,0,.47,s:.88,c:_white);break;
+ }
+}
+void _holidayHeart(MeshBuilder b,String id,{double x=0,double z=.58,double s=1}){
+ for(final q in [-1.0,1.0])_oval(b,id,x+q*.17*s,0,z+.15*s,.22*s,.10*s,.21*s,_red);
+ b.face([V3(x-.38*s,0,z+.12*s),V3(x+.38*s,0,z+.12*s),V3(x,0,z-.39*s)],_red,id:id);
+ b.face([V3(x-.38*s,.10*s,z+.12*s),V3(x,.10*s,z-.39*s),V3(x+.38*s,.10*s,z+.12*s)],_red,id:id);
+}
+void _holidayTurkey(MeshBuilder b,String id){
+ _oval(b,id,0,0,.48,.59,.37,.31,_wood);
+ for(final q in [-1.0,1.0]){_rod(b,id,V3(.39,q*.25,.47),V3(.69,q*.37,.34),.125,_wood);_rod(b,id,V3(.69,q*.37,.34),V3(.84,q*.41,.31),.048,_white);}
+ b.vessel(0,0,.08,.80,.08,_white,_white,id:id,wall:.035,sides:40);
+}
+void _holidayFeast(MeshBuilder b,String id){
+ _jobTable(b,id);final p=MeshBuilder();_holidayTurkey(p,id);_place(b,p,id,0,0,.76,s:.69);
+ for(final x in [-.47,.47]){b.vessel(x,.33,.77,.20,.06,_white,_white,id:id,wall:.03,sides:24);for(var i=0;i<3;i++)_oval(b,id,x-.09+i*.09,.33,.88,.06,.06,.05,_green);}
+}
+void _holidayModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 2:_ground(b,id,w:3,d:1.8,c:_road);for(var i=0;i<4;i++){final x=-1.02+i*.68;_person(b,id,x,0,s:.86,c:[_red,_gold,_green,_navy][i]);_partyBalloon(b,id,x,.06,1.48,[_red,_gold,_green,_navy][i]);}break;
+ case 3:for(var i=0;i<40;i++){final x=1.02*math.sin(i*2.4),y=.65*math.cos(i*2.4),z=.18+(i%9)*.13;b.box(x,y,z,.09,.055,.035,[_red,_gold,_navy,_pink,_green][i%5],id:id);}break;
+ case 4:_holidayHeart(b,id);_flower(b,id,.75,0,.10,_red);break;
+ case 5:_paper(b,id,0,0,.08,w:1.10,h:1.37,lines:3,c:_pink);final p=MeshBuilder();_holidayHeart(p,id);_place(b,p,id,0,.08,.90,s:.46);break;
+ case 8:for(var j=0;j<3;j++){final x=-.70+j*.70,z=.70+j*.24;for(var i=0;i<15;i++){final a=i*math.pi*2/15;_rod(b,id,V3(x,0,z),V3(x+.40*math.cos(a),.06*math.sin(a),z+.40*math.sin(a)),.013,[_gold,_red,_glass][j]);}}break;
+ case 9:_rod(b,id,const V3(-.55,0,.08),const V3(-.55,0,1.60),.032,_stone);for(var i=0;i<7;i++)b.box(-.52,-.04,.82+i*.105,1.20,.08,.105,i.isEven?_red:_white,id:id);b.box(-.52,.042,1.15,.51,.022,.40,_navy,id:id);for(var i=0;i<5;i++)for(var j=0;j<3;j++)_oval(b,id,-.46+i*.10,.068,1.22+j*.11,.021,.009,.020,_white);break;
+ case 10:case 11:
+ for(var i=0;i<10;i++){final a=i*math.pi/5;_oval(b,id,.22*math.cos(a),.22*math.sin(a),.58,.34,.34,.44,_gold);}
+ _rod(b,id,const V3(0,0,.97),const V3(.08,0,1.18),.063,_green);
+ for(final q in [-1.0,1.0])b.face([V3(q*.23-.10,.53,.72),V3(q*.23+.10,.53,.72),V3(q*.23,.53,.91)],_ink,id:id);
+ b.box(-.29,.54,.38,.58,.025,.10,_ink,id:id);if(n==10){_partyBalloon(b,id,.78,.10,1.30,_purple);_person(b,id,-.79,0,s:.62,c:_ink);}break;
+ case 12:_oval(b,id,0,0,.70,.52,.14,.62,_purple);for(final q in [-1.0,1.0])_oval(b,id,q*.19,.14,.85,.14,.021,.10,_ink);b.box(-.18,.15,.40,.36,.025,.08,_ink,id:id);break;
+ case 15:_holidayFeast(b,id);_flower(b,id,-.91,.03,.08,_gold);break;
+ case 16:_holidayFeast(b,id);break;
+ case 17:_holidayTurkey(b,id);break;
+ case 18:
+ _rod(b,id,const V3(0,0,.08),const V3(0,0,1.61),.06,_wood);for(var i=0;i<4;i++){b.cylinder(0,0,.24+i*.34,.69-i*.14,.64,_green,id:id,sides:28,topRadius:.025);for(var j=0;j<6;j++){final a=j*math.pi/3,r=.53-i*.10;_oval(b,id,r*math.cos(a),r*math.sin(a),.45+i*.34,.065,.065,.065,j.isEven?_red:_gold);}}_partyGift(b,id,.67,.38,.08,s:.56);break;
+ case 19:_oval(b,id,0,0,.65,.52,.52,.52,_red);b.cylinder(0,0,1.17,.12,.10,_gold,id:id,sides:24);_officeLoop(b,id,0,0,1.33,.09,.09,.018,_stone);for(var i=0;i<8;i++){final a=i*math.pi/4;_oval(b,id,.43*math.cos(a),.43*math.sin(a),.92,.07,.07,.04,_gold);}break;
+ }
+}
+MeshBuilder _celebrationMedia(String id){final b=MeshBuilder(),n=int.parse(id.split('_').last);if(id.startsWith('t126_'))_showScene(b,id,n);else _holidayModel(b,id,n);return b;}
+String? celebrationMediaStudyNote(String id)=>celebrationMediaIds.contains(id)?'Original contextual vocabulary model. Celebrations and entertainment formats vary across cultures.':null;
