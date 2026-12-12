@@ -26,7 +26,8 @@ export 'world_registry.dart';
 class MeshWorldScreen extends StatefulWidget{
  final Topic topic;
  final Word? initialWord;
- const MeshWorldScreen({super.key,required this.topic,this.initialWord});
+ final bool revealOnSelect;
+ const MeshWorldScreen({super.key,required this.topic,this.initialWord,this.revealOnSelect=false});
  @override State<MeshWorldScreen> createState()=>_MeshWorldScreenState();
 }
 class KitchenWorldScreen extends MeshWorldScreen{
@@ -35,6 +36,7 @@ class KitchenWorldScreen extends MeshWorldScreen{
 class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProviderStateMixin{
  late final MeshWorld? mesh;
  bool showCollection=false;
+ late bool revealOnSelect=widget.revealOnSelect;
  bool get collection=>mesh==null||showCollection;
  late final Set<String> collectionIds;
  bool get hasSupplement=>mesh!=null&&meshCollections.containsKey(widget.topic.id)&&collectionIds.any((id)=>!mesh!.visibleIds.contains(id));
@@ -124,7 +126,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
      setState(()=>showCollection=true);
    }
    if(page!=w.page){_rememberPage();_resetZoom();}
-   setState((){selected=w;reveal=true;feedback=null;section=0;page=w.page;if(visibleIds.contains(id))discovered.add(id);});
+   setState((){selected=w;reveal=revealOnSelect;feedback=null;section=0;page=w.page;if(visibleIds.contains(id))discovered.add(id);});
    _panelTop();_snap(.42);
    WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&selected?.id==id&&!collection)_focus(id);});
    final store=context.read<ProgressStore>();
@@ -306,9 +308,10 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
              if(hasMeshObject(cue))IconButton(tooltip:'Inspect 3D object',onPressed:()=>unawaited(inspectMeshObject(context,cue)),icon:const Icon(Icons.threed_rotation_rounded)),
            ]),
          ]else Text(collection?'Tap a model to hear its name.':'Tap a numbered object. Pinch to look closer.',style:PxText.bodyM.copyWith(color:ink)),
+         if(reveal&&cue!=null)WordCard(word:cue,onSpeak:()=>unawaited(_say(cue)),onSlow:()=>unawaited(_say(cue,slow:true))),
          const SizedBox(height:4),
          PxButton(label:'Find by sound',icon:Icons.hearing_rounded,onTap:recallIds.length>=2?_beginRecall:null),
-         if(reveal&&cue!=null)WordCard(word:cue,onSpeak:()=>unawaited(_say(cue)),onSlow:()=>unawaited(_say(cue,slow:true))),
+         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Reveal words on selection'),value:revealOnSelect,onChanged:(value)=>setState(()=>revealOnSelect=value)),
          const SizedBox(height:8),const Divider(height:1),
          Row(children:[
            Expanded(child:Semantics(selected:section==1,child:TextButton(onPressed:(){setState(()=>section=section==1?0:1);if(section==1)_snap(.9);},child:Text(section==1?'Hide words':'Words')))),
