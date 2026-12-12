@@ -639,3 +639,149 @@ MeshBuilder _symptom(String id,double t){
 String? symptomStudyNote(String id)=>symptomIds.contains(id)
  ?'Illustrative vocabulary example only. Symptoms can have many causes and may look different; this is not a diagnostic guide.'
  :null;
+
+
+/// Schematic medical vocabulary, never a visual diagnosis or clinical model.
+const conditionIds=<String>{'t059_01','t059_02','t059_03','t059_04','t059_05','t059_06','t059_07','t059_08','t059_09','t059_010','t059_011','t059_012','t059_013','t059_014','t059_015'};
+List<MeshFace> conditionFaces(String id)=>conditionIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_condition(id).faces)):const [];
+void _conditionVirus(MeshBuilder b,String id,double x,double y,double z,double r,Color c,{int shape=0}){
+ _ell(b,id,x,y,z,r,r,r,c);
+ for(var i=0;i<20;i++){
+  final u=-.95+1.90*i/19,a=i*2.399963,rr=math.sqrt(1-u*u);
+  final dx=rr*math.cos(a),dy=rr*math.sin(a);
+  _rod(b,id,V3(x+r*.90*dx,y+r*.90*dy,z+r*.90*u),V3(x+r*1.35*dx,y+r*1.35*dy,z+r*1.35*u),r*.075,_purpleH);
+  if(shape==1)_ell(b,id,x+r*1.35*dx,y+r*1.35*dy,z+r*1.35*u,r*.12,r*.12,r*.12,_goldH);
+ }
+}
+void _conditionBacterium(MeshBuilder b,String id,V3 start,V3 end,Color c){
+ _rod(b,id,start,end,.065,c);
+ _ell(b,id,start.x,start.y,start.z,.065,.065,.065,c);
+ _ell(b,id,end.x,end.y,end.z,.065,.065,.065,c);
+}
+void _conditionGauge(MeshBuilder b,String id,double x,double y,double z){
+ _rod(b,id,V3(x,y,z),V3(x,y+.12,z),.32,_dark);
+ _rod(b,id,V3(x,y+.125,z),V3(x,y+.14,z),.27,_white);
+ for(var i=0;i<=12;i++){
+  final a=i*math.pi*1.5/12+math.pi*.25;
+  _rod(b,id,V3(x+.21*math.cos(a),y+.15,z+.21*math.sin(a)),V3(x+.26*math.cos(a),y+.15,z+.26*math.sin(a)),.012,_dark);
+ }
+ _rod(b,id,V3(x,y+.16,z),V3(x+.14,y+.16,z+.17),.018,_symPink);
+ _ell(b,id,x,y+.16,z,.033,.026,.033,_dark);
+}
+void _conditionLungs(MeshBuilder b,String id,{bool tb=false}){
+ _lungs(b,id);
+ if(tb){
+  for(var i=0;i<5;i++){
+   final a=i*2.399;
+   _ell(b,id,-.38+.12*math.cos(a),.23,.82+.20*math.sin(a),.055,.025,.058,_goldH);
+  }
+  for(var i=0;i<5;i++){
+   final x=.84+(i%2)*.12,z=.45+i*.14;
+   _conditionBacterium(b,id,V3(x,.13,z),V3(x+.14,.17,z+.055),_symPink);
+  }
+ }else{
+  // Paired airway cross-sections: reference and illustrative narrowing.
+  for(final x in [.94,1.72]){
+   final r=x<1.2 ? .26 : .12;
+   b.vessel(x,0,.10,.34,.33,_organ,_dark,id:id,wall:.34-r,sides:32);
+   b.cylinder(x,0,.14,r,.025,_dark,id:id,sides:32);
+  }
+  _rod(b,id,const V3(.94,0,.52),const V3(1.72,0,.52),.016,_grayAnatomy);
+ }
+}
+MeshBuilder _condition(String id){
+ final b=MeshBuilder();
+ switch(id){
+ case 't059_01':
+  _symBust(b,id);_symTissue(b,id,.79,.28,.07);
+  _symArm(b,id,const V3(.53,0,.64),const V3(.70,.20,.89),const V3(.20,.45,1.16));
+  _conditionVirus(b,id,-.86,.10,.60,.20,_mintH);break;
+ case 't059_02':
+  _symBust(b,id,tilt:.11);_symThermometer(b,id);
+  _conditionVirus(b,id,-.82,.10,.65,.24,_blueH,shape:1);
+  for(var i=0;i<4;i++)_rod(b,id,V3(-.68,.12,1.10+i*.13),V3(-.80,.12,1.17+i*.13),.016,_blueH);
+  break;
+ case 't059_03':
+  _head(b,id,28,z:1.08);
+  _ell(b,id,.47,.035,1.05,.11,.07,.13,_symPink);
+  _symPulse(b,id,.57,.15,1.05,s:.62);
+  _conditionBacterium(b,id,const V3(.78,.20,.43),const V3(1.00,.20,.54),_purpleH);break;
+ case 't059_04':
+  _symBust(b,id);
+  _ell(b,id,0,.15,.79,.15,.04,.14,_symPink);
+  for(var i=0;i<5;i++)_ell(b,id,.79+.10*math.cos(i*2.4),.20,.45+i*.13,.048,.048,.048,_purpleH);
+  break;
+ case 't059_05':
+  _figure(b,id,0);
+  for(var i=0;i<17;i++){
+   final a=i*2.399,r=.22*math.sqrt(i/17);
+   _ell(b,id,r*math.cos(a),.22,1.77+r*math.sin(a),.031,.022,.030,_symPink);
+  }
+  for(var i=0;i<7;i++)_ell(b,id,-.18+i*.06,.15,2.49+.055*math.sin(i),.027,.018,.026,_symPink);
+  _conditionVirus(b,id,1.03,0,.64,.21,_pinkH);break;
+ case 't059_06':
+  _figure(b,id,0);
+  for(var i=0;i<13;i++){
+   final a=i*2.399,r=.23*math.sqrt(i/13),x=r*math.cos(a),z=1.76+r*math.sin(a);
+   _ell(b,id,x,.225,z,.043,.035,.042,_symPink);
+   _ell(b,id,x,.257,z,.022,.018,.022,_bone);
+  }
+  _conditionVirus(b,id,1.02,0,.64,.24,_purpleH,shape:1);break;
+ case 't059_07':
+  _head(b,id,0,z:1.13);
+  for(final q in [-1.0,1.0])_ell(b,id,q*.34,.16,.89,.17,.15,.17,_symPink);
+  _conditionVirus(b,id,.92,0,.42,.20,_blueH);break;
+ case 't059_08':
+  _symBust(b,id);_symTissue(b,id,.80,.25,.05);
+  for(var i=0;i<4;i++){
+   final x=-.78+(i%2)*.22,z=.40+i*.22;
+   _conditionVirus(b,id,x,.10,z,.07,_goldH);
+  }
+  break;
+ case 't059_09':
+  // Meter and drop symbol are learning context, not a test result.
+  b.box(-.48,-.20,.08,.96,.40,1.36,_blueH,id:id);
+  b.box(-.35,.205,.78,.70,.035,.47,_white,id:id);
+  for(var i=0;i<3;i++)b.box(-.25+i*.18,.245,.92,.11,.012,.025,_grayAnatomy,id:id);
+  b.cylinder(0,0,.04,.13,.04,_white,id:id,sides:20);
+  b.box(-.09,-.03,1.44,.18,.06,.29,_silverH,id:id);
+  _ell(b,id,.72,.18,.42,.15,.12,.19,_blood);
+  break;
+ case 't059_010':
+  // Schematic virus and immune-cell context, without suggesting visual symptoms.
+  _conditionVirus(b,id,-.40,0,.72,.42,_purpleH,shape:1);
+  _ell(b,id,.63,0,.54,.40,.34,.38,_blueH);
+  for(var i=0;i<5;i++)_ell(b,id,.63+.19*math.cos(i*1.256),.31,.54+.19*math.sin(i*1.256),.068,.035,.068,_white);
+  break;
+ case 't059_011':_conditionLungs(b,id);break;
+ case 't059_012':
+  _brain(b,id);_ell(b,id,.36,.37,.83,.13,.08,.14,_mark);
+  for(var i=0;i<5;i++){final a=i*math.pi*2/5;_ell(b,id,.36+.085*math.cos(a),.40,.83+.085*math.sin(a),.052,.041,.05,_mark);}
+  break;
+ case 't059_013':_conditionLungs(b,id,tb:true);break;
+ case 't059_014':
+  _ell(b,id,-.16,0,.62,.35,.30,.45,_blood);
+  _ell(b,id,.20,0,.79,.30,.28,.31,_blood);
+  _ell(b,id,-.05,0,.36,.27,.25,.35,_blood);
+  _tube(b,id,const [V3(-.08,0,.91),V3(-.08,0,1.28),V3(.13,0,1.38),V3(.35,0,1.27)],.10,_blood);
+  _tube(b,id,const [V3(0,.28,1.00),V3(-.06,.31,.70),V3(-.22,.26,.44)],.025,_bone);
+  _ell(b,id,-.06,.33,.70,.085,.034,.09,_mark);
+  break;
+ case 't059_015':
+  // Cuff and an unnumbered gauge: no fabricated measurement or threshold.
+  _rod(b,id,const V3(-.62,0,.24),const V3(.58,0,.24),.18,_body);
+  b.box(-.36,-.25,.07,.56,.50,.40,_blueH,id:id);
+  _tube(b,id,const [V3(.18,.16,.40),V3(.66,.34,.41),V3(.95,.34,.82)],.035,_dark);
+  _conditionGauge(b,id,.95,.34,.82);
+  break;
+ }
+ return b;
+}
+String? conditionStudyNote(String id)=>switch(id){
+ 't059_010'=>'HIV is a virus that affects the immune system. The abstract model is not to scale; HIV status cannot be inferred from appearance.',
+ 't059_09'||'t059_015'=>'The device is a vocabulary cue, not a reading or a diagnostic test.',
+ 't059_08'=>'The particles are illustrative allergens, not a particular virus or diagnosis.',
+ 't059_014'=>'Heart disease includes different conditions; this is a broad anatomical cue, not a diagnosis.',
+ _=>conditionIds.contains(id)?'Schematic vocabulary example, not to scale. Appearance alone does not identify the condition; this is not a diagnostic guide.':null,
+};
