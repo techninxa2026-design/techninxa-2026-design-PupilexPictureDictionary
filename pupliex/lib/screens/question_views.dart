@@ -35,7 +35,7 @@ class OptionTile extends StatelessWidget{
   @override Widget build(BuildContext context){
     final color=switch(state){OptState.correct=>PX.good,OptState.wrong=>PX.bad,_=>Theme.of(context).colorScheme.outlineVariant};
     final fill=state==OptState.correct||state==OptState.wrong?PxTokens.feedback(Theme.of(context).brightness,state==OptState.correct):context.cardColor;
-    return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:correctionPulse?1:0),
+    return Semantics(value:switch(state){OptState.correct=>'Correct answer',OptState.wrong=>'Incorrect answer',OptState.dim=>'Not selected',OptState.idle=>null},child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:correctionPulse?1:0),
       duration:MotionPrefs.movement(context,MotionPrefs.wrongShake),
       builder:(context,v,child)=>Transform.scale(scale:correctionPulse&&!MotionPrefs.reduced(context)?1+.045*math.sin(math.pi*v):1,child:child),
       child:AnimatedOpacity(opacity:state==OptState.dim ? .45 : 1,duration:PxTokens.motion(context,PxTokens.short),child:WrongShake(active:state==OptState.wrong,child:BouncyTap(onTap:onTap,semanticLabel:semanticLabel,scale:.97,
@@ -47,7 +47,7 @@ class OptionTile extends StatelessWidget{
           Padding(padding:EdgeInsets.only(right:state==OptState.correct||state==OptState.wrong?24:0),child:child),
           if(state==OptState.correct||state==OptState.wrong)Positioned(right:0,child:TweenAnimationBuilder<double>(key:ValueKey(state),tween:Tween(begin:MotionPrefs.reduced(context)?1:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.optionCorrect),curve:Curves.easeOutBack,builder:(context,v,child)=>Transform.scale(scale:v,child:child),child:Icon(
             state==OptState.correct?Icons.check_circle:Icons.cancel,color:color,size:20)))
-        ]))))));
+        ])))))));
   }
 }
 class SpeakerButton extends StatelessWidget{
