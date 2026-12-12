@@ -2300,3 +2300,126 @@ void _sportModel(MeshBuilder b,String id,int n){
 }
 MeshBuilder _recreation(String id,double t){final b=MeshBuilder();if(id.startsWith('t116_'))_parkModel(b,id,t);else{final n=int.parse(id.split('_').last);if(id.startsWith('t117_'))_outdoorModel(b,id,n);else if(id.startsWith('t118_'))_beachModel(b,id,n);else _sportModel(b,id,n);}return b;}
 String? recreationStudyNote(String id)=>recreationIds.contains(id)?'Simplified recreation vocabulary model; not instructions for operating equipment or participating safely in a sport.':null;
+
+const hobbyIds=<String>{'t124_01','t124_02','t124_03','t124_04','t124_05','t124_06','t124_07','t124_08','t124_09','t124_010','t124_011','t124_012','t124_013','t124_014','t124_015','t124_016','t124_117','t124_118','t124_119','t124_120','t124_121','t124_122','t124_123','t124_124','t124_125','t124_126','t124_127','t124_128','t124_129','t124_130','t124_131','t124_132'};
+const electronicsStudyIds=<String>{'t125_01','t125_02','t125_03','t125_04','t125_05','t125_08','t125_011','t125_012','t125_016','t125_017','t125_018','t125_119','t125_120','t125_121','t125_122','t125_123','t125_124','t125_125','t125_127','t125_128','t125_129','t125_130','t125_131','t125_132','t125_133','t125_1A','t125_1B','t125_1C','t125_1D','t125_1E','t125_1F'};
+const craftMediaIds=<String>{...hobbyIds,...electronicsStudyIds};
+const craftMediaActionIds=<String>{'t125_1A','t125_1B','t125_1C','t125_1D','t125_1E','t125_1F'};
+bool hasCraftMediaAction(String id)=>craftMediaActionIds.contains(id);
+List<MeshFace> craftMediaFaces(String id)=>craftMediaIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_craftMedia(id,.35).faces)):const [];
+List<MeshFace> craftMediaActionFaces(String id,double t)=>hasCraftMediaAction(id)?List.unmodifiable(_craftMedia(id,t.isFinite?t.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _craftBoard(MeshBuilder b,String id,int n){
+ b.box(-.76,-.76,.08,1.52,1.52,.09,_wood,id:id);
+ for(var i=0;i<8;i++)for(var j=0;j<8;j++)b.box(-.72+i*.18,-.72+j*.18,.17,.18,.18,.017,(i+j).isEven?_wall:_wood,id:id);
+ if(n==3){for(var i=0;i<4;i++){final x=-.56+i*.35;b.cylinder(x,-.43,.19,.066,.23,[_red,_green,_gold,_navy][i],id:id,sides:16,topRadius:.035);_oval(b,id,x,-.43,.44,.05,.05,.05,[_red,_green,_gold,_navy][i]);}return;}
+ for(final q in [-1.0,1.0])for(var i=0;i<8;i++){
+ final x=-.63+i*.18,y=q*.58,c=q<0?_ink:_white;
+ if(n==5){b.cylinder(x,y+(i.isEven?q*.06:-q*.06),.19,.071,.035,c,id:id,sides:20);b.cylinder(x,y-q*.20,.19,.071,.035,c,id:id,sides:20);}
+ else{b.cylinder(x,y,.19,.069,.055,c,id:id,sides:16);b.cylinder(x,y,.245,.055,.11,c,id:id,sides:16,topRadius:.034);_oval(b,id,x,y,.38,.038,.035,.04+(i==3||i==4 ? .045:0),c);b.cylinder(x,y-q*.18,.19,.060,.045,c,id:id,sides:16);_oval(b,id,x,y-q*.18,.28,.048,.048,.060,c);}
+ }
+}
+void _craftCard(MeshBuilder b,String id,int n){
+ b.box(-.56,-.055,.08,1.12,.11,1.47,_white,id:id);
+ final c=n==127||n==129?_red:_ink;
+ if(n==127) b.face([const V3(0,.058,.45),const V3(.35,.058,.84),const V3(0,.058,1.23),const V3(-.35,.058,.84)],c,id:id);
+ else if(n==126){for(final p in [const Offset(-.16,.83),const Offset(.16,.83),const Offset(0,1.05)])_oval(b,id,p.dx,.062,p.dy,.19,.028,.19,c);b.face([const V3(-.13,.07,.48),const V3(.13,.07,.48),const V3(0,.07,.86)],c,id:id);}
+ else if(n==128){b.face([const V3(0,.062,1.25),const V3(.35,.062,.83),const V3(.15,.062,.65),const V3(-.15,.062,.65),const V3(-.35,.062,.83)],c,id:id);b.face([const V3(-.13,.07,.47),const V3(.13,.07,.47),const V3(0,.07,.80)],c,id:id);}
+ else{for(final x in [-.16,.16])_oval(b,id,x,.061,.98,.20,.030,.18,c);b.face([const V3(-.35,.064,.96),const V3(.35,.064,.96),const V3(0,.064,.46)],c,id:id);}
+}
+void _craftYarn(MeshBuilder b,String id,{bool project=false}){
+ _oval(b,id,0,0,.37,.48,.44,.34,_pink);
+ for(var j=0;j<9;j++){final a=j*math.pi/9;for(var i=0;i<24;i++){final p=i*math.pi/12,q=(i+1)*math.pi/12;_rod(b,id,V3(.49*math.cos(p)*math.cos(a),.45*math.cos(p)*math.sin(a),.37+.34*math.sin(p)),V3(.49*math.cos(q)*math.cos(a),.45*math.cos(q)*math.sin(a),.37+.34*math.sin(q)),.011,_red);}}
+ if(project){for(var i=0;i<7;i++)for(var j=0;j<5;j++)_officeLoop(b,id,.55+i*.10,-.28+j*.12,.10,.055,.065,.012,_pink);}
+}
+void _craftEasel(MeshBuilder b,String id,bool board){
+ for(final x in [-.54,.54])_rod(b,id,V3(x,.15,.08),V3(0,0,1.73),.038,_wood);
+ _rod(b,id,const V3(0,0,1.73),const V3(0,-.62,.08),.038,_wood);_rod(b,id,const V3(-.54,.15,.60),const V3(.54,.15,.60),.055,_wood);
+ if(board){b.box(-.48,.12,.62,.96,.07,.87,_white,id:id);b.box(-.42,.194,.70,.84,.02,.23,_glass,id:id);for(var i=0;i<4;i++)_oval(b,id,-.31+i*.21,.216,.98,.12,.018,.21,_green);}
+}
+void _hobbyModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:b.box(-.70,-.35,.08,1.40,.70,.26,_ink,id:id);b.box(-.47,-.21,.34,.94,.42,.05,_stone,id:id);_oval(b,id,0,.61,.20,.40,.20,.12,_navy);_cross(b,id,-.18,.77,.20,.33,_white);for(final x in [.12,.25])_oval(b,id,x,.61,.32,.045,.045,.023,_red);break;
+ case 2:b.box(-.57,-.12,.08,1.14,.24,1.09,_ink,id:id);b.box(-.44,.124,.59,.88,.02,.46,_green,id:id);for(var i=0;i<8;i++)b.box(-.37+i*.10,-.08,.07,.055,.16,.03,_gold,id:id);break;
+ case 3:case 5:case 6:_craftBoard(b,id,n);break;
+ case 4:b.box(-.43,-.43,.08,.86,.86,.86,_white,id:id);for(final x in [-.22,0.0,.22])_oval(b,id,x,.434,.51,.064,.018,.064,_ink);for(final x in [-.22,.22])for(final y in [-.22,.22])_oval(b,id,x,y,.944,.064,.064,.018,_ink);break;
+ case 7:b.box(-.70,-.44,.08,1.40,.88,.24,_wall,id:id);final p=MeshBuilder();_travelPlane(p,id);_place(b,p,id,0,0,.34,s:.52);for(var i=0;i<4;i++)b.box(-.59+i*.32,-.38,.33,.23,.13,.035,_stone,id:id);break;
+ case 8:_officeBottle(b,id,_gold);break;
+ case 9:case 124:for(var i=0;i<3;i++){final p=MeshBuilder();_officeBottle(p,id,[_red,_navy,_gold][i],type:n==9?0:1);_place(b,p,id,-.52+i*.52,0,.08,s:.76);}break;
+ case 10:_person(b,id,0,0,s:.95,c:_gold);b.cylinder(0,0,.04,.39,.10,_wood,id:id,sides:24);break;
+ case 11:b.box(-.55,-.05,.08,1.10,.10,1.42,_wall,id:id);_person(b,id,0,.095,z:.23,s:.62,c:_navy);b.box(-.45,.06,1.27,.90,.02,.15,_red,id:id);break;
+ case 12:b.box(-.72,-.51,.08,1.44,1.02,.07,_white,id:id);for(var i=0;i<4;i++)for(var j=0;j<3;j++){final x=-.62+i*.32,y=-.42+j*.32;b.box(x,y,.16,.27,.27,.018,[_green,_pink,_navy,_gold][i],id:id);for(var k=0;k<4;k++)b.box(x+.02+k*.065,y,.183,.028,.025,.007,_white,id:id);}break;
+ case 13:b.box(-.72,-.51,.08,1.44,1.02,.07,_wood,id:id);for(var i=0;i<4;i++)for(var j=0;j<3;j++)b.cylinder(-.50+i*.33,-.32+j*.32,.16,.13,.035,(i+j).isEven?_gold:_stone,id:id,sides:24);break;
+ case 14:for(var i=0;i<3;i++)_oval(b,id,-.51+i*.51,0,.23,.28,.39,.15,[_red,_green,_wood][i]);break;
+ case 15:_baby(b,id,-.25,0,.08,s:1.3);_officeLoop(b,id,.60,.10,.18,.23,.29,.035,_pink);_rod(b,id,const V3(.41,0,.12),const V3(.77,0,.38),.018,_stone);break;
+ case 16:b.box(-.68,-.42,.08,1.36,.84,.15,_wood,id:id);for(final x in [-.39,.25]){final p=MeshBuilder();_toolHandle(p,id,h:.68);_rod(p,id,const V3(-.28,0,.68),const V3(.28,0,.68),.095,_stone);_place(b,p,id,x,0,.25,s:.65);}break;
+ case 117:_craftYarn(b,id);break;
+ case 118:for(final x in [-.17,.17]){_rod(b,id,V3(x,-.15,.08),V3(x,.16,1.43),.025,_stone);_oval(b,id,x,-.15,.09,.055,.055,.055,_gold);}break;
+ case 119:b.vessel(0,0,.08,.65,.11,_wood,_white,id:id,wall:.05,sides:40);b.cylinder(0,0,.13,.60,.04,_white,id:id,sides:36);for(var i=0;i<9;i++){final a=i*math.pi*2/9;_rod(b,id,const V3(0,0,.18),V3(.35*math.cos(a),.35*math.sin(a),.18),.018,_green);_oval(b,id,.37*math.cos(a),.37*math.sin(a),.18,.08,.08,.019,_red);}break;
+ case 120:_craftYarn(b,id,project:true);_rod(b,id,const V3(.20,.20,.22),const V3(1.07,.20,.22),.022,_stone);_rod(b,id,const V3(1.07,.20,.22),const V3(1.07,.30,.22),.022,_stone);break;
+ case 121:case 122:_craftEasel(b,id,n==122);break;
+ case 123:_toolHandle(b,id,h:.73,r:.078);b.box(-.25,-.08,.73,.50,.16,.18,_stone,id:id);for(var i=0;i<11;i++)_rod(b,id,V3(-.23+i*.046,0,.91),V3(-.23+i*.046,0,1.25),.018,_wood);break;
+ case 125:b.box(-.70,-.42,.08,1.40,.84,.12,_white,id:id);for(var i=0;i<6;i++)b.cylinder(-.54+i*.21,-.12,.21,.084,.045,[_red,_gold,_green,_navy,_purple,_pink][i],id:id,sides:20);_rod(b,id,const V3(-.54,.28,.22),const V3(.59,.28,.22),.026,_wood);break;
+ case 126:case 127:case 128:case 129:_craftCard(b,id,n);break;
+ case 130:foodPrism(b,id,const [Offset(-.25,-.54),Offset(.25,-.54),Offset(.18,-.12),Offset(.33,.15),Offset(.19,.22),Offset(.15,.43),Offset(-.15,.43),Offset(-.19,.22),Offset(-.33,.15),Offset(-.18,-.12)],.08,.025,_pink);_oval(b,id,0,.55,.105,.15,.14,.027,_skin);break;
+ case 131:_person(b,id,0,0,s:1.30,c:_navy);_oval(b,id,0,0,1.65,.22,.20,.17,_red);for(final x in [-.23,.23])b.box(x-.12,-.10,.82,.24,.20,.22,_stone,id:id);break;
+ case 132:_vTrack(b,id);final p=MeshBuilder();_vTrain(p,id,cars:3);_place(b,p,id,0,0,.16,s:.84);break;
+ }
+}
+void _mediaSpeaker(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ b.box(x-.27*s,y-.19*s,z,.54*s,.38*s,.93*s,_ink,id:id);
+ for(final zz in [.30,.69]){_rod(b,id,V3(x,y+.19*s,z+zz*s),V3(x,y+.22*s,z+zz*s),.17*s,_stone);_rod(b,id,V3(x,y+.224*s,z+zz*s),V3(x,y+.235*s,z+zz*s),.07*s,_ink);}
+}
+void _mediaRadio(MeshBuilder b,String id,int n){
+ b.box(-.73,-.25,.08,1.46,.50,.76,_navy,id:id);
+ if(n==1){b.box(-.58,.255,.42,1.16,.035,.29,_ink,id:id);for(var i=0;i<4;i++)b.box(-.44+i*.23,.295,.48,.14,.012,.14,_red,id:id);}
+ else if(n==5){b.box(-.58,.255,.44,1.16,.025,.25,_glass,id:id);for(var i=0;i<10;i++)b.box(-.51+i*.105,.284,.47,.015,.012,.16,_ink,id:id);}
+ else{for(final x in [-.46,.46])_rod(b,id,V3(x,.25,.46),V3(x,.28,.46),.18,_stone);b.box(-.25,.254,.28,.50,.028,.35,_ink,id:id);for(final x in [-.13,.13])_rod(b,id,V3(x,.285,.45),V3(x,.31,.45),.08,_silverCity);}
+ if(n==2||n==5)_rod(b,id,const V3(.58,-.15,.84),const V3(.90,-.15,1.65),.018,_silverCity);
+ if(n==3)_officeKeys(b,id,x:0,y:0,z:.84,cols:4,rows:1,s:.80);
+}
+void _mediaCamera(MeshBuilder b,String id,int n){
+ final wide=n==119||n==121;
+ b.box(-.52,-.26,.08,1.04,.52,wide ? .64:.78,_ink,id:id);
+ _rod(b,id,const V3(0,.26,.48),const V3(0,.63,.48),wide ? .21:.29,_stone);
+ _rod(b,id,const V3(0,.631,.48),const V3(0,.66,.48),wide ? .17:.24,_glass);
+ b.box(-.37,-.18,wide ? .72:.86,.22,.19,.10,_stone,id:id);
+ if(wide){b.box(.52,-.24,.36,.40,.46,.24,_navy,id:id);_rod(b,id,const V3(-.34,-.25,.74),const V3(.33,-.25,.74),.065,_ink);}
+}
+void _mediaTransport(MeshBuilder b,String id,double t){
+ b.box(-.72,-.36,.08,1.44,.72,.65,_ink,id:id);b.box(-.62,.365,.28,1.24,.024,.34,_glass,id:id);
+ final key=id.split('_').last,angle=key=='1C'?t*math.pi*6:key=='1D'?-t*math.pi*6:key=='1E'?t*.12:t*math.pi*2;
+ for(final x in [-.30,.30]){
+ _rod(b,id,V3(x,.39,.45),V3(x,.42,.45),.14,_stone);
+ for(var i=0;i<3;i++){final a=angle+i*math.pi*2/3;_rod(b,id,V3(x,.425,.45),V3(x+.095*math.cos(a),.425,.45+.095*math.sin(a)),.015,_ink);}
+ }
+ final k=key.codeUnitAt(1)-65;
+ for(var i=0;i<6;i++)b.box(-.55+i*.20,-.10,.74,.15,.20,.045,i==k?(key=='1A'?_red:_gold):_stone,id:id);
+ if(key=='1F')b.box(-.43,-.21,.785,.86,.42,.09+.19*t,_navy,id:id);
+ if(key=='1A')_oval(b,id,.56,.37,.68,.045,.018,.045,_red);
+}
+void _electronicsModel(MeshBuilder b,String id,double t){
+ if(craftMediaActionIds.contains(id)){_mediaTransport(b,id,t);return;}
+ final n=int.parse(id.split('_').last);
+ switch(n){
+ case 1:case 2:case 3:case 5:_mediaRadio(b,id,n);break;
+ case 4:_rod(b,id,const V3(0,0,.08),const V3(0,0,1.05),.085,_ink);_oval(b,id,0,0,1.20,.19,.18,.25,_stone);for(var i=0;i<5;i++)b.vessel(0,0,1.05+i*.055,.17,.02,_ink,_ink,id:id,wall:.012,sides:24);break;
+ case 8:b.box(-.75,-.36,.08,1.50,.72,.40,_ink,id:id);b.box(-.59,.365,.26,1.18,.025,.14,_stone,id:id);b.box(-.51,.39,.29,1.02,.014,.08,_ink,id:id);break;
+ case 11:_mediaSpeaker(b,id,-.40,0,.08);_mediaSpeaker(b,id,.40,0,.08);break;
+ case 12:b.box(-.73,-.52,.08,1.46,1.04,.15,_wood,id:id);b.cylinder(-.17,0,.23,.44,.055,_ink,id:id,sides:40);b.cylinder(-.17,0,.29,.12,.012,_red,id:id,sides:24);_rod(b,id,const V3(.49,-.33,.29),const V3(.18,.22,.31),.025,_stone);break;
+ case 16:for(var i=0;i<30;i++){final a=i*math.pi/30,q=(i+1)*math.pi/30;_rod(b,id,V3(.54*math.cos(a),0,.67+.62*math.sin(a)),V3(.54*math.cos(q),0,.67+.62*math.sin(q)),.063,_ink);}for(final x in [-.54,.54])_oval(b,id,x,0,.54,.14,.24,.25,_navy);break;
+ case 17:case 18:b.box(-.42,-.23,.08,.84,.46,.48,n==17?_ink:_white,id:id);for(final x in [-.16,.16])b.box(x-.04,-.075,.56,.08,.15,.32,_stone,id:id);if(n==17)_officeLoop(b,id,.67,0,.13,.31,.37,.035,_ink);break;
+ case 119:case 121:case 124:_mediaCamera(b,id,n);if(n==121)b.box(-.64,-.10,.81,.42,.06,.26,_glass,id:id);break;
+ case 120:for(var i=0;i<3;i++){final a=i*math.pi*2/3;_rod(b,id,const V3(0,0,1.30),V3(.70*math.cos(a),.70*math.sin(a),.08),.039,_stone);}b.box(-.24,-.16,1.30,.48,.32,.09,_ink,id:id);break;
+ case 122:case 123:b.box(-.44,-.29,.08,.88,.58,.28,_ink,id:id);for(var i=0;i<3;i++)b.box(-.27+i*.19,.294,.17,.11,.025,.07,_gold,id:id);if(n==123){b.box(-.56,-.40,.36,1.12,.80,.10,_stone,id:id);_officeLoop(b,id,.76,0,.14,.27,.32,.035,_ink);}break;
+ case 125:_rod(b,id,const V3(0,0,.08),const V3(0,0,1.14),.29,_ink);for(final z in [.30,.61,.90])b.vessel(0,0,z,.32,.13,_stone,_ink,id:id,wall:.035,sides:32);b.cylinder(0,0,1.14,.24,.025,_glass,id:id,sides:32);break;
+ case 127:b.box(-.57,-.38,.08,1.14,.76,.70,_wood,id:id);_rod(b,id,const V3(-.36,0,.79),const V3(.36,0,.79),.06,_ink);b.box(-.48,.385,.22,.96,.03,.39,_ink,id:id);break;
+ case 128:b.box(-.78,-.05,.28,1.56,.10,1.04,_white,id:id);for(final x in [-.72,.72])_rod(b,id,V3(x,0,.08),V3(x,0,.28),.025,_stone);break;
+ case 129:b.box(-.64,-.35,.08,1.28,.70,.43,_stone,id:id);b.vessel(0,0,.51,.46,.19,_ink,_ink,id:id,wall:.14,sides:32);_rod(b,id,const V3(0,.35,.32),const V3(0,.58,.32),.14,_glass);break;
+ case 130:b.vessel(0,0,.08,.65,.25,_ink,_ink,id:id,wall:.28,sides:40);for(var i=0;i<24;i++){final a=i*math.pi/12;_rod(b,id,V3(.37*math.cos(a),.37*math.sin(a),.34),V3(.64*math.cos(a),.64*math.sin(a),.34),.015,_stone);}break;
+ case 131:for(var i=0;i<3;i++){final x=-.68+i*.62;b.box(x,-.05,.08,.58,.10,.70,_white,id:id);b.box(x+.09,.055,.21,.40,.02,.44,_glass,id:id);}break;
+ case 132:_openBook(b,id,s:1.05);for(final x in [-.39,.39])for(var i=0;i<2;i++)b.box(x-.19,-.32+i*.36,.18,.38,.28,.025,_glass,id:id);break;
+ case 133:b.box(-.72,-.05,.08,1.44,.10,1.10,_wall,id:id);for(var i=0;i<16;i++){final a=i*2.4,r=.12+.025*i;_oval(b,id,r*math.cos(a),.061,.64+r*math.sin(a),.24,.020,.19,Color.lerp(_green,_glass,i/16)!);}break;
+ }
+}
+MeshBuilder _craftMedia(String id,double t){final b=MeshBuilder();if(id.startsWith('t124_'))_hobbyModel(b,id,int.parse(id.split('_').last));else _electronicsModel(b,id,t);return b;}
+String? craftMediaStudyNote(String id)=>craftMediaIds.contains(id)?'Simplified original learning model; equipment and craft materials vary. The media controls demonstrate vocabulary, not actual device operation.':null;

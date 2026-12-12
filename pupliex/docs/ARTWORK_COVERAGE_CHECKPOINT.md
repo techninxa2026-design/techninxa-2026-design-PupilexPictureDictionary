@@ -292,3 +292,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Park, Outdoor Recreation, Beach and Sports Equipment (candidate)
 
 81 source-matched original models, including three park action animations. Candidate 2280/2786. CI, semantic and device review required.
+
+### Hobbies, Games, Electronics and Photography (candidate)
+
+63 original source-matched models (32 hobbies, 31 electronics), six media actions. Corrupted source label t125_09 excluded. Candidate 2343/2786, 26 to 85%. CI and semantic/device review pending.
