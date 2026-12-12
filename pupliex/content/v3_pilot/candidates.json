@@ -1,0 +1,3274 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate-review-only",
+  "conceptTarget": 100,
+  "sceneTarget": 5,
+  "rights": [
+    {
+      "rightsId": "original-candidate-20261212",
+      "creator": "Pupilex development — AI-assisted original flat artwork",
+      "sourceUrl": "https://github.com/techninxa2026-design/techninxa-2026-design-PupilexPictureDictionary/tree/development/v3-phase-b-2d-pilot/pupliex/content/v3_pilot/masters",
+      "license": "Owner rights review pending",
+      "licenseVersion": "not granted",
+      "attribution": "Pupilex original candidate artwork, 2026-12-12",
+      "modificationsAllowed": false,
+      "commercialUse": false,
+      "redistribution": false,
+      "modelRelease": "notApplicable",
+      "propertyRelease": "notApplicable",
+      "evidenceRef": "Original SVG source committed; no external image or Oxford artwork used; rights review required",
+      "reviewStatus": "pending",
+      "reviewerId": null,
+      "reviewedAt": null
+    }
+  ],
+  "media": [
+    {
+      "assetId": "pilot-apple",
+      "senseId": "v3-apple",
+      "conceptId": "v3-apple",
+      "label": "apple",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/apple.svg",
+      "revision": 1,
+      "description": "Flat illustration of apple.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-banana",
+      "senseId": "v3-banana",
+      "conceptId": "v3-banana",
+      "label": "banana",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/banana.svg",
+      "revision": 1,
+      "description": "Flat illustration of banana.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-orange",
+      "senseId": "v3-orange",
+      "conceptId": "v3-orange",
+      "label": "orange",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/orange.svg",
+      "revision": 1,
+      "description": "Flat illustration of orange.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-pear",
+      "senseId": "v3-pear",
+      "conceptId": "v3-pear",
+      "label": "pear",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/pear.svg",
+      "revision": 1,
+      "description": "Flat illustration of pear.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-carrot",
+      "senseId": "v3-carrot",
+      "conceptId": "v3-carrot",
+      "label": "carrot",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/carrot.svg",
+      "revision": 1,
+      "description": "Flat illustration of carrot.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-tomato",
+      "senseId": "v3-tomato",
+      "conceptId": "v3-tomato",
+      "label": "tomato",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/tomato.svg",
+      "revision": 1,
+      "description": "Flat illustration of tomato.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-bread",
+      "senseId": "v3-bread",
+      "conceptId": "v3-bread",
+      "label": "bread",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/bread.svg",
+      "revision": 1,
+      "description": "Flat illustration of bread.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-egg",
+      "senseId": "v3-egg",
+      "conceptId": "v3-egg",
+      "label": "egg",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/egg.svg",
+      "revision": 1,
+      "description": "Flat illustration of egg.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-cheese",
+      "senseId": "v3-cheese",
+      "conceptId": "v3-cheese",
+      "label": "cheese",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/cheese.svg",
+      "revision": 1,
+      "description": "Flat illustration of cheese.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-watermelon",
+      "senseId": "v3-watermelon",
+      "conceptId": "v3-watermelon",
+      "label": "watermelon",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/watermelon.svg",
+      "revision": 1,
+      "description": "Flat illustration of watermelon.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-cup",
+      "senseId": "v3-cup",
+      "conceptId": "v3-cup",
+      "label": "cup",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/cup.svg",
+      "revision": 1,
+      "description": "Flat illustration of cup.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-bowl",
+      "senseId": "v3-bowl",
+      "conceptId": "v3-bowl",
+      "label": "bowl",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/bowl.svg",
+      "revision": 1,
+      "description": "Flat illustration of bowl.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-plate",
+      "senseId": "v3-plate",
+      "conceptId": "v3-plate",
+      "label": "plate",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/plate.svg",
+      "revision": 1,
+      "description": "Flat illustration of plate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-spoon",
+      "senseId": "v3-spoon",
+      "conceptId": "v3-spoon",
+      "label": "spoon",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/spoon.svg",
+      "revision": 1,
+      "description": "Flat illustration of spoon.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-fork",
+      "senseId": "v3-fork",
+      "conceptId": "v3-fork",
+      "label": "fork",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/fork.svg",
+      "revision": 1,
+      "description": "Flat illustration of fork.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-knife",
+      "senseId": "v3-knife",
+      "conceptId": "v3-knife",
+      "label": "knife",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/knife.svg",
+      "revision": 1,
+      "description": "Flat illustration of knife.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-kettle",
+      "senseId": "v3-kettle",
+      "conceptId": "v3-kettle",
+      "label": "kettle",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/kettle.svg",
+      "revision": 1,
+      "description": "Flat illustration of kettle.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-pan",
+      "senseId": "v3-pan",
+      "conceptId": "v3-pan",
+      "label": "frying pan",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/pan.svg",
+      "revision": 1,
+      "description": "Flat illustration of frying pan.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-pot",
+      "senseId": "v3-pot",
+      "conceptId": "v3-pot",
+      "label": "cooking pot",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/pot.svg",
+      "revision": 1,
+      "description": "Flat illustration of cooking pot.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-bottle",
+      "senseId": "v3-bottle",
+      "conceptId": "v3-bottle",
+      "label": "water bottle",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/bottle.svg",
+      "revision": 1,
+      "description": "Flat illustration of water bottle.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-chair",
+      "senseId": "v3-chair",
+      "conceptId": "v3-chair",
+      "label": "chair",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/chair.svg",
+      "revision": 1,
+      "description": "Flat illustration of chair.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-table",
+      "senseId": "v3-table",
+      "conceptId": "v3-table",
+      "label": "table",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/table.svg",
+      "revision": 1,
+      "description": "Flat illustration of table.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-bed",
+      "senseId": "v3-bed",
+      "conceptId": "v3-bed",
+      "label": "bed",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/bed.svg",
+      "revision": 1,
+      "description": "Flat illustration of bed.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-lamp",
+      "senseId": "v3-lamp",
+      "conceptId": "v3-lamp",
+      "label": "lamp",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/lamp.svg",
+      "revision": 1,
+      "description": "Flat illustration of lamp.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-clock",
+      "senseId": "v3-clock",
+      "conceptId": "v3-clock",
+      "label": "clock",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/clock.svg",
+      "revision": 1,
+      "description": "Flat illustration of clock.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-mirror",
+      "senseId": "v3-mirror",
+      "conceptId": "v3-mirror",
+      "label": "mirror",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/mirror.svg",
+      "revision": 1,
+      "description": "Flat illustration of mirror.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-sofa",
+      "senseId": "v3-sofa",
+      "conceptId": "v3-sofa",
+      "label": "sofa",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/sofa.svg",
+      "revision": 1,
+      "description": "Flat illustration of sofa.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-door",
+      "senseId": "v3-door",
+      "conceptId": "v3-door",
+      "label": "door",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/door.svg",
+      "revision": 1,
+      "description": "Flat illustration of door.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-window",
+      "senseId": "v3-window",
+      "conceptId": "v3-window",
+      "label": "window",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/window.svg",
+      "revision": 1,
+      "description": "Flat illustration of window.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-key",
+      "senseId": "v3-key",
+      "conceptId": "v3-key",
+      "label": "key",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/key.svg",
+      "revision": 1,
+      "description": "Flat illustration of key.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-book",
+      "senseId": "v3-book",
+      "conceptId": "v3-book",
+      "label": "book",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/book.svg",
+      "revision": 1,
+      "description": "Flat illustration of book.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-pencil",
+      "senseId": "v3-pencil",
+      "conceptId": "v3-pencil",
+      "label": "pencil",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/pencil.svg",
+      "revision": 1,
+      "description": "Flat illustration of pencil.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-eraser",
+      "senseId": "v3-eraser",
+      "conceptId": "v3-eraser",
+      "label": "eraser",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/eraser.svg",
+      "revision": 1,
+      "description": "Flat illustration of eraser.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-ruler",
+      "senseId": "v3-ruler",
+      "conceptId": "v3-ruler",
+      "label": "ruler",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/ruler.svg",
+      "revision": 1,
+      "description": "Flat illustration of ruler.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-scissors",
+      "senseId": "v3-scissors",
+      "conceptId": "v3-scissors",
+      "label": "scissors",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/scissors.svg",
+      "revision": 1,
+      "description": "Flat illustration of scissors.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-backpack",
+      "senseId": "v3-backpack",
+      "conceptId": "v3-backpack",
+      "label": "backpack",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/backpack.svg",
+      "revision": 1,
+      "description": "Flat illustration of backpack.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-notebook",
+      "senseId": "v3-notebook",
+      "conceptId": "v3-notebook",
+      "label": "notebook",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/notebook.svg",
+      "revision": 1,
+      "description": "Flat illustration of notebook.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-paintbrush",
+      "senseId": "v3-paintbrush",
+      "conceptId": "v3-paintbrush",
+      "label": "paintbrush",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/paintbrush.svg",
+      "revision": 1,
+      "description": "Flat illustration of paintbrush.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-glue",
+      "senseId": "v3-glue",
+      "conceptId": "v3-glue",
+      "label": "glue bottle",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/glue.svg",
+      "revision": 1,
+      "description": "Flat illustration of glue bottle.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-calculator",
+      "senseId": "v3-calculator",
+      "conceptId": "v3-calculator",
+      "label": "calculator",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/calculator.svg",
+      "revision": 1,
+      "description": "Flat illustration of calculator.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-shirt",
+      "senseId": "v3-shirt",
+      "conceptId": "v3-shirt",
+      "label": "shirt",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/shirt.svg",
+      "revision": 1,
+      "description": "Flat illustration of shirt.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-trousers",
+      "senseId": "v3-trousers",
+      "conceptId": "v3-trousers",
+      "label": "trousers",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/trousers.svg",
+      "revision": 1,
+      "description": "Flat illustration of trousers.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-shoe",
+      "senseId": "v3-shoe",
+      "conceptId": "v3-shoe",
+      "label": "shoe",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/shoe.svg",
+      "revision": 1,
+      "description": "Flat illustration of shoe.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-sock",
+      "senseId": "v3-sock",
+      "conceptId": "v3-sock",
+      "label": "sock",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/sock.svg",
+      "revision": 1,
+      "description": "Flat illustration of sock.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-hat",
+      "senseId": "v3-hat",
+      "conceptId": "v3-hat",
+      "label": "hat",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/hat.svg",
+      "revision": 1,
+      "description": "Flat illustration of hat.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-umbrella",
+      "senseId": "v3-umbrella",
+      "conceptId": "v3-umbrella",
+      "label": "umbrella",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/umbrella.svg",
+      "revision": 1,
+      "description": "Flat illustration of umbrella.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-glasses",
+      "senseId": "v3-glasses",
+      "conceptId": "v3-glasses",
+      "label": "glasses",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/glasses.svg",
+      "revision": 1,
+      "description": "Flat illustration of glasses.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-watch",
+      "senseId": "v3-watch",
+      "conceptId": "v3-watch",
+      "label": "wristwatch",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/watch.svg",
+      "revision": 1,
+      "description": "Flat illustration of wristwatch.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-scarf",
+      "senseId": "v3-scarf",
+      "conceptId": "v3-scarf",
+      "label": "scarf",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/scarf.svg",
+      "revision": 1,
+      "description": "Flat illustration of scarf.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-belt",
+      "senseId": "v3-belt",
+      "conceptId": "v3-belt",
+      "label": "belt",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/belt.svg",
+      "revision": 1,
+      "description": "Flat illustration of belt.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-tree",
+      "senseId": "v3-tree",
+      "conceptId": "v3-tree",
+      "label": "tree",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/tree.svg",
+      "revision": 1,
+      "description": "Flat illustration of tree.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-flower",
+      "senseId": "v3-flower",
+      "conceptId": "v3-flower",
+      "label": "flower",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/flower.svg",
+      "revision": 1,
+      "description": "Flat illustration of flower.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-bird",
+      "senseId": "v3-bird",
+      "conceptId": "v3-bird",
+      "label": "bird",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/bird.svg",
+      "revision": 1,
+      "description": "Flat illustration of bird.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-fish",
+      "senseId": "v3-fish",
+      "conceptId": "v3-fish",
+      "label": "fish",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/fish.svg",
+      "revision": 1,
+      "description": "Flat illustration of fish.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-cat",
+      "senseId": "v3-cat",
+      "conceptId": "v3-cat",
+      "label": "cat",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/cat.svg",
+      "revision": 1,
+      "description": "Flat illustration of cat.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-dog",
+      "senseId": "v3-dog",
+      "conceptId": "v3-dog",
+      "label": "dog",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/dog.svg",
+      "revision": 1,
+      "description": "Flat illustration of dog.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-bicycle",
+      "senseId": "v3-bicycle",
+      "conceptId": "v3-bicycle",
+      "label": "bicycle",
+      "semanticType": "noun",
+      "category": "transport",
+      "type": "illustration",
+      "master": "masters/bicycle.svg",
+      "revision": 1,
+      "description": "Flat illustration of bicycle.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-bus",
+      "senseId": "v3-bus",
+      "conceptId": "v3-bus",
+      "label": "bus",
+      "semanticType": "noun",
+      "category": "transport",
+      "type": "illustration",
+      "master": "masters/bus.svg",
+      "revision": 1,
+      "description": "Flat illustration of bus.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-car",
+      "senseId": "v3-car",
+      "conceptId": "v3-car",
+      "label": "car",
+      "semanticType": "noun",
+      "category": "transport",
+      "type": "illustration",
+      "master": "masters/car.svg",
+      "revision": 1,
+      "description": "Flat illustration of car.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-boat",
+      "senseId": "v3-boat",
+      "conceptId": "v3-boat",
+      "label": "boat",
+      "semanticType": "noun",
+      "category": "transport",
+      "type": "illustration",
+      "master": "masters/boat.svg",
+      "revision": 1,
+      "description": "Flat illustration of boat.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-drink",
+      "senseId": "v3-drink",
+      "conceptId": "v3-drink",
+      "label": "drink",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/drink.svg",
+      "revision": 1,
+      "description": "A person brings a cup toward the mouth.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-eat",
+      "senseId": "v3-eat",
+      "conceptId": "v3-eat",
+      "label": "eat",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/eat.svg",
+      "revision": 1,
+      "description": "A person raises an apple to eat.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-read",
+      "senseId": "v3-read",
+      "conceptId": "v3-read",
+      "label": "read",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/read.svg",
+      "revision": 1,
+      "description": "Person looks at an open book.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-write",
+      "senseId": "v3-write",
+      "conceptId": "v3-write",
+      "label": "write",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/write.svg",
+      "revision": 1,
+      "description": "Pencil moves onto notebook.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-run",
+      "senseId": "v3-run",
+      "conceptId": "v3-run",
+      "label": "run",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/run.svg",
+      "revision": 1,
+      "description": "Standing then running.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-jump",
+      "senseId": "v3-jump",
+      "conceptId": "v3-jump",
+      "label": "jump",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/jump.svg",
+      "revision": 1,
+      "description": "Feet rise above ground.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-sit",
+      "senseId": "v3-sit",
+      "conceptId": "v3-sit",
+      "label": "sit",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/sit.svg",
+      "revision": 1,
+      "description": "Standing beside a chair then seated.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-sleep",
+      "senseId": "v3-sleep",
+      "conceptId": "v3-sleep",
+      "label": "sleep",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/sleep.svg",
+      "revision": 1,
+      "description": "Person in bed at night.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-wash",
+      "senseId": "v3-wash",
+      "conceptId": "v3-wash",
+      "label": "wash hands",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/wash.svg",
+      "revision": 1,
+      "description": "Hands under running water.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-brush",
+      "senseId": "v3-brush",
+      "conceptId": "v3-brush",
+      "label": "brush teeth",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/brush.svg",
+      "revision": 1,
+      "description": "Toothbrush raised to mouth.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-cook",
+      "senseId": "v3-cook",
+      "conceptId": "v3-cook",
+      "label": "cook",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/cook.svg",
+      "revision": 1,
+      "description": "Person tends a steaming pot.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-cut",
+      "senseId": "v3-cut",
+      "conceptId": "v3-cut",
+      "label": "cut",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/cut.svg",
+      "revision": 1,
+      "description": "Carrot before and after slicing.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-pour",
+      "senseId": "v3-pour",
+      "conceptId": "v3-pour",
+      "label": "pour",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/pour.svg",
+      "revision": 1,
+      "description": "Water flows from bottle into cup.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-open",
+      "senseId": "v3-open",
+      "conceptId": "v3-open",
+      "label": "open",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/open.svg",
+      "revision": 1,
+      "description": "Door swings open.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-close",
+      "senseId": "v3-close",
+      "conceptId": "v3-close",
+      "label": "close",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/close.svg",
+      "revision": 1,
+      "description": "Open door closes.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-carry",
+      "senseId": "v3-carry",
+      "conceptId": "v3-carry",
+      "label": "carry",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/carry.svg",
+      "revision": 1,
+      "description": "Person picks up a bag.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-give",
+      "senseId": "v3-give",
+      "conceptId": "v3-give",
+      "label": "give",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/give.svg",
+      "revision": 1,
+      "description": "Apple passes from one person to another.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-plant",
+      "senseId": "v3-plant",
+      "conceptId": "v3-plant",
+      "label": "plant",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/plant.svg",
+      "revision": 1,
+      "description": "Plant placed in soil.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-swim",
+      "senseId": "v3-swim",
+      "conceptId": "v3-swim",
+      "label": "swim",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/swim.svg",
+      "revision": 1,
+      "description": "Person swims horizontally.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-ride",
+      "senseId": "v3-ride",
+      "conceptId": "v3-ride",
+      "label": "ride a bicycle",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/ride.svg",
+      "revision": 1,
+      "description": "Person mounts bicycle.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-big",
+      "senseId": "v3-big",
+      "conceptId": "v3-big",
+      "label": "big",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/big.svg",
+      "revision": 2,
+      "description": "Arrow points to the larger of two apples.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-small",
+      "senseId": "v3-small",
+      "conceptId": "v3-small",
+      "label": "small",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/small.svg",
+      "revision": 1,
+      "description": "Attention to smaller apple.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-tall",
+      "senseId": "v3-tall",
+      "conceptId": "v3-tall",
+      "label": "tall",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/tall.svg",
+      "revision": 2,
+      "description": "Arrow points to the taller of two trees.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-short",
+      "senseId": "v3-short",
+      "conceptId": "v3-short",
+      "label": "short",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/short.svg",
+      "revision": 1,
+      "description": "Attention to shorter tree.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-full",
+      "senseId": "v3-full",
+      "conceptId": "v3-full",
+      "label": "full",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/full.svg",
+      "revision": 1,
+      "description": "Glass full of water.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-empty",
+      "senseId": "v3-empty",
+      "conceptId": "v3-empty",
+      "label": "empty",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/empty.svg",
+      "revision": 1,
+      "description": "Empty glass.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-hot",
+      "senseId": "v3-hot",
+      "conceptId": "v3-hot",
+      "label": "hot",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/hot.svg",
+      "revision": 1,
+      "description": "Steam above drink.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-cold",
+      "senseId": "v3-cold",
+      "conceptId": "v3-cold",
+      "label": "cold",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/cold.svg",
+      "revision": 1,
+      "description": "Glass containing ice.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-wet",
+      "senseId": "v3-wet",
+      "conceptId": "v3-wet",
+      "label": "wet",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/wet.svg",
+      "revision": 1,
+      "description": "Dripping shirt.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-dry",
+      "senseId": "v3-dry",
+      "conceptId": "v3-dry",
+      "label": "dry",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/dry.svg",
+      "revision": 1,
+      "description": "Shirt on clothesline in sunshine.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-inside",
+      "senseId": "v3-inside",
+      "conceptId": "v3-inside",
+      "label": "inside",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/inside.svg",
+      "revision": 1,
+      "description": "Apple inside box.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-outside",
+      "senseId": "v3-outside",
+      "conceptId": "v3-outside",
+      "label": "outside",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/outside.svg",
+      "revision": 1,
+      "description": "Apple beside box.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-above",
+      "senseId": "v3-above",
+      "conceptId": "v3-above",
+      "label": "above",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/above.svg",
+      "revision": 1,
+      "description": "Ball above table.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-below",
+      "senseId": "v3-below",
+      "conceptId": "v3-below",
+      "label": "below",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/below.svg",
+      "revision": 1,
+      "description": "Ball beneath table.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-near",
+      "senseId": "v3-near",
+      "conceptId": "v3-near",
+      "label": "near",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/near.svg",
+      "revision": 1,
+      "description": "Cup close to chair.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-far",
+      "senseId": "v3-far",
+      "conceptId": "v3-far",
+      "label": "far",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/far.svg",
+      "revision": 1,
+      "description": "Cup far from chair.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-same",
+      "senseId": "v3-same",
+      "conceptId": "v3-same",
+      "label": "same",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/same.svg",
+      "revision": 1,
+      "description": "Matching cups.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-different",
+      "senseId": "v3-different",
+      "conceptId": "v3-different",
+      "label": "different",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/different.svg",
+      "revision": 1,
+      "description": "Cup and bowl differ.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-clean",
+      "senseId": "v3-clean",
+      "conceptId": "v3-clean",
+      "label": "clean",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/clean.svg",
+      "revision": 1,
+      "description": "Spotless plate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-dirty",
+      "senseId": "v3-dirty",
+      "conceptId": "v3-dirty",
+      "label": "dirty",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/dirty.svg",
+      "revision": 1,
+      "description": "Plate with food residue.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-kitchen-scene",
+      "senseId": null,
+      "conceptId": null,
+      "label": "Kitchen worktop",
+      "semanticType": "reference",
+      "category": "scenes",
+      "type": "scene",
+      "master": "masters/kitchen-scene.svg",
+      "revision": 2,
+      "description": "Original flat kitchen worktop candidate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-home-scene",
+      "senseId": null,
+      "conceptId": null,
+      "label": "Living room",
+      "semanticType": "reference",
+      "category": "scenes",
+      "type": "scene",
+      "master": "masters/home-scene.svg",
+      "revision": 2,
+      "description": "Original flat living room candidate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-classroom-scene",
+      "senseId": null,
+      "conceptId": null,
+      "label": "Study desk",
+      "semanticType": "reference",
+      "category": "scenes",
+      "type": "scene",
+      "master": "masters/classroom-scene.svg",
+      "revision": 2,
+      "description": "Original flat study desk candidate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-market-scene",
+      "senseId": null,
+      "conceptId": null,
+      "label": "Fresh food stall",
+      "semanticType": "reference",
+      "category": "scenes",
+      "type": "scene",
+      "master": "masters/market-scene.svg",
+      "revision": 2,
+      "description": "Original flat fresh food stall candidate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    },
+    {
+      "assetId": "pilot-park-scene",
+      "senseId": null,
+      "conceptId": null,
+      "label": "Park and pond",
+      "semanticType": "reference",
+      "category": "scenes",
+      "type": "scene",
+      "master": "masters/park-scene.svg",
+      "revision": 2,
+      "description": "Original flat park and pond candidate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null
+    }
+  ],
+  "scenes": [
+    {
+      "sceneId": "kitchen-scene",
+      "assetId": "pilot-kitchen-scene",
+      "imageRevision": 2,
+      "pageIndex": 0,
+      "hotspots": [
+        {
+          "senseId": "v3-cup",
+          "label": "cup",
+          "order": 0,
+          "polygon": [
+            [
+              0.05625,
+              0.09
+            ],
+            [
+              0.24375,
+              0.09
+            ],
+            [
+              0.24375,
+              0.39
+            ],
+            [
+              0.05625,
+              0.39
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-cup"
+        },
+        {
+          "senseId": "v3-bowl",
+          "label": "bowl",
+          "order": 1,
+          "polygon": [
+            [
+              0.2875,
+              0.09
+            ],
+            [
+              0.475,
+              0.09
+            ],
+            [
+              0.475,
+              0.39
+            ],
+            [
+              0.2875,
+              0.39
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-bowl"
+        },
+        {
+          "senseId": "v3-bottle",
+          "label": "water bottle",
+          "order": 2,
+          "polygon": [
+            [
+              0.525,
+              0.08
+            ],
+            [
+              0.7125,
+              0.08
+            ],
+            [
+              0.7125,
+              0.38
+            ],
+            [
+              0.525,
+              0.38
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-bottle"
+        },
+        {
+          "senseId": "v3-kettle",
+          "label": "kettle",
+          "order": 3,
+          "polygon": [
+            [
+              0.75625,
+              0.08
+            ],
+            [
+              0.94375,
+              0.08
+            ],
+            [
+              0.94375,
+              0.38
+            ],
+            [
+              0.75625,
+              0.38
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-kettle"
+        },
+        {
+          "senseId": "v3-spoon",
+          "label": "spoon",
+          "order": 4,
+          "polygon": [
+            [
+              0.05,
+              0.46
+            ],
+            [
+              0.23125,
+              0.46
+            ],
+            [
+              0.23125,
+              0.75
+            ],
+            [
+              0.05,
+              0.75
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-spoon"
+        },
+        {
+          "senseId": "v3-plate",
+          "label": "plate",
+          "order": 5,
+          "polygon": [
+            [
+              0.28125,
+              0.46
+            ],
+            [
+              0.4625,
+              0.46
+            ],
+            [
+              0.4625,
+              0.75
+            ],
+            [
+              0.28125,
+              0.75
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-plate"
+        },
+        {
+          "senseId": "v3-pan",
+          "label": "frying pan",
+          "order": 6,
+          "polygon": [
+            [
+              0.525,
+              0.45
+            ],
+            [
+              0.7125,
+              0.45
+            ],
+            [
+              0.7125,
+              0.75
+            ],
+            [
+              0.525,
+              0.75
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-pan"
+        },
+        {
+          "senseId": "v3-pot",
+          "label": "cooking pot",
+          "order": 7,
+          "polygon": [
+            [
+              0.7625,
+              0.45
+            ],
+            [
+              0.94375,
+              0.45
+            ],
+            [
+              0.94375,
+              0.74
+            ],
+            [
+              0.7625,
+              0.74
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-pot"
+        }
+      ]
+    },
+    {
+      "sceneId": "home-scene",
+      "assetId": "pilot-home-scene",
+      "imageRevision": 2,
+      "pageIndex": 0,
+      "hotspots": [
+        {
+          "senseId": "v3-window",
+          "label": "window",
+          "order": 0,
+          "polygon": [
+            [
+              0.0375,
+              0.07
+            ],
+            [
+              0.25,
+              0.07
+            ],
+            [
+              0.25,
+              0.41
+            ],
+            [
+              0.0375,
+              0.41
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-window"
+        },
+        {
+          "senseId": "v3-clock",
+          "label": "clock",
+          "order": 1,
+          "polygon": [
+            [
+              0.325,
+              0.08
+            ],
+            [
+              0.4625,
+              0.08
+            ],
+            [
+              0.4625,
+              0.3
+            ],
+            [
+              0.325,
+              0.3
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-clock"
+        },
+        {
+          "senseId": "v3-mirror",
+          "label": "mirror",
+          "order": 2,
+          "polygon": [
+            [
+              0.5375,
+              0.04
+            ],
+            [
+              0.7125,
+              0.04
+            ],
+            [
+              0.7125,
+              0.32
+            ],
+            [
+              0.5375,
+              0.32
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-mirror"
+        },
+        {
+          "senseId": "v3-door",
+          "label": "door",
+          "order": 3,
+          "polygon": [
+            [
+              0.80625,
+              0.12
+            ],
+            [
+              0.9875,
+              0.12
+            ],
+            [
+              0.9875,
+              0.41
+            ],
+            [
+              0.80625,
+              0.41
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-door"
+        },
+        {
+          "senseId": "v3-sofa",
+          "label": "sofa",
+          "order": 4,
+          "polygon": [
+            [
+              0.01875,
+              0.42
+            ],
+            [
+              0.3,
+              0.42
+            ],
+            [
+              0.3,
+              0.87
+            ],
+            [
+              0.01875,
+              0.87
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-sofa"
+        },
+        {
+          "senseId": "v3-table",
+          "label": "table",
+          "order": 5,
+          "polygon": [
+            [
+              0.31875,
+              0.62
+            ],
+            [
+              0.50625,
+              0.62
+            ],
+            [
+              0.50625,
+              0.92
+            ],
+            [
+              0.31875,
+              0.92
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-table"
+        },
+        {
+          "senseId": "v3-lamp",
+          "label": "lamp",
+          "order": 6,
+          "polygon": [
+            [
+              0.5375,
+              0.43
+            ],
+            [
+              0.70625,
+              0.43
+            ],
+            [
+              0.70625,
+              0.7
+            ],
+            [
+              0.5375,
+              0.7
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-lamp"
+        },
+        {
+          "senseId": "v3-chair",
+          "label": "chair",
+          "order": 7,
+          "polygon": [
+            [
+              0.775,
+              0.62
+            ],
+            [
+              0.95625,
+              0.62
+            ],
+            [
+              0.95625,
+              0.91
+            ],
+            [
+              0.775,
+              0.91
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-chair"
+        }
+      ]
+    },
+    {
+      "sceneId": "classroom-scene",
+      "assetId": "pilot-classroom-scene",
+      "imageRevision": 2,
+      "pageIndex": 0,
+      "hotspots": [
+        {
+          "senseId": "v3-book",
+          "label": "book",
+          "order": 0,
+          "polygon": [
+            [
+              0.05,
+              0.13
+            ],
+            [
+              0.23125,
+              0.13
+            ],
+            [
+              0.23125,
+              0.42
+            ],
+            [
+              0.05,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-book"
+        },
+        {
+          "senseId": "v3-notebook",
+          "label": "notebook",
+          "order": 1,
+          "polygon": [
+            [
+              0.275,
+              0.12
+            ],
+            [
+              0.45625,
+              0.12
+            ],
+            [
+              0.45625,
+              0.41
+            ],
+            [
+              0.275,
+              0.41
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-notebook"
+        },
+        {
+          "senseId": "v3-calculator",
+          "label": "calculator",
+          "order": 2,
+          "polygon": [
+            [
+              0.5125,
+              0.12
+            ],
+            [
+              0.6875,
+              0.12
+            ],
+            [
+              0.6875,
+              0.4
+            ],
+            [
+              0.5125,
+              0.4
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-calculator"
+        },
+        {
+          "senseId": "v3-backpack",
+          "label": "backpack",
+          "order": 3,
+          "polygon": [
+            [
+              0.775,
+              0.14
+            ],
+            [
+              0.94375,
+              0.14
+            ],
+            [
+              0.94375,
+              0.41
+            ],
+            [
+              0.775,
+              0.41
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-backpack"
+        },
+        {
+          "senseId": "v3-pencil",
+          "label": "pencil",
+          "order": 4,
+          "polygon": [
+            [
+              0.05,
+              0.62
+            ],
+            [
+              0.20625,
+              0.62
+            ],
+            [
+              0.20625,
+              0.87
+            ],
+            [
+              0.05,
+              0.87
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-pencil"
+        },
+        {
+          "senseId": "v3-ruler",
+          "label": "ruler",
+          "order": 5,
+          "polygon": [
+            [
+              0.275,
+              0.62
+            ],
+            [
+              0.44375,
+              0.62
+            ],
+            [
+              0.44375,
+              0.89
+            ],
+            [
+              0.275,
+              0.89
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-ruler"
+        },
+        {
+          "senseId": "v3-eraser",
+          "label": "eraser",
+          "order": 6,
+          "polygon": [
+            [
+              0.5,
+              0.62
+            ],
+            [
+              0.6625,
+              0.62
+            ],
+            [
+              0.6625,
+              0.88
+            ],
+            [
+              0.5,
+              0.88
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-eraser"
+        },
+        {
+          "senseId": "v3-scissors",
+          "label": "scissors",
+          "order": 7,
+          "polygon": [
+            [
+              0.74375,
+              0.6
+            ],
+            [
+              0.91875,
+              0.6
+            ],
+            [
+              0.91875,
+              0.88
+            ],
+            [
+              0.74375,
+              0.88
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-scissors"
+        }
+      ]
+    },
+    {
+      "sceneId": "market-scene",
+      "assetId": "pilot-market-scene",
+      "imageRevision": 2,
+      "pageIndex": 0,
+      "hotspots": [
+        {
+          "senseId": "v3-apple",
+          "label": "apple",
+          "order": 0,
+          "polygon": [
+            [
+              0.05,
+              0.12
+            ],
+            [
+              0.2375,
+              0.12
+            ],
+            [
+              0.2375,
+              0.42
+            ],
+            [
+              0.05,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-apple"
+        },
+        {
+          "senseId": "v3-banana",
+          "label": "banana",
+          "order": 1,
+          "polygon": [
+            [
+              0.2875,
+              0.12
+            ],
+            [
+              0.475,
+              0.12
+            ],
+            [
+              0.475,
+              0.42
+            ],
+            [
+              0.2875,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-banana"
+        },
+        {
+          "senseId": "v3-orange",
+          "label": "orange",
+          "order": 2,
+          "polygon": [
+            [
+              0.53125,
+              0.12
+            ],
+            [
+              0.71875,
+              0.12
+            ],
+            [
+              0.71875,
+              0.42
+            ],
+            [
+              0.53125,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-orange"
+        },
+        {
+          "senseId": "v3-pear",
+          "label": "pear",
+          "order": 3,
+          "polygon": [
+            [
+              0.76875,
+              0.12
+            ],
+            [
+              0.95625,
+              0.12
+            ],
+            [
+              0.95625,
+              0.42
+            ],
+            [
+              0.76875,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-pear"
+        },
+        {
+          "senseId": "v3-carrot",
+          "label": "carrot",
+          "order": 4,
+          "polygon": [
+            [
+              0.05,
+              0.56
+            ],
+            [
+              0.2375,
+              0.56
+            ],
+            [
+              0.2375,
+              0.86
+            ],
+            [
+              0.05,
+              0.86
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-carrot"
+        },
+        {
+          "senseId": "v3-tomato",
+          "label": "tomato",
+          "order": 5,
+          "polygon": [
+            [
+              0.2875,
+              0.56
+            ],
+            [
+              0.475,
+              0.56
+            ],
+            [
+              0.475,
+              0.86
+            ],
+            [
+              0.2875,
+              0.86
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-tomato"
+        },
+        {
+          "senseId": "v3-bread",
+          "label": "bread",
+          "order": 6,
+          "polygon": [
+            [
+              0.53125,
+              0.56
+            ],
+            [
+              0.71875,
+              0.56
+            ],
+            [
+              0.71875,
+              0.86
+            ],
+            [
+              0.53125,
+              0.86
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-bread"
+        },
+        {
+          "senseId": "v3-cheese",
+          "label": "cheese",
+          "order": 7,
+          "polygon": [
+            [
+              0.76875,
+              0.56
+            ],
+            [
+              0.95625,
+              0.56
+            ],
+            [
+              0.95625,
+              0.86
+            ],
+            [
+              0.76875,
+              0.86
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-cheese"
+        }
+      ]
+    },
+    {
+      "sceneId": "park-scene",
+      "assetId": "pilot-park-scene",
+      "imageRevision": 2,
+      "pageIndex": 0,
+      "hotspots": [
+        {
+          "senseId": "v3-tree",
+          "label": "tree",
+          "order": 0,
+          "polygon": [
+            [
+              0.01875,
+              0.06
+            ],
+            [
+              0.24375,
+              0.06
+            ],
+            [
+              0.24375,
+              0.42
+            ],
+            [
+              0.01875,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-tree"
+        },
+        {
+          "senseId": "v3-bird",
+          "label": "bird",
+          "order": 1,
+          "polygon": [
+            [
+              0.29375,
+              0.04
+            ],
+            [
+              0.45,
+              0.04
+            ],
+            [
+              0.45,
+              0.29
+            ],
+            [
+              0.29375,
+              0.29
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-bird"
+        },
+        {
+          "senseId": "v3-flower",
+          "label": "flower",
+          "order": 2,
+          "polygon": [
+            [
+              0.29375,
+              0.37
+            ],
+            [
+              0.43125,
+              0.37
+            ],
+            [
+              0.43125,
+              0.59
+            ],
+            [
+              0.29375,
+              0.59
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-flower"
+        },
+        {
+          "senseId": "v3-boat",
+          "label": "boat",
+          "order": 3,
+          "polygon": [
+            [
+              0.66875,
+              0.37
+            ],
+            [
+              0.85625,
+              0.37
+            ],
+            [
+              0.85625,
+              0.67
+            ],
+            [
+              0.66875,
+              0.67
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-boat"
+        },
+        {
+          "senseId": "v3-cat",
+          "label": "cat",
+          "order": 4,
+          "polygon": [
+            [
+              0.025,
+              0.49
+            ],
+            [
+              0.18125,
+              0.49
+            ],
+            [
+              0.18125,
+              0.74
+            ],
+            [
+              0.025,
+              0.74
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-cat"
+        },
+        {
+          "senseId": "v3-dog",
+          "label": "dog",
+          "order": 5,
+          "polygon": [
+            [
+              0.2,
+              0.61
+            ],
+            [
+              0.35,
+              0.61
+            ],
+            [
+              0.35,
+              0.85
+            ],
+            [
+              0.2,
+              0.85
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-dog"
+        },
+        {
+          "senseId": "v3-bicycle",
+          "label": "bicycle",
+          "order": 6,
+          "polygon": [
+            [
+              0.375,
+              0.65
+            ],
+            [
+              0.5375,
+              0.65
+            ],
+            [
+              0.5375,
+              0.91
+            ],
+            [
+              0.375,
+              0.91
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-bicycle"
+        },
+        {
+          "senseId": "v3-fish",
+          "label": "fish",
+          "order": 7,
+          "polygon": [
+            [
+              0.75625,
+              0.72
+            ],
+            [
+              0.91875,
+              0.72
+            ],
+            [
+              0.91875,
+              0.98
+            ],
+            [
+              0.75625,
+              0.98
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-fish"
+        }
+      ]
+    }
+  ]
+}

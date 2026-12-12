@@ -1,56 +1,38 @@
 import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/core/repository.dart';
-import 'package:pupliex/screens/topic_screen.dart';
-import 'package:pupliex/illustrations/vector_art.dart';
-import 'package:pupliex/worlds/mesh_object.dart';
-import 'package:pupliex/worlds/world_registry.dart';
+import 'package:pupliex/v3/transition/reviewed_startup.dart';
 
-/// Explicit local release gate. Unlike fixture CI, missing private data is a
-/// failure, not a skip. Run only in the owner's authorized local checkout:
-/// flutter test quality_tests/full_corpus_acceptance_test.dart
+/// Owner-only acceptance: no private corpus, approval or signing key in Git.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('Complete authorized corpus and original 3D coverage', () async {
-    expect(
-      File('assets/data/pupilex.json').existsSync(),
-      isTrue,
-      reason:
-          'Install the authorized local corpus; do not commit it to GitHub.',
-    );
+  test('Complete corrected corpus and independently approved, decodable 2D media', () async {
+    expect(File('assets/data/pupilex.json').existsSync(), isTrue,
+      reason: 'Install the corrected authorized local corpus first.');
     final repo = await Repository.load();
+    expect(repo.wordCount, 3347);
     expect(repo.units.length, 12);
     expect(repo.topics.length, 128);
-    expect(repo.wordCount, 2786);
-    final approvals = await PictureApprovals.load(repo);
-    final missingTopics = <String>[],
-        missingModels = <String>[],
-        missingApproved = <String>[];
-    for (final topic in repo.learnableTopics) {
-      if (!supports3DTopic(topic)) missingTopics.add(topic.id);
-      for (final word in topic.words) {
-        if (!hasMeshObject(word) || objectFaces(word).isEmpty) {
-          missingModels.add(word.id);
-        } else if (vectorQuizEligible(word) &&
-            !approvals.ids.contains(word.id)) {
-          missingApproved.add(word.id);
-        }
+    expect(repo.topics.fold<int>(0,(n,t)=>n+t.pages.length),168);
+    final dir=Platform.environment['PUPILEX_REVIEWED_2D_DIR'];
+    final id=Platform.environment['PUPILEX_CONTENT_KEY_ID'];
+    final key=Platform.environment['PUPILEX_CONTENT_PUBLIC_KEY'];
+    expect(dir,isNotNull,reason:'Install independently approved signed 2D content.');
+    expect(id,isNotNull,reason:'Supply independently trusted content key ID.');
+    expect(key,isNotNull,reason:'Supply independently trusted public key.');
+    final reviewed=await loadReviewed2D(repository:repo,directory:Directory(dir!),
+      trustedKeys:reviewedBuildTrust(id!,key!),appVersion:'0.1.0');
+    expect(reviewed.bindings.missingCoverage(repo),isEmpty);
+    for(final w in repo.allWords) {
+      final image=reviewed.wordImage(w.id);
+      expect(image,isNotNull,reason:w.id);
+      expect(image!.rightsApproved&&image.visualApproved,isTrue,reason:w.id);
+    }
+    for(final topic in repo.topics) {
+      for(var page=0;page<topic.pages.length;page++) {
+        expect(reviewed.pageScene(topic.id,page),isNotNull,reason:'${topic.id}:$page');
       }
     }
-    // ID-only output: no copyrighted word lists or source images in test logs.
-    // Geometry presence and distinctness do not replace semantic visual review.
-    expect(
-      [
-        missingTopics,
-        missingModels,
-        missingApproved,
-      ].every((ids) => ids.isEmpty),
-      isTrue,
-      reason:
-          'Missing study topics (${missingTopics.length}): ${missingTopics.join(', ')}\n'
-          'Missing vocabulary models (${missingModels.length}): ${missingModels.join(', ')}\n'
-          'Missing eligible visual models (${missingApproved.length}): ${missingApproved.join(', ')}',
-    );
-  }, timeout: const Timeout(Duration(minutes: 3)));
+    await reviewed.catalog.verifyAll();
+  },timeout:const Timeout(Duration(minutes:15)));
 }

@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/core/repository.dart';
-import 'package:pupliex/illustrations/vector_art.dart';
 
 Map<String, dynamic> fixture() => {
   'units': [
@@ -91,16 +90,15 @@ void main() {
     },
   );
   test(
-    'Local authorized vocabulary has valid IDs and native coverage',
+    'Corrected owner-local vocabulary has stable IDs and valid source relationships',
     () async {
       final repo = await Repository.load();
       expect(repo.units.length, 12);
       expect(repo.topics.length, 128);
-      expect(repo.wordCount, 2786);
+      expect(repo.wordCount, 3347);
       expect(repo.imageAssets.length, 168);
       expect(repo.allWords.map((w) => w.id).toSet().length, repo.wordCount);
-      expect(repo.allWords.where((w) => w.hasPic).length, 2023);
-      expect(repo.learnableTopics.length, 126);
+      expect(repo.learnableTopics.length, 127);
       for (final topic in repo.topics) {
         for (final w in topic.words) {
           expect(w.page, inInclusiveRange(0, topic.pages.length - 1));
@@ -110,35 +108,6 @@ void main() {
           }
         }
       }
-      final ids = {
-        ...schoolArt.keys,
-        ...colorArt.keys,
-        ...fruitArt.keys,
-        ...weatherArt.keys,
-        ...relationArt.keys,
-        ...countArt.keys,
-        ...measureArt.keys,
-        ...kitchenArt.keys,
-        ...livingArt.keys,
-        ...bathArt.keys,
-        ...bedroomArt.keys,
-        ...diningArt.keys,
-        ...childrenArt.keys,
-        ...cleaningArt.keys,
-        ...choresArt.keys,
-        ...houseArt.keys,
-        ...gardenArt.keys,
-        ...vegetableArt.keys,
-        ...cookingArt.keys,
-        ...utensilArt.keys,
-        ...meatArt.keys,
-        ...deliArt.keys,
-        ...packageArt.keys,
-        ...marketArt.keys,
-        ...marketMeasureArt.keys,
-      };
-      expect(ids.every((id) => repo.word(id) != null), isTrue);
-      expect(repo.allWords.where(hasVectorArt).length, 580);
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
       expect(
         manifest.listAssets().any((p) => p.startsWith('assets/art/')),

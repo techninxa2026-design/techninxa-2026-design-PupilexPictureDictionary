@@ -1,0 +1,6293 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate-review-only",
+  "conceptTarget": 100,
+  "sceneTarget": 5,
+  "rights": [
+    {
+      "rightsId": "original-candidate-20261212",
+      "creator": "Pupilex development — AI-assisted original flat artwork",
+      "sourceUrl": "https://github.com/techninxa2026-design/techninxa-2026-design-PupilexPictureDictionary/tree/development/v3-phase-b-2d-pilot/pupliex/content/v3_pilot/masters",
+      "license": "Owner rights review pending",
+      "licenseVersion": "not granted",
+      "attribution": "Pupilex original candidate artwork, 2026-12-12",
+      "modificationsAllowed": false,
+      "commercialUse": false,
+      "redistribution": false,
+      "modelRelease": "notApplicable",
+      "propertyRelease": "notApplicable",
+      "evidenceRef": "Original SVG source committed; no external image or Oxford artwork used; rights review required",
+      "reviewStatus": "pending",
+      "reviewerId": null,
+      "reviewedAt": null
+    }
+  ],
+  "media": [
+    {
+      "assetId": "pilot-apple",
+      "senseId": "v3-apple",
+      "conceptId": "v3-apple",
+      "label": "apple",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/apple.svg",
+      "revision": 1,
+      "description": "Flat illustration of apple.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "da09356457f755b70773800f7d2e77bc21e01a9f25f9a281e4dbf2e38a7f49d7",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-apple-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3372,
+          "sha256": "608845edbf08f248003581f3b1a8240249376c0726c868d301365a879bff2785"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-apple-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9454,
+          "sha256": "4eb97f971a695ebe26c0e6b50b5e93d7c27f4cf6968bd2e28c37ef5d4f0d2a17"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-apple-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 19774,
+          "sha256": "6a9266e6dddfacf2891aa36e0a8ca77c3a7ddfb157fd46460274bf238a2b3e42"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-banana",
+      "senseId": "v3-banana",
+      "conceptId": "v3-banana",
+      "label": "banana",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/banana.svg",
+      "revision": 1,
+      "description": "Flat illustration of banana.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "964d427ef06433e2581eb8e7c379cae8b7e6215da84fd601d18efe99630e6eb9",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-banana-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3278,
+          "sha256": "3899556ddc1db03483a198064f7a4343793e333133fea426f12647f327e921d6"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-banana-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9546,
+          "sha256": "29348e8c6b757a35a89ece74b7a6b3af4e426336f1b988b436bc99e86ecdcd10"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-banana-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 19922,
+          "sha256": "ea3503881c676b4ee0686c4e05bd93b12fae1635a2ef66f2e29cba2034091539"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-orange",
+      "senseId": "v3-orange",
+      "conceptId": "v3-orange",
+      "label": "orange",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/orange.svg",
+      "revision": 1,
+      "description": "Flat illustration of orange.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "a898bf3553f2e1a3f3c99decc46213d5c71c7d587be7e9358a23666d87274ce1",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-orange-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3000,
+          "sha256": "7dab55cc5bf2059d2924aa6d04516cd498b2c108b14763af53bf99561de85012"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-orange-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8826,
+          "sha256": "5e23bf4e184b5af4d3c1e103a77e93c26717cdf825a933bfc2c55852de35e24a"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-orange-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 18804,
+          "sha256": "b06d04b4c8d7d8cd01274943c686fafd28396435e0531bfb407a17404dd68860"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-pear",
+      "senseId": "v3-pear",
+      "conceptId": "v3-pear",
+      "label": "pear",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/pear.svg",
+      "revision": 1,
+      "description": "Flat illustration of pear.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "d23e0250c748c55ed2eb78e24a8afe3e93574aa6cfe438c24403b46c469474a0",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-pear-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3090,
+          "sha256": "c9e594a8a120851adf95ca012ed77106725fff717e5d2ba0373a99446a63a4e5"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-pear-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8624,
+          "sha256": "30d7a98592f22e0c9cadd21783945b22d2c14fc9e1e7a7a1aa03c5fe6423a43b"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-pear-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 17916,
+          "sha256": "79f35a39917490809dac16b960d2ef5fce17f278ed4a263f78cb156d822b34e8"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-carrot",
+      "senseId": "v3-carrot",
+      "conceptId": "v3-carrot",
+      "label": "carrot",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/carrot.svg",
+      "revision": 1,
+      "description": "Flat illustration of carrot.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "e748e004e228a9248247014bb3f0141e705c6dbcc3244d5467442a0de129c480",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-carrot-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2770,
+          "sha256": "5cb1e30c9a7864b56e17c45d15c282d9abb180fdd72f68db2796a513e9e72b37"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-carrot-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7704,
+          "sha256": "3a0658875a32018d733794e16c2cafcf832fe700e96021008ff7a44da65d1c79"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-carrot-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 15958,
+          "sha256": "f2e3d6905c698f27f79b5305e3b1c3c1cce2a36fa02e04db95c0906b140b0b86"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-tomato",
+      "senseId": "v3-tomato",
+      "conceptId": "v3-tomato",
+      "label": "tomato",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/tomato.svg",
+      "revision": 1,
+      "description": "Flat illustration of tomato.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "d52e82ce96157e7325ee183c84cdcaea1186f74895318a0cda44a5b5ef478a82",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-tomato-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3346,
+          "sha256": "9feb7be553bde9d6e8db5d58818dbfc3bc77860930d65225bd558d9e565301d9"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-tomato-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9566,
+          "sha256": "616bcbf5a9b56569e38bd64df6d979d3c3ecf460a25888f6bda772ffdd2ea2ba"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-tomato-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 20268,
+          "sha256": "4cf681f303af53dc4c0d048f83ffedf69a1d4a65b954b5fe62ddf3dfe96c6434"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-bread",
+      "senseId": "v3-bread",
+      "conceptId": "v3-bread",
+      "label": "bread",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/bread.svg",
+      "revision": 1,
+      "description": "Flat illustration of bread.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "8ee45e3533602544fb364713aa86e160749a5fb64f63f02553f4cb2561fed2c3",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-bread-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3450,
+          "sha256": "9f80736206ee71516ba5d555acb9825d149d1775de207345095d5d2a03ccfa16"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-bread-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9084,
+          "sha256": "4b91231589e523e5d084268b544d6a224c3edc8a3a4d4991494c16324b65b6b6"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-bread-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 18898,
+          "sha256": "98fce0e7d10a998870c54624377d0d4d7ab2836812317992f5139f668ba0a2b9"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-egg",
+      "senseId": "v3-egg",
+      "conceptId": "v3-egg",
+      "label": "egg",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/egg.svg",
+      "revision": 1,
+      "description": "Flat illustration of egg.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "583148d54c435f919ba3c272c1751971cc73d6aa6562fb78b5642c82ed092f58",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-egg-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3002,
+          "sha256": "43cc32765e4a710b2918f5c3dc8fe973503c060cb858b392b2e41129ea4038dd"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-egg-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8084,
+          "sha256": "c450c3c6c739dadf10d5af98b4a6cefae85d27a38042f24cd1f90c842cf82a1f"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-egg-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 17010,
+          "sha256": "443dab6206e46e4dae4b924d0d20f78a588f67784a5df0566b2dd0fca3f43a7e"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-cheese",
+      "senseId": "v3-cheese",
+      "conceptId": "v3-cheese",
+      "label": "cheese",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/cheese.svg",
+      "revision": 1,
+      "description": "Flat illustration of cheese.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "74ab7890a6c3b65ae120c87bbb74db50853170b125b6e52fa265613d6ecf9b5e",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-cheese-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2514,
+          "sha256": "f16766901e5e179980c00ce7a17f7c5587cf438fb2766c93978f426cd7e017ca"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-cheese-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 6558,
+          "sha256": "1e268d63552769f7a326aa634261c209aaee45366bf4a8489e8eebea32060db7"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-cheese-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 13812,
+          "sha256": "b45489a523a5b7dcf23c320c193178a63e93cba0479f3ff4b2267720c58113d4"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-watermelon",
+      "senseId": "v3-watermelon",
+      "conceptId": "v3-watermelon",
+      "label": "watermelon",
+      "semanticType": "noun",
+      "category": "food",
+      "type": "illustration",
+      "master": "masters/watermelon.svg",
+      "revision": 1,
+      "description": "Flat illustration of watermelon.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "285bdbb3638adab9e3c05eed074aca6ba4b76ff0f681568c70104849c795be7a",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-watermelon-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 4542,
+          "sha256": "f50a2fca1607937e873ecf266120a610ad05a0df82e7599bb7a1572becf61999"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-watermelon-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 12350,
+          "sha256": "b8666c1d24b074ebd318d0a925bae659c6cca956c64b289f88eb4819f553d6cf"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-watermelon-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 25774,
+          "sha256": "8d11efa9839b9f3ecea44b41929f7481965c7d3174b5a33042df43e3df238e92"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-cup",
+      "senseId": "v3-cup",
+      "conceptId": "v3-cup",
+      "label": "cup",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/cup.svg",
+      "revision": 1,
+      "description": "Flat illustration of cup.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "205723fb9002c7979c5f268adac2a0aea41250146656a0b69b3bbcc4089bf4c7",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-cup-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2676,
+          "sha256": "daf3468d0e6766e1994140c266c2192a350ee0bf442b291500a9aedd82233712"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-cup-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7576,
+          "sha256": "e0ee52109250e029dfae320b1fb7caf9b45001b3161faff4e20376812411480d"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-cup-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 16002,
+          "sha256": "2741a6eb86e875a9baf9575487e4785bc21084baa62274c2dc51ce514f73da1b"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-bowl",
+      "senseId": "v3-bowl",
+      "conceptId": "v3-bowl",
+      "label": "bowl",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/bowl.svg",
+      "revision": 1,
+      "description": "Flat illustration of bowl.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "583f40bc9253a98631afe8b82f0c600fba915f00063bdce7a35f6a0c3e4a19c8",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-bowl-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3278,
+          "sha256": "8125f82567f430041f7cf60b54e66ca996fed22d5224f062b95e2799a0efa194"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-bowl-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9462,
+          "sha256": "2d598f46c9d01fad1db4b255f5b9805be740766589a52f6d2f739acfdf18b962"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-bowl-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 20046,
+          "sha256": "6957c21d3ff86577649cc28f978145080d0323494166ab6606764c55cc6a4cf0"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-plate",
+      "senseId": "v3-plate",
+      "conceptId": "v3-plate",
+      "label": "plate",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/plate.svg",
+      "revision": 1,
+      "description": "Flat illustration of plate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "e15c34527186032e484c5d14f650f71b7fb41f9af3b9612d5ac2018b84ac25be",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-plate-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 4206,
+          "sha256": "013db3b33c72c35956a43ebe9bde6bc71d02db4e0c9c0144224d8b97cbf39edf"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-plate-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 12790,
+          "sha256": "52ee28870b62bad9320dd92375b69d6fc346819f6e18c0bd608b7a3d26482f2e"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-plate-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 26922,
+          "sha256": "be77655a14f1812703d5437b692c07e037900b906053d4089d0d0bf2861f1e06"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-spoon",
+      "senseId": "v3-spoon",
+      "conceptId": "v3-spoon",
+      "label": "spoon",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/spoon.svg",
+      "revision": 1,
+      "description": "Flat illustration of spoon.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "469d609c76caff2a1678cc44712564bb49dd6baac83c5f117e764e8344c96e10",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-spoon-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1916,
+          "sha256": "ed631a5cc2520b59a64f50152698c61467403d9114b0078616e33c16bb0867dd"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-spoon-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5492,
+          "sha256": "2feb419741996f9d8cda3d1da4329c0728698a1307a0e7a729b77b9675643850"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-spoon-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 11734,
+          "sha256": "4095df432d008b3726f7e99247a39d87a67bf5a22c92f7df09efeeeb717508a7"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-fork",
+      "senseId": "v3-fork",
+      "conceptId": "v3-fork",
+      "label": "fork",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/fork.svg",
+      "revision": 1,
+      "description": "Flat illustration of fork.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "35e68a6967255f438f62cce0ee8c967c721c76e9bf072cca99828c4ff0ef10ba",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-fork-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1374,
+          "sha256": "ef83754dfcc70fb868232fe614b73c644067d914ec0d8dceb6218187feb8c497"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-fork-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 3026,
+          "sha256": "34dc10d9ed103dbc447b1adc0ed3232f024c747c95da19e4604d02ec6446b0b5"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-fork-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 6404,
+          "sha256": "e0c02b273ca3b4cf3270d12e71a3ff611428cba690026cb9e5280f7beb98cff7"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-knife",
+      "senseId": "v3-knife",
+      "conceptId": "v3-knife",
+      "label": "knife",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/knife.svg",
+      "revision": 1,
+      "description": "Flat illustration of knife.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "d343bd84ea3b25e280618f999ebd8b3bb68914c047fbcdde1ed9368c57ecd9f3",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-knife-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1596,
+          "sha256": "781772abab3209e365a86ec46549fadc952b6e67b26a8b2601f5f012baba1122"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-knife-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 4190,
+          "sha256": "6df9299d9f51f5ee4ca89bf4c2cb8c76297ed5ee209fe8a5c149ca6dcf530388"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-knife-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 8998,
+          "sha256": "ac32da123346711dddd05dc9e41b98ce453da3ce3408cd6f1b14a7e9cd8b3676"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-kettle",
+      "senseId": "v3-kettle",
+      "conceptId": "v3-kettle",
+      "label": "kettle",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/kettle.svg",
+      "revision": 1,
+      "description": "Flat illustration of kettle.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "7d91ba5576f00fb3d462535af6664dc705723a694450c48ddd0a454dc7ccf746",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-kettle-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3650,
+          "sha256": "ca770b763d0cc2280dbac397511f8b05d24ea9f4c37c99282c10fa7bb1fb232a"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-kettle-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9654,
+          "sha256": "5a2c55faf74dc2bbbb374eb76ef1909bf67a379f25ad7ee16711de2988e1d688"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-kettle-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 19922,
+          "sha256": "a6a6af4602591813b7c70a5ad239ffdd01ebbc9c9c49ea00d8594b0f5d245f19"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-pan",
+      "senseId": "v3-pan",
+      "conceptId": "v3-pan",
+      "label": "frying pan",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/pan.svg",
+      "revision": 1,
+      "description": "Flat illustration of frying pan.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "5239ae53446041acab2b5761afa2218ff702958960808e33dae0001454110997",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-pan-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2966,
+          "sha256": "6c32978543b91294d9d43c3fbac25dae776fc4e0d49540c934d42fe1b5902369"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-pan-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8126,
+          "sha256": "5cba8d41d0bf777954215371b231ca120854286e3dbf33d5db78812be5463525"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-pan-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 17802,
+          "sha256": "c675f6c25ea244d8243a001e62a8d1f19891ce6d5a3c871593c2636ee728c338"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-pot",
+      "senseId": "v3-pot",
+      "conceptId": "v3-pot",
+      "label": "cooking pot",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/pot.svg",
+      "revision": 1,
+      "description": "Flat illustration of cooking pot.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "803ae40305353e886bd25d5b2489b03dc447a7955590f1e40c975a6b08996485",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-pot-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2148,
+          "sha256": "dae615611be0804fb1152c0c1bc115da78c3213508eff6f00310a7e3dd79190a"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-pot-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5824,
+          "sha256": "77cfed33d2492782d14251c4a7b6fecdecae6262a59730381d33cb08c7fa3587"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-pot-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 12174,
+          "sha256": "e2a8409d474fb664dc0a106d6ece49a011cdbbb25892f781530f14d95ad872eb"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-bottle",
+      "senseId": "v3-bottle",
+      "conceptId": "v3-bottle",
+      "label": "water bottle",
+      "semanticType": "noun",
+      "category": "kitchen",
+      "type": "illustration",
+      "master": "masters/bottle.svg",
+      "revision": 1,
+      "description": "Flat illustration of water bottle.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "deb473da9420949091a1bedde1be211ae73fa9354bb5cf96cb43e8cd4a78aa0f",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-bottle-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1600,
+          "sha256": "7f915a998c605fbd2b72b7bc59c306948bd3cd0fbfbf43782f1545cb1819ef6d"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-bottle-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 3788,
+          "sha256": "0097fe794e8c301f0c6a7c7fbd36a4e39a2feccb00ad631985a483b917516100"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-bottle-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 8232,
+          "sha256": "86e190a197eba9d91d9831d544bf560f51f109a6cf5a1d57cd27903ea23692b5"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-chair",
+      "senseId": "v3-chair",
+      "conceptId": "v3-chair",
+      "label": "chair",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/chair.svg",
+      "revision": 1,
+      "description": "Flat illustration of chair.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "f9e1d919dda7e3c7c15a297cf8368376483e23b73a3fb0d5d8cc4c20ade166c7",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-chair-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1580,
+          "sha256": "6072ff9cc8c3f038deb0004ee015eabe2108b2f2db551393579636856e36102e"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-chair-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 3560,
+          "sha256": "b2191478000393c529b3ddfb0a06146958cd3c165294b1e61dd1bf921fba18ba"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-chair-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 7246,
+          "sha256": "ecca3ce5e87766584d211d5428c57174a4c9efdf9526d1bf4b8d10beb9305cc5"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-table",
+      "senseId": "v3-table",
+      "conceptId": "v3-table",
+      "label": "table",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/table.svg",
+      "revision": 1,
+      "description": "Flat illustration of table.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "5a759c3237df240d3cd4dbdf3b3c69d500b86164f578ad9dce70542e62756544",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-table-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1306,
+          "sha256": "a5a0e62fe60808ce31854be0bac73e3ecb4364ba734370b34fd598a701c2d5f8"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-table-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 2964,
+          "sha256": "48fbd6a4d2660d8e8048fdd9eb117684d383585c3757f0fdb71106d323e65142"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-table-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 5968,
+          "sha256": "9b9fa69b78e82b1333e776ed95b3baffa2ddf2378f0c5601964a3d7991737895"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-bed",
+      "senseId": "v3-bed",
+      "conceptId": "v3-bed",
+      "label": "bed",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/bed.svg",
+      "revision": 1,
+      "description": "Flat illustration of bed.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "1c8766d30299f7d3aba26451e1431d3a4bafac2dcfef96258eab35338fa58535",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-bed-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1992,
+          "sha256": "ceb44d64835f1b3293894e0bc31aa58938f5fa196de8aeabb32aa87fed4014b3"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-bed-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5036,
+          "sha256": "30a41a8f5f125f89880fb81ffea617337e134d2be106c0ac9787a6f0d1246b9c"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-bed-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 9632,
+          "sha256": "5bbb2e5dc429a0eed0217810ca08681cda3f436364eb0b910ec494bb22051690"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-lamp",
+      "senseId": "v3-lamp",
+      "conceptId": "v3-lamp",
+      "label": "lamp",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/lamp.svg",
+      "revision": 1,
+      "description": "Flat illustration of lamp.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "9fd9f651aa146df01a4cc67594c5b946c32f32001c2ba0c3c45d3ad038a01a68",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-lamp-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1946,
+          "sha256": "a69fa7d3ad3c445d64c7eccebd7c14174372e2aa0bdcca891fa5a3088dfdfe93"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-lamp-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5228,
+          "sha256": "700deda78a8cb487cab5a9f66479917c9a24b191cbc9fbeee3ee28b431890785"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-lamp-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 11062,
+          "sha256": "e4c246fbbb600c967403cad20ff547e7b110d20c8373e272f041e2727b5e05e0"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-clock",
+      "senseId": "v3-clock",
+      "conceptId": "v3-clock",
+      "label": "clock",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/clock.svg",
+      "revision": 1,
+      "description": "Flat illustration of clock.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "063e61875b76c37cc6b05b78f51758aa99d8fe6069588d378a3ed25b5c151765",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-clock-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 4872,
+          "sha256": "10110f4f1cff7cb3839064f9f44ef096a87c3e9896bb2f4cb3fdd205a7c3fec1"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-clock-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 13946,
+          "sha256": "606dab1e573bcdea535d371d3951b8f9ab9a42f8dcf64c6be625c514b2b96195"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-clock-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 28942,
+          "sha256": "5d527e8bc243b63c33c11bd731127e852c21db585836486f81720f9f3c90976a"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-mirror",
+      "senseId": "v3-mirror",
+      "conceptId": "v3-mirror",
+      "label": "mirror",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/mirror.svg",
+      "revision": 1,
+      "description": "Flat illustration of mirror.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "da0a3bc9881348f2c2f5e1686a23804991e32032a56faabb26555617aa766299",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-mirror-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 4574,
+          "sha256": "c9b936cecc1d81d1ba6a8c6991f8ff49e286e54b3fcd322b653360a7a2161761"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-mirror-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 13596,
+          "sha256": "fa92c1e4af71275b2d123e424d77ef8ac660977880647673b07c5afb9ea82096"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-mirror-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 28970,
+          "sha256": "0cb47b46aad1f7f00e32ebd3a13b87821884abc38d973f3f43661b6a02dc31ad"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-sofa",
+      "senseId": "v3-sofa",
+      "conceptId": "v3-sofa",
+      "label": "sofa",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/sofa.svg",
+      "revision": 1,
+      "description": "Flat illustration of sofa.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "aca9a27e40c34ada1429306b2c1242a29ce2f38f11bd72772781b7399d30f238",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-sofa-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2346,
+          "sha256": "5fb144948eff6cd9441508172947a735b25592017d56825e2292bcec3d01defc"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-sofa-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 6036,
+          "sha256": "643c2c449977c6c9da2d3b566d5d7e20f6fb169c760db8f6ee8cda1371bf143c"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-sofa-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 11894,
+          "sha256": "aa0cb617e6f4239bdf704a83f61a36491b016921550426bad68cf9545bf00f25"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-door",
+      "senseId": "v3-door",
+      "conceptId": "v3-door",
+      "label": "door",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/door.svg",
+      "revision": 1,
+      "description": "Flat illustration of door.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "8c3f7901d1ee09b08b84fb9f0b485994d63ecc0cc44793f19b5f39f08fb48ddd",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-door-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1390,
+          "sha256": "fb271cdf49f384d43257afa5f6d30c424de7aff063970d22f338b9957fc33a3f"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-door-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 3240,
+          "sha256": "fcc4ef88cf3a3ddbd56d25e2afcd88699b640933f648d76650d4ea9c510304d0"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-door-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 6722,
+          "sha256": "7299f1805660fb2b0a408573d9e3d13a2d45274aa3b91318531ff1a61f4d0d70"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-window",
+      "senseId": "v3-window",
+      "conceptId": "v3-window",
+      "label": "window",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/window.svg",
+      "revision": 1,
+      "description": "Flat illustration of window.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "27385ae51c54c28f010121ba5c42845830b629aad6d855cbe1405896ce876b43",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-window-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2072,
+          "sha256": "153e05b335fadf99ecee8f4fa16424cbc973c9e2e2eec4b17da769d04a2d4166"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-window-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5036,
+          "sha256": "db4db31f501e0000bc471578701d0ce33fe5d8c7c25bdf86583907037fed22de"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-window-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 9720,
+          "sha256": "bae90184b61a450118133a1e7c8cbe19c250390a2e2444a9153bc692b2bf6adb"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-key",
+      "senseId": "v3-key",
+      "conceptId": "v3-key",
+      "label": "key",
+      "semanticType": "noun",
+      "category": "home",
+      "type": "illustration",
+      "master": "masters/key.svg",
+      "revision": 1,
+      "description": "Flat illustration of key.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "eb4157e3f9a307e7517e18e7a28f30459cf7fe785d559e58d6df37e9144319b8",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-key-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3706,
+          "sha256": "97ef2dfaee107ca0ed0743cdf90107b47908ca927f6b1c44252cecea578358a4"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-key-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 10616,
+          "sha256": "4bd040ff60823d8d27f5398a071816834d2b5dfb81ec21b519626690e376be99"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-key-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 22668,
+          "sha256": "e8a93dd95e04b363c48ccbf2d607a9bd2cea62293435b1c9d2bc7e3b142d211a"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-book",
+      "senseId": "v3-book",
+      "conceptId": "v3-book",
+      "label": "book",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/book.svg",
+      "revision": 1,
+      "description": "Flat illustration of book.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "0b51d231990961c93a6f97095272bbeb9276ec44b8e38fd6589cf8f4d3b7e6a5",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-book-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3386,
+          "sha256": "903742584002e262a45f8a0c0a65510f1b485efd7f70462ab7503fa66a9cbc19"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-book-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9108,
+          "sha256": "2f40845d66828ad06fe1a31241f1478f505006d756418ab302e7cd096a3357cc"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-book-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 18652,
+          "sha256": "a8b1f191d3bec81f541d01ec1aed28e9f25b1203e2e41f13576ca8316c0e2b6b"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-pencil",
+      "senseId": "v3-pencil",
+      "conceptId": "v3-pencil",
+      "label": "pencil",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/pencil.svg",
+      "revision": 1,
+      "description": "Flat illustration of pencil.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "f5c2732d3e042d014ab4bf01f2c40148479d3fb80dfbd8c8dab99e5826f4d100",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-pencil-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1140,
+          "sha256": "4c4d67e62c5cd0d4291722196ca35e52df0a9d048d1c605c2ad99864d1e118dc"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-pencil-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 2478,
+          "sha256": "9fc5d08a91e1491beb39070ec85582610d35e42c550d9f3fab5c90b90b9b0a6c"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-pencil-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 5774,
+          "sha256": "e405e9544571e8e2800b33093ff824db15a20b23540a63070241c91d68c45288"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-eraser",
+      "senseId": "v3-eraser",
+      "conceptId": "v3-eraser",
+      "label": "eraser",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/eraser.svg",
+      "revision": 1,
+      "description": "Flat illustration of eraser.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "d2f4b97677848b9c5b15f6dbcd6a3ef8be34d1022c91d18ee63cc7478ed80890",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-eraser-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3338,
+          "sha256": "0566a61d877044829f35e3b805e18800105519f45574f54954fa7a87cabbe632"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-eraser-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9538,
+          "sha256": "e5cdd3ddf88c7d89fd511457f40ecd8d310e025aaee6e85688ee48abe09ead87"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-eraser-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 20456,
+          "sha256": "b0f09395b59038c07c119fcacc19f16bbe33a9cfb6aa1c504acdf1395f5ff242"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-ruler",
+      "senseId": "v3-ruler",
+      "conceptId": "v3-ruler",
+      "label": "ruler",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/ruler.svg",
+      "revision": 1,
+      "description": "Flat illustration of ruler.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "3c04f8cbe3048c7763521c9073c30db17fc1e4ed2745f892ba8d1cbb0985bfc9",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-ruler-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1630,
+          "sha256": "24562993aa9bd27eecadc8be62756e46d7247a1610dfc62e19cdc1ea7281f0f6"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-ruler-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 3456,
+          "sha256": "bc4cfd9f89f37ccab6ca76dea28e02324c969a9eab6a928646b11bdbe87d9376"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-ruler-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 6522,
+          "sha256": "180254d8807bea89499f529e15de9dd2e54522605b875ec0196abb5db9cf59b0"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-scissors",
+      "senseId": "v3-scissors",
+      "conceptId": "v3-scissors",
+      "label": "scissors",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/scissors.svg",
+      "revision": 1,
+      "description": "Flat illustration of scissors.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "7b123022a4eb7c33b5b69c45d2371acf3c2f75fabccd42a4169b58a29c6f49d6",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-scissors-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 5222,
+          "sha256": "bc7ac150adecb7a268e5f0c6ff3fb3e82ebb4535b22452ad5312cc60c4b8c97e"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-scissors-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 15094,
+          "sha256": "6ee8a0a92dee1f657b67a45179d577c6dd1b6bb6b78470336af49e469673047f"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-scissors-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 30984,
+          "sha256": "cece112bf4d2962292efe0a475cd38eb9f17755ec7304d56ae7d2d751b2284e5"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-backpack",
+      "senseId": "v3-backpack",
+      "conceptId": "v3-backpack",
+      "label": "backpack",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/backpack.svg",
+      "revision": 1,
+      "description": "Flat illustration of backpack.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "3ef5e7f0e0a982e3a85aae4864adab1a80608b189c9d9ab3e7ac720e78f5851f",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-backpack-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2198,
+          "sha256": "23f3854c8824d7dd51912d0f6a498ef8cfab915d795a70dd5521bdb6ae8ce042"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-backpack-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 6004,
+          "sha256": "dff19ddee139b93a4616de842a2ca4ddbe9553db977b9c9e709a5dfff52054f1"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-backpack-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 12782,
+          "sha256": "ec84fc0ce8855f7c77e6d5605f92cf38c7e688f34582c82a4a891e0965756eee"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-notebook",
+      "senseId": "v3-notebook",
+      "conceptId": "v3-notebook",
+      "label": "notebook",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/notebook.svg",
+      "revision": 1,
+      "description": "Flat illustration of notebook.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "1b853b1de08257de0391a2425581a2cf03f4a9ac5e455a0e2e1b991a281e16af",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-notebook-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3012,
+          "sha256": "35c61c6d68c0b3707df5df8d71375aa0629a93eae1e8be129d4633f29daea444"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-notebook-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7786,
+          "sha256": "cbc1bcd0751042354767e3aeeb42a69dd47860d1d2286a7fe5ae128c9ac00542"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-notebook-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 15924,
+          "sha256": "6e32796a477fecbb54f0b29bdb590f8072e3a88c7d7c675ffef6fafe9c4e2a7c"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-paintbrush",
+      "senseId": "v3-paintbrush",
+      "conceptId": "v3-paintbrush",
+      "label": "paintbrush",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/paintbrush.svg",
+      "revision": 1,
+      "description": "Flat illustration of paintbrush.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "601a3e82881cb777b691bc1aeb35b70fcc11b2cb5a3b4c70d150b265ada696d7",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-paintbrush-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2138,
+          "sha256": "6a627a8cdf481fd4c18e80ca74187a791151901d810082c17b8fbf926b2c6bf5"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-paintbrush-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5732,
+          "sha256": "b711fe28db862ccd96f60288247639f090a02d20fbceda161d9ac56bc9f00f3e"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-paintbrush-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 12162,
+          "sha256": "40a36e4cc47db117dac13e0040107dbdfeb94c24bb7899d89df3af5d1b128075"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-glue",
+      "senseId": "v3-glue",
+      "conceptId": "v3-glue",
+      "label": "glue bottle",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/glue.svg",
+      "revision": 1,
+      "description": "Flat illustration of glue bottle.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "43b74e83a02c42d44ae56d5718b7b797a416b0d354d509108f7aa34e62026ec6",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-glue-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2008,
+          "sha256": "b9f13ea81f9b4c6bc0c04a4f75f63987d4a755848980e244f5a3110328ea8cd2"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-glue-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5082,
+          "sha256": "a461c8738684559f6c63d59610a36cb8c3af2cb5114bff3263e5905d70373b3f"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-glue-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 10462,
+          "sha256": "fda1c84af1548048753cc6984bb5674c7bf5f0c174bb26739ea19c95131f676f"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-calculator",
+      "senseId": "v3-calculator",
+      "conceptId": "v3-calculator",
+      "label": "calculator",
+      "semanticType": "noun",
+      "category": "school",
+      "type": "illustration",
+      "master": "masters/calculator.svg",
+      "revision": 1,
+      "description": "Flat illustration of calculator.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "a9153939417ad1df2d4a9d9850440c0253f239783129f374caba776531d7b852",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-calculator-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2200,
+          "sha256": "6618b2dd6bcd9c4a1a94d6aae9151fa14d2cef8e0b5770b1baed704e7a9f6ccc"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-calculator-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5218,
+          "sha256": "af38f3478fbe6570418fc6ecca9f1cf1130baba53a687ce2671f8e98f66afe4a"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-calculator-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 10650,
+          "sha256": "4d17934b5a5ae015263f9ed9d0097a0bfc458df5b6338a06ead3343559000a4e"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-shirt",
+      "senseId": "v3-shirt",
+      "conceptId": "v3-shirt",
+      "label": "shirt",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/shirt.svg",
+      "revision": 1,
+      "description": "Flat illustration of shirt.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "85b1adcfffed0a0b6ba91b1b464db8f12b2b7177ae2bb97bf7967ee02c77bf14",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-shirt-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2274,
+          "sha256": "1daf1c889dc272fe213522189e966d71c963da82ae9ff0896b1d132a36cba801"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-shirt-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5836,
+          "sha256": "294ef10f895a016246c0ab08602ac7346d8b38d814c9b3b08c468b09954da207"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-shirt-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 12188,
+          "sha256": "2acc8df22169b766638e847f2a01b72d1d6ce7960301267e3a6dde1b28eb5910"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-trousers",
+      "senseId": "v3-trousers",
+      "conceptId": "v3-trousers",
+      "label": "trousers",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/trousers.svg",
+      "revision": 1,
+      "description": "Flat illustration of trousers.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "ebc8f4a13175b45f85f4d99831877ed766c7cd6c3f3746f653cf38023e602128",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-trousers-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2084,
+          "sha256": "21deb235547be96e214e1d797eb7aacc209566dbd6808a084ae6b1b7179ea8c6"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-trousers-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5416,
+          "sha256": "08ce877b7b26a2ec184998f0c92f370d0acf078e8e261171c7ae74a81ec1774e"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-trousers-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 11150,
+          "sha256": "5ed9f4a7af341862a3a076af23a163765c2fe3a27150b84b7c030b21dd43550a"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-shoe",
+      "senseId": "v3-shoe",
+      "conceptId": "v3-shoe",
+      "label": "shoe",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/shoe.svg",
+      "revision": 1,
+      "description": "Flat illustration of shoe.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "1135f085dc2bcab29733803b6ced5c9d10a2191986eda842acd21ef784ea3f2b",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-shoe-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2316,
+          "sha256": "4c0d9c707571eedba5b3b81e60150c0b7c07733940819e1a6c95dc1b7dd6debf"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-shoe-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 6402,
+          "sha256": "82fe1b3c26f5b0a74b130df47aa874a25c22abc181a4f6acc064baae669383c7"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-shoe-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 13256,
+          "sha256": "875866256d978e83576c22afaf35b0098f5c28cbaef39beedaee1261fc930b33"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-sock",
+      "senseId": "v3-sock",
+      "conceptId": "v3-sock",
+      "label": "sock",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/sock.svg",
+      "revision": 1,
+      "description": "Flat illustration of sock.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "0504aafa53eec06a037e8d7c6f9de54a677265f3f28ecd74c834fa88098c5324",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-sock-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2240,
+          "sha256": "388b89252acaf0685542b525f1d11df87e4ac833fbea25b6143be3d8ee850f0f"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-sock-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5764,
+          "sha256": "b9cac850329d1036d1ae65a927599e107d6be07b938ba43458e2aede74120c3a"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-sock-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 12454,
+          "sha256": "083cf9c27e293ff2c976d4e7ffb6a41c8b68c0b215776252240ac52f171a4dd4"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-hat",
+      "senseId": "v3-hat",
+      "conceptId": "v3-hat",
+      "label": "hat",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/hat.svg",
+      "revision": 1,
+      "description": "Flat illustration of hat.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "51d153b7fa95a1ef972e6ab57e2b8dc02ed770a1594c89d34e725f4f061689d4",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-hat-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2736,
+          "sha256": "15f10e1c495cece18b91fda54a55aa5137b35313d979774541e8fefd29bc1290"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-hat-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7774,
+          "sha256": "accbc7e612b5cac528bbc84d3d64b2a9244be5a67f6049626ed906a0c014c0b4"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-hat-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 16036,
+          "sha256": "2fa8252fc8c02b7cc6bf2f53a830e1a0d6c1a5a2b64ddae2320359d824112530"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-umbrella",
+      "senseId": "v3-umbrella",
+      "conceptId": "v3-umbrella",
+      "label": "umbrella",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/umbrella.svg",
+      "revision": 1,
+      "description": "Flat illustration of umbrella.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "d3b3b889e2cf947bf42513adb96b4a33a129eb1be9f65dc32c4c26e615e46c24",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-umbrella-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3360,
+          "sha256": "cdcb0c7cf33a38f07cc3d189d80bfb19f2e34ca4e6cf77da3e3e66c77bdc8296"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-umbrella-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9142,
+          "sha256": "39c39b74de0503882d479fef0df43005f20e5aa162cf2e5c3f6db45be666a993"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-umbrella-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 19372,
+          "sha256": "c1148d03a3c34e0fe194d7b04b5ee88d50b21632a021ea1631aab0eac0b42ff2"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-glasses",
+      "senseId": "v3-glasses",
+      "conceptId": "v3-glasses",
+      "label": "glasses",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/glasses.svg",
+      "revision": 1,
+      "description": "Flat illustration of glasses.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "0c144fe7de028c5b88ce17758d186a79ff25983186ace9c9874926498d46bebe",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-glasses-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1820,
+          "sha256": "d0817b3c276c6915cd865e57364e07619b89af0d6472d3a9a7a6aa00d0e2e394"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-glasses-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 4786,
+          "sha256": "1ac4e5d74bac44dad42214449f1973326e07cade7b38dc50eacc1de5dd84c752"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-glasses-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 10328,
+          "sha256": "964a56b2d2a23d4f014abf21703e434c1ce90cec507d71fdc8ba46e89f6a802e"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-watch",
+      "senseId": "v3-watch",
+      "conceptId": "v3-watch",
+      "label": "wristwatch",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/watch.svg",
+      "revision": 1,
+      "description": "Flat illustration of wristwatch.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "76e6a8e3231bf2029b0a17074361a5a9980b82319308d57d7deede5956c1ba46",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-watch-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2562,
+          "sha256": "ba6e4fe314926ecb4921a8a95b8681d1ed6575cd7817ed1775063c058ff38c7e"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-watch-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7196,
+          "sha256": "a84cf49bc76951889bf77238cb522ec2d3c2f7ca323a7db4d3e9a1d3f980ff11"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-watch-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 15230,
+          "sha256": "0c68aaa3285b30e1710575049213535fcda0f8e7a52b0949849cccef6176938e"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-scarf",
+      "senseId": "v3-scarf",
+      "conceptId": "v3-scarf",
+      "label": "scarf",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/scarf.svg",
+      "revision": 1,
+      "description": "Flat illustration of scarf.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "e7c5226038c64df63de2050b08422905d363cad46a36e148257cf48d18452dd3",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-scarf-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2856,
+          "sha256": "5f956a274173f4b4226cd680ed2d6256b4e104fe8cf4f4a6465b5bf68d89de5b"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-scarf-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7176,
+          "sha256": "17e33f8362c36ded3d159f3311d53710a6e0d60593b3356c44ce0f8526accb3c"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-scarf-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 14238,
+          "sha256": "134986447353b98ef2e572e78a405adb167a2f555d8964b56adcf62ebad626db"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-belt",
+      "senseId": "v3-belt",
+      "conceptId": "v3-belt",
+      "label": "belt",
+      "semanticType": "noun",
+      "category": "clothing",
+      "type": "illustration",
+      "master": "masters/belt.svg",
+      "revision": 1,
+      "description": "Flat illustration of belt.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "fc5229055b7243a591990db8f227768c911b5a8b5f54552c415b177e7b475e64",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-belt-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1704,
+          "sha256": "33ec2f63a3f63e44dd00b81156f8286bf1246168e4f7c50cbc61325426d026f8"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-belt-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 3498,
+          "sha256": "d7209f2c1baebdce2c4850eb0cc12d2de54c7353d179acf3152b73cfb154573d"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-belt-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 7302,
+          "sha256": "44c5169cc00afe75852dada1f79e64a6149aa69a7c0842ff525566e4826576fa"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-tree",
+      "senseId": "v3-tree",
+      "conceptId": "v3-tree",
+      "label": "tree",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/tree.svg",
+      "revision": 1,
+      "description": "Flat illustration of tree.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "27a2a1e00b354b447c8e465dd17c445881f303269e0ccb9fbb4fe3da8bd0a9ff",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-tree-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2938,
+          "sha256": "2003bb058973aab93044b110bea0fe98d854c626da0305dc8ba68701a008c191"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-tree-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7910,
+          "sha256": "34ab3ddfc5bf46c6585e1165365f93c9097788fb3b16224df1165fd02fcdb39e"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-tree-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 16612,
+          "sha256": "976ee7d77ee913f79d80b58d3d7d85b78f7123a58e38cd72032817ee6acd0497"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-flower",
+      "senseId": "v3-flower",
+      "conceptId": "v3-flower",
+      "label": "flower",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/flower.svg",
+      "revision": 1,
+      "description": "Flat illustration of flower.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "8bac27f96a740116b4efa4a8807084e9e5d270ef10f99c51337e62cea207fd4f",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-flower-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 4710,
+          "sha256": "744cfbe30a8bf1a2953dce29cd602826ef4ac825a85729a23b22cff18f8dc3e3"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-flower-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 13652,
+          "sha256": "021fb3a4a7e5137f50e94367f60c7d9b7da7a356a6b3a9e86ac916106df12597"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-flower-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 28218,
+          "sha256": "e8fac7de4568859839030319608387e12b6ef4c00e44ad3294e7c3042f034348"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-bird",
+      "senseId": "v3-bird",
+      "conceptId": "v3-bird",
+      "label": "bird",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/bird.svg",
+      "revision": 1,
+      "description": "Flat illustration of bird.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "8d4ce6bf304325d9197764fd2d2e158390bf86a1003788529516ed32ff39fc53",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-bird-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3848,
+          "sha256": "73d9b69ec9a63388e4ec815d25bcc421ba8e701f6ea49f4d58bd555cba43070f"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-bird-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 10640,
+          "sha256": "b728c9bd1824b3a03d9c0e3e748a17c47f168d8c7bcc52119575c73a351bc5c2"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-bird-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 22254,
+          "sha256": "0e43efb1742396faa0b834515cc90f1e63400e55901470e8e2aae4424ec7b773"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-fish",
+      "senseId": "v3-fish",
+      "conceptId": "v3-fish",
+      "label": "fish",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/fish.svg",
+      "revision": 1,
+      "description": "Flat illustration of fish.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "a394725741fb91e73735ed880ef22d41dd8daee568c9b9def6d4a8603cbbeb51",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-fish-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2902,
+          "sha256": "a3480cb70178d8cbb617ced5c39db044688df4e896b830440356efb8ac4067aa"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-fish-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8232,
+          "sha256": "3c0adb365bc1bec4e2fb35244765521083ad13ef8b27792bc98e7713f2261f65"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-fish-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 16830,
+          "sha256": "0a6fb21106157f3f21c6ac876af491d7b57096edd19fb1e9a8afd76bcbd22a79"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-cat",
+      "senseId": "v3-cat",
+      "conceptId": "v3-cat",
+      "label": "cat",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/cat.svg",
+      "revision": 1,
+      "description": "Flat illustration of cat.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "bb94cad2ab2da5c28b8847d5625e2c91c7778f29fdd01ce95de3aa68c3df251f",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-cat-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 4858,
+          "sha256": "202f5bb2facfc8c5d9ded93c29a39beea9daf5f5a440955f12929e8ae61f6355"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-cat-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 13140,
+          "sha256": "bd887eecb8294e345ef28773c80e3224ae7cd9670dc6e58ff7feb414d9cc40a5"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-cat-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 27450,
+          "sha256": "f2e54e1e09d3cbbd93baa41d3e3d1472e9c1bcd95a98dd079f2830357a068fa5"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-dog",
+      "senseId": "v3-dog",
+      "conceptId": "v3-dog",
+      "label": "dog",
+      "semanticType": "noun",
+      "category": "outdoors",
+      "type": "illustration",
+      "master": "masters/dog.svg",
+      "revision": 1,
+      "description": "Flat illustration of dog.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "639cebb1dcf7c9935380a87331b7af8aece277d2999f32b41bab2777e254556d",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-dog-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 5162,
+          "sha256": "ae94c778d0eb6f03746a31f3556257cc8eaa90367cdd9c73ac738d0c38a77a25"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-dog-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 14954,
+          "sha256": "773025e3597b7441f0046776f241bae7a021b15f06dd7c3acda88a1df3f2704b"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-dog-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 31294,
+          "sha256": "a20c1fb5cc20365b0470e99a85e83c0e1a0c5891adc0030d390ec6fb7a835e35"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-bicycle",
+      "senseId": "v3-bicycle",
+      "conceptId": "v3-bicycle",
+      "label": "bicycle",
+      "semanticType": "noun",
+      "category": "transport",
+      "type": "illustration",
+      "master": "masters/bicycle.svg",
+      "revision": 1,
+      "description": "Flat illustration of bicycle.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "e3b9c0aba8c854b31b70943ddc8bd4579e49e827f0e59ee0b4cf2a84ad6bd073",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-bicycle-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 4232,
+          "sha256": "a19c57e475d03a8273112cccf96f826c5f8e2256243e66f33b3e99bf6c06be31"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-bicycle-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 11730,
+          "sha256": "7c16611fc9db1c40f0aef0e2bbffd6400d210f8a3dba78369401edd9d6853254"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-bicycle-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 24194,
+          "sha256": "b9f46b65897ca590bc98ee43ef8a3671cb6fbb02a5798816a2bc82e0e376ec73"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-bus",
+      "senseId": "v3-bus",
+      "conceptId": "v3-bus",
+      "label": "bus",
+      "semanticType": "noun",
+      "category": "transport",
+      "type": "illustration",
+      "master": "masters/bus.svg",
+      "revision": 1,
+      "description": "Flat illustration of bus.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "aa41bf1e7c4919fc9c425751163214c843c67de11541b97149a72ed5ca8d483b",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-bus-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3074,
+          "sha256": "996c49981de1e5deb416c41a4db7a8c0097f7bdf7e6337274c61b295d0318b9d"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-bus-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7978,
+          "sha256": "368cb4ac510777de37d41081f5825be91f6a0dc2f6573234eea43615bf34614b"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-bus-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 16592,
+          "sha256": "10268005dbff581ae225b546c775fb783096d28074acceacbe5509f703b32fe3"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-car",
+      "senseId": "v3-car",
+      "conceptId": "v3-car",
+      "label": "car",
+      "semanticType": "noun",
+      "category": "transport",
+      "type": "illustration",
+      "master": "masters/car.svg",
+      "revision": 1,
+      "description": "Flat illustration of car.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "f65f5e565bfa2eb36e0b3ab63e348eff74a0731443f145220bd09018a45a3285",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-car-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3806,
+          "sha256": "abe70856be02225856332ff0b7bd4337d30b680969f2a5ccf99c6ab0f83016f6"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-car-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9890,
+          "sha256": "36344b59168ee1b98dcefc2203e5191202be08333f750922a3c198895fe1cee8"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-car-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 20660,
+          "sha256": "03398649827288d641aaba99cc1cf854fc1cf71c29a5856d534023885aa78b27"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-boat",
+      "senseId": "v3-boat",
+      "conceptId": "v3-boat",
+      "label": "boat",
+      "semanticType": "noun",
+      "category": "transport",
+      "type": "illustration",
+      "master": "masters/boat.svg",
+      "revision": 1,
+      "description": "Flat illustration of boat.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "2fb0e102021575435892ce8a428560ab87d46f133d81b5c29c60f7ff841fc0ff",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-boat-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3276,
+          "sha256": "e409ce284fde93dc42c3b739eba2b9944d213eb43677d2c0830b5abf562e4da4"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-boat-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8180,
+          "sha256": "ae81941d74bb14d7a7de73c20036b12a7dd6398d4468f029bc5871d7f1d6e352"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-boat-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 17024,
+          "sha256": "4f1e1f87885f8805d275894669d4231d9524d69d2e2833102f42fcb92a7d504b"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-drink",
+      "senseId": "v3-drink",
+      "conceptId": "v3-drink",
+      "label": "drink",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/drink.svg",
+      "revision": 1,
+      "description": "A person brings a cup toward the mouth.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "82e2609b4026dc8b2312f46c45e6970b404f3451c5721ca3f1182e53082792ca",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-drink-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3136,
+          "sha256": "a45167d67bed96f9a81d6d6bddb18ad74526113ba2616c44d0aff0ed9f47d7df"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-drink-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8912,
+          "sha256": "6398a8180f7cd293bae03128576a9517fece0924980143f0306bd0c889cd84e0"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-drink-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 19184,
+          "sha256": "82f891b2146d030ffe61d99eae7e207c09ea4156734abf8b2545f3d73b2f2fd0"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-eat",
+      "senseId": "v3-eat",
+      "conceptId": "v3-eat",
+      "label": "eat",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/eat.svg",
+      "revision": 1,
+      "description": "A person raises an apple to eat.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "c08929fd7f66d9f7581710ab25023856cce3f73e1edf4ee04f18bf61e3b35947",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-eat-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3106,
+          "sha256": "24416b1636cec2ef5f03f9b11b0c8a9f5f33e94d4e65ceb335bde1837ba72e4b"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-eat-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8924,
+          "sha256": "1b4e6f09b739cd01926f8a0a72eea2a8e536e84fae0753640543da62f170dac0"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-eat-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 19764,
+          "sha256": "e77457f5e46d862ff7f58a826758355bf7b62cb09e8158092a1e8ccc2d66e85c"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-read",
+      "senseId": "v3-read",
+      "conceptId": "v3-read",
+      "label": "read",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/read.svg",
+      "revision": 1,
+      "description": "Person looks at an open book.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "d3cf6430cc65b5d0e38b88ff0e1d2694c2dfe2fe048e68662351f19587fea0c5",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-read-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3414,
+          "sha256": "3048bbe1fccfbeb9f8afaf9ab60b81262d76fd0fde04b7fa78b8be3cd8478db7"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-read-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 10042,
+          "sha256": "c7ce6e73b63d371cf070b09951d05e6e12bbef8de9d884b8c2ff17ced8e3b506"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-read-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 21544,
+          "sha256": "5198ddc9701291f680803297dec93b6e7b4dfb3c62e147ac0c02a607b3a9b47f"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-write",
+      "senseId": "v3-write",
+      "conceptId": "v3-write",
+      "label": "write",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/write.svg",
+      "revision": 1,
+      "description": "Pencil moves onto notebook.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "7cdeb043b91f77d8aabbbd79f5c0cec60e5d70e46ec0efc8ab68cadef69e1f2e",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-write-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3328,
+          "sha256": "19b9db6db0cf70c69319a8dec5b23cf6591c65ee2b4ec23af9a22d408d531b70"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-write-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9502,
+          "sha256": "d8a084b08f242681be26a0e7431c24c33df6f534e4437be5618af0d8ffda802a"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-write-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 19852,
+          "sha256": "f0051ab33bc69cfd01ab3bbf2f4b68f4115dcc70e662923fe9f2ced9930b7500"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-run",
+      "senseId": "v3-run",
+      "conceptId": "v3-run",
+      "label": "run",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/run.svg",
+      "revision": 1,
+      "description": "Standing then running.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "fb8ec78834576d13b839d2d1b03e97d7eb41a3e50549f14fec1782bfb871f292",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-run-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2874,
+          "sha256": "14aef6127e2e3a114f69fe5fac6722de89c48bbcb9814f873f05b312dcfdb3b9"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-run-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7906,
+          "sha256": "ced447d397e3ccf1e2d5750557927dd50dd876eec737ba6c70b1d00c1c09bb4b"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-run-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 16870,
+          "sha256": "4d1f576bf909c4179e9606e218e4d78f6b2fcb888aa5eb5dbea4b26321f43cc9"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-jump",
+      "senseId": "v3-jump",
+      "conceptId": "v3-jump",
+      "label": "jump",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/jump.svg",
+      "revision": 1,
+      "description": "Feet rise above ground.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "6f00b6bbfdf43e3320e85813a7f7647b9f7f6303187a9216115f59d74bda65c9",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-jump-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3122,
+          "sha256": "7b37975b934417769a36d37eb56361a8a0801eca69c3702e9a65da9394e4d604"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-jump-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8212,
+          "sha256": "0015ac1d5e8de119704a7fb2c5f1c14561df67f83493e8c120cd6c996ea4f696"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-jump-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 17540,
+          "sha256": "714365028394956d0a187370817a0799ce7d1a578856a9710b5910658854f412"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-sit",
+      "senseId": "v3-sit",
+      "conceptId": "v3-sit",
+      "label": "sit",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/sit.svg",
+      "revision": 1,
+      "description": "Standing beside a chair then seated.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "87ad9b0dc1c1b7eeae890827700a54c409559d536e8ecbd3110584863a8d6ab6",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-sit-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3254,
+          "sha256": "c4ef213fada87f82203be859b132bb64a3af0ba272340eb4c66af2f730ef4f68"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-sit-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8542,
+          "sha256": "d0d67feea8e30ca12b1a2bba3efd80a7e1b9f924b75e8b662ae5ab55b9183a74"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-sit-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 17664,
+          "sha256": "77b24d3b9531f29f64e9f9e3ccdd53fe0d261e5c7e8aef536c5fec799d83dab2"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-sleep",
+      "senseId": "v3-sleep",
+      "conceptId": "v3-sleep",
+      "label": "sleep",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/sleep.svg",
+      "revision": 1,
+      "description": "Person in bed at night.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "140906bd67d984a40091b7efed31bcc6c964560965a56174a6268454330083b1",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-sleep-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3240,
+          "sha256": "c804d0fc5e5219f7322f509161858a414a859ede322d29b69383d206a2a067b8"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-sleep-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8496,
+          "sha256": "de8b31d79894809243203963cf52f0a6f2c0817d09d3728cdadb3699d8e77427"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-sleep-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 17614,
+          "sha256": "a45facfbc449bfd2650168adf336d86b0bdd044b769c1f036a93b7b6d9351dd2"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-wash",
+      "senseId": "v3-wash",
+      "conceptId": "v3-wash",
+      "label": "wash hands",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/wash.svg",
+      "revision": 1,
+      "description": "Hands under running water.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "7093fcd6770e8c7f8a9fd65ae862b985d307c0074657ba0235fdb426e7e8cb1b",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-wash-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3598,
+          "sha256": "eb5c7480ed10a66376ccd6c1e56996b20aa3b11ca9f8d149fea9e04ab5ee3d2d"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-wash-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9808,
+          "sha256": "95d6d858c06f7b94e969f3bd1cd22149f80c6bceaa0cb5a3a3a1e62d30bebb70"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-wash-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 19928,
+          "sha256": "16d8266714cc2f258b72988433b54c4e4132bc3661f43c4887d36264ce398952"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-brush",
+      "senseId": "v3-brush",
+      "conceptId": "v3-brush",
+      "label": "brush teeth",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/brush.svg",
+      "revision": 1,
+      "description": "Toothbrush raised to mouth.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "4f58719d80b321cc7240e242b98be4c4a214eed9bc1edcfd807846e61d436a5c",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-brush-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3116,
+          "sha256": "86ebb91e20d90ee094aa1d96e607ef34234ae94314704b021e58b7499423ace7"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-brush-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8812,
+          "sha256": "dae6b1389cf5d9ace9876c9799c70b36e71893660fda62ba84be9b368f8a65f5"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-brush-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 17836,
+          "sha256": "def157dec098694438f4d47c5861a58ecf5d4f1554151a3998775e222c7d78b5"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-cook",
+      "senseId": "v3-cook",
+      "conceptId": "v3-cook",
+      "label": "cook",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/cook.svg",
+      "revision": 1,
+      "description": "Person tends a steaming pot.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "ef3270554f0b41002d3d17e5a1188ea462073fcaefc0e17558a7ac9996c4f3e3",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-cook-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3690,
+          "sha256": "f2eefeafc499e7996c1275646f07516dd98d1a3c0ec58222036f28324f32570b"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-cook-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 10036,
+          "sha256": "99a938a53bb806a54924c01db12ccf1ee87723810739307df4beb498e341d951"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-cook-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 21502,
+          "sha256": "1f8d90aa0417a7388d6bdf19821186c20c4f91f4efddd81bc456254ede58da3a"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-cut",
+      "senseId": "v3-cut",
+      "conceptId": "v3-cut",
+      "label": "cut",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/cut.svg",
+      "revision": 1,
+      "description": "Carrot before and after slicing.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "ccec89575132ecb01249d0f5ab0e06890936f2953eb7d743f9d3998bddd70371",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-cut-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2390,
+          "sha256": "c505e5533fdb78ae8f77d41d4224e0d1191c665919f3855337bc7be1d6fdbabf"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-cut-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 6752,
+          "sha256": "8b7e6e6017116b7b44c742cd52d8a00141cc3573d4ad7371942cfdb3bcf455a3"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-cut-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 14906,
+          "sha256": "1eaf117dd4b2580cb170cab1c4123df6215bef324b010e9b78fff3ff586547d7"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-pour",
+      "senseId": "v3-pour",
+      "conceptId": "v3-pour",
+      "label": "pour",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/pour.svg",
+      "revision": 1,
+      "description": "Water flows from bottle into cup.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "559c19b248759c999ad0b59ac4e81305080f998a7e2b28fec2c9ce22c88de62e",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-pour-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2636,
+          "sha256": "a21fe95c6d079e3361bae27225f38c7c08e275906f937f6d8fe881e83f4b567e"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-pour-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7388,
+          "sha256": "a2fdf102a9cabbd976648efd4e00ea62966145e25d1878bca0606d600fbaa338"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-pour-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 16208,
+          "sha256": "bc771a5ec67958571cb2296126621115fda0a753e0780d444e984a836db96363"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-open",
+      "senseId": "v3-open",
+      "conceptId": "v3-open",
+      "label": "open",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/open.svg",
+      "revision": 1,
+      "description": "Door swings open.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "c52989ac17abb2b1687727549915719ced00edeb12dd89cb8578d918cc899a78",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-open-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1684,
+          "sha256": "9cf6f0860fd64bee7cf819a2ed837c4064e96ed41a5bfa2ba5c539a0fec6f810"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-open-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 4172,
+          "sha256": "49bd77345dc7a6f2d566ad801178b541e7bc0667940669358429cb7c6eb79b5d"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-open-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 8962,
+          "sha256": "d3d70477a9aa5b585e78eda65c25e176360af459963f36e2cbe3bd3bdf0b6d64"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-close",
+      "senseId": "v3-close",
+      "conceptId": "v3-close",
+      "label": "close",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/close.svg",
+      "revision": 1,
+      "description": "Open door closes.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "3c8e7810bc6ff12a9ce9fd39fe714f25d1a7c3ecfa6dae0ef9d9dba87fcd6d12",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-close-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1746,
+          "sha256": "3b5fe4b0dbd074c7c275e79251ee60071d1b963ca1d393bb68cec48b7d697e18"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-close-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 4298,
+          "sha256": "f3f8bc32af715c7c4b62c474a6e5be763d57c71e0ed5196c82da87aa4e69538c"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-close-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 8842,
+          "sha256": "79a8d45291e628fce45dbb6cea882062f8a1e80082549ee9972a59be90d9b42f"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-carry",
+      "senseId": "v3-carry",
+      "conceptId": "v3-carry",
+      "label": "carry",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/carry.svg",
+      "revision": 1,
+      "description": "Person picks up a bag.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "d648ceec6d95075dbc3172388aaa98a3c304904d28c676047ca4185718483d0d",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-carry-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3470,
+          "sha256": "ba802a90de5af389967601f38dca162edd9351b5c3a0dabb5f42c9a01c253429"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-carry-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9358,
+          "sha256": "8f53d87b1ff0ce150f2a6e641eadbc3d08ecb864d2a3cab800214f0ec9e1bc41"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-carry-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 19936,
+          "sha256": "b2c6e9bb669fb1470242b42b4e1055753f846cbf3ebc8d04f26abd762b5ae0c6"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-give",
+      "senseId": "v3-give",
+      "conceptId": "v3-give",
+      "label": "give",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/give.svg",
+      "revision": 1,
+      "description": "Apple passes from one person to another.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "de05af6f084aa6fa6420b4da25bcb3f5292d18ca05eb376853bc9ccf8de354a2",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-give-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3854,
+          "sha256": "be63b9d16d8a1048bfb843bcc8a6c9e84feccfb890229ebf922293ce47dce28c"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-give-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 11436,
+          "sha256": "e792eb4ebfbffe282e20aee29435fc8ea8122c48b5c4612ea93ba789bc5684a8"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-give-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 24582,
+          "sha256": "6575939ce049c2e703d157ea0b63f34ff638e7bf43cda72707855ecf79969525"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-plant",
+      "senseId": "v3-plant",
+      "conceptId": "v3-plant",
+      "label": "plant",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/plant.svg",
+      "revision": 1,
+      "description": "Plant placed in soil.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "155724ce7ee127c893f127c71c8a826295e20be24b0daa8944d508c8b4583485",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-plant-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3338,
+          "sha256": "b8d9333c187e005fbd8abae93398da1d78d1b37e80270ca9754bea3a4361a0b4"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-plant-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8840,
+          "sha256": "5606d18046cbcd9ad4f64242740f9504c8014e9479c0a8e3bc2671c7de8b6db2"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-plant-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 18630,
+          "sha256": "d3de7c8c428d5004f367b9956fc373d591b5485345106863e85e0d65bb8f35fe"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-swim",
+      "senseId": "v3-swim",
+      "conceptId": "v3-swim",
+      "label": "swim",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/swim.svg",
+      "revision": 1,
+      "description": "Person swims horizontally.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "b021b4898dcf04611f98a465f09c6dacbc63cd62a6475af9fe321824dc94ef27",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-swim-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2678,
+          "sha256": "40a74851dfd9d54a416306a265684af84b749184119411953c55bd232c198bea"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-swim-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7700,
+          "sha256": "e94524db5fda54927a31ed4df00bc25a50bd870d895f314ea0d82b6847192b38"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-swim-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 16400,
+          "sha256": "4a594cde1d938baf27765c0e844dc5aa471fe7ce7d1ab45e717eb7343e8cc151"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-ride",
+      "senseId": "v3-ride",
+      "conceptId": "v3-ride",
+      "label": "ride a bicycle",
+      "semanticType": "action",
+      "category": "actions",
+      "type": "sequence",
+      "master": "masters/ride.svg",
+      "revision": 1,
+      "description": "Person mounts bicycle.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "96bc85628aa062df427583861c0ab1fc1ecb4938146b795e26341ca9a8d2ca3a",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-ride-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 4494,
+          "sha256": "b6af738c68cf3878e62f37d0586113af4c1d0b4b8c12caca1864ab91ca818244"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-ride-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 13238,
+          "sha256": "50f4954f069c31f1bcac860d4a2095ea5751e65a5bca0b27430dc10bbc6f200e"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-ride-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 28482,
+          "sha256": "21c86cc7539caefd21a823508aac1e2feba3a1fe00c3cc212f3dfec5a7f2f1fa"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-big",
+      "senseId": "v3-big",
+      "conceptId": "v3-big",
+      "label": "big",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/big.svg",
+      "revision": 2,
+      "description": "Arrow points to the larger of two apples.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "a7955a5483f8071e803b1daf154306a8f9ce589cf5fc6da9589144b1b9963570",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-big-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3502,
+          "sha256": "5db63f2b4cc8bf66e3ca7cd514644f8e8418de6b56ef3cdd4b28b0ac515d32ee"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-big-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 10624,
+          "sha256": "e3b7ba5a074ee2e9996b29de149000afd7c616584d1caafe8d1511cbb037a248"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-big-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 21920,
+          "sha256": "7ab36d642afb72acfa1d3225f15ef58b45b6d0d3d3b3a0afeffe8cbc87d697f6"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-small",
+      "senseId": "v3-small",
+      "conceptId": "v3-small",
+      "label": "small",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/small.svg",
+      "revision": 1,
+      "description": "Attention to smaller apple.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "aca3c289890532c0ad0942b4990db981f37ed8697888f3e386c149c3301f6d3e",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-small-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2234,
+          "sha256": "96337e8fa1a56552edb2bef9fb81a36c4a108235dd7c814fcd1b16a30cee3447"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-small-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 6996,
+          "sha256": "be5bb74ad3c3c88b9cf7ba88315e94a9953e79e344644561d66860d106d3e9db"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-small-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 15322,
+          "sha256": "d0e3d3feac2135a45556c8a1de648ac05aeff960bd2cc79018776e8112a230ac"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-tall",
+      "senseId": "v3-tall",
+      "conceptId": "v3-tall",
+      "label": "tall",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/tall.svg",
+      "revision": 2,
+      "description": "Arrow points to the taller of two trees.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "fc9c7820066100a295c30ade296780a0b0319c9d6dc2254e0014188e99153165",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-tall-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3762,
+          "sha256": "8a92f0ae98d5d0a33c33c7b587b7c940b95f14036113c1fa6abd96517cd51d2f"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-tall-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 10076,
+          "sha256": "793def646cd0f06ba6b169dacc2992e79321270f5f82ce6bd654b3c15a201e4b"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-tall-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 20822,
+          "sha256": "961b8e2a221b4c96ee656e7f72bfa1366160f87b93cbd618cd957f4442709c93"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-short",
+      "senseId": "v3-short",
+      "conceptId": "v3-short",
+      "label": "short",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/short.svg",
+      "revision": 1,
+      "description": "Attention to shorter tree.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "b9073a5ca9064ab49f39f916614080ae2d705dee00e57f213f97e747f2c1a8ea",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-short-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3432,
+          "sha256": "f37788ddbf2438bfcb3c3e65190a05def47ba53612c952c3c2e4488ce64521bd"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-short-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9306,
+          "sha256": "ad7207c4fed20d93b418f308cfc106d3ad57f8d02a62a0030c63ec71b7de9f90"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-short-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 19926,
+          "sha256": "57faa304c45d5579936d502aca4358afc87827b1bca9009cbdd9696bbfb9c3e9"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-full",
+      "senseId": "v3-full",
+      "conceptId": "v3-full",
+      "label": "full",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/full.svg",
+      "revision": 1,
+      "description": "Glass full of water.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "673ee4b86bbb9a76a95ce449b1933e291d8cfd433b70ceb3ee17cd7de7f80058",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-full-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1648,
+          "sha256": "92d7ff8ea01d2d18e6e2bdae7f6c4c189ee7a34cb070dff1c8b1e1eb442cc911"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-full-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 4688,
+          "sha256": "da1a74f7d1e72636999ab06adca5e15586a4b63b58f3537e17e0035cd9c2779c"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-full-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 10102,
+          "sha256": "944dc7777943f4be50590515712c937d8e330eac99d55d40a772ef4f8d546e28"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-empty",
+      "senseId": "v3-empty",
+      "conceptId": "v3-empty",
+      "label": "empty",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/empty.svg",
+      "revision": 1,
+      "description": "Empty glass.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "d0e750d57ff9e5640894fdee5c8b2c3b33d2707e47104deae85b5ef97bdff073",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-empty-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2026,
+          "sha256": "c7aa44eab243830828e03e7693e6ed3cfe943e05cfdde021711c21a72851141a"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-empty-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5716,
+          "sha256": "1eff69ba15bfcb3f9858bab235ebde2efff0cad7cde5dbc477fc4b834c5a1dc2"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-empty-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 12290,
+          "sha256": "dd6a6dcbeb9fc73a6f76df1f3640c1acc8f906bab91864a192e91ff7ad85fe77"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-hot",
+      "senseId": "v3-hot",
+      "conceptId": "v3-hot",
+      "label": "hot",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/hot.svg",
+      "revision": 1,
+      "description": "Steam above drink.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "70e18f6e14fece56e3fa74711b7416fef328ff595aacce15640b283c16a527ff",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-hot-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2928,
+          "sha256": "ef8464cd7b04fa01ef13ca5279f8011e6a06fdb6f40233488cce9a14e7e6fc1b"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-hot-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8528,
+          "sha256": "2dc4e964a65278cdfca3e8cca11cf3413f70b3796c04ca209ab12154b4cf689e"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-hot-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 17966,
+          "sha256": "1eab0a32f885ac8bf57d35d565a312cbe3a707c2d986314cd6da681407a1599c"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-cold",
+      "senseId": "v3-cold",
+      "conceptId": "v3-cold",
+      "label": "cold",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/cold.svg",
+      "revision": 1,
+      "description": "Glass containing ice.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "81c0769fec9ca26414cd7d8d9514a11b27a2c6c2bbe3b5ffb20a9ad400334b93",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-cold-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2072,
+          "sha256": "3264a3c666d0370cec9cd61d91a541c4f379c441bc0f0cf6b957c2d9e6a9cfb8"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-cold-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5360,
+          "sha256": "371aa3b6a93cf4fe528d16db2892c244f451853f37fbb010c6d9c7b764d74616"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-cold-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 11090,
+          "sha256": "03a418433bda3e5f7f4da6ec4851e6c2cdf46ebeaa6b33298162ef671eccdeeb"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-wet",
+      "senseId": "v3-wet",
+      "conceptId": "v3-wet",
+      "label": "wet",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/wet.svg",
+      "revision": 1,
+      "description": "Dripping shirt.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "287c446282062269c707f6d26bff79817a2711c07c8916b0e067a0472e9b763d",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-wet-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2610,
+          "sha256": "4c56b3fbc638959707b0cb74aaf4d0915efac3219331bdc575a3c5d5319f2343"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-wet-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 7486,
+          "sha256": "e993809755d686aa5f3c04b9aed610d195abe384f477fd8bc3f6d08f25f0904c"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-wet-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 16042,
+          "sha256": "48078293365f1540f819b913b2f469bc687eef60c40c2255bd92b4f9c7a8c166"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-dry",
+      "senseId": "v3-dry",
+      "conceptId": "v3-dry",
+      "label": "dry",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/dry.svg",
+      "revision": 1,
+      "description": "Shirt on clothesline in sunshine.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "bfe263be8e58c6f6eaeaa070cc9bf4408ebaa2f205aaa910614de18095ab8130",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-dry-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2318,
+          "sha256": "8a52ab689ace2aa46f379eb41a2d376c8002507ed2d9a8e6b4c6712d41c2acab"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-dry-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 6338,
+          "sha256": "b70e3b7c00658344747f892483fb17587dbfe1f39f56c69644c35b274b85cbf8"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-dry-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 13062,
+          "sha256": "2f4bfa756ffca2ac160ffaa99a311e445f24119d8c9929dd58762b70077f07ee"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-inside",
+      "senseId": "v3-inside",
+      "conceptId": "v3-inside",
+      "label": "inside",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/inside.svg",
+      "revision": 1,
+      "description": "Apple inside box.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "6d6df7474649c65d26d455b0ac46979b8f822b8aa15f15cef474a7991872df3a",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-inside-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1966,
+          "sha256": "987f531514008b3f75b0739b1466abf326f1440f211f346afb31961454380dda"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-inside-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5324,
+          "sha256": "2b6211a868de45c9fbcb607a383795b37d720477e56d51ef809f0d80d87b2188"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-inside-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 11800,
+          "sha256": "d9ffd75a71dc2b2904abb91761a823195506b67407debfae3ec884b82f22dbf2"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-outside",
+      "senseId": "v3-outside",
+      "conceptId": "v3-outside",
+      "label": "outside",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/outside.svg",
+      "revision": 1,
+      "description": "Apple beside box.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "81f7636e7a13624f9b1abd599bc7833ce66d7ca05578949a8d7b6d5257106d55",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-outside-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1676,
+          "sha256": "c1167ea6bf58a0437cdc096c984ca4efb6b473ffeeca0dcb01042d9ad8c34d40"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-outside-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 4780,
+          "sha256": "0e0e7a6bb68a10f7ea305bcaeaa032d36f12b9e48ca592d15d12b37726995bb5"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-outside-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 10788,
+          "sha256": "66def60ff11fad6f3638bc0f434e84d6f0224c875ca1a6dc370d13010c205032"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-above",
+      "senseId": "v3-above",
+      "conceptId": "v3-above",
+      "label": "above",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/above.svg",
+      "revision": 1,
+      "description": "Ball above table.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "77aedd72f1fb21770e531bb6a0815ae3a0a1e60e31a24591bc127fd4e015af17",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-above-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1906,
+          "sha256": "f71815e2ddcf8461428d21788cc18f8da564283ed31233c8bd0f28142caf623a"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-above-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5054,
+          "sha256": "1c4d8b634d2fec3bff31f1f00f2f5a1ee889b5520928448374d3c3826b47938d"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-above-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 10566,
+          "sha256": "b56ed4fbbceb5fd8805193778de866540fb5b721dd8fc9bd77f2f2044034f87d"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-below",
+      "senseId": "v3-below",
+      "conceptId": "v3-below",
+      "label": "below",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/below.svg",
+      "revision": 1,
+      "description": "Ball beneath table.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "0ce484fb4bca8c136f680889777ae3723cc27b1cc7b553fe226f82f3c3d3f43f",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-below-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2108,
+          "sha256": "d75e4ac00cd99903239fb0b11d4b50bce9ba8444949cf8e50b14e5473d3ad274"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-below-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 5144,
+          "sha256": "964206b23d587fa7cd9b33121c6291c630c71128fdc1a26d4683c840cbd7cbaf"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-below-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 10912,
+          "sha256": "f8f122c99c67d1e4669f68ae36816f4cf3c7a7e4e294b61aa1ad6062a35a418d"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-near",
+      "senseId": "v3-near",
+      "conceptId": "v3-near",
+      "label": "near",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/near.svg",
+      "revision": 1,
+      "description": "Cup close to chair.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "c021dc25debe432e405ae83ae222f770e7d925087804d9ed976eee7b9f614578",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-near-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1602,
+          "sha256": "0c48ef3ec84987dc47fb51fb04d508754038145118847f6982b6e16bbf18f38f"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-near-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 4244,
+          "sha256": "856404fe036fff38f3fde28f3b5b4ac6b4f6ae59afcfe07a197bf5e786726cfb"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-near-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 8938,
+          "sha256": "bd4935454ea37b5fd434ec2d44973f52b6281f326224ccb1333ce62f37eb2b83"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-far",
+      "senseId": "v3-far",
+      "conceptId": "v3-far",
+      "label": "far",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/far.svg",
+      "revision": 1,
+      "description": "Cup far from chair.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "f2daf8e5658936699e84a12adc45327bca0a17c71b6544ee1b83c34ddf8c1c55",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-far-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 1230,
+          "sha256": "c6f73df7567d4e248971bd49f78fb9ae48dcedc9a59d3822b01e31ad60be3971"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-far-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 3338,
+          "sha256": "bc38d0077f660ae9cb995b2552405d4d3053363b778b4dbb4751254af14dc866"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-far-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 7178,
+          "sha256": "c97f48a324ea2f13c08a3feafdabe3a15f505a58b34fa3ba7b5bedafecad284f"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-same",
+      "senseId": "v3-same",
+      "conceptId": "v3-same",
+      "label": "same",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/same.svg",
+      "revision": 1,
+      "description": "Matching cups.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "6558f8c64c055de0e315b15787eed931d06536854fb93a0bfb17a43870b83a21",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-same-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2198,
+          "sha256": "80dfdb3d91bab8d3e14073e1051bf69cc15c2708f199428fe00ec669be34e436"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-same-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 6598,
+          "sha256": "993990949b22f69e82a86725689c2bf42283b831a0424a5ef115e343ed5c583a"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-same-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 14212,
+          "sha256": "f540c6cfcda37b2d8ceff61c64f96a853740c8ed36bd29ab497972eb670c7ddd"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-different",
+      "senseId": "v3-different",
+      "conceptId": "v3-different",
+      "label": "different",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/different.svg",
+      "revision": 1,
+      "description": "Cup and bowl differ.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "4ec6c4c49cdc79e9e93b3d385f495db330488f5eb4c937f7a3d6470d2a21e025",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-different-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 2752,
+          "sha256": "e7c496954c09e31517300a8cc7ab89b65d5bb6b4a4a221ad035bea01e57d8534"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-different-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8224,
+          "sha256": "ff5ed71ced52992fae0e25a032dfd50bb84711bc4200d36772a40690b8b09d2f"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-different-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 17814,
+          "sha256": "590f80803d57f0c46b9721a4c11edfa9e35c5b7f2eca9d36e67e2d9e5eeb1472"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-clean",
+      "senseId": "v3-clean",
+      "conceptId": "v3-clean",
+      "label": "clean",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/clean.svg",
+      "revision": 1,
+      "description": "Spotless plate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "c2cc4f24bb47b302a99b08caf4775a2497b6fcd918184d7950dbb3f95c7391ab",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-clean-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3950,
+          "sha256": "3cd8cbbd235cd3987202fe9a0b3b26bd4f93c84067797f66dbe39a17f7acade0"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-clean-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 11758,
+          "sha256": "ee9ae7cc6295c7043195ca3ac33ad47f234ff2033252043acc4211c6605beb73"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-clean-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 24156,
+          "sha256": "7db90ba84f22b3fcaf2c69ece8b4f11c1593a502cd6f16875915e43341747b46"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-dirty",
+      "senseId": "v3-dirty",
+      "conceptId": "v3-dirty",
+      "label": "dirty",
+      "semanticType": "abstract",
+      "category": "relationships",
+      "type": "illustration",
+      "master": "masters/dirty.svg",
+      "revision": 1,
+      "description": "Plate with food residue.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "f055d51c40da2a2c64b090072183b1a170d6137cea8ffdafce1d7b2d00e96909",
+      "masterWidth": 1800,
+      "masterHeight": 1800,
+      "variants": [
+        {
+          "role": "thumb",
+          "path": "images/pilot-dirty-thumb.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 3670,
+          "sha256": "dc7efc1155b5d7f81bb190f61a936ec023f4c96090f23b660db12db007549b54"
+        },
+        {
+          "role": "low",
+          "path": "images/pilot-dirty-low.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 11378,
+          "sha256": "44d84a300927e07445805aca1285a2ffa7f7bab755e78f0d9c901dff871c47cb"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-dirty-normal.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 23970,
+          "sha256": "e477e6186741b33a04179263fdbc49ec8b9ee124f583a3cecc84fc2c927ef999"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-kitchen-scene",
+      "senseId": null,
+      "conceptId": null,
+      "label": "Kitchen worktop",
+      "semanticType": "reference",
+      "category": "scenes",
+      "type": "scene",
+      "master": "masters/kitchen-scene.svg",
+      "revision": 2,
+      "description": "Original flat kitchen worktop candidate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "7b50d591ea4b7c8a9102647ed452aafd8d85a17d4612c8f51c8a457a5c810bf4",
+      "masterWidth": 2560,
+      "masterHeight": 1600,
+      "variants": [
+        {
+          "role": "low",
+          "path": "images/pilot-kitchen-scene-low.webp",
+          "width": 1280,
+          "height": 800,
+          "bytes": 28918,
+          "sha256": "f045bd2c7b02ef9a62ff1d8849ccb4783d3261468d7ce9c091849b919370ae68"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-kitchen-scene-normal.webp",
+          "width": 2048,
+          "height": 1280,
+          "bytes": 48062,
+          "sha256": "d60db3681fa2dbff0e3280a4b18332e42e6d453d0806b04172d4f4009a33c00c"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-home-scene",
+      "senseId": null,
+      "conceptId": null,
+      "label": "Living room",
+      "semanticType": "reference",
+      "category": "scenes",
+      "type": "scene",
+      "master": "masters/home-scene.svg",
+      "revision": 2,
+      "description": "Original flat living room candidate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "81e451e283e7dac083ed42145121bf6a653e4a2a924406aa227792bfe62d465f",
+      "masterWidth": 2560,
+      "masterHeight": 1600,
+      "variants": [
+        {
+          "role": "low",
+          "path": "images/pilot-home-scene-low.webp",
+          "width": 1280,
+          "height": 800,
+          "bytes": 26304,
+          "sha256": "b892c7a18d40c1e4df1f51a16f21f9569e3f55df758a64d3dcaac51191a66be2"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-home-scene-normal.webp",
+          "width": 2048,
+          "height": 1280,
+          "bytes": 42494,
+          "sha256": "71df4adefa7c17b58edecf5a6d1462182ef63314ec72792898b151b419bc9eef"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-classroom-scene",
+      "senseId": null,
+      "conceptId": null,
+      "label": "Study desk",
+      "semanticType": "reference",
+      "category": "scenes",
+      "type": "scene",
+      "master": "masters/classroom-scene.svg",
+      "revision": 2,
+      "description": "Original flat study desk candidate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "c42aa271a9140fd147c41ee0cd0921f4aa9b280812e0e4d041c65507521a9dbd",
+      "masterWidth": 2560,
+      "masterHeight": 1600,
+      "variants": [
+        {
+          "role": "low",
+          "path": "images/pilot-classroom-scene-low.webp",
+          "width": 1280,
+          "height": 800,
+          "bytes": 27146,
+          "sha256": "07fdeb40ef82276072f64dce50f8ee014763352674cd61545c3fe99db51d3321"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-classroom-scene-normal.webp",
+          "width": 2048,
+          "height": 1280,
+          "bytes": 44664,
+          "sha256": "ab340bb8f70b18c441371ebd8400dd63e68bf0a7df5a737f7128f398a4ad888c"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-market-scene",
+      "senseId": null,
+      "conceptId": null,
+      "label": "Fresh food stall",
+      "semanticType": "reference",
+      "category": "scenes",
+      "type": "scene",
+      "master": "masters/market-scene.svg",
+      "revision": 2,
+      "description": "Original flat fresh food stall candidate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "43720e0bb867749dccc806cf41c49a50fe9bdd10d39aa487f6d040e161d879a4",
+      "masterWidth": 2560,
+      "masterHeight": 1600,
+      "variants": [
+        {
+          "role": "low",
+          "path": "images/pilot-market-scene-low.webp",
+          "width": 1280,
+          "height": 800,
+          "bytes": 33500,
+          "sha256": "d0432b739e440d310824442f8a0b59911918377a20e7c76eb6dd57a57b0e1636"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-market-scene-normal.webp",
+          "width": 2048,
+          "height": 1280,
+          "bytes": 56348,
+          "sha256": "f5d4fc965c3c6ece0d6d35e7c72b7413a42f9cce462729780b1ffdc13b0094ad"
+        }
+      ]
+    },
+    {
+      "assetId": "pilot-park-scene",
+      "senseId": null,
+      "conceptId": null,
+      "label": "Park and pond",
+      "semanticType": "reference",
+      "category": "scenes",
+      "type": "scene",
+      "master": "masters/park-scene.svg",
+      "revision": 2,
+      "description": "Original flat park and pond candidate.",
+      "rightsId": "original-candidate-20261212",
+      "acquired": true,
+      "mapped": true,
+      "visualReview": "pending",
+      "rightsReview": "pending",
+      "gradedReview": "pending",
+      "gradedCapabilities": [],
+      "reviewerId": null,
+      "reviewedAt": null,
+      "masterSha256": "59032aa55bdc9462cc3ceaa52ca25e1ab77cb3f90aae2dcdb65bef51c96681fc",
+      "masterWidth": 2560,
+      "masterHeight": 1600,
+      "variants": [
+        {
+          "role": "low",
+          "path": "images/pilot-park-scene-low.webp",
+          "width": 1280,
+          "height": 800,
+          "bytes": 33974,
+          "sha256": "d7321b476bf1ebb87971cbdc62e7349765aee49911d692bbcbbda742203120c8"
+        },
+        {
+          "role": "normal",
+          "path": "images/pilot-park-scene-normal.webp",
+          "width": 2048,
+          "height": 1280,
+          "bytes": 57080,
+          "sha256": "52ac1b0cc2ea7cd6ec78d58cc55a247e79dd4c22a4cf60847d0808ea33e2a82b"
+        }
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "sceneId": "kitchen-scene",
+      "assetId": "pilot-kitchen-scene",
+      "imageRevision": 2,
+      "pageIndex": 0,
+      "hotspots": [
+        {
+          "senseId": "v3-cup",
+          "label": "cup",
+          "order": 0,
+          "polygon": [
+            [
+              0.05625,
+              0.09
+            ],
+            [
+              0.24375,
+              0.09
+            ],
+            [
+              0.24375,
+              0.39
+            ],
+            [
+              0.05625,
+              0.39
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-cup"
+        },
+        {
+          "senseId": "v3-bowl",
+          "label": "bowl",
+          "order": 1,
+          "polygon": [
+            [
+              0.2875,
+              0.09
+            ],
+            [
+              0.475,
+              0.09
+            ],
+            [
+              0.475,
+              0.39
+            ],
+            [
+              0.2875,
+              0.39
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-bowl"
+        },
+        {
+          "senseId": "v3-bottle",
+          "label": "water bottle",
+          "order": 2,
+          "polygon": [
+            [
+              0.525,
+              0.08
+            ],
+            [
+              0.7125,
+              0.08
+            ],
+            [
+              0.7125,
+              0.38
+            ],
+            [
+              0.525,
+              0.38
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-bottle"
+        },
+        {
+          "senseId": "v3-kettle",
+          "label": "kettle",
+          "order": 3,
+          "polygon": [
+            [
+              0.75625,
+              0.08
+            ],
+            [
+              0.94375,
+              0.08
+            ],
+            [
+              0.94375,
+              0.38
+            ],
+            [
+              0.75625,
+              0.38
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-kettle"
+        },
+        {
+          "senseId": "v3-spoon",
+          "label": "spoon",
+          "order": 4,
+          "polygon": [
+            [
+              0.05,
+              0.46
+            ],
+            [
+              0.23125,
+              0.46
+            ],
+            [
+              0.23125,
+              0.75
+            ],
+            [
+              0.05,
+              0.75
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-spoon"
+        },
+        {
+          "senseId": "v3-plate",
+          "label": "plate",
+          "order": 5,
+          "polygon": [
+            [
+              0.28125,
+              0.46
+            ],
+            [
+              0.4625,
+              0.46
+            ],
+            [
+              0.4625,
+              0.75
+            ],
+            [
+              0.28125,
+              0.75
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-plate"
+        },
+        {
+          "senseId": "v3-pan",
+          "label": "frying pan",
+          "order": 6,
+          "polygon": [
+            [
+              0.525,
+              0.45
+            ],
+            [
+              0.7125,
+              0.45
+            ],
+            [
+              0.7125,
+              0.75
+            ],
+            [
+              0.525,
+              0.75
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-pan"
+        },
+        {
+          "senseId": "v3-pot",
+          "label": "cooking pot",
+          "order": 7,
+          "polygon": [
+            [
+              0.7625,
+              0.45
+            ],
+            [
+              0.94375,
+              0.45
+            ],
+            [
+              0.94375,
+              0.74
+            ],
+            [
+              0.7625,
+              0.74
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-pot"
+        }
+      ]
+    },
+    {
+      "sceneId": "home-scene",
+      "assetId": "pilot-home-scene",
+      "imageRevision": 2,
+      "pageIndex": 0,
+      "hotspots": [
+        {
+          "senseId": "v3-window",
+          "label": "window",
+          "order": 0,
+          "polygon": [
+            [
+              0.0375,
+              0.07
+            ],
+            [
+              0.25,
+              0.07
+            ],
+            [
+              0.25,
+              0.41
+            ],
+            [
+              0.0375,
+              0.41
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-window"
+        },
+        {
+          "senseId": "v3-clock",
+          "label": "clock",
+          "order": 1,
+          "polygon": [
+            [
+              0.325,
+              0.08
+            ],
+            [
+              0.4625,
+              0.08
+            ],
+            [
+              0.4625,
+              0.3
+            ],
+            [
+              0.325,
+              0.3
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-clock"
+        },
+        {
+          "senseId": "v3-mirror",
+          "label": "mirror",
+          "order": 2,
+          "polygon": [
+            [
+              0.5375,
+              0.04
+            ],
+            [
+              0.7125,
+              0.04
+            ],
+            [
+              0.7125,
+              0.32
+            ],
+            [
+              0.5375,
+              0.32
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-mirror"
+        },
+        {
+          "senseId": "v3-door",
+          "label": "door",
+          "order": 3,
+          "polygon": [
+            [
+              0.80625,
+              0.12
+            ],
+            [
+              0.9875,
+              0.12
+            ],
+            [
+              0.9875,
+              0.41
+            ],
+            [
+              0.80625,
+              0.41
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-door"
+        },
+        {
+          "senseId": "v3-sofa",
+          "label": "sofa",
+          "order": 4,
+          "polygon": [
+            [
+              0.01875,
+              0.42
+            ],
+            [
+              0.3,
+              0.42
+            ],
+            [
+              0.3,
+              0.87
+            ],
+            [
+              0.01875,
+              0.87
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-sofa"
+        },
+        {
+          "senseId": "v3-table",
+          "label": "table",
+          "order": 5,
+          "polygon": [
+            [
+              0.31875,
+              0.62
+            ],
+            [
+              0.50625,
+              0.62
+            ],
+            [
+              0.50625,
+              0.92
+            ],
+            [
+              0.31875,
+              0.92
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-table"
+        },
+        {
+          "senseId": "v3-lamp",
+          "label": "lamp",
+          "order": 6,
+          "polygon": [
+            [
+              0.5375,
+              0.43
+            ],
+            [
+              0.70625,
+              0.43
+            ],
+            [
+              0.70625,
+              0.7
+            ],
+            [
+              0.5375,
+              0.7
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-lamp"
+        },
+        {
+          "senseId": "v3-chair",
+          "label": "chair",
+          "order": 7,
+          "polygon": [
+            [
+              0.775,
+              0.62
+            ],
+            [
+              0.95625,
+              0.62
+            ],
+            [
+              0.95625,
+              0.91
+            ],
+            [
+              0.775,
+              0.91
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-chair"
+        }
+      ]
+    },
+    {
+      "sceneId": "classroom-scene",
+      "assetId": "pilot-classroom-scene",
+      "imageRevision": 2,
+      "pageIndex": 0,
+      "hotspots": [
+        {
+          "senseId": "v3-book",
+          "label": "book",
+          "order": 0,
+          "polygon": [
+            [
+              0.05,
+              0.13
+            ],
+            [
+              0.23125,
+              0.13
+            ],
+            [
+              0.23125,
+              0.42
+            ],
+            [
+              0.05,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-book"
+        },
+        {
+          "senseId": "v3-notebook",
+          "label": "notebook",
+          "order": 1,
+          "polygon": [
+            [
+              0.275,
+              0.12
+            ],
+            [
+              0.45625,
+              0.12
+            ],
+            [
+              0.45625,
+              0.41
+            ],
+            [
+              0.275,
+              0.41
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-notebook"
+        },
+        {
+          "senseId": "v3-calculator",
+          "label": "calculator",
+          "order": 2,
+          "polygon": [
+            [
+              0.5125,
+              0.12
+            ],
+            [
+              0.6875,
+              0.12
+            ],
+            [
+              0.6875,
+              0.4
+            ],
+            [
+              0.5125,
+              0.4
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-calculator"
+        },
+        {
+          "senseId": "v3-backpack",
+          "label": "backpack",
+          "order": 3,
+          "polygon": [
+            [
+              0.775,
+              0.14
+            ],
+            [
+              0.94375,
+              0.14
+            ],
+            [
+              0.94375,
+              0.41
+            ],
+            [
+              0.775,
+              0.41
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-backpack"
+        },
+        {
+          "senseId": "v3-pencil",
+          "label": "pencil",
+          "order": 4,
+          "polygon": [
+            [
+              0.05,
+              0.62
+            ],
+            [
+              0.20625,
+              0.62
+            ],
+            [
+              0.20625,
+              0.87
+            ],
+            [
+              0.05,
+              0.87
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-pencil"
+        },
+        {
+          "senseId": "v3-ruler",
+          "label": "ruler",
+          "order": 5,
+          "polygon": [
+            [
+              0.275,
+              0.62
+            ],
+            [
+              0.44375,
+              0.62
+            ],
+            [
+              0.44375,
+              0.89
+            ],
+            [
+              0.275,
+              0.89
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-ruler"
+        },
+        {
+          "senseId": "v3-eraser",
+          "label": "eraser",
+          "order": 6,
+          "polygon": [
+            [
+              0.5,
+              0.62
+            ],
+            [
+              0.6625,
+              0.62
+            ],
+            [
+              0.6625,
+              0.88
+            ],
+            [
+              0.5,
+              0.88
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-eraser"
+        },
+        {
+          "senseId": "v3-scissors",
+          "label": "scissors",
+          "order": 7,
+          "polygon": [
+            [
+              0.74375,
+              0.6
+            ],
+            [
+              0.91875,
+              0.6
+            ],
+            [
+              0.91875,
+              0.88
+            ],
+            [
+              0.74375,
+              0.88
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-scissors"
+        }
+      ]
+    },
+    {
+      "sceneId": "market-scene",
+      "assetId": "pilot-market-scene",
+      "imageRevision": 2,
+      "pageIndex": 0,
+      "hotspots": [
+        {
+          "senseId": "v3-apple",
+          "label": "apple",
+          "order": 0,
+          "polygon": [
+            [
+              0.05,
+              0.12
+            ],
+            [
+              0.2375,
+              0.12
+            ],
+            [
+              0.2375,
+              0.42
+            ],
+            [
+              0.05,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-apple"
+        },
+        {
+          "senseId": "v3-banana",
+          "label": "banana",
+          "order": 1,
+          "polygon": [
+            [
+              0.2875,
+              0.12
+            ],
+            [
+              0.475,
+              0.12
+            ],
+            [
+              0.475,
+              0.42
+            ],
+            [
+              0.2875,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-banana"
+        },
+        {
+          "senseId": "v3-orange",
+          "label": "orange",
+          "order": 2,
+          "polygon": [
+            [
+              0.53125,
+              0.12
+            ],
+            [
+              0.71875,
+              0.12
+            ],
+            [
+              0.71875,
+              0.42
+            ],
+            [
+              0.53125,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-orange"
+        },
+        {
+          "senseId": "v3-pear",
+          "label": "pear",
+          "order": 3,
+          "polygon": [
+            [
+              0.76875,
+              0.12
+            ],
+            [
+              0.95625,
+              0.12
+            ],
+            [
+              0.95625,
+              0.42
+            ],
+            [
+              0.76875,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-pear"
+        },
+        {
+          "senseId": "v3-carrot",
+          "label": "carrot",
+          "order": 4,
+          "polygon": [
+            [
+              0.05,
+              0.56
+            ],
+            [
+              0.2375,
+              0.56
+            ],
+            [
+              0.2375,
+              0.86
+            ],
+            [
+              0.05,
+              0.86
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-carrot"
+        },
+        {
+          "senseId": "v3-tomato",
+          "label": "tomato",
+          "order": 5,
+          "polygon": [
+            [
+              0.2875,
+              0.56
+            ],
+            [
+              0.475,
+              0.56
+            ],
+            [
+              0.475,
+              0.86
+            ],
+            [
+              0.2875,
+              0.86
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-tomato"
+        },
+        {
+          "senseId": "v3-bread",
+          "label": "bread",
+          "order": 6,
+          "polygon": [
+            [
+              0.53125,
+              0.56
+            ],
+            [
+              0.71875,
+              0.56
+            ],
+            [
+              0.71875,
+              0.86
+            ],
+            [
+              0.53125,
+              0.86
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-bread"
+        },
+        {
+          "senseId": "v3-cheese",
+          "label": "cheese",
+          "order": 7,
+          "polygon": [
+            [
+              0.76875,
+              0.56
+            ],
+            [
+              0.95625,
+              0.56
+            ],
+            [
+              0.95625,
+              0.86
+            ],
+            [
+              0.76875,
+              0.86
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-cheese"
+        }
+      ]
+    },
+    {
+      "sceneId": "park-scene",
+      "assetId": "pilot-park-scene",
+      "imageRevision": 2,
+      "pageIndex": 0,
+      "hotspots": [
+        {
+          "senseId": "v3-tree",
+          "label": "tree",
+          "order": 0,
+          "polygon": [
+            [
+              0.01875,
+              0.06
+            ],
+            [
+              0.24375,
+              0.06
+            ],
+            [
+              0.24375,
+              0.42
+            ],
+            [
+              0.01875,
+              0.42
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-tree"
+        },
+        {
+          "senseId": "v3-bird",
+          "label": "bird",
+          "order": 1,
+          "polygon": [
+            [
+              0.29375,
+              0.04
+            ],
+            [
+              0.45,
+              0.04
+            ],
+            [
+              0.45,
+              0.29
+            ],
+            [
+              0.29375,
+              0.29
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-bird"
+        },
+        {
+          "senseId": "v3-flower",
+          "label": "flower",
+          "order": 2,
+          "polygon": [
+            [
+              0.29375,
+              0.37
+            ],
+            [
+              0.43125,
+              0.37
+            ],
+            [
+              0.43125,
+              0.59
+            ],
+            [
+              0.29375,
+              0.59
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-flower"
+        },
+        {
+          "senseId": "v3-boat",
+          "label": "boat",
+          "order": 3,
+          "polygon": [
+            [
+              0.66875,
+              0.37
+            ],
+            [
+              0.85625,
+              0.37
+            ],
+            [
+              0.85625,
+              0.67
+            ],
+            [
+              0.66875,
+              0.67
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-boat"
+        },
+        {
+          "senseId": "v3-cat",
+          "label": "cat",
+          "order": 4,
+          "polygon": [
+            [
+              0.025,
+              0.49
+            ],
+            [
+              0.18125,
+              0.49
+            ],
+            [
+              0.18125,
+              0.74
+            ],
+            [
+              0.025,
+              0.74
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-cat"
+        },
+        {
+          "senseId": "v3-dog",
+          "label": "dog",
+          "order": 5,
+          "polygon": [
+            [
+              0.2,
+              0.61
+            ],
+            [
+              0.35,
+              0.61
+            ],
+            [
+              0.35,
+              0.85
+            ],
+            [
+              0.2,
+              0.85
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-dog"
+        },
+        {
+          "senseId": "v3-bicycle",
+          "label": "bicycle",
+          "order": 6,
+          "polygon": [
+            [
+              0.375,
+              0.65
+            ],
+            [
+              0.5375,
+              0.65
+            ],
+            [
+              0.5375,
+              0.91
+            ],
+            [
+              0.375,
+              0.91
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-bicycle"
+        },
+        {
+          "senseId": "v3-fish",
+          "label": "fish",
+          "order": 7,
+          "polygon": [
+            [
+              0.75625,
+              0.72
+            ],
+            [
+              0.91875,
+              0.72
+            ],
+            [
+              0.91875,
+              0.98
+            ],
+            [
+              0.75625,
+              0.98
+            ]
+          ],
+          "overlapRule": "reject",
+          "accessibleLabelKey": "v3-fish"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "conceptTarget": 100,
+    "sceneTarget": 5,
+    "acquiredConcepts": 100,
+    "mappedConcepts": 100,
+    "rightsClearedConcepts": 0,
+    "visuallyApprovedConcepts": 0,
+    "gradedApprovedConcepts": 0,
+    "acquiredScenes": 5,
+    "approvedScenes": 0,
+    "hotspots": 40,
+    "variants": 310,
+    "variantBytes": 3105312
+  }
+}

@@ -10,7 +10,7 @@ import '../widgets/cover_art.dart';
 import '../widgets/pip_mascot.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/phase_b_motion.dart';
-import '../worlds/mesh_object.dart';
+import '../v3/transition/reviewed_bindings.dart';
 import 'topic_screen.dart';
 
 /// All topics remain open. The path highlights a recommendation, not a gate.
@@ -427,7 +427,7 @@ class TopicTile extends StatelessWidget {
                     Text(
                       stats.total == 0
                           ? 'Reference topic'
-                          : '${stats.total} words · ${topic.pages.length} page${topic.pages.length == 1 ? '' : 's'} · ${topic.words.where(hasMeshObject).length} 3D models',
+                          : '${stats.total} words · ${topic.pages.length} page${topic.pages.length == 1 ? '' : 's'} · ${topic.words.where((w) => context.watch<Reviewed2DTransition?>()?.wordImage(w.id) != null).length} 2D pictures',
                       style: PxText.bodyM.copyWith(
                         color: PxTokens.secondary(b),
                       ),

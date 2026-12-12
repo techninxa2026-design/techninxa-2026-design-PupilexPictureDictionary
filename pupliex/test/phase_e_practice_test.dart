@@ -10,11 +10,12 @@ import 'package:pupliex/screens/memory_match_screen.dart';
 import 'package:pupliex/screens/speak_screen.dart';
 import 'package:pupliex/screens/result_screen.dart';
 import 'package:pupliex/widgets/picture_crop.dart';
-import 'package:pupliex/worlds/utensil_meshes.dart';
 import 'package:pupliex/theme/app_theme.dart';
 
 import 'phase3_engine_test.dart' show makeRepo;
 import 'phase5_session_test.dart' show TestSpeaker;
+import 'support/reviewed_fixture.dart';
+import 'package:pupliex/v3/transition/reviewed_bindings.dart';
 
 class FakeRecognition implements SpeechRecognition {
   final bool available;
@@ -52,11 +53,12 @@ void main() {
     store.updateSettings(haptics: false, autoSpeak: false);
   }
 
-  Widget host(Repository repo, Widget screen, {double scale = 1}) =>
+  Widget host(Repository repo, Widget screen, {double scale = 1, Reviewed2DTransition? reviewed}) =>
       MultiProvider(
         providers: [
           ChangeNotifierProvider<ProgressStore>.value(value: store),
           Provider<Repository>.value(value: repo),
+          Provider<Reviewed2DTransition?>.value(value: reviewed),
           Provider<Speaker>.value(value: TestSpeaker(store)),
         ],
         child: MaterialApp(
@@ -140,50 +142,25 @@ void main() {
     (t) async {
       await setup();
       phone(t);
-      final ids = utensilMeshIds.take(6).toList();
-      final repo = Repository.fromJson({
-        'units': [
-          {
-            'id': 'u',
-            'title': 'Unit',
-            'emoji': '',
-            'color': 'abcdef',
-            'topics': ['t045'],
-          },
-        ],
-        'topics': [
-          {
-            'id': 't045',
-            'unit': 'u',
-            'title': 'Utensils',
-            'emoji': '',
-            'pages': [
-              {'image': 'p001.webp', 'w': 100, 'h': 100, 'book': 1},
-            ],
-            'words': [
-              for (var i = 0; i < ids.length; i++)
-                {
-                  'id': ids[i],
-                  'label': '$i',
-                  'text': 'Utensil $i',
-                  'kind': 'word',
-                  'page': 0,
-                },
-            ],
-          },
-        ],
-      });
+      final fixture = (await t.runAsync(makeReviewedFixture))!;
+      final repo = fixture.repository;
+      final ids = repo.allWords.map((w)=>w.id).toList();
       await t.pumpWidget(
         host(
           repo,
           MemoryMatchScreen(
             words: repo.allWords,
             approved: ids.toSet(),
-            meshOnly: true,
           ),
           scale: 2,
+          reviewed: fixture.transition,
         ),
       );
+      // Local file reads and raster decode run outside the fake widget clock.
+      for(var i=0;i<40;i++) {
+        await t.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:25)));
+        await t.pump(const Duration(milliseconds:25));
+      }
       await t.pumpAndSettle();
       final grid = t.widget<GridView>(find.byType(GridView));
       expect(
@@ -237,6 +214,7 @@ void main() {
       expect(find.text('All six pairs matched!'), findsOneWidget);
       expect(t.takeException(), isNull);
       await clear(t);
+      await t.runAsync(fixture.dispose);
     },
   );
   testWidgets(

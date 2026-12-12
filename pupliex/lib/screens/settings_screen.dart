@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+
+import '../v3/pilot/pilot_preview.dart';
+
 import 'package:provider/provider.dart';
 
 import '../core/audio.dart';
@@ -345,6 +349,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'Data',
                     icon: Icons.storage_rounded,
                     children: [
+                      if (kDebugMode)
+                        OutlinedButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PilotPreviewScreen(),
+                            ),
+                          ),
+                          child: const Text('Review local 2D pilot'),
+                        ),
                       const Text(
                         'Vocabulary resources and learning progress are stored locally. Android supplies speech recognition and text-to-speech.',
                       ),

@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "status",
+    "conceptTarget",
+    "sceneTarget",
+    "rights",
+    "media",
+    "scenes",
+    "counts"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "status": {
+      "enum": [
+        "candidate-review-only",
+        "approved"
+      ]
+    },
+    "conceptTarget": {
+      "const": 100
+    },
+    "sceneTarget": {
+      "const": 5
+    },
+    "rights": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "rightsId",
+          "creator",
+          "sourceUrl",
+          "license",
+          "licenseVersion",
+          "attribution",
+          "modificationsAllowed",
+          "commercialUse",
+          "redistribution",
+          "modelRelease",
+          "propertyRelease",
+          "evidenceRef",
+          "reviewStatus",
+          "reviewerId",
+          "reviewedAt"
+        ],
+        "properties": {
+          "rightsId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "creator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceUrl": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "licenseVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attribution": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modificationsAllowed": {
+            "type": "boolean"
+          },
+          "commercialUse": {
+            "type": "boolean"
+          },
+          "redistribution": {
+            "type": "boolean"
+          },
+          "modelRelease": {
+            "enum": [
+              "notApplicable",
+              "verified",
+              "missing"
+            ]
+          },
+          "propertyRelease": {
+            "enum": [
+              "notApplicable",
+              "verified",
+              "missing"
+            ]
+          },
+          "evidenceRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewStatus": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          }
+        }
+      }
+    },
+    "media": {
+      "type": "array",
+      "minItems": 105,
+      "maxItems": 105,
+      "items": {
+        "type": "object",
+        "required": [
+          "assetId",
+          "senseId",
+          "conceptId",
+          "label",
+          "semanticType",
+          "category",
+          "type",
+          "master",
+          "revision",
+          "description",
+          "rightsId",
+          "acquired",
+          "mapped",
+          "visualReview",
+          "rightsReview",
+          "gradedReview",
+          "gradedCapabilities",
+          "masterSha256",
+          "masterWidth",
+          "masterHeight",
+          "variants"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "semanticType": {
+            "enum": [
+              "noun",
+              "action",
+              "abstract",
+              "reference"
+            ]
+          },
+          "type": {
+            "enum": [
+              "photo",
+              "illustration",
+              "sequence",
+              "scene"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "masterSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "masterWidth": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "masterHeight": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "visualReview": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "rightsReview": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "gradedReview": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "acquired": {
+            "type": "boolean"
+          },
+          "mapped": {
+            "type": "boolean"
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "path",
+                "width",
+                "height",
+                "bytes",
+                "sha256"
+              ],
+              "properties": {
+                "role": {
+                  "enum": [
+                    "thumb",
+                    "low",
+                    "normal"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "sceneId",
+          "assetId",
+          "imageRevision",
+          "pageIndex",
+          "hotspots"
+        ],
+        "properties": {
+          "sceneId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "assetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "imageRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hotspots": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "senseId",
+                "label",
+                "order",
+                "polygon",
+                "overlapRule",
+                "accessibleLabelKey"
+              ],
+              "properties": {
+                "senseId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "order": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "polygon": {
+                  "type": "array",
+                  "minItems": 3,
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                },
+                "overlapRule": {
+                  "const": "reject"
+                },
+                "accessibleLabelKey": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object"
+    }
+  }
+}

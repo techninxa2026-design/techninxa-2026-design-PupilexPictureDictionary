@@ -63,3 +63,7 @@ app.*.map.json
 /branding/generated/
 *.p12
 *.pfx
+
+# Owner-side corpus backups and private review output
+/.private-corpus/
+/content/v3_private_review/

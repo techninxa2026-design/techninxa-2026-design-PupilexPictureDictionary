@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/audio.dart';
-import '../worlds/kitchen_screen.dart';
-import '../worlds/mesh_object.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
+import '../widgets/picture_crop.dart';
+import '../v3/transition/reviewed_bindings.dart';
 import 'topic_screen.dart';
 
 /// A stable, short set: unseen words first, then less secure vocabulary.
@@ -38,7 +38,7 @@ Topic? recommendedWorld(Repository repo, ProgressStore store) {
   if (topics.isEmpty) return null;
   final last = repo.topicOrNull(store.lastTopicId);
   final kitchen = repo.topicOrNull('t028');
-  if (last == null && kitchen != null && supportsKitchenWorld(kitchen)) {
+  if (last == null && kitchen != null && kitchen.words.isNotEmpty) {
     return kitchen;
   }
   if (last != null &&
@@ -53,10 +53,6 @@ Topic? recommendedWorld(Repository repo, ProgressStore store) {
 }
 
 void openGuidedLesson(BuildContext context, Topic topic) {
-  if (supports3DTopic(topic)) {
-    openTopic(context, topic);
-    return;
-  }
   final store = context.read<ProgressStore>(),
       words = planGuidedWords(topic, context.read<ProgressStore>());
   if (words.isEmpty) {
@@ -155,9 +151,10 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
         body: const Center(child: Text('No words available.')),
       );
     }
+    final reviewed=context.watch<Reviewed2DTransition?>();
     final theme = Theme.of(context),
         scheme = theme.colorScheme,
-        illustrated = hasMeshObject(word);
+        illustrated = reviewed?.wordImage(word.id) != null;
     final last = index == widget.words.length - 1;
     final reduce = reduceMotion(context);
     return Scaffold(
@@ -239,7 +236,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
                           child: AspectRatio(
                             aspectRatio: 1.4,
                             child: illustrated
-                                ? MeshObjectPreview(word: word)
+                                ? PictureCrop(topic: widget.topic, word: word, aspect: 1.4)
                                 : const Center(
                                     child: Icon(
                                       Icons.graphic_eq_rounded,
