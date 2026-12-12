@@ -264,3 +264,7 @@ Added 44 source-matched t081 car parts/maintenance concepts and 29 t069 childcar
 ### Office and Computers (candidate)
 
 PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 50 office and 22 computer source IDs, six animated office actions, original geometry, shared cache and study-only exclusion. Candidate 1883/2786; 207 to 75%. Exact-head CI and semantic/device review required.
+
+### Tools and Building Supplies (candidate)
+
+51 original t114 models, registry and rendering tests. Candidate 1934/2786. Exact-head CI, upstream merges and semantic/device review required.

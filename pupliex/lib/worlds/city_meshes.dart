@@ -1274,3 +1274,108 @@ MeshBuilder _workplace(String id,double t){
  return b;
 }
 String? workplaceStudyNote(String id)=>workplaceIds.contains(id)?'Illustrative office and computer vocabulary; equipment designs vary by era and manufacturer.':null;
+
+
+/// Original tool and building material models, not operating instructions.
+const toolSupplyIds=<String>{'t114_01','t114_02','t114_03','t114_04','t114_05','t114_06','t114_07','t114_08','t114_09','t114_010','t114_011','t114_012','t114_021','t114_022','t114_023','t114_024','t114_025','t114_026','t114_027','t114_028','t114_029','t114_030','t114_031','t114_032','t114_033','t114_034','t114_035','t114_036','t114_113','t114_114','t114_115','t114_116','t114_117','t114_118','t114_119','t114_120','t114_137','t114_138','t114_139','t114_140','t114_141','t114_142','t114_143','t114_144','t114_145','t114_146','t114_147','t114_148','t114_149','t114_150','t114_151'};
+List<MeshFace> toolSupplyFaces(String id)=>toolSupplyIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_toolSupply(id).faces)):const [];
+void _toolHandle(MeshBuilder b,String id,{Color c=_wood,double h=1.05,double r=.10}){
+ _rod(b,id,V3(0,0,.06),V3(0,0,h),r,c);
+ _oval(b,id,0,0,.08,r,r,r,c);
+}
+void _toolThread(MeshBuilder b,String id,{double z=.12,double h=1.02,double r=.095,Color c=_silverCity}){
+ b.cylinder(0,0,z,r,h,c,id:id,sides:24);
+ final steps=100;
+ for(var i=0;i<steps;i++){final a=i*math.pi*12/steps,q=(i+1)*math.pi*12/steps;_rod(b,id,V3(r*math.cos(a),r*math.sin(a),z+h*i/steps),V3(r*math.cos(q),r*math.sin(q),z+h*(i+1)/steps),.025,c);}
+}
+void _toolSaw(MeshBuilder b,String id,bool hack){
+ b.face([const V3(-.65,0,.16),const V3(.57,0,.16),V3(.65,0,hack? .31 : .63),V3(-.65,0,hack? .31 : .47)],_silverCity,id:id);
+ for(var i=0;i<21;i++)b.face([V3(-.65+i*.061,0,.16),V3(-.62+i*.061,0,.08),V3(-.59+i*.061,0,.16)],_stone,id:id);
+ if(hack){_rod(b,id,const V3(-.64,0,.24),const V3(-.64,0,.86),.045,_red);_rod(b,id,const V3(-.64,0,.86),const V3(.64,0,.86),.045,_red);_rod(b,id,const V3(.64,0,.86),const V3(.64,0,.24),.045,_red);}
+ else{_rod(b,id,const V3(.65,0,.22),const V3(.95,0,.38),.09,_wood);_rod(b,id,const V3(.95,0,.38),const V3(.65,0,.63),.09,_wood);}
+}
+void _toolDisc(MeshBuilder b,String id,double x,double z,double r){
+ _rod(b,id,V3(x,-.025,z),V3(x,.025,z),r,_silverCity);
+ for(var i=0;i<28;i++){final a=i*math.pi/14;b.face([V3(x+r*math.cos(a),.03,z+r*math.sin(a)),V3(x+(r+.07)*math.cos(a+.10),.03,z+(r+.07)*math.sin(a+.10)),V3(x+r*math.cos(a+.20),.03,z+r*math.sin(a+.20))],_stone,id:id);}
+ _rod(b,id,V3(x,.026,z),V3(x,.045,z),.075,_ink);
+}
+void _toolPliers(MeshBuilder b,String id,bool stripper){
+ for(final q in [-1.0,1.0]){
+  _rod(b,id,V3(q*.34,0,.06),V3(0,0,.74),.075,_red);
+  _rod(b,id,const V3(0,0,.74),V3(q*.14,0,1.13),.065,_silverCity);
+  b.box(q*.12-.045,-.055,1.06,.09,.11,.20,_stone,id:id);
+  if(stripper)for(var i=0;i<3;i++)_oval(b,id,q*.11,.06,.94+i*.09,.045,.018,.035,_ink);
+ }
+ _rod(b,id,const V3(0,-.09,.74),const V3(0,.09,.74),.13,_stone);
+}
+void _toolWrench(MeshBuilder b,String id,bool pipe){
+ _toolHandle(b,id,c:pipe?_red:_silverCity,h:1.10,r:.078);
+ if(pipe){b.box(-.15,-.10,.86,.30,.20,.30,_ink,id:id);b.box(-.26,-.10,1.14,.52,.20,.16,_red,id:id);b.box(-.26,-.10,1.40,.52,.20,.17,_stone,id:id);b.box(-.26,-.10,1.14,.12,.20,.26,_stone,id:id);}
+ else{for(final q in [-1.0,1.0]){_rod(b,id,const V3(0,0,1.05),V3(q*.22,0,1.24),.09,_silverCity);_rod(b,id,V3(q*.22,0,1.24),V3(q*.22,0,1.49),.075,_silverCity);}}
+}
+MeshBuilder _toolSupply(String id){
+ final b=MeshBuilder(),n=int.parse(id.split('_').last);
+ switch(n){
+ case 1:case 2:case 3:
+ _toolHandle(b,id,h:1.16);
+ if(n==1){_rod(b,id,const V3(-.48,0,1.19),const V3(.34,0,1.19),.16,_stone);for(final q in [-1.0,1.0])_rod(b,id,V3(.32,q*.07,1.19),V3(.59,q*.11,1.02),.055,_silverCity);}
+ if(n==2)_rod(b,id,const V3(-.42,0,1.19),const V3(.42,0,1.19),.24,_ink);
+ if(n==3){b.face([const V3(-.13,-.06,1.05),const V3(.50,-.06,.97),const V3(.60,-.06,1.48),const V3(-.13,-.06,1.31)],_silverCity,id:id);b.box(-.19,-.10,1.01,.22,.20,.34,_stone,id:id);}
+ break;
+ case 4:case 5:_toolSaw(b,id,n==5);break;
+ case 6:for(var i=0;i<24;i++){final a=.65+i*4.98/24,q=a+4.98/24;_rod(b,id,V3(.55*math.cos(a),0,.75+.55*math.sin(a)),V3(.55*math.cos(q),0,.75+.55*math.sin(q)),.10,_red);} _rod(b,id,const V3(.45,0,.18),const V3(.45,0,.81),.045,_silverCity);_rod(b,id,const V3(.18,0,.18),const V3(.72,0,.18),.04,_silverCity);break;
+ case 7:case 137:_toolPliers(b,id,n==137);break;
+ case 8:case 119:
+ b.box(-.55,-.18,.83,1.03,.36,.39,_navy,id:id);_rod(b,id,const V3(-.10,0,.89),const V3(-.29,0,.26),.14,_ink);_rod(b,id,const V3(.48,0,1.02),const V3(.70,0,1.02),.12,_stone);
+ if(n==8)_rod(b,id,const V3(.70,0,1.02),const V3(1.09,0,1.02),.032,_silverCity);else b.vessel(-.30,0,1.23,.22,.37,_white,_white,id:id,wall:.04,sides:24);break;
+ case 9:b.box(-.63,-.35,.05,1.26,.70,.13,_stone,id:id);b.box(-.50,-.29,.18,1.00,.58,.41,_navy,id:id);_rod(b,id,const V3(-.35,0,.58),const V3(.35,0,.58),.12,_ink);break;
+ case 10:_toolDisc(b,id,0,.57,.49);b.box(-.59,-.38,.66,1.18,.36,.39,_navy,id:id);_rod(b,id,const V3(-.32,-.23,1.09),const V3(.31,-.23,1.09),.10,_ink);break;
+ case 11:_toolDisc(b,id,0,.70,.61);break;
+ case 12:b.cylinder(0,0,.18,.31,.83,_navy,id:id,sides:28);b.cylinder(0,0,.05,.55,.13,_stone,id:id,sides:32);for(final q in [-1.0,1.0])_rod(b,id,V3(q*.24,0,.70),V3(q*.57,0,.70),.10,_ink);break;
+ case 21:b.box(-.65,-.35,.05,1.30,.70,.16,_stone,id:id);b.box(-.52,-.29,.21,1.04,.58,.45,_navy,id:id);for(final x in [-.46,.27])b.box(x,-.35,.66,.19,.70,.31,_stone,id:id);_rod(b,id,const V3(-.68,0,.42),const V3(.69,0,.42),.048,_silverCity);break;
+ case 22:b.box(-.45,-.24,.05,.90,.48,.76,_gold,id:id);b.box(-.35,.245,.25,.70,.02,.33,_ink,id:id);b.box(.36,-.09,.12,.93,.18,.035,_gold,id:id);for(var i=0;i<11;i++)b.box(.43+i*.071,-.08,.16,.014,.11,.008,_ink,id:id);break;
+ case 23:_toolThread(b,id,z:.08,h:1.12,r:.075);b.cylinder(0,0,1.20,.075,.20,_stone,id:id,sides:20,topRadius:.008);break;
+ case 24:case 115:
+ b.box(-.86,-.13,.05,1.72,.26,.24,n==24?_gold:_wood,id:id);
+ for(var i=0;i<17;i++)b.box(-.80+i*.10,.134,.07,.016,.012,i%5==0 ? .18 : .10,_ink,id:id);
+ if(n==24){b.box(-.27,-.08,.296,.54,.16,.09,_glass,id:id);_oval(b,id,0,0,.39,.10,.055,.035,_green);}break;
+ case 25:case 26:case 151:
+ _toolHandle(b,id,c:_navy,h:.62,r:.14);_rod(b,id,const V3(0,0,.62),const V3(0,0,1.39),.055,_silverCity);
+ if(n==26){for(final x in [-.045,.045])b.box(x-.02,-.035,1.38,.04,.07,.14,_stone,id:id);}
+ else b.box(n==151?-.17:-.09,-.025,1.36,n==151 ? .34 : .18,.05,.17,_stone,id:id);break;
+ case 27:case 28:case 30:
+ _toolThread(b,id,z:.12,h:1.06,r:n==30 ? .13 : .085);
+ b.cylinder(0,0,1.18,n==30 ? .23 : .18,.12,_stone,id:id,sides:n==30?6:24);
+ if(n!=30)b.box(-.12,-.017,1.30,.24,.034,.009,_ink,id:id);
+ if(n==28)b.cylinder(0,0,.02,.085,.13,_stone,id:id,sides:20,topRadius:.025);break;
+ case 29:_rod(b,id,const V3(0,0,.10),const V3(0,0,1.23),.05,_silverCity);b.cylinder(0,0,1.23,.15,.05,_stone,id:id,sides:20);break;
+ case 31:b.vessel(0,0,.05,.44,.38,_stone,_ink,id:id,wall:.22,sides:6);break;
+ case 32:b.vessel(0,0,.05,.53,.09,_silverCity,_ink,id:id,wall:.24,sides:36);break;
+ case 33:_toolThread(b,id,z:.09,h:1.06);for(final q in [-1.0,1.0])_rod(b,id,const V3(0,0,1.11),V3(q*.42,0,.89),.10,_stone);break;
+ case 34:case 35:
+ _toolThread(b,id,z:.05,h:.61,r:.07);
+ for(var i=0;i<(n==34?20:32);i++){final a=math.pi+i*math.pi/16,q=a+math.pi/16;_rod(b,id,V3(.23+.23*math.cos(a),0,.85+.23*math.sin(a)),V3(.23+.23*math.cos(q),0,.85+.23*math.sin(q)),.052,_silverCity);}break;
+ case 36:for(var j=0;j<5;j++)for(var i=0;i<24;i++){final a=i*math.pi/12,q=(i+1)*math.pi/12;V3 p(double k)=>V3(-.58+j*.29+.20*math.cos(k),j.isEven ? .11*math.sin(k):0,.32+(j.isOdd ? .16*math.sin(k):0));_rod(b,id,p(a),p(q),.043,_silverCity);}break;
+ case 113:case 114:
+ for(var j=0;j<3;j++)_officeLoop(b,id,0,0,.10+j*.055,.57-j*.035,.41-j*.035,n==113 ? .023 : .04,n==113?_wood:_gold);
+ if(n==114){b.box(.54,-.18,.07,.27,.36,.17,_ink,id:id);for(final y in [-.10,.10])b.box(.81,y-.025,.11,.18,.05,.035,_silverCity,id:id);}break;
+ case 116:b.vessel(0,0,.05,.37,1.37,_stone,_ink,id:id,wall:.065,sides:32);break;
+ case 117:b.vessel(-.41,0,.05,.28,.63,_stone,_ink,id:id,wall:.075,sides:24);b.vessel(.35,0,.05,.38,.35,_stone,_ink,id:id,wall:.08,sides:24);b.cylinder(.35,0,.40,.25,.45,_stone,id:id,sides:24);break;
+ case 118:for(var i=0;i<3;i++){b.box(-.71,-.26+i*.15,.05+i*.18,1.42,.46,.16,_wood,id:id);for(var j=0;j<4;j++)b.box(-.65,-.22+i*.15+j*.09,.213+i*.18,1.27,.013,.005,_gold,id:id);}break;
+ case 120:b.vessel(0,0,.05,.49,.82,_navy,_white,id:id,wall:.045,sides:36);b.cylinder(0,0,.77,.43,.035,_pink,id:id,sides:32);break;
+ case 138:_officeRoll(b,id,_ink,r:.43,h:.22);break;
+ case 139:b.cylinder(0,0,.05,.18,.84,_navy,id:id,sides:24);b.cylinder(0,0,.89,.31,.24,_stone,id:id,sides:28);b.cylinder(0,0,1.13,.28,.035,_gold,id:id,sides:28);break;
+ case 140:b.cylinder(0,0,.05,.29,1.00,_navy,id:id,sides:28);b.cylinder(0,0,1.05,.29,.07,_stone,id:id,sides:28);b.cylinder(0,0,1.12,.12,.08,_silverCity,id:id,sides:20);break;
+ case 141:b.box(-.43,-.10,.05,.86,.20,1.24,_white,id:id);for(final z in [.39,.90])for(final x in [-.11,.11])b.box(x-.025,.105,z,.05,.02,.15,_ink,id:id);break;
+ case 142:case 143:_toolWrench(b,id,n==142);break;
+ case 144:_toolHandle(b,id,h:1.35,r:.075);_oval(b,id,0,0,.25,.45,.45,.22,_red);b.vessel(0,0,.05,.44,.09,_red,_ink,id:id,wall:.065,sides:32);break;
+ case 145:b.box(-.65,-.43,.05,1.30,.86,.09,_stone,id:id);for(final x in [-.65,.59])b.box(x,-.43,.14,.06,.86,.16,_stone,id:id);b.box(-.59,-.40,.14,.55,.80,.13,_pink,id:id);for(var i=0;i<6;i++)b.box(.04+i*.09,-.36,.15,.035,.72,.05,_stone,id:id);break;
+ case 146:_toolHandle(b,id,c:_navy,h:.73);_rod(b,id,const V3(0,0,.73),const V3(.45,0,.97),.036,_silverCity);_rod(b,id,const V3(.45,0,.97),const V3(.45,0,1.24),.036,_silverCity);_rod(b,id,const V3(-.41,0,1.24),const V3(.45,0,1.24),.14,_white);break;
+ case 147:_toolHandle(b,id,h:.72,r:.085);b.box(-.31,-.10,.72,.62,.20,.21,_stone,id:id);for(var i=0;i<12;i++)_rod(b,id,V3(-.29+i*.052,0,.93),V3(-.29+i*.052,0,1.26),.025,_wood);break;
+ case 148:_toolHandle(b,id,c:_navy,h:.77);b.face([const V3(-.12,0,.77),const V3(.12,0,.77),const V3(.45,0,1.27),const V3(-.45,0,1.27)],_silverCity,id:id);break;
+ case 149:_officeRoll(b,id,_gold,r:.53,h:.29);break;
+ case 150:b.box(-.63,-.43,.05,1.26,.86,.05,_wood,id:id);for(var i=0;i<90;i++){final x=-.57+(i%15)*.08,y=-.37+(i~/15)*.14;_oval(b,id,x,y,.106,.014,.014,.009,_stone);}break;
+ }
+ return b;
+}
+String? toolSupplyStudyNote(String id)=>toolSupplyIds.contains(id)?'Illustrative equipment vocabulary, not instructions for using tools or performing repairs.':null;
