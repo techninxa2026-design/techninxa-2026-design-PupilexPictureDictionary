@@ -53,10 +53,18 @@ class _LibraryScreenState extends State<LibraryScreen>{
                   border:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
                   enabledBorder:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
                   focusedBorder:OutlineInputBorder(borderSide:const BorderSide(color:PxTokens.mint,width:2),borderRadius:BorderRadius.circular(PxTokens.lg)))),
-              Align(alignment:Alignment.centerRight,child:TextButton.icon(
-                style:TextButton.styleFrom(foregroundColor:Colors.white,minimumSize:const Size(48,48)),
-                onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen())),
-                icon:const Icon(Icons.manage_search_rounded),label:const Text('Advanced search'))),
+              const SizedBox(height:PxTokens.s8),
+              Hero(tag:'library-search-pill',child:Material(
+                color:Colors.white.withValues(alpha:.14),borderRadius:BorderRadius.circular(PxTokens.pill),
+                child:InkWell(borderRadius:BorderRadius.circular(PxTokens.pill),onTap:(){
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>SearchScreen(initialQuery:query,initialSaved:savedOnly,fromLibrary:true)));
+                },child:Padding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s16,vertical:12),child:Row(children:[
+                  const Icon(Icons.manage_search_rounded,color:Colors.white),const SizedBox(width:PxTokens.s8),
+                  Expanded(child:Text('Advanced search',style:PxText.bodyM.copyWith(color:Colors.white))),
+                  const Icon(Icons.arrow_forward_rounded,color:Colors.white),
+                ]))),
+              )),
             ])),
             Container(height:26,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
           ],
