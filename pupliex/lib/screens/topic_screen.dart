@@ -395,6 +395,7 @@ class _TopicScreenState extends State<TopicScreen> {
   late final Speaker speaker;
   int tab = 0, page = 0;
   final _pageTransforms = <int, Matrix4>{};
+  final _reviewedSelections = <int, Word>{};
   Word? selected;
   int motion = 0, _speechTicket = 0;
   Topic get topic => widget.topic;
@@ -440,6 +441,9 @@ class _TopicScreenState extends State<TopicScreen> {
     setState(() {
       selected = word;
       page = word.page;
+      if (context.read<Reviewed2DTransition?>() != null) {
+        _reviewedSelections[page] = word;
+      }
       motion++;
       if (cards) tab = 2;
     });
@@ -464,7 +468,16 @@ class _TopicScreenState extends State<TopicScreen> {
     transform.value = Matrix4.copy(
       _pageTransforms[value] ?? Matrix4.identity(),
     );
-    setState(() => page = value);
+    setState(() {
+      if (context.read<Reviewed2DTransition?>() != null) {
+        final previous = selected;
+        if (previous != null && previous.page == page) {
+          _reviewedSelections[page] = previous;
+        }
+        selected = _reviewedSelections[value];
+      }
+      page = value;
+    });
   }
 
   void _setTab(int value) {
@@ -827,6 +840,7 @@ class _TopicScreenState extends State<TopicScreen> {
       children:[
         PilotSceneExplorer(catalog:reviewed.catalog,pages:pages,
           selectedPage:page,onPageChanged:_switchPage,requireDecoded:true,
+          focusOnSelect:true,
           onRegionSelected:(region) {
             final mapping=reviewed.bindings.pages['${topic.id}:$page'];
             if(mapping==null) {return;}
