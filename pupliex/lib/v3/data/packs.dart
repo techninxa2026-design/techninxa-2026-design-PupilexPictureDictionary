@@ -206,6 +206,37 @@ final class PackInstaller {
     }
   }
 
+  /// Verify an active pack and its full dependency chain without changing any
+  /// active pointer. The caller compares the returned signed manifest to the
+  /// exact catalog declaration.
+  Future<PackManifest> verifyActive(String id, String version) async {
+    final visited = <String, PackManifest>{};
+    final visiting = <String>{};
+    Future<PackManifest> visit(String id, String version) async {
+      final key = '$id@$version';
+      if (visited.containsKey(key)) return visited[key]!;
+      requireData(visiting.add(key), 'Active pack dependency cycle');
+      final rows = await database.db.rawQuery(
+        'SELECT p.path,p.manifest FROM installed_packs p JOIN active_packs a ON p.id=a.id AND p.version=a.version WHERE p.id=? AND p.version=?',
+        [id,version],
+      );
+      requireData(rows.length == 1, 'Required pack is not active');
+      final row = rows.single;
+      final m = PackManifest.parse(jsonMap(jsonDecode(row['manifest'] as String)));
+      requireData(m.id == id && m.version == version, 'Installed pack identity mismatch');
+      await m.verify(trustedKeys, appVersion);
+      final expected = _join(root.path, key);
+      requireData(row['path'] == expected, 'Installed pack path mismatch');
+      await _verifyFiles(Directory(expected), m);
+      for (final dep in m.dependencies.entries) {
+        await visit(dep.key, dep.value);
+      }
+      visiting.remove(key);
+      return visited[key] = m;
+    }
+    return visit(id,version);
+  }
+
   Future<String?> activeVersion(String id) async {
     final rows = await database.db.query(
       'active_packs',
