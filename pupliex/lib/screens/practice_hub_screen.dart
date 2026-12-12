@@ -10,6 +10,9 @@ import 'package:provider/provider.dart';
 import '../core/repository.dart';
 import '../core/progress_store.dart';
 import '../widgets/cover_art.dart';
+import '../worlds/mesh_object.dart';
+import '../worlds/world_registry.dart';
+import 'memory_match_screen.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import 'topic_screen.dart';
@@ -30,9 +33,9 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
       if(kind==PracticeKind.daily||kind==PracticeKind.review){await launchPractice(context,kind);return;}
       final topics=repo.learnableTopics,store=context.read<ProgressStore>();
       final mine=repo.allWords.where((w)=>(store.progressOf(w.id)?.seen??0)>0||store.isStarred(w.id)).toList();
-      final starred=store.starredWords(repo),weak=store.weakWords(repo,limit:50);
-      final selection=await PxSheet.show<String>(context,initialSize:.9,builder:(sheet,scroll)=>ListView(
-        controller:scroll,padding:const EdgeInsets.all(PxTokens.s20),children:[
+      final starred=store.starredWords(repo),weak=store.weakWords(repo,limit:repo.wordCount);
+      final selection=await PxSheet.show<String>(context,initialSize:.9,builder:(sheet,scroll)=>CustomScrollView(
+        controller:scroll,slivers:[SliverPadding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s20,PxTokens.s20,0),sliver:SliverList.list(children:[
           Text(kind.title,style:PxText.titleL),
           const SizedBox(height:PxTokens.s8),
           ListTile(leading:const Icon(Icons.auto_awesome_rounded),title:const Text('My words (smart mix)'),subtitle:Text('${mine.length} explored or saved words'),enabled:mine.isNotEmpty,onTap:mine.isEmpty?null:()=>Navigator.pop(sheet,'@mine')),
@@ -40,9 +43,10 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
           ListTile(leading:const Icon(Icons.refresh_rounded),title:const Text('Weak words'),subtitle:Text('${weak.length} words to revisit'),enabled:weak.isNotEmpty,onTap:weak.isEmpty?null:()=>Navigator.pop(sheet,'@weak')),
           ListTile(leading:const Icon(Icons.public),title:const Text('All topics'),onTap:()=>Navigator.pop(sheet,'*')),
           const Divider(),const Text('Pick a topic',style:PxText.titleM),
-          for(final t in topics)ListTile(leading:SizedBox(width:64,height:48,child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.sm),child:TopicCover(topic:t))),
-            title:Text(t.title),subtitle:Text('${t.words.length} words'),onTap:()=>Navigator.pop(sheet,t.id)),
-        ],
+        ])),SliverPadding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s20),sliver:SliverList.builder(itemCount:topics.length,itemBuilder:(context,index){
+          final t=topics[index];return ListTile(leading:SizedBox(width:64,height:48,child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.sm),child:TopicCover(topic:t))),
+            title:Text(t.title),subtitle:Text('${t.words.length} words'),onTap:()=>Navigator.pop(sheet,t.id));
+        }))],
       ));
       if(!mounted||selection==null)return;
       final List<Word>? pool=switch(selection){'@mine'=>mine,'@starred'=>starred,'@weak'=>weak,_=>null};
@@ -71,7 +75,8 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
     PracticeKind.listen=>PxTokens.sky,PracticeKind.speak=>PxTokens.mint,
     PracticeKind.tiles=>PxTokens.sun,PracticeKind.typing=>PxTokens.indigo,
     PracticeKind.memory=>PxTokens.coral,PracticeKind.lightning=>PxTokens.sun,
-    _=>PxTokens.indigo,
+    PracticeKind.mixed=>PxTokens.mint,
+    PracticeKind.review=>PxTokens.mint,PracticeKind.daily=>PxTokens.sun,
   };
   int _difficulty(PracticeKind k)=>switch(k){
     PracticeKind.flashcards||PracticeKind.listen=>1,
@@ -80,7 +85,13 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
   };
   Widget _modeTile(PracticeKind k,PictureApprovals approvals){
     final b=Theme.of(context).brightness,ink=PxTokens.ink(b),accent=_accent(k);
-    final locked=k.needsPictures&&approvals.ids.isEmpty,enabled=!opening&&!locked;
+    final repo=context.read<Repository>();
+    final reviewed=repo.allWords.where((w)=>approvals.ids.contains(w.id)&&hasMeshObject(w));
+    final locked=switch(k){
+      PracticeKind.memory=>memoryDeck(reviewed,approvals.ids,meshOnly:true).isEmpty,
+      PracticeKind.scene=>!reviewed.any((w)=>meshForTopic(w.topicId)?.visibleIds.contains(w.id)??false),
+      _=>k.needsPictures&&reviewed.isEmpty,
+    },enabled=!opening&&!locked;
     final difficulty=_difficulty(k);
     return Semantics(enabled:enabled,child:PxTile(key:ValueKey('practice:mode:${k.name}'),
       semanticLabel:'${k.title}, ${locked?'requires original illustrations':'difficulty $difficulty of 3'}',
@@ -110,10 +121,8 @@ class _PracticeHubScreenState extends State<PracticeHubScreen>{
     final approvals=context.read<PictureApprovals>(),repo=context.read<Repository>(),p=context.watch<ProgressStore>();
     final due=p.dueWords(repo).length;
     final groups=<String,List<PracticeKind>>{
-      'See & discover':[PracticeKind.flashcards,PracticeKind.picture,PracticeKind.find,PracticeKind.scene],
-      'Listen & speak':[PracticeKind.listen,PracticeKind.speak],
-      'Build & spell':[PracticeKind.tiles,PracticeKind.typing],
-      'Play & challenge':[PracticeKind.memory,PracticeKind.lightning,PracticeKind.mixed]
+      'Choose your activity':[PracticeKind.flashcards,PracticeKind.picture,PracticeKind.find,PracticeKind.listen,PracticeKind.tiles,PracticeKind.typing,PracticeKind.scene,PracticeKind.memory,PracticeKind.speak],
+      'More challenges':[PracticeKind.lightning,PracticeKind.mixed]
     };
     final allModes=groups.values.expand((modes)=>modes).toList();
     final b=Theme.of(context).brightness,surface=PxTokens.surface(b);
