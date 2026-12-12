@@ -6,6 +6,7 @@ import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../theme/tokens.dart';
 import '../theme/px_text.dart';
+import '../theme/motion_prefs.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/px_button.dart';
 import 'topic_screen.dart';
@@ -20,7 +21,7 @@ class ProgressScreen extends StatelessWidget{
   const ProgressScreen({super.key,this.asOf});
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),repo=context.read<Repository>();
-    final weak=p.weakWords(repo,limit:10),saved=p.starredWords(repo),now=asOf??DateTime.now(),days=recentDays(now);
+    final allWeak=p.weakWords(repo,limit:repo.wordCount),weak=allWeak.take(10).toList(),saved=p.starredWords(repo),now=asOf??DateTime.now(),days=recentDays(now);
     final b=Theme.of(context).brightness,ink=PxTokens.ink(b),surface=PxTokens.surface(b);
     // "Learned" counts the current vocabulary's entries that entered SRS.
     final learned=repo.allWords.where((w)=>p.boxOf(w.id)>0).length;
@@ -36,11 +37,11 @@ class ProgressScreen extends StatelessWidget{
             ]),
             const SizedBox(height:PxTokens.s20),
             Row(children:[
-              PxRing(value:p.levelFraction,color:PxTokens.sun,size:100,child:Padding(padding:const EdgeInsets.all(PxTokens.s12),
+              PxRing(value:p.levelFraction,color:PxTokens.sun,size:100,trackColor:Colors.white.withValues(alpha:.68),child:Padding(padding:const EdgeInsets.all(PxTokens.s12),
                 child:FittedBox(child:Text('${p.level}',style:PxText.numeral.copyWith(color:Colors.white))))),
               const SizedBox(width:PxTokens.s16),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text(p.levelTitle,style:PxText.titleL.copyWith(color:Colors.white)),
-                Text('${p.xp} XP · ${p.xpForNext-p.xp} to next level',style:PxText.bodyM.copyWith(color:Colors.white)),
+                TweenAnimationBuilder<int>(tween:IntTween(begin:0,end:p.xp),duration:MotionPrefs.movement(context,const Duration(milliseconds:800)),builder:(context,n,_)=>Text('$n XP · ${p.xpForNext-p.xp} to next level',style:PxText.bodyM.copyWith(color:Colors.white))),
                 const SizedBox(height:PxTokens.s8),
                 Text('${p.streak} day streak · best ${p.bestStreak}',style:PxText.label.copyWith(color:Colors.white)),
               ])),
@@ -51,20 +52,21 @@ class ProgressScreen extends StatelessWidget{
         Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           LayoutBuilder(builder:(context,c){
             final wide=MediaQuery.textScalerOf(context).scale(15)<=23&&c.maxWidth>=280;
-            final children=[for(final stat in stats)Column(crossAxisAlignment:wide?CrossAxisAlignment.center:CrossAxisAlignment.start,children:[
-              TweenAnimationBuilder<int>(tween:IntTween(begin:0,end:stat.$1),duration:PxTokens.motion(context,const Duration(milliseconds:800)),
-                builder:(context,n,_)=>Text('$n',style:PxText.titleL.copyWith(color:ink))),
-              Text(stat.$2,style:PxText.label.copyWith(color:PxTokens.secondary(b))),
-            ])];
-            return wide?Row(children:[for(final child in children)Expanded(child:child)]):Column(children:[for(final child in children)Padding(padding:const EdgeInsets.symmetric(vertical:PxTokens.s8),child:child)]);
+            final children=[for(var i=0;i<stats.length;i++)_StatTile(
+              value:stats[i].$1,label:stats[i].$2,icon:[Icons.visibility_rounded,Icons.school_rounded,Icons.verified_rounded][i],
+              accent:[PxTokens.sky,PxTokens.indigo,PxTokens.mint][i])];
+            return wide?Row(children:[for(var i=0;i<children.length;i++)...[
+              if(i>0)const SizedBox(width:8),Expanded(child:children[i])
+            ]]):Column(children:[for(final child in children)Padding(padding:const EdgeInsets.only(bottom:8),child:child)]);
           }),
           const SizedBox(height:PxTokens.s12),
-          Text('${p.wordsSeen} of ${repo.wordCount} entries explored · ${p.dueWords(repo).length} due for review',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
+          Text('${p.wordsSeen} of ${repo.wordCount} entries explored · ${p.dueWords(repo,limit:repo.wordCount).length} due for review',style:PxText.bodyM.copyWith(color:PxTokens.secondary(b))),
           const SizedBox(height:PxTokens.s24),Text('Last 14 days',style:PxText.titleL.copyWith(color:ink)),
           const SizedBox(height:PxTokens.s12),LayoutBuilder(builder:(context,c){
-            final width=(c.maxWidth-36)/7;
+            final columns=c.maxWidth>=520&&MediaQuery.textScalerOf(context).scale(15)<=23?14:MediaQuery.textScalerOf(context).scale(15)>23?4:7;
+            final width=(c.maxWidth-6*(columns-1))/columns;
             return Wrap(spacing:6,runSpacing:12,children:[for(final d in days)SizedBox(width:width,child:Column(children:[
-              Semantics(label:'${dayKey(d)}: ${p.xpByDay[dayKey(d)]??0} XP${dayKey(d)==dayKey(now)?', today':''}${p.goalDays.contains(dayKey(d))?', goal reached':''}',
+              Semantics(key:ValueKey('heat:${dayKey(d)}'),excludeSemantics:true,label:'${dayKey(d)}: ${p.xpByDay[dayKey(d)]??0} XP${dayKey(d)==dayKey(now)?', today':''}${p.goalDays.contains(dayKey(d))?', goal reached':''}',
                 child:Container(height:36,alignment:Alignment.center,decoration:BoxDecoration(
                   color:Color.lerp(PxTokens.tonal(b),PxTokens.mint,((p.xpByDay[dayKey(d)]??0)/maxXp).clamp(0.0,1.0).toDouble()),
                   borderRadius:BorderRadius.circular(PxTokens.sm),border:Border.all(color:dayKey(d)==dayKey(now)?ink:Colors.transparent,width:2)),
@@ -73,7 +75,7 @@ class ProgressScreen extends StatelessWidget{
             ]))]);
           }),
           const SizedBox(height:PxTokens.s24),Text('Unit progress',style:PxText.titleL.copyWith(color:ink)),const SizedBox(height:PxTokens.s12),
-          for(final u in repo.units)Padding(padding:const EdgeInsets.only(bottom:14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          for(final u in repo.units)Padding(key:ValueKey('progress:unit:${u.id}'),padding:const EdgeInsets.only(bottom:14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Row(children:[Icon(Icons.auto_stories_outlined,color:u.color,size:20),const SizedBox(width:PxTokens.s8),
               Expanded(child:Text(u.title,style:PxText.bodyM.copyWith(color:ink))),Text('${(p.unitFraction(repo,u)*100).round()}%',style:PxText.label.copyWith(color:ink))]),
             const SizedBox(height:6),PxProgressBar(value:p.unitFraction(repo,u),color:u.color),
@@ -83,13 +85,7 @@ class ProgressScreen extends StatelessWidget{
           const SizedBox(height:PxTokens.s12),LayoutBuilder(builder:(context,c){
             final cols=MediaQuery.textScalerOf(context).scale(15)>23?1:3,width=(c.maxWidth-8*(cols-1))/cols;
             return Wrap(spacing:8,runSpacing:16,children:[for(final a in badgeDefs)SizedBox(width:width,child:Column(children:[
-              TweenAnimationBuilder<double>(key:ValueKey((a.id,p.badges.contains(a.id))),tween:Tween(begin:0,end:1),
-                duration:PxTokens.motion(context,const Duration(milliseconds:700)),
-                builder:(context,v,child)=>Container(width:64,height:64,alignment:Alignment.center,decoration:BoxDecoration(
-                  shape:BoxShape.circle,
-                  gradient:p.badges.contains(a.id)?LinearGradient(begin:Alignment(-1+2*v,-1),end:Alignment(2*v,1),colors:[PxTokens.sun,Colors.white,PxTokens.sun]):null,
-                  color:p.badges.contains(a.id)?null:PxTokens.tonal(b)),child:child),
-                child:p.badges.contains(a.id)?Text(a.emoji,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling):Icon(Icons.lock_outline_rounded,color:PxTokens.secondary(b),size:28)),
+              _AchievementMedallion(id:a.id,emoji:a.emoji,title:a.title,hint:a.desc,unlocked:p.badges.contains(a.id)),
               const SizedBox(height:6),Text(a.title,textAlign:TextAlign.center,style:PxText.label.copyWith(color:ink)),
               Text(a.desc,textAlign:TextAlign.center,style:PxText.label.copyWith(color:PxTokens.secondary(b))),
             ]))]);
@@ -98,7 +94,8 @@ class ProgressScreen extends StatelessWidget{
           if(weak.isEmpty)const Text('Words you find difficult will appear here.')
           else...[
             for(final w in weak)VocabularyRow(word:w,topic:repo.topicOfWord(w),onOpen:()=>openTopic(context,repo.topicOfWord(w),word:w)),
-            const SizedBox(height:PxTokens.s8),PxButton(label:'Practice weak words',onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,words:weak))),
+            if(allWeak.length>weak.length)PxButton(label:'View all ${allWeak.length} weak words',variant:PxButtonVariant.tonal,onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const SearchScreen(initialWeak:true)))),
+            const SizedBox(height:PxTokens.s8),PxButton(label:'Practice weak words',onTap:()=>unawaited(launchPractice(context,PracticeKind.mixed,words:allWeak))),
           ],
           const SizedBox(height:PxTokens.s24),Text('Starred words',style:PxText.titleL.copyWith(color:ink)),
           if(saved.isEmpty)const Text('Save words to create your personal collection.')
@@ -119,5 +116,43 @@ class ProgressScreen extends StatelessWidget{
         ])),
       ]),
     )));
+  }
+}
+
+class _StatTile extends StatelessWidget{
+  final int value;final String label;final IconData icon;final Color accent;
+  const _StatTile({required this.value,required this.label,required this.icon,required this.accent});
+  @override Widget build(BuildContext context){
+    final b=Theme.of(context).brightness,ink=PxTokens.ink(b);
+    return Semantics(key:ValueKey('progress:stat:$label'),label:'$label $value',excludeSemantics:true,child:Container(
+      width:double.infinity,padding:const EdgeInsets.all(12),
+      decoration:BoxDecoration(color:Color.alphaBlend(accent.withValues(alpha:.12),PxTokens.surface(b)),
+        borderRadius:BorderRadius.circular(PxTokens.md),border:Border.all(color:PxTokens.outline(b))),
+      child:Column(children:[
+        Icon(icon,color:ink,size:24),const SizedBox(height:4),
+        TweenAnimationBuilder<int>(tween:IntTween(begin:0,end:value),duration:MotionPrefs.movement(context,const Duration(milliseconds:800)),
+          builder:(context,n,_)=>FittedBox(fit:BoxFit.scaleDown,child:Text('$n',style:PxText.numeral.copyWith(color:ink,fontSize:28)))),
+        Text(label,textAlign:TextAlign.center,style:PxText.label.copyWith(color:PxTokens.secondary(b))),
+      ])));
+  }
+}
+class _AchievementMedallion extends StatelessWidget{
+  final String id,emoji,title,hint;final bool unlocked;
+  const _AchievementMedallion({required this.id,required this.emoji,required this.title,required this.hint,required this.unlocked});
+  @override Widget build(BuildContext context){
+    final b=Theme.of(context).brightness;
+    return Semantics(key:ValueKey('progress:badge:$id'),label:'$title, ${unlocked?'unlocked':'locked'}. $hint',excludeSemantics:true,
+      child:SizedBox.square(dimension:64,child:ClipOval(child:DecoratedBox(
+        decoration:BoxDecoration(gradient:unlocked?const LinearGradient(colors:[PxTokens.sun,PxTokens.coral],begin:Alignment.topLeft,end:Alignment.bottomRight):null,
+          color:unlocked?null:PxTokens.tonal(b)),
+        child:Stack(alignment:Alignment.center,children:[
+          if(unlocked)Text(emoji,style:const TextStyle(fontSize:30),textScaler:TextScaler.noScaling)
+          else Icon(Icons.lock_outline_rounded,color:PxTokens.secondary(b),size:28),
+          if(unlocked&&!MotionPrefs.reduced(context))Positioned.fill(child:IgnorePointer(child:TweenAnimationBuilder<double>(
+            key:ValueKey((id,unlocked)),tween:Tween(begin:0,end:1),duration:MotionPrefs.badgeUnlock,
+            builder:(context,v,_)=>v>=1?const SizedBox.shrink():FractionallySizedBox(alignment:Alignment(-1+2*v,0),widthFactor:.24,
+              child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[Colors.transparent,Colors.white.withValues(alpha:.55),Colors.transparent])))),
+          ))),
+        ])))));
   }
 }
