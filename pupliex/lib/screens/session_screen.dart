@@ -141,11 +141,11 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     final content=s!=null?ResultScreen(key:ValueKey(round),summary:s,onAgain:_again,onDone:()=>unawaited(_leave())):
       Scaffold(body:SafeArea(child:Column(children:[
           Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s12,PxTokens.s8,PxTokens.s20,6),child:Row(children:[
-            IconButton(tooltip:'Close practice',onPressed:()=>unawaited(_leave()),icon:const Icon(Icons.close_rounded)),
+            IconButton(tooltip:'Close practice',style:IconButton.styleFrom(minimumSize:const Size(48,48)),onPressed:()=>unawaited(_leave()),icon:const Icon(Icons.close_rounded)),
             const SizedBox(width:PxTokens.s8),
             Expanded(child:PxProgressBar(value:run.initialCount==0?0:run.initialResolved/run.initialCount,combo:run.combo)),
             const SizedBox(width:PxTokens.s12),
-            if(widget.timed)Text('${seconds}s',style:PxText.numeral.copyWith(fontSize:20,color:seconds<10?PxTokens.wrong:PxTokens.ink(Theme.of(context).brightness)))
+            if(widget.timed)Text('${seconds}s',semanticsLabel:'$seconds seconds remaining',style:PxText.numeral.copyWith(fontSize:20,color:seconds<10?PxTokens.coral:PxTokens.ink(Theme.of(context).brightness)))
             else if(run.combo>=3)TweenAnimationBuilder<double>(key:ValueKey(run.combo),tween:Tween<double>(begin:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.comboPop),
               builder:(context,v,child)=>Transform.scale(scale:1+(reduceMotion(context)?0:.3*math.sin(math.pi*v)),child:child),child:Semantics(label:'${run.combo} correct in a row',child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.local_fire_department_rounded,color:PxTokens.coral),Text('${run.combo}',style:PxText.titleM)]))),
           ])),
