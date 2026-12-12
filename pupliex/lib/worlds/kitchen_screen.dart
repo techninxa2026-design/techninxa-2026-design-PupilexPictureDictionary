@@ -11,6 +11,7 @@ import '../theme/px_text.dart';
 import '../widgets/glass_bar.dart';
 import '../widgets/px_button.dart';
 import '../widgets/px_progress.dart';
+import '../widgets/px_sheet.dart';
 import '../screens/topic_screen.dart';
 import '../screens/word_card.dart';
 import 'world_hotspots.dart';
@@ -50,6 +51,8 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  Size viewport=Size.zero;
  Rect artRect=Rect.zero;
  int page=0,section=0;
+ final _pageViews=<int,({Matrix4 matrix,Word? word,bool reveal,int section})>{};
+ void _rememberPage(){_pageViews[page]=(matrix:Matrix4.copy(transform.value),word:selected,reveal:reveal,section:section);}
  bool get paged=>widget.topic.pages.length>1;
  List<Word> get pageWords=>words.values.where((w)=>!paged||w.page==page).toList();
  Map<String,int> get numbers=>{for(var i=0;i<widget.topic.words.length;i++)widget.topic.words[i].id:i+1};
@@ -74,8 +77,11 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    focus.forward(from:0);
  }
  void _changePage(int value){
-   _resetZoom();
-   setState((){page=value;selected=null;reveal=false;section=0;});
+   if(value==page)return;
+   _rememberPage();_resetZoom();
+   final saved=_pageViews[value];
+   setState((){page=value;selected=saved?.word;reveal=saved?.reveal??false;section=saved?.section??0;});
+   if(saved!=null)transform.value=Matrix4.copy(saved.matrix);
  }
  Word? selected;
  List<Word> recall=const [];
@@ -117,8 +123,10 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
      _resetZoom();
      setState(()=>showCollection=true);
    }
-   setState((){selected=w;reveal=false;feedback=null;section=0;page=w.page;if(visibleIds.contains(id))discovered.add(id);});
-   _panelTop();_focus(id);_snap(.42);
+   if(page!=w.page){_rememberPage();_resetZoom();}
+   setState((){selected=w;reveal=true;feedback=null;section=0;page=w.page;if(visibleIds.contains(id))discovered.add(id);});
+   _panelTop();_snap(.42);
+   WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&selected?.id==id&&!collection)_focus(id);});
    final store=context.read<ProgressStore>();
    store.markSeen(w);
    if(userInitiated&&store.haptics)unawaited(HapticFeedback.lightImpact().catchError((Object _){}));
@@ -223,7 +231,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    ]));
  }
  Widget _wordRail(){
-   final entries=pageWords.where((w)=>visibleIds.contains(w.id)).toList();
+   final entries=pageWords;
    return SizedBox(height:48,child:ListView.separated(scrollDirection:Axis.horizontal,itemCount:entries.length,
      padding:const EdgeInsets.symmetric(horizontal:2),separatorBuilder:(_,_)=>const SizedBox(width:8),
      itemBuilder:(context,i){final w=entries[i];final active=selected?.id==w.id;
@@ -328,8 +336,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
            child:GlassBar(padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:_wordRail()),
          ));
        })),
-       Positioned.fill(key:const ValueKey('explorer-panel-host'),child:DraggableScrollableSheet(controller:panel,initialChildSize:.42,minChildSize:.18,maxChildSize:.9,
-         snap:!MediaQuery.disableAnimationsOf(context),snapSizes:const [.42],snapAnimationDuration:MediaQuery.disableAnimationsOf(context)?null:const Duration(milliseconds:280),
+       Positioned.fill(key:const ValueKey('explorer-panel-host'),child:PxSheet(controller:panel,initialSize:.42,expand:true,wrapSurface:false,
          builder:(context,scroll)=>_panel(scroll))),
      ]);
    })));
