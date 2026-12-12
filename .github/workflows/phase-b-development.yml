@@ -1,0 +1,30 @@
+name: Pupilex Phase B development checks
+on:
+  push:
+    branches: [development/phase-b-shell-home]
+permissions:
+  contents: read
+concurrency:
+  group: pupilex-phase-b-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shell-home:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Analyze Phase B files
+        run: flutter analyze --no-fatal-infos lib/screens/splash_screen.dart lib/screens/onboarding_screen.dart lib/screens/app_shell.dart lib/screens/home_screen.dart test/phase_b_shell_home_test.dart
+      - name: Component, navigation and Home acceptance
+        run: flutter test test/phase_a_component_compliance_test.dart test/phase_b_shell_home_test.dart test/widget_test.dart test/phase6_navigation_test.dart test/redesign_quality_test.dart --reporter expanded
+      - name: Full fixture regression suite
+        run: flutter test --reporter expanded --timeout 60s
