@@ -44,7 +44,8 @@ Future<void> main() async {
         ),
         trustedKeys: reviewedBuildTrust(keyId, publicKey),
         appVersion: const String.fromEnvironment(
-          'PUPILEX_APP_VERSION', defaultValue: '0.1.0',
+          'PUPILEX_APP_VERSION',
+          defaultValue: '0.1.0',
         ),
       );
     }
@@ -144,8 +145,11 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     final reviewed = widget.reviewed2D;
-    if (reviewed != null && reviewed.sourceIdentity != corpusIdentity(widget.repo)) {
-      throw StateError('Reviewed 2D content does not match the current vocabulary revision');
+    if (reviewed != null &&
+        reviewed.sourceIdentity != corpusIdentity(widget.repo)) {
+      throw StateError(
+        'Reviewed 2D content does not match the current vocabulary revision',
+      );
     }
     WidgetsBinding.instance.addObserver(this);
   }

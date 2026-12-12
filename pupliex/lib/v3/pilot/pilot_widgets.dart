@@ -33,15 +33,22 @@ class _PilotImageState extends State<PilotImage> {
   int _generation = 0;
   PilotImageState? _reported;
   void _report(PilotImageState next) {
-    if (_reported == next) {return;}
+    if (_reported == next) {
+      return;
+    }
     _reported = next;
     final generation = _generation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || generation != _generation) {return;}
+      if (!mounted || generation != _generation) {
+        return;
+      }
       widget.onStateChanged?.call(next);
-      if (next == PilotImageState.unavailable) {widget.onUnavailable?.call();}
+      if (next == PilotImageState.unavailable) {
+        widget.onUnavailable?.call();
+      }
     });
   }
+
   PilotVariant get variant =>
       widget.asset.variants[widget.role] ??
       widget.asset.variants[ImageRole.low]!;
@@ -98,7 +105,11 @@ class _PilotImageState extends State<PilotImage> {
               cacheHeight: variant.height,
               gaplessPlayback: false,
               frameBuilder: (context, child, frame, synchronous) {
-                _report(synchronous || frame != null ? PilotImageState.ready : PilotImageState.loading);
+                _report(
+                  synchronous || frame != null
+                      ? PilotImageState.ready
+                      : PilotImageState.loading,
+                );
                 return child;
               },
               errorBuilder: (context, error, stack) {
@@ -191,15 +202,21 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
       decoded = false;
     }
   }
+
   PilotScene get scene => widget.pages[page];
   PilotAsset get asset => widget.catalog.assets[scene.assetId]!;
   void _switch(int i) {
-    if(i==page) {return;}
-    if(widget.selectedPage!=null && widget.onPageChanged!=null) {widget.onPageChanged!(i);return;}
+    if (i == page) {
+      return;
+    }
+    if (widget.selectedPage != null && widget.onPageChanged != null) {
+      widget.onPageChanged!(i);
+      return;
+    }
     transforms[scene.id] = controller.value.clone();
     setState(() {
       page = i;
-      decoded=false;
+      decoded = false;
       controller.value = transforms[scene.id]?.clone() ?? Matrix4.identity();
     });
   }
@@ -210,12 +227,16 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
       final box = _viewportKey.currentContext?.findRenderObject();
       if (box is RenderBox && box.hasSize && !box.size.isEmpty) {
         final size = box.size;
-        final scale = (0.7 / region.bounds.longestSide).clamp(1.0, 4.0).toDouble();
+        final scale = (0.7 / region.bounds.longestSide)
+            .clamp(1.0, 4.0)
+            .toDouble();
         final center = region.bounds.center;
         final x = (size.width / 2 - center.dx * size.width * scale)
-            .clamp(size.width * (1 - scale), 0.0).toDouble();
+            .clamp(size.width * (1 - scale), 0.0)
+            .toDouble();
         final y = (size.height / 2 - center.dy * size.height * scale)
-            .clamp(size.height * (1 - scale), 0.0).toDouble();
+            .clamp(size.height * (1 - scale), 0.0)
+            .toDouble();
         controller.value = Matrix4.identity()
           ..setEntry(0, 0, scale)
           ..setEntry(1, 1, scale)
@@ -225,6 +246,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
     }
     widget.onRegionSelected?.call(region);
   }
+
   @override
   void dispose() {
     controller.dispose();
@@ -247,134 +269,143 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
     return Material(
       type: MaterialType.transparency,
       child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.pages.length > 1)
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var i = 0; i < widget.pages.length; i++)
-                Semantics(
-                  selected: page == i,
-                  child: OutlinedButton(
-                    key: ValueKey('pilot-page:$i'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(48,48),
-                      backgroundColor: page == i
-                          ? Theme.of(context).colorScheme.primaryContainer
-                          : null,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.pages.length > 1)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var i = 0; i < widget.pages.length; i++)
+                  Semantics(
+                    selected: page == i,
+                    child: OutlinedButton(
+                      key: ValueKey('pilot-page:$i'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        backgroundColor: page == i
+                            ? Theme.of(context).colorScheme.primaryContainer
+                            : null,
+                      ),
+                      onPressed: () => _switch(i),
+                      child: Text(
+                        widget.catalog.assets[widget.pages[i].assetId]!.label,
+                      ),
                     ),
-                    onPressed: () => _switch(i),
-                    child: Text(widget.catalog.assets[widget.pages[i].assetId]!.label),
                   ),
+              ],
+            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  asset.label,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
+              ),
+              IconButton(
+                tooltip: 'Reset scene zoom',
+                onPressed: () => controller.value = Matrix4.identity(),
+                icon: const Icon(Icons.zoom_out_map),
+              ),
             ],
           ),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                asset.label,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            IconButton(
-              tooltip: 'Reset scene zoom',
-              onPressed: () => controller.value = Matrix4.identity(),
-              icon: const Icon(Icons.zoom_out_map),
-            ),
-          ],
-        ),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth,
-                height = width * variant.height / variant.width;
-            return SizedBox(
-              key: _viewportKey,
-              width: width,
-              height: height,
-              child: InteractiveViewer(
-                transformationController: controller,
-                minScale: 1,
-                maxScale: 4,
-                child: GestureDetector(
-                  key: ValueKey('pilot-scene:${scene.id}'),
-                  excludeFromSemantics: true,
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (details) {
-                    final region = scene.hit(
-                      Offset(
-                        details.localPosition.dx / width,
-                        details.localPosition.dy / height,
-                      ),
-                    );
-                    if (region != null && regions.contains(region) && (!widget.requireDecoded || decoded)) {
-                      _select(region);
-                    }
-                  },
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      PilotImage(
-                        key: ValueKey(asset.id),
-                        catalog: widget.catalog,
-                        asset: asset,
-                        role: role,
-                        onStateChanged:(state) {
-                          if (mounted &&
-                              widget.pages.isNotEmpty &&
-                              scene == activeScene &&
-                              widget.catalog == activeCatalog &&
-                              widget.lowMemory == (role == ImageRole.low) &&
-                              decoded != (state == PilotImageState.ready)) {
-                            setState(() => decoded = state == PilotImageState.ready);
-                          }
-                        },
-                      ),
-                      IgnorePointer(
-                        child: CustomPaint(
-                          painter: _RegionPainter(
-                            widget.requireDecoded && !decoded
-                                ? const <SceneRegion>[]
-                                : regions,
-                            current,
-                            Theme.of(context).colorScheme.primary,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth,
+                  height = width * variant.height / variant.width;
+              return SizedBox(
+                key: _viewportKey,
+                width: width,
+                height: height,
+                child: InteractiveViewer(
+                  transformationController: controller,
+                  minScale: 1,
+                  maxScale: 4,
+                  child: GestureDetector(
+                    key: ValueKey('pilot-scene:${scene.id}'),
+                    excludeFromSemantics: true,
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (details) {
+                      final region = scene.hit(
+                        Offset(
+                          details.localPosition.dx / width,
+                          details.localPosition.dy / height,
+                        ),
+                      );
+                      if (region != null &&
+                          regions.contains(region) &&
+                          (!widget.requireDecoded || decoded)) {
+                        _select(region);
+                      }
+                    },
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        PilotImage(
+                          key: ValueKey(asset.id),
+                          catalog: widget.catalog,
+                          asset: asset,
+                          role: role,
+                          onStateChanged: (state) {
+                            if (mounted &&
+                                widget.pages.isNotEmpty &&
+                                scene == activeScene &&
+                                widget.catalog == activeCatalog &&
+                                widget.lowMemory == (role == ImageRole.low) &&
+                                decoded != (state == PilotImageState.ready)) {
+                              setState(
+                                () => decoded = state == PilotImageState.ready,
+                              );
+                            }
+                          },
+                        ),
+                        IgnorePointer(
+                          child: CustomPaint(
+                            painter: _RegionPainter(
+                              widget.requireDecoded && !decoded
+                                  ? const <SceneRegion>[]
+                                  : regions,
+                              current,
+                              Theme.of(context).colorScheme.primary,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 12),
-        Text(
-          current == null
-              ? (regions.isEmpty?'Reference image — no vocabulary hotspots.':'Select an object on the scene or in the list.')
-              : 'Selected: ${scene.regions.firstWhere((r) => r.senseId == current).label}',
-          key: const ValueKey('pilot-selection'),
-        ),
-        const SizedBox(height: 8),
-        if(regions.isNotEmpty) Text('Objects', style: Theme.of(context).textTheme.titleMedium),
-        for (final region in regions)
-          Semantics(
-            selected: current == region.senseId,
-            child: ListTile(
-              key: ValueKey('pilot-object:${region.senseId}'),
-              title: Text(region.label),
-              minTileHeight: 48,
-              leading: CircleAvatar(child: Text('${region.order + 1}')),
-              trailing: current == region.senseId
-                  ? const Icon(Icons.check_circle_outline)
-                  : null,
-              selected: current == region.senseId,
-              onTap: () => _select(region),
-            ),
+              );
+            },
           ),
-      ],
+          const SizedBox(height: 12),
+          Text(
+            current == null
+                ? (regions.isEmpty
+                      ? 'Reference image — no vocabulary hotspots.'
+                      : 'Select an object on the scene or in the list.')
+                : 'Selected: ${scene.regions.firstWhere((r) => r.senseId == current).label}',
+            key: const ValueKey('pilot-selection'),
+          ),
+          const SizedBox(height: 8),
+          if (regions.isNotEmpty)
+            Text('Objects', style: Theme.of(context).textTheme.titleMedium),
+          for (final region in regions)
+            Semantics(
+              selected: current == region.senseId,
+              child: ListTile(
+                key: ValueKey('pilot-object:${region.senseId}'),
+                title: Text(region.label),
+                minTileHeight: 48,
+                leading: CircleAvatar(child: Text('${region.order + 1}')),
+                trailing: current == region.senseId
+                    ? const Icon(Icons.check_circle_outline)
+                    : null,
+                selected: current == region.senseId,
+                onTap: () => _select(region),
+              ),
+            ),
+        ],
       ),
     );
   }

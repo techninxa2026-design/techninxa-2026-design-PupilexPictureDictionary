@@ -262,9 +262,12 @@ final class PilotScene {
     }
   }
   SceneRegion? hit(Offset normalized) {
-    if (!normalized.dx.isFinite || !normalized.dy.isFinite ||
-        normalized.dx < 0 || normalized.dx > 1 ||
-        normalized.dy < 0 || normalized.dy > 1) {
+    if (!normalized.dx.isFinite ||
+        !normalized.dy.isFinite ||
+        normalized.dx < 0 ||
+        normalized.dx > 1 ||
+        normalized.dy < 0 ||
+        normalized.dy > 1) {
       return null;
     }
     SceneRegion? match;
@@ -333,7 +336,8 @@ final class PilotCatalog {
       final signedFiles = {for (final f in verified.files) f.path: f};
       final entry = signedFiles['manifest.json'];
       requireData(
-        entry != null && entry.bytes == raw.length &&
+        entry != null &&
+            entry.bytes == raw.length &&
             entry.sha256 == sha256.convert(raw).toString(),
         'Catalog not bound to signature',
       );
@@ -341,7 +345,8 @@ final class PilotCatalog {
         for (final v in records(j, 'variants')) {
           final match = signedFiles[v['path']];
           requireData(
-            match != null && match.bytes == v['bytes'] &&
+            match != null &&
+                match.bytes == v['bytes'] &&
                 match.sha256 == v['sha256'],
             'Image not bound to signature',
           );
@@ -352,7 +357,14 @@ final class PilotCatalog {
     for (final row in records(root, 'rights')) {
       final id = stableId(row['rightsId']);
       requireData(!rights.containsKey(id), 'Duplicate rights');
-      for (final field in ['creator','sourceUrl','license','licenseVersion','attribution','evidenceRef']) {
+      for (final field in [
+        'creator',
+        'sourceUrl',
+        'license',
+        'licenseVersion',
+        'attribution',
+        'evidenceRef',
+      ]) {
         requiredText(row[field], field);
       }
       rights[id] = row;
@@ -381,10 +393,12 @@ final class PilotCatalog {
           r['commercialUse'] == true &&
           r['redistribution'] == true &&
           r['modificationsAllowed'] == true &&
-          {'notApplicable','verified'}.contains(r['modelRelease']) &&
-          {'notApplicable','verified'}.contains(r['propertyRelease']) &&
-          r['reviewerId'] is String && (r['reviewerId'] as String).trim().isNotEmpty &&
-          r['reviewedAt'] is int && (r['reviewedAt'] as int) >= 0;
+          {'notApplicable', 'verified'}.contains(r['modelRelease']) &&
+          {'notApplicable', 'verified'}.contains(r['propertyRelease']) &&
+          r['reviewerId'] is String &&
+          (r['reviewerId'] as String).trim().isNotEmpty &&
+          r['reviewedAt'] is int &&
+          (r['reviewedAt'] as int) >= 0;
       requireData(!a.rightsApproved || cleared, 'Invalid asset rights');
       if (!reviewOnly) {
         requireData(
@@ -409,9 +423,18 @@ final class PilotCatalog {
       scenes[scene.id] = scene;
     }
     if (requirePilotScope) {
-      requireData(senseIds.length == 100 && scenes.length == 5 && assets.length == 105, 'Pilot scope mismatch');
+      requireData(
+        senseIds.length == 100 && scenes.length == 5 && assets.length == 105,
+        'Pilot scope mismatch',
+      );
     } else {
-      requireData(!reviewOnly && senseIds.isNotEmpty && scenes.isNotEmpty && assets.length <= 20000, 'Full catalog requires reviewed signed nonempty content');
+      requireData(
+        !reviewOnly &&
+            senseIds.isNotEmpty &&
+            scenes.isNotEmpty &&
+            assets.length <= 20000,
+        'Full catalog requires reviewed signed nonempty content',
+      );
     }
     return PilotCatalog._(
       directory,
@@ -443,7 +466,12 @@ final class PilotCatalog {
     final f = File(path);
     requireData(await f.length() == variant.byteCount, 'Image size mismatch');
     final bytes = await f.readAsBytes();
-    requireData(bytes.length >= 12 && String.fromCharCodes(bytes.take(4)) == 'RIFF' && String.fromCharCodes(bytes.skip(8).take(4)) == 'WEBP', 'Invalid WebP container');
+    requireData(
+      bytes.length >= 12 &&
+          String.fromCharCodes(bytes.take(4)) == 'RIFF' &&
+          String.fromCharCodes(bytes.skip(8).take(4)) == 'WEBP',
+      'Invalid WebP container',
+    );
     requireData(
       sha256.convert(bytes).toString() == variant.hash,
       'Image checksum mismatch',
@@ -475,9 +503,16 @@ final class PilotCatalog {
           requireData(codec.frameCount == 1, 'Expected a static 2D image');
           final frame = await codec.getNextFrame();
           try {
-            requireData(frame.image.width == v.width && frame.image.height == v.height, 'Frame dimensions mismatch');
-          } finally {frame.image.dispose();}
-        } finally {codec.dispose();}
+            requireData(
+              frame.image.width == v.width && frame.image.height == v.height,
+              'Frame dimensions mismatch',
+            );
+          } finally {
+            frame.image.dispose();
+          }
+        } finally {
+          codec.dispose();
+        }
       }
     }
   }

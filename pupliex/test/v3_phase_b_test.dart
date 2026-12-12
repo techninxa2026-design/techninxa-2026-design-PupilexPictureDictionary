@@ -97,46 +97,86 @@ void main() {
         );
       });
 
-      testWidgets('decoded image signals readiness, corruption signals unavailable once; clue semantics hide answer', (t) async {
-        final good = (await t.runAsync(() => PilotCatalog.open(dir, allowReviewCandidates: true)))!;
-        final temp = (await t.runAsync(() async {
-          final d = await Directory.systemTemp.createTemp('v3-cue-test-');
-          await File('${dir.path}/manifest.json').copy('${d.path}/manifest.json');
-          return d;
-        }))!;
-        final missing = (await t.runAsync(() => PilotCatalog.open(temp, allowReviewCandidates: true)))!;
-        final states = <PilotImageState>[];
-        final handle = t.ensureSemantics();
-        try {
-          Future<void> render(PilotCatalog c) => t.pumpWidget(MaterialApp(home: Scaffold(body: Center(child: SizedBox(width: 200, child: PilotImage(catalog: c, asset: c.assets['pilot-cup']!, role: ImageRole.thumb, answerFree: true, onStateChanged: states.add))))));
-          Future<void> until(PilotImageState expected) async {
-            for (var i = 0; i < 80 && !states.contains(expected); i++) {
-              await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
-              await t.pump(const Duration(milliseconds: 25));
+      testWidgets(
+        'decoded image signals readiness, corruption signals unavailable once; clue semantics hide answer',
+        (t) async {
+          final good = (await t.runAsync(
+            () => PilotCatalog.open(dir, allowReviewCandidates: true),
+          ))!;
+          final temp = (await t.runAsync(() async {
+            final d = await Directory.systemTemp.createTemp('v3-cue-test-');
+            await File('${dir.path}/manifest.json')
+                .copy('${d.path}/manifest.json');
+            return d;
+          }))!;
+          final missing = (await t.runAsync(
+            () => PilotCatalog.open(temp, allowReviewCandidates: true),
+          ))!;
+          final states = <PilotImageState>[];
+          final handle = t.ensureSemantics();
+          try {
+            Future<void> render(PilotCatalog c) => t.pumpWidget(
+              MaterialApp(
+                home: Scaffold(
+                  body: Center(
+                    child: SizedBox(
+                      width: 200,
+                      child: PilotImage(
+                        catalog: c,
+                        asset: c.assets['pilot-cup']!,
+                        role: ImageRole.thumb,
+                        answerFree: true,
+                        onStateChanged: states.add,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            Future<void> until(PilotImageState expected) async {
+              for (var i = 0; i < 80 && !states.contains(expected); i++) {
+                await t.runAsync(
+                  () => Future<void>.delayed(const Duration(milliseconds: 25)),
+                );
+                await t.pump(const Duration(milliseconds: 25));
+              }
+              expect(states, contains(expected));
             }
-            expect(states, contains(expected));
+
+            await render(good);
+            expect(states, contains(PilotImageState.loading));
+            await until(PilotImageState.ready);
+            expect(
+              states.where((s) => s == PilotImageState.ready),
+              hasLength(1),
+            );
+            expect(find.bySemanticsLabel('Picture clue'), findsOneWidget);
+            expect(
+              find.bySemanticsLabel(good.assets['pilot-cup']!.description),
+              findsNothing,
+            );
+            states.clear();
+            await render(missing);
+            await until(PilotImageState.unavailable);
+            await t.pump(const Duration(milliseconds: 100));
+            expect(
+              states.where((s) => s == PilotImageState.unavailable),
+              hasLength(1),
+            );
+            expect(states, isNot(contains(PilotImageState.ready)));
+            expect(
+              find.text('Picture unavailable — skip without penalty'),
+              findsOneWidget,
+            );
+            await t.pumpWidget(const SizedBox());
+            await t.pump();
+            expect(t.takeException(), isNull);
+          } finally {
+            handle.dispose();
+            await t.runAsync(() => temp.delete(recursive: true));
           }
-          await render(good);
-          expect(states, contains(PilotImageState.loading));
-          await until(PilotImageState.ready);
-          expect(states.where((s) => s == PilotImageState.ready), hasLength(1));
-          expect(find.bySemanticsLabel('Picture clue'), findsOneWidget);
-          expect(find.bySemanticsLabel(good.assets['pilot-cup']!.description), findsNothing);
-          states.clear();
-          await render(missing);
-          await until(PilotImageState.unavailable);
-          await t.pump(const Duration(milliseconds: 100));
-          expect(states.where((s) => s == PilotImageState.unavailable), hasLength(1));
-          expect(states, isNot(contains(PilotImageState.ready)));
-          expect(find.text('Picture unavailable — skip without penalty'), findsOneWidget);
-          await t.pumpWidget(const SizedBox());
-          await t.pump();
-          expect(t.takeException(), isNull);
-        } finally {
-          handle.dispose();
-          await t.runAsync(() => temp.delete(recursive: true));
-        }
-      });
+        },
+      );
 
       testWidgets(
         'scene explorer handles shortened scope, empty pages and restricted regions',
@@ -246,7 +286,10 @@ void main() {
             );
             await t.pump();
             expect(find.text('Selected: ${r.label}'), findsOneWidget);
-            Matrix4 zoom() => t.widget<InteractiveViewer>(find.byType(InteractiveViewer)).transformationController!.value;
+            Matrix4 zoom() => t
+                .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+                .transformationController!
+                .value;
             expect(zoom().getMaxScaleOnAxis(), greaterThan(1));
             final second = scene.regions[1];
             final list = find.byKey(ValueKey('pilot-object:${second.senseId}'));
@@ -297,7 +340,10 @@ void main() {
       'order': order,
       'overlapRule': 'reject',
       'polygon': [
-        [left, 0], [right, 0], [right, 1], [left, 1],
+        [left, 0],
+        [right, 0],
+        [right, 1],
+        [left, 1],
       ],
     };
     final scene = PilotScene.fromJson({
@@ -305,10 +351,7 @@ void main() {
       'assetId': 'fixture-image',
       'imageRevision': 1,
       'pageIndex': 0,
-      'hotspots': [
-        region('left', 0, 0, .5),
-        region('right', 1, .5, 1),
-      ],
+      'hotspots': [region('left', 0, 0, .5), region('right', 1, .5, 1)],
     });
     expect(scene.hit(const Offset(.25, .5))?.senseId, 'left');
     expect(scene.hit(const Offset(.75, .5))?.senseId, 'right');
