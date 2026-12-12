@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../theme/haptic_prefs.dart';
 import 'package:provider/provider.dart';
 import '../core/audio.dart';
 import '../core/quiz.dart';
@@ -76,7 +76,7 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
     if(expired){unawaited(_finish(timedOut:true));return;}
     final before=run.earnedXp;
     if(!run.answer(correct))return;
-    if(correct&&run.combo>=3&&widget.builder.store.haptics)unawaited(HapticFeedback.selectionClick().catchError((Object _){}));
+    if(correct&&run.combo>=3)HapticPrefs.play(context,PxHaptic.selection,enabled:widget.builder.store.haptics);
     setState((){feedback=correct;lastGain=run.earnedXp-before;bestCombo=math.max(bestCombo,run.combo);});
     if(widget.builder.store.autoSpeak)unawaited(speaker.say(run.current!.word.speech));
     if(widget.timed){autoAdvance?.cancel();autoAdvance=Timer(const Duration(milliseconds:800),(){if(mounted&&!exitDialog)_continue();});}
@@ -196,10 +196,10 @@ class _FeedbackPanel extends StatelessWidget{
     final color=correct?PxTokens.correct:PxTokens.wrong;
     final b=Theme.of(context).brightness;
     return TweenAnimationBuilder<double>(tween:Tween(begin:reduceMotion(context)?1:0,end:1),
-      duration:MotionPrefs.movement(context,MotionPrefs.feedbackSheet),
+      duration:MotionPrefs.fade(context,MotionPrefs.feedbackSheet),
       builder:(context,v,child){
-        final progress=MotionPrefs.sheetCurve.transform(v);
-        final opacity=((v*280-80)/200).clamp(0.0,1.0).toDouble();
+        final progress=reduceMotion(context)?1.0:MotionPrefs.sheetCurve.transform(v);
+        final opacity=reduceMotion(context)?1.0:((v*280-80)/200).clamp(0.0,1.0).toDouble();
         return FractionalTranslation(key:const ValueKey('feedback:slide'),translation:Offset(0,1-progress),child:Material(
           color:PxTokens.feedback(b,correct),
           shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(PxTokens.lg))),
