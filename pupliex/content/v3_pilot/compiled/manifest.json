@@ -4032,8 +4032,8 @@
       "category": "relationships",
       "type": "illustration",
       "master": "masters/big.svg",
-      "revision": 1,
-      "description": "Large apple next to small apple.",
+      "revision": 2,
+      "description": "Arrow points to the larger of two apples.",
       "rightsId": "original-candidate-20261212",
       "acquired": true,
       "mapped": true,
@@ -4043,7 +4043,7 @@
       "gradedCapabilities": [],
       "reviewerId": null,
       "reviewedAt": null,
-      "masterSha256": "9dbe9c6fc60b58ddced8babe43dbd61f963e5274230d9b819d146addf5f7a3a1",
+      "masterSha256": "a7955a5483f8071e803b1daf154306a8f9ce589cf5fc6da9589144b1b9963570",
       "masterWidth": 1800,
       "masterHeight": 1800,
       "variants": [
@@ -4052,24 +4052,24 @@
           "path": "images/pilot-big-thumb.webp",
           "width": 192,
           "height": 192,
-          "bytes": 3044,
-          "sha256": "492aec2cb480bf8bfade81f9325c796ece31fc7f8465722147bb95aae3e92a12"
+          "bytes": 3502,
+          "sha256": "5db63f2b4cc8bf66e3ca7cd514644f8e8418de6b56ef3cdd4b28b0ac515d32ee"
         },
         {
           "role": "low",
           "path": "images/pilot-big-low.webp",
           "width": 512,
           "height": 512,
-          "bytes": 9276,
-          "sha256": "a056379ca2b0cf681b76a7b216bd02d8c364ba87ae6564371706db5a346d6129"
+          "bytes": 10624,
+          "sha256": "e3b7ba5a074ee2e9996b29de149000afd7c616584d1caafe8d1511cbb037a248"
         },
         {
           "role": "normal",
           "path": "images/pilot-big-normal.webp",
           "width": 1024,
           "height": 1024,
-          "bytes": 19520,
-          "sha256": "36daa5d1baec2c4d0021e01f0812cb1fd5332f0f09092988b59e185163c5fe02"
+          "bytes": 21920,
+          "sha256": "7ab36d642afb72acfa1d3225f15ef58b45b6d0d3d3b3a0afeffe8cbc87d697f6"
         }
       ]
     },
@@ -4132,8 +4132,8 @@
       "category": "relationships",
       "type": "illustration",
       "master": "masters/tall.svg",
-      "revision": 1,
-      "description": "Tall and short tree.",
+      "revision": 2,
+      "description": "Arrow points to the taller of two trees.",
       "rightsId": "original-candidate-20261212",
       "acquired": true,
       "mapped": true,
@@ -4143,7 +4143,7 @@
       "gradedCapabilities": [],
       "reviewerId": null,
       "reviewedAt": null,
-      "masterSha256": "79c1f2acb6850321485c5b91946e42a9f2299c97a0d04d3a8f32b6e2bb1a7a7a",
+      "masterSha256": "fc9c7820066100a295c30ade296780a0b0319c9d6dc2254e0014188e99153165",
       "masterWidth": 1800,
       "masterHeight": 1800,
       "variants": [
@@ -4152,24 +4152,24 @@
           "path": "images/pilot-tall-thumb.webp",
           "width": 192,
           "height": 192,
-          "bytes": 3432,
-          "sha256": "89e24ac9d3565e58ed395304e7a7483972cae52a11249e34426465e9abb60c74"
+          "bytes": 3762,
+          "sha256": "8a92f0ae98d5d0a33c33c7b587b7c940b95f14036113c1fa6abd96517cd51d2f"
         },
         {
           "role": "low",
           "path": "images/pilot-tall-low.webp",
           "width": 512,
           "height": 512,
-          "bytes": 9280,
-          "sha256": "2d42a2a523499a5bc4bc13dac48c79e94b8d99553d384e45c52c32d3d05b5e30"
+          "bytes": 10076,
+          "sha256": "793def646cd0f06ba6b169dacc2992e79321270f5f82ce6bd654b3c15a201e4b"
         },
         {
           "role": "normal",
           "path": "images/pilot-tall-normal.webp",
           "width": 1024,
           "height": 1024,
-          "bytes": 19026,
-          "sha256": "23e58c79c7a1b223ca32678339c13daa2484030906253db09fb396b67fdb7c75"
+          "bytes": 20822,
+          "sha256": "961b8e2a221b4c96ee656e7f72bfa1366160f87b93cbd618cd957f4442709c93"
         }
       ]
     },
@@ -6288,6 +6288,6 @@
     "approvedScenes": 0,
     "hotspots": 40,
     "variants": 310,
-    "variantBytes": 3098184
+    "variantBytes": 3105312
   }
 }
