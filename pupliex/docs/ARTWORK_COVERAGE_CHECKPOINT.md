@@ -260,3 +260,7 @@ PR56 and PR57 passed exact-head Android and visual checks and merged. Added 81 o
 ### Car parts and Childcare (stacked candidate; 65% milestone)
 
 Added 44 source-matched t081 car parts/maintenance concepts and 29 t069 childcare concepts including eight animated actions. Original component highlights, gauges, equipment, accessories, non-explicit caregiver scenes; no procedural treatment or repair advice. Registry/cache, study-only exclusion and four regression tests. Candidate 1811/2786 (65.0036%, 975 remaining); requested 65% implementation milestone reached. Exact-head CI, upstream merges, source and semantic/device review remain required.
+
+### Office and Computers (candidate)
+
+PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 50 office and 22 computer source IDs, six animated office actions, original geometry, shared cache and study-only exclusion. Candidate 1883/2786; 207 to 75%. Exact-head CI and semantic/device review required.

@@ -1106,3 +1106,171 @@ MeshBuilder _childcare(String id,double t){
 MeshBuilder _practical(String id,double t)=>id.startsWith('t069_')?_childcare(id,t):_carPart(id);
 String? practicalStudyNote(String id)=>practicalIds.contains(id)
  ?'Illustrative study model; not instructions for vehicle repair, childcare, feeding or equipment installation.':null;
+
+
+/// Office and computer vocabulary: original model geometry.
+const officeIds=<String>{'t107_01','t107_02','t107_03','t107_04','t107_05','t107_06','t107_07','t107_08','t107_09','t107_011','t107_012','t107_013','t107_014','t107_0A','t107_0B','t107_0C','t107_0D','t107_0E','t107_0F','t107_115','t107_116','t107_117','t107_118','t107_119','t107_120','t107_121','t107_122','t107_123','t107_124','t107_125','t107_126','t107_127','t107_128','t107_129','t107_130','t107_131','t107_132','t107_133','t107_134','t107_135','t107_136','t107_137','t107_138','t107_139','t107_140','t107_141','t107_142','t107_143','t107_144','t107_145'};
+const computerIds=<String>{'t108_01','t108_02','t108_03','t108_04','t108_05','t108_06','t108_07','t108_08','t108_09','t108_010','t108_011','t108_012','t108_013','t108_014','t108_015','t108_016','t108_017','t108_018','t108_019','t108_020','t108_021','t108_022'};
+const workplaceIds=<String>{...officeIds,...computerIds};
+const workplaceActionIds=<String>{'t107_0A','t107_0B','t107_0C','t107_0D','t107_0E','t107_0F'};
+bool hasWorkplaceAction(String id)=>workplaceActionIds.contains(id);
+List<MeshFace> workplaceFaces(String id)=>workplaceIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_workplace(id,.35).faces)):const [];
+List<MeshFace> workplaceActionFaces(String id,double phase)=>hasWorkplaceAction(id)?List.unmodifiable(_workplace(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _officeKeys(MeshBuilder b,String id,{double x=0,double y=0,double z=.10,int cols=10,int rows=4,double s=1}){
+ b.box(x-cols*.065*s,y-rows*.065*s,z,cols*.13*s,rows*.13*s,.075*s,_ink,id:id);
+ for(var i=0;i<cols;i++)for(var j=0;j<rows;j++)b.box(x+(i-cols*.5)*.13*s+.012*s,y+(j-rows*.5)*.13*s+.012*s,z+.075*s,.103*s,.103*s,.025*s,_white,id:id);
+}
+void _officePage(MeshBuilder b,String id,double x,double y,double z,{double w=.72,double d=.99,Color c=_white,int lines=7}){
+ b.box(x-w/2,y-d/2,z,w,d,.025,c,id:id);
+ for(var i=0;i<lines;i++)b.box(x-w*.37,y-d*.34+i*d*.70/lines,z+.026,w*(i%3==0 ? .50 : .73),.014,.006,_stone,id:id);
+}
+void _officePrinter(MeshBuilder b,String id,int mode,{double phase=.5}){
+ b.box(-.72,-.44,.06,1.44,.88,mode==2 ? .91 : .57,_stone,id:id);
+ final h=mode==2 ? .97 : .63;
+ b.box(-.67,-.40,h,1.34,.80,.10,_ink,id:id);
+ b.box(-.49,.445,.30,.98,.025,.14,_ink,id:id);
+ _officePage(b,id,0,.51+phase*.18,.34,w:.76,d:.58);
+ for(var i=0;i<4;i++)b.box(.38+i*.061,-.29,h+.10,.045,.09,.019,_green,id:id);
+ if(mode==1)_officeKeys(b,id,x:.43,y:-.05,z:h+.10,cols:3,rows:3,s:.65);
+ if(mode==2)b.box(-.60,.45,.09,1.20,.025,.15,_white,id:id);
+}
+void _officeLoop(MeshBuilder b,String id,double x,double y,double z,double rx,double ry,double r,Color c){
+ for(var i=0;i<32;i++){final a=i*math.pi/16,q=(i+1)*math.pi/16;_rod(b,id,V3(x+rx*math.cos(a),y+ry*math.sin(a),z),V3(x+rx*math.cos(q),y+ry*math.sin(q),z),r,c);}
+}
+void _officeRoll(MeshBuilder b,String id,Color c,{double r=.53,double h=.24}){
+ b.vessel(0,0,.05,r,h,c,_wood,id:id,wall:.15,sides:36);
+ b.box(.25,-.09,.05,.66,.18,.024,c,id:id);
+}
+void _officeBottle(MeshBuilder b,String id,Color c,{int type=0}){
+ b.cylinder(0,0,.05,.26,.70,c,id:id,sides:28);
+ b.cylinder(0,0,.75,.26,.10,_white,id:id,sides:24,topRadius:.13);
+ b.cylinder(0,0,.85,.13,.21,type==0?_red:_ink,id:id,sides:20,topRadius:type==0 ? .055 : .13);
+ b.box(-.18,.262,.26,.36,.014,.28,_white,id:id);
+}
+void _officeType(MeshBuilder b,String id,{double phase=.5}){
+ _officeKeys(b,id,z:.14,cols:10,rows:4);
+ b.box(-.68,-.62,.08,1.36,.37,.48,_navy,id:id);
+ _rod(b,id,const V3(-.58,-.39,.63),const V3(.58,-.39,.63),.078,_ink);
+ _paper(b,id,0,-.41,.65+phase*.09,w:.84,h:.67,lines:4);
+}
+void _officeChair(MeshBuilder b,String id){
+ b.cylinder(0,0,.12,.08,.45,_stone,id:id,sides:16);
+ for(var i=0;i<5;i++){final a=i*math.pi*2/5;_rod(b,id,const V3(0,0,.13),V3(.43*math.cos(a),.43*math.sin(a),.09),.036,_ink);_oval(b,id,.43*math.cos(a),.43*math.sin(a),.075,.07,.065,.07,_ink);}
+ b.box(-.38,-.32,.57,.76,.64,.12,_navy,id:id);b.box(-.38,-.36,.69,.76,.12,.65,_navy,id:id);
+}
+void _officeCabinet(MeshBuilder b,String id,{bool drawers=false}){
+ b.box(-.59,-.36,.05,1.18,.72,1.58,_stone,id:id);
+ for(var i=0;i<(drawers?4:2);i++){
+ final z=.11+i*(drawers ? .37 : .74);
+ b.box(-.54,.365,z,1.08,.035,drawers ? .32 : .68,_navy,id:id);
+ b.box(-.17,.404,z+(drawers ? .20 : .35),.34,.05,.06,_silverCity,id:id);
+ }
+}
+void _officePhone(MeshBuilder b,String id){
+ _officeKeys(b,id,cols:3,rows:4,s:1.15);
+ _rod(b,id,const V3(-.43,-.31,.25),const V3(-.43,.31,.25),.09,_navy);
+ for(final y in [-.31,.31])_oval(b,id,-.43,y,.25,.14,.12,.10,_navy);
+}
+void _officeMouse(MeshBuilder b,String id,bool ball){
+ _oval(b,id,0,0,.25,.36,.53,.22,_stone);
+ if(ball)_oval(b,id,0,.12,.47,.20,.20,.18,_red);
+ else{_rod(b,id,const V3(0,-.39,.39),const V3(0,.27,.47),.016,_ink);_oval(b,id,0,.19,.49,.049,.08,.035,_ink);}
+}
+void _officeTower(MeshBuilder b,String id,int highlight){
+ b.box(-.40,-.35,.05,.80,.70,1.65,_ink,id:id);
+ for(var i=0;i<3;i++)b.box(-.31,.355,1.25+i*.13,.62,.022,.085,highlight==3&&i==0?_gold:_stone,id:id);
+ _rod(b,id,const V3(.22,.356,.28),const V3(.22,.38,.28),.08,highlight==4?_gold:_green);
+ for(var i=0;i<6;i++)b.box(-.30+i*.10,.354,.58,.042,.020,.32,_stone,id:id);
+}
+void _officeCircuit(MeshBuilder b,String id,int highlight){
+ b.box(-.75,-.55,.05,1.50,1.10,.07,_green,id:id);
+ b.box(-.29,-.29,.12,.58,.58,.13,_ink,id:id);
+ for(var i=0;i<9;i++)for(final q in [-1.0,1.0])b.box(-.27+i*.062,q*.32-.02,.12,.031,.04,.035,_gold,id:id);
+ for(var i=0;i<3;i++){
+ final y=.23+i*.10;b.box(-.61,y,.12,1.15,.064,.08,highlight==19&&i==1?_gold:_white,id:id);
+ }
+ for(var i=0;i<5;i++)b.cylinder(-.63,-.42+i*.13,.12,.045,.16,_silverCity,id:id,sides:12);
+}
+MeshBuilder _workplace(String id,double t){
+ final b=MeshBuilder();
+ if(workplaceActionIds.contains(id)){
+  final n=id.split('_').last;
+  if(n=='0A'){_officePhone(b,id);_officePage(b,id,.70,0,.05,w:.62,d:.80);_rod(b,id,V3(.51,.05,.18),V3(.90,.25*t,.36),.027,_gold);}
+  else if(n=='0B'||n=='0E'){_officePrinter(b,id,n=='0B'?1:2,phase:t);}
+  else if(n=='0C'||n=='0D'){_officeType(b,id,phase:t);if(n=='0C')_officePage(b,id,.83,.15,.05,w:.43,d:.61);}
+  else{for(var i=0;i<3;i++)_officePage(b,id,-.58+i*.56*(1-t),0,.05+i*.05,w:.66,d:.91,c:[_white,_wall,_pink][i]);}
+  return b;
+ }
+ final n=int.parse(id.split('_').last);
+ if(id.startsWith('t108_')){
+ switch(n){
+ case 1:case 3:case 4:_officeTower(b,id,n);break;
+ case 2:_mediaDisc(b,id,false);break;
+ case 5:b.box(-.55,-.055,.05,1.10,.11,1.18,_ink,id:id);b.box(-.30,.06,.86,.60,.020,.29,_silverCity,id:id);b.box(-.40,.062,.15,.80,.016,.38,_white,id:id);break;
+ case 6:_computer(b,id,0,0,.05,s:1.45);break;
+ case 7:_officeKeys(b,id,cols:13,rows:5);break;
+ case 8:_officeMouse(b,id,false);break;
+ case 9:b.box(-.42,-.35,.05,.84,.70,.16,_ink,id:id);_rod(b,id,const V3(0,0,.21),const V3(.10,0,.93),.075,_navy);_oval(b,id,.10,0,1.02,.15,.14,.14,_red);break;
+ case 10:b.box(-.75,-.21,.05,1.50,.42,.15,_white,id:id);for(var i=0;i<5;i++)for(final q in [-1.0,1.0])b.box(-.62+i*.26+q*.045,-.05,.20,.033,.10,.008,_ink,id:id);break;
+ case 11:b.box(-.64,-.30,.05,1.28,.60,.25,_ink,id:id);for(var i=0;i<6;i++)b.cylinder(-.49+i*.18,.22,.30,.032,.015,_green,id:id,sides:12);for(final x in [-.50,.50])_rod(b,id,V3(x,-.27,.30),V3(x,-.27,.93),.028,_ink);break;
+ case 12:_officePrinter(b,id,0);break;
+ case 13:b.box(-.75,-.46,.05,1.50,.92,.18,_stone,id:id);b.box(-.63,-.34,.23,1.26,.68,.022,_glass,id:id);b.box(-.75,-.50,.25,1.50,.10,.93,_ink,id:id);_officePage(b,id,0,0,.255,w:.83,d:.58);break;
+ case 14:_officeKeys(b,id,cols:11,rows:5);b.box(-.72,-.39,.19,1.44,.09,.91,_ink,id:id);b.box(-.64,-.295,.27,1.28,.016,.74,_glass,id:id);break;
+ case 15:_officeMouse(b,id,true);break;
+ case 16:_officeLoop(b,id,0,0,.13,.55,.36,.037,_ink);for(final x in [-.56,.56])b.box(x-.12,.30,.09,.24,.23,.12,_navy,id:id);break;
+ case 17:b.box(-.53,-.19,.05,1.06,.38,.66,_stone,id:id);b.box(-.29,.196,.24,.58,.02,.25,_ink,id:id);for(var i=0;i<5;i++)b.box(-.20+i*.085,.22,.34,.04,.016,.06,_gold,id:id);break;
+ case 18:case 19:_officeCircuit(b,id,n);break;
+ case 20:b.box(-.64,-.43,.05,1.28,.86,.17,_stone,id:id);b.cylinder(-.13,0,.22,.35,.045,_silverCity,id:id,sides:36);_rod(b,id,const V3(.45,.25,.26),const V3(-.05,.08,.27),.035,_ink);break;
+ case 21:_computer(b,id,0,0,.05,s:1.40);for(var i=0;i<3;i++)for(var j=0;j<2;j++)b.box(-.40+i*.30,.13,.56+j*.25,.20,.02,.18,[_green,_gold,_pink][i],id:id);break;
+ case 22:_openBook(b,id,s:1.1);_officeKeys(b,id,x:.78,y:.18,z:.05,cols:4,rows:3,s:.55);break;
+ }return b;}
+ switch(n){
+ case 1:_desk(b,id);break;
+ case 2:_officeType(b,id);break;
+ case 3:case 12:case 125:
+ _desk(b,id,c:n==125?_navy:_wood);_person(b,id,0,-.36,z:.40,s:.88,c:n==3?_green:n==12?_pink:_navy);
+ if(n==12)_officePage(b,id,.48,.10,.88,w:.52,d:.63,c:_gold);
+ else _computer(b,id,.48,.01,.88,s:n==125 ? .64 : .47);break;
+ case 4:_officeKeys(b,id,cols:4,rows:2);_cassette(b,id,false);break;
+ case 5:for(var i=0;i<3;i++){final z=.10+i*.36;b.box(-.64,-.37,z,1.28,.74,.055,_stone,id:id);for(final x in [-.64,.58])b.box(x,-.37,z,.06,.74,.20,_navy,id:id);}break;
+ case 6:b.face([const V3(-.59,0,.05),const V3(.59,0,.05),const V3(.59,-.22,.91),const V3(-.59,-.22,.91)],_white,id:id);b.box(-.59,-.21,.74,1.18,.045,.17,_red,id:id);for(var i=0;i<5;i++)for(var j=0;j<4;j++)b.box(-.48+i*.19,-.16,.15+j*.14,.10,.025,.08,_stone,id:id);break;
+ case 7:b.box(-.76,-.48,.05,1.52,.96,.045,_navy,id:id);_officePage(b,id,0,0,.10,w:1.24,d:.80);break;
+ case 8:_officeKeys(b,id,cols:4,rows:5,s:1.5);b.box(-.39,-.62,.18,.78,.21,.10,_glass,id:id);break;
+ case 9:b.box(-.40,-.32,.05,.80,.64,.68,_navy,id:id);_rod(b,id,const V3(0,.325,.48),const V3(0,.36,.48),.09,_ink);_rod(b,id,const V3(0,.37,.48),const V3(.65,.70,.48),.030,_gold);break;
+ case 11:_officePage(b,id,0,0,.05,w:1.30,d:.90,c:_gold,lines:0);b.box(-.61,-.48,.08,.44,.15,.035,_gold,id:id);break;
+ case 13:_officeCabinet(b,id);break;
+ case 14:_officePrinter(b,id,2);break;
+ case 115:b.box(-.65,-.45,.05,1.30,.90,.12,_wood,id:id);_officePage(b,id,0,0,.17,w:.90,d:.60);_rod(b,id,const V3(.57,-.44,.18),const V3(.57,.49,.62),.038,_silverCity);break;
+ case 116:b.box(-.55,-.38,.05,1.10,.76,.29,_stone,id:id);b.box(-.48,-.30,.34,.96,.60,.06,_silverCity,id:id);b.box(-.22,.383,.14,.44,.022,.12,_glass,id:id);break;
+ case 117:_rod(b,id,const V3(-.58,0,.65),const V3(.58,0,.65),.08,_ink);for(var i=0;i<14;i++){final a=i*math.pi/7;b.face([V3(-.38,.17*math.cos(a),.65+.17*math.sin(a)),V3(.38,.17*math.cos(a),.65+.17*math.sin(a)),V3(.38,.50*math.cos(a),.65+.50*math.sin(a)),V3(-.38,.50*math.cos(a),.65+.50*math.sin(a))],_white,id:id);}break;
+ case 118:_officePage(b,id,0,0,.05,w:.79,d:1.24,c:_gold,lines:14);break;
+ case 119:_officePage(b,id,0,0,.05,w:.86,d:1.18,lines:5);b.box(-.31,-.48,.082,.62,.12,.01,_navy,id:id);break;
+ case 120:_envelope(b,id,0,0,.05);break;
+ case 121:_desk(b,id);_computer(b,id,0,-.15,.88,s:.84);_officeKeys(b,id,z:.88,y:.26,cols:9,rows:3,s:.75);break;
+ case 122:_officeChair(b,id);break;
+ case 123:_officePrinter(b,id,1);break;
+ case 124:b.box(-.59,-.36,.05,1.18,.72,1.13,_ink,id:id);b.box(-.49,-.20,1.18,.98,.10,.023,_stone,id:id);for(var i=0;i<7;i++)b.box(-.43+i*.13,-.21,1.20,.085,.023,.42,_white,id:id);break;
+ case 126:_officePage(b,id,0,0,.10,w:.91,d:1.20);b.box(-.50,-.65,.05,1.00,1.30,.045,_wood,id:id);b.box(-.23,-.59,.135,.46,.18,.06,_silverCity,id:id);break;
+ case 127:_openBook(b,id,s:.92,highlight:1);break;
+ case 128:b.box(-.68,-.15,.05,1.36,.30,.10,_ink,id:id);b.box(-.62,-.14,.32,1.20,.28,.17,_navy,id:id);_rod(b,id,const V3(-.57,0,.16),const V3(-.57,0,.40),.065,_silverCity);break;
+ case 129:_rod(b,id,const V3(-.46,0,.48),const V3(.46,0,.48),.033,_silverCity);for(final x in [-.46,.46])_rod(b,id,V3(x,0,.48),V3(x,0,.05),.033,_silverCity);break;
+ case 130:b.box(-.64,-.40,.05,1.28,.80,.07,_wood,id:id);for(final x in [-.64,0.0,.57])b.box(x,-.40,.12,.07,.80,.36,_wood,id:id);for(final y in [-.40,.02,.34])b.box(-.57,y,.12,1.14,.06,.36,_wood,id:id);break;
+ case 131:for(final x in [-.38,.38])b.vessel(x,0,.05,.30,.13,_ink,_white,id:id,wall:.12,sides:28);b.box(-.36,-.07,.12,.72,.14,.065,_ink,id:id);break;
+ case 132:_envelope(b,id,0,0,.05,mode:6,s:1.15);break;
+ case 133:_officeBottle(b,id,_white,type:1);break;
+ case 134:for(var i=0;i<8;i++)b.box(-.47,-.47,.05+i*.023,.94,.94,.020,_gold,id:id);break;
+ case 135:_officePage(b,id,0,0,.05,w:1.24,d:.52,lines:2);b.box(.55,-.26,.08,.20,.52,.014,_stone,id:id);break;
+ case 136:for(var i=0;i<6;i++)_officePage(b,id,0,0,.05+i*.025,w:.78,d:1.01);for(var i=0;i<8;i++)b.cylinder(-.32+i*.09,-.47,.21,.024,.021,_ink,id:id,sides:10);break;
+ case 137:_officeBottle(b,id,_gold);break;
+ case 138:_officeBottle(b,id,_wood,type:1);break;
+ case 139:_officeRoll(b,id,_glass,r:.42,h:.19);break;
+ case 140:b.box(-.40,-.27,.05,.80,.54,.13,_ink,id:id);b.box(-.36,-.24,.18,.72,.48,.10,_wood,id:id);_rod(b,id,const V3(0,0,.28),const V3(0,0,.69),.11,_wood);_oval(b,id,0,0,.79,.22,.18,.13,_wood);break;
+ case 141:b.box(-.61,-.38,.05,1.22,.76,.12,_navy,id:id);b.box(-.53,-.30,.17,1.06,.60,.045,_ink,id:id);break;
+ case 142:_officeRoll(b,id,_wood,r:.62,h:.48);break;
+ case 143:_rod(b,id,const V3(0,0,.05),const V3(0,0,.60),.033,_silverCity);b.cylinder(0,0,.59,.17,.12,_red,id:id,sides:24);b.cylinder(0,0,.71,.10,.25,_red,id:id,sides:24);break;
+ case 144:_officeLoop(b,id,0,0,.10,.28,.65,.028,_silverCity);_officeLoop(b,id,0,.09,.105,.19,.42,.024,_silverCity);break;
+ case 145:_officeLoop(b,id,0,0,.10,.56,.34,.032,_wood);break;
+ }
+ return b;
+}
+String? workplaceStudyNote(String id)=>workplaceIds.contains(id)?'Illustrative office and computer vocabulary; equipment designs vary by era and manufacturer.':null;
