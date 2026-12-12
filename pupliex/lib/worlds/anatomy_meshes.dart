@@ -483,3 +483,159 @@ String? hygieneStudyNote(String id)=>switch(id){
  't057_06'||'t057_07'||'t057_08'||'t057_09'||'t057_010'||'t057_132'||'t057_140'=>'Illustrative package. Products can look similar; use their actual labels.',
  _=>null,
 };
+
+
+/// Non-graphic vocabulary illustrations, not diagnostic criteria.
+const symptomIds=<String>{'t058_01','t058_02','t058_03','t058_04','t058_05','t058_06','t058_07','t058_08','t058_09','t058_010','t058_011','t058_012','t058_013','t058_014','t058_015','t058_016','t058_0A','t058_0B','t058_0C','t058_0D','t058_0E'};
+const symptomActionIds=<String>{'t058_0A','t058_0B','t058_0C','t058_0D','t058_0E'};
+bool hasSymptomAction(String id)=>symptomActionIds.contains(id);
+List<MeshFace> symptomFaces(String id)=>symptomIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_symptom(id,.5).faces)):const [];
+List<MeshFace> symptomActionFaces(String id,double phase)=>hasSymptomAction(id)
+ ?List.unmodifiable(_symptom(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+const _symPink=Color(0xffcd8b85),_symPurple=Color(0xff9b7ca2),_symTeal=Color(0xff5f9a96);
+void _symBust(MeshBuilder b,String id,{double tilt=0,double yaw=0}){
+ final p=MeshBuilder();
+ _ell(p,id,0,0,.38,.64,.28,.37,_cloth);
+ _rod(p,id,const V3(0,0,.57),const V3(0,0,.88),.14,_body);
+ _head(p,id,0,z:1.32,s:.85);
+ for(final f in p.faces)b.face(f.vertices.map((v){
+  final x=v.x*math.cos(yaw)-v.y*math.sin(yaw),y=v.x*math.sin(yaw)+v.y*math.cos(yaw);
+  return V3(x,y*math.cos(tilt)-(v.z-.55)*math.sin(tilt),.55+y*math.sin(tilt)+(v.z-.55)*math.cos(tilt));
+ }).toList(),f.color,id:id);
+}
+void _symArm(MeshBuilder b,String id,V3 shoulder,V3 elbow,V3 hand){
+ _rod(b,id,shoulder,elbow,.10,_cloth);
+ _rod(b,id,elbow,hand,.073,_body);
+ _ell(b,id,hand.x,hand.y,hand.z,.10,.075,.105,_body);
+}
+void _symPulse(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ for(var i=0;i<4;i++){
+  final a=-.72+i*.48;
+  _rod(b,id,V3(x+s*.18*math.cos(a),y,z+s*.18*math.sin(a)),V3(x+s*.30*math.cos(a),y,z+s*.30*math.sin(a)),.018*s,_mark);
+ }
+}
+void _symSkin(MeshBuilder b,String id,int type){
+ // Small neutral anatomical patch; visual effects are deliberately schematic.
+ b.box(-.66,-.40,.05,1.32,.80,.10,_cloth,id:id);
+ _ell(b,id,0,0,.27,.63,.40,.13,_body);
+ switch(type){
+ case 0:
+  for(var i=0;i<18;i++){final a=i*2.399,r=.34*math.sqrt(i/18);_ell(b,id,r*math.cos(a),r*.7*math.sin(a),.397,.038,.035,.012,_symPink);}
+  break;
+ case 1:
+  _ell(b,id,.04,0,.40,.14,.13,.045,_symPink);
+  _ell(b,id,.04,0,.44,.042,.037,.018,_mark);
+  break;
+ case 2:
+  _ell(b,id,0,0,.40,.28,.19,.017,_symPurple);
+  _ell(b,id,-.08,.02,.417,.16,.12,.012,const Color(0xffa093bd));
+  break;
+ case 3:
+  // Closed stylized cut with a bandage, no blood or open tissue.
+  _rod(b,id,const V3(-.20,-.08,.40),const V3(.19,.09,.40),.019,_symPink);
+  b.box(-.11,-.16,.414,.22,.32,.025,_bone,id:id);
+  b.box(-.09,-.07,.44,.18,.14,.015,_white,id:id);
+  break;
+ case 4:
+  _ell(b,id,0,0,.40,.45,.28,.022,_symPink);
+  for(var i=0;i<8;i++){final a=i*math.pi/4;_rod(b,id,V3(.21*math.cos(a),.13*math.sin(a),.43),V3(.31*math.cos(a),.19*math.sin(a),.43),.012,_mark);}
+  break;
+ case 5:
+  _ell(b,id,.08,0,.41,.16,.13,.065,const Color(0xffe0c0a0));
+  _ell(b,id,.04,.05,.463,.057,.044,.012,_white);
+  break;
+ }
+}
+void _symThermometer(MeshBuilder b,String id){
+ _rod(b,id,const V3(.83,.18,.29),const V3(.83,.18,1.35),.055,_white);
+ _ell(b,id,.83,.18,.24,.11,.10,.13,_white);
+ _rod(b,id,const V3(.83,.239,.32),const V3(.83,.239,1.13),.019,_symPink);
+ for(var i=0;i<9;i++)_rod(b,id,V3(.85,.233,.50+i*.073),V3(.91,.233,.50+i*.073),.008,_dark);
+}
+void _symTissue(MeshBuilder b,String id,double x,double y,double z){
+ b.box(x-.30,y-.21,z,.60,.42,.14,_symTeal,id:id);
+ b.box(x-.13,y-.07,z+.14,.26,.14,.014,_dark,id:id);
+ b.face([V3(x-.12,y,z+.15),V3(x+.12,y,z+.15),V3(x+.16,y+.05,z+.44),V3(x-.10,y+.04,z+.37)],_white,id:id);
+}
+MeshBuilder _symptom(String id,double t){
+ final b=MeshBuilder(),wave=math.sin(t*math.pi);
+ switch(id){
+ case 't058_01':
+  _symBust(b,id);_symArm(b,id,const V3(.53,0,.64),const V3(.74,.10,1.08),const V3(.35,.18,1.52));
+  _symPulse(b,id,.50,.31,1.62);break;
+ case 't058_02':
+  _symBust(b,id);_symArm(b,id,const V3(.53,0,.64),const V3(.71,.22,.87),const V3(.28,.28,1.16));
+  _symPulse(b,id,.36,.34,1.13,s:.78);break;
+ case 't058_03':
+  _symBust(b,id,yaw:-.27);_symArm(b,id,const V3(.53,0,.64),const V3(.74,.07,.98),const V3(.39,.03,1.31));
+  _symPulse(b,id,.47,.21,1.33,s:.72);break;
+ case 't058_04':
+  _figure(b,id,0);_symArm(b,id,const V3(.35,0,2.03),const V3(.60,.16,1.65),const V3(.10,.27,1.59));
+  _symPulse(b,id,.14,.30,1.56,s:.72);break;
+ case 't058_05':
+  final p=MeshBuilder();_figure(p,id,0);
+  for(final f in p.faces)b.face(f.vertices.map((v)=>V3(-v.x,-v.y,v.z)).toList(),f.color,id:id);
+  _symArm(b,id,const V3(.35,0,2.03),const V3(.62,.20,1.62),const V3(.20,.27,1.48));
+  _symPulse(b,id,.16,.30,1.50,s:.80);break;
+ case 't058_06':
+  _symBust(b,id);
+  _ell(b,id,0,.145,.79,.13,.025,.10,_symPink);
+  _symPulse(b,id,.12,.22,.81,s:.55);break;
+ case 't058_07':
+  _symBust(b,id);_symTissue(b,id,.69,.32,.08);
+  for(final q in [-1.0,1.0])_ell(b,id,q*.055,.34,1.24,.035,.022,.028,_symPink);
+  break;
+ case 't058_08':_symBust(b,id);_symThermometer(b,id);break;
+ case 't058_09':
+  _symBust(b,id);
+  _symArm(b,id,const V3(-.48,0,.58),const V3(-.56,.18,.32),const V3(.22,.32,.68));
+  _symArm(b,id,const V3(.48,0,.58),const V3(.56,.23,.31),const V3(-.22,.36,.65));
+  for(final side in [-1.0,1.0])for(var i=0;i<4;i++){
+   final x=side*(.73+.035*(i%2)),z=.55+i*.14;
+   _rod(b,id,V3(x,.09,z),V3(x+side*.09,.09,z+.08),.014,_blueH);
+  }break;
+ case 't058_010':_symSkin(b,id,0);break;
+ case 't058_011':_symSkin(b,id,1);break;
+ case 't058_012':_symSkin(b,id,2);break;
+ case 't058_013':_symSkin(b,id,3);break;
+ case 't058_014':_symSkin(b,id,4);break;
+ case 't058_015':_symSkin(b,id,5);break;
+ case 't058_016':
+  _hand(b,id,0,z:.70,s:1.20);
+  _ell(b,id,.084,0,1.25,.12,.092,.21,_symPink);break;
+ case 't058_0A':
+  _symBust(b,id,tilt:.19*wave);
+  _symArm(b,id,const V3(.50,0,.64),V3(.62,.29,.86+.08*wave),V3(.13,.45,1.06+.07*wave));
+  for(var i=0;i<3;i++)_rod(b,id,V3(-.27-i*.10*wave,.43,1.10+i*.055),V3(-.36-i*.10*wave,.43,1.16+i*.055),.014,_grayAnatomy);
+  break;
+ case 't058_0B':
+  _symBust(b,id,tilt:.30*wave);
+  final z=1.02+.15*wave;
+  b.face([V3(-.20,.45,z-.15),V3(.20,.45,z-.15),V3(.17,.45,z+.18),V3(-.18,.45,z+.15)],_white,id:id);
+  _symArm(b,id,const V3(.50,0,.64),const V3(.65,.28,.86),V3(.18,.49,z));
+  break;
+ case 't058_0C':
+  _symBust(b,id,tilt:.11*math.sin(t*math.pi*2));
+  for(var i=0;i<5;i++){
+   final a=i*math.pi*2/5+t*math.pi*2;
+   _ell(b,id,.60*math.cos(a),.18,1.95+.12*math.sin(a),.045,.045,.045,_mark);
+  }break;
+ case 't058_0D':
+  _symBust(b,id,tilt:.15*wave);
+  _symArm(b,id,const V3(.50,0,.64),const V3(.62,.18,.39),V3(.08,.31,.30+.08*wave));
+  _ell(b,id,0,.285,.38,.19,.02,.13,_symPink);
+  break;
+ case 't058_0E':
+  // Non-graphic scene: leaning over a basin, no bodily fluids.
+  final p=MeshBuilder();_symBust(p,id,tilt:.42+.25*wave);
+  for(final f in p.faces)b.face(f.vertices.map((v)=>V3(v.x,v.y+.14,v.z+.28)).toList(),f.color,id:id);
+  b.vessel(0,.67,.04,.49,.48,_symTeal,_white,id:id,wall:.055,sides:32);
+  _symArm(b,id,const V3(.47,.13,.90),const V3(.56,.41,.64),const V3(.36,.69,.53));
+  break;
+ }
+ return b;
+}
+String? symptomStudyNote(String id)=>symptomIds.contains(id)
+ ?'Illustrative vocabulary example only. Symptoms can have many causes and may look different; this is not a diagnostic guide.'
+ :null;
