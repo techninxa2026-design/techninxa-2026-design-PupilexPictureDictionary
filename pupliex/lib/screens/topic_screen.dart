@@ -135,7 +135,7 @@ void openTopic(BuildContext context,Topic topic,{Word? word}){
     Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReferenceGalleryScreen(topic:topic)));return;
   }
   if(supports3DTopic(topic)){
-    Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>MeshWorldScreen(topic:topic,initialWord:word)));return;
+    Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>MeshWorldScreen(topic:topic,initialWord:word,revealOnSelect:true)));return;
   }
   Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>TopicScreen(topic:topic,initialWord:word,meshOnly:true)));
 }
