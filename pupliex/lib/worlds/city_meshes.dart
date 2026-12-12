@@ -2625,6 +2625,7 @@ void _birdStudy(MeshBuilder b,String id,int n,{bool domestic=false}){
  }
  if(n==15){for(var i=0;i<11;i++){final a=-1.20+i*.24;_rod(b,id,const V3(-.28,0,.55),V3(-.45,.83*math.sin(a),.67+.86*math.cos(a)),.037,_green);_oval(b,id,-.45,.83*math.sin(a),.67+.86*math.cos(a),.07,.07,.12,_navy);}}
  else for(var i=0;i<(domestic&&n==6?5:3);i++)_animalFin(b,id,[const V3(-.26,0,.60),V3(-.79,(i-1)*.11,.75+(domestic&&n==6 ? .14*i:0)),V3(-.53,(i-1)*.11,.46)],c);
+ if(domestic&&n==5){_oval(b,id,0,0,.55,.43,.29,.37,_tan);_oval(b,id,.31,0,headZ+.18,.10,.045,.07,_red);_oval(b,id,.44,0,headZ-.12,.065,.060,.08,_red);}
  if(domestic&&n==6)for(var i=0;i<3;i++)_oval(b,id,.24+i*.08,0,headZ+.20,.055,.05,.10,_red);
  if(n==17&&!domestic)_oval(b,id,.23,.23,.55,.21,.07,.25,_red);
  if(n==9&&!domestic)_oval(b,id,.30,0,headZ+.17,.13,.12,.055,_red);
@@ -2985,7 +2986,7 @@ void _safeModel(MeshBuilder b,String id,double t){
  _ground(b,id,w:2.8,d:2.0,c:_wall);
  if(n==0||n==1){_person(b,id,-.61+.40*t,.16,s:1.0);if(n==0)_person(b,id,.21+.40*t,.16,s:.97,c:_green);else _lamp(b,id,.91,-.45);}
  if(n==2||n==3){_person(b,id,0,0,s:1.20);if(n==2)_travelBag(b,id,.23-.16*t,.23,.60,s:.43);else _bankCard(b,id,.23-.12*t,.21,.83,s:.48);}
- if(n==4||n==5){_partyDoor(b,id,n==4 ? .32*(1-t):0);_person(b,id,.98,.25,s:.78);if(n==4)_oval(b,id,.23,.14,.81,.08,.04,.08,_gold);}
+ if(n==4||n==5){_partyDoor(b,id,n==4 ? .32*(1-t):0);_person(b,id,n==5?1.14-.25*t:.98,.25,s:.78);if(n==4)_oval(b,id,.23,.14,.81,.08,.04,.08,_gold);}
  if(n==6){final p=MeshBuilder();_vBody(p,id);_place(b,p,id,.31,0,.08,s:.83);_person(b,id,-.86-.16*t,0,s:.81);_jobHazard(b,id,8);}
  if(n==7){_person(b,id,-.59,0,s:.98,c:_green);_person(b,id,.56,0,s:1.02);_lawBadge(b,id,.48,.15,.97);_paper(b,id,-.17+.35*t,.30,.78,w:.27,h:.38,lines:3);}
 }
