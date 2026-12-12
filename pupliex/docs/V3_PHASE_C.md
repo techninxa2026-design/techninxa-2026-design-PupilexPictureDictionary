@@ -1,0 +1,85 @@
+# V3 Phase C — whole-app 2D transition readiness
+**OPEN / BLOCKED — NOT ACCEPTED.** This branch is stacked on Phase B (92dfac651cc8dc528799741e1f54dc91c8c3f6e0); main remains f95da9b4b27614a5876831fefb3599ba9fd4087f. Phase B approval and full scope are prerequisites. The owner requested Phase C, so this is non-destructive preparatory engineering, not a runtime cutover or a phase-complete merge.
+
+## Source audit and implementation
+- PictureCrop, WordThumb, ScenePreview: legacy mesh/vector renderer and availability callbacks; replace only with verified local images and actual decode readiness.
+- CoverArt / TitleCover: legacy scene/model previews; decorative category motifs are not word cues.
+- TopicScreen: scene navigation, model/word preview, eligibility, page state and object controls; requires replacement scene, precise hotspot registration and accessible list.
+- GuidedLessonScreen / HomeScreen: recommended world, image availability and word of day.
+- QuestionViews / core/quiz.dart: native/mesh eligibility, scene hit rules, distractors and skip; require identical learning behavior with reviewed per-capability 2D media, no fallback that leaks answers.
+- FlashcardsScreen, MemoryMatchScreen, SpeakScreen: images and eligibility; preserve ratings, six distinct cues and speech fallback.
+- OnboardingScreen: hardcoded native scene preview; replace with approved scene.
+- ReferenceGalleryScreen: reference-only 3D figures; independently reviewed 2D gallery parity required.
+- UnitScreen, practice hub, library, search, progress, dev gallery and all other references: automatic inventory scans all runtime Dart files outside renderer directories; no false completion from file deletion.
+- lib/v3/transition/reviewed_bindings.dart: explicit reviewed legacy IDs, page and hotspot mappings; signed legacy_bindings.json byte hash verified, stable sense and image revision/master checksum checked, exact repository ID coverage required. No label matching, no old coordinates imported as 2D geometry. Candidate-only pack cannot activate. Catalog verification includes actual image reads. Default pilot scope unchanged; full catalog support requires signed reviewed content. Full mapping remains unwired to Provider until parity and content gates. Current gate conservatively requires all legacy words/pages to have mappings; approved nonvisual/reference-only exceptions require a separate audited design before cutover.
+- test/v3_phase_c_transition_test.dart: synthetic homograph identity, missing coverage, duplicate and pending/stale review assertions. End-to-end full content validation cannot run without approved signed replacement assets.
+- scripts/v3_phase_c_inventory.py: read-only runtime reference inventory and 62-ID check; --require-removed fails closed while references/source files remain.
+- .github/workflows/v3-phase-c.yml: targeted strict analysis and regression, separate fail-closed renderer-removal gate. No automatic golden rebaseline.
+
+Phase B latest known run 48965266860: 310 WebP variants hash and schema passed, new-code analyzer zero findings, 4 targeted tests passed and one accessibility test failed solely at teardown due active SemanticsHandle. Fix 92dfac6 disposes the handle within the test; retest required. No approved pilot images or scenes, no full corpus. No old renderers deleted, no learning routes switched, no release or main merge. Phase C visual baseline, actual device accessibility and airplane mode remain unverified.
+
+## Original feature ID traceability (not acceptance)
+| ID | Baseline source anchor | Phase C status |
+|---|---|---|
+| F-01 | screens/splash_screen.dart SplashGate | Legacy behavior retained; regressions required |
+| F-02 | screens/onboarding_screen.dart OnboardingScreen; settings_screen.dart SettingsScreen | Legacy behavior retained; regressions required |
+| F-03 | screens/onboarding_screen.dart; screens/settings_screen.dart; screens/home_screen.dart _GoalHero | Legacy behavior retained; regressions required |
+| F-04 | main.dart Pupilex; core/progress_store.dart | Legacy behavior retained; regressions required |
+| F-10 | screens/home_screen.dart HomeScreen | Legacy behavior retained; regressions required |
+| F-11 | screens/home_screen.dart homeActivityStreak / _StreakStat | Legacy behavior retained; regressions required |
+| F-12 | screens/home_screen.dart _HeaderStat; core/progress_store.dart | Legacy behavior retained; regressions required |
+| F-13 | screens/home_screen.dart _GoalHero | Legacy behavior retained; regressions required |
+| F-14 | screens/home_screen.dart _ActivityTile; screens/practice_hub_screen.dart; core/quiz.dart SessionBuilder.review | Legacy behavior retained; regressions required |
+| F-15 | screens/home_screen.dart; core/quiz.dart SessionBuilder.dailyChallenge | Legacy behavior retained; regressions required |
+| F-16 | screens/home_screen.dart wordOfDay / _DailyWord | 2D parity pending; reviewed binding and media readiness gate required |
+| F-17 | screens/home_screen.dart _GoalHero; screens/guided_lesson_screen.dart openGuidedLesson | 2D parity pending; reviewed binding and media readiness gate required |
+| F-18 | screens/home_screen.dart _UnitCard | 2D parity pending; reviewed binding and media readiness gate required |
+| F-19 | screens/home_screen.dart HomeScreen | Legacy behavior retained; regressions required |
+| F-20 | screens/library_screen.dart LibraryScreen / UnitTile | 2D parity pending; reviewed binding and media readiness gate required |
+| F-21 | screens/unit_screen.dart UnitScreen / _PathTopic / TopicTile | 2D parity pending; reviewed binding and media readiness gate required |
+| F-22 | screens/library_screen.dart; screens/search_screen.dart SearchScreen | 2D parity pending; reviewed binding and media readiness gate required |
+| F-23 | screens/topic_screen.dart openTopic; screens/reference_gallery_screen.dart ReferenceGalleryScreen | 2D parity pending; reviewed binding and media readiness gate required |
+| F-30 | worlds/kitchen_screen.dart MeshWorldScreen / _scene / _collection; screens/topic_screen.dart TopicScreen | 2D parity pending; reviewed binding and media readiness gate required |
+| F-31 | worlds/world_hotspots.dart WorldHotspots; worlds/kitchen_screen.dart _wordRail / _collection | 2D parity pending; reviewed binding and media readiness gate required |
+| F-32 | worlds/kitchen_screen.dart _choose / _focus | 2D parity pending; reviewed binding and media readiness gate required |
+| F-33 | screens/word_card.dart WordCard; worlds/kitchen_screen.dart _panel | 2D parity pending; reviewed binding and media readiness gate required |
+| F-34 | worlds/kitchen_screen.dart _changePage; screens/topic_screen.dart _switchPage | 2D parity pending; reviewed binding and media readiness gate required |
+| F-35 | screens/topic_screen.dart VocabularyRow; worlds/kitchen_screen.dart _panel / _choose | 2D parity pending; reviewed binding and media readiness gate required |
+| F-36 | screens/topic_screen.dart TopicPracticePanel / launchPractice; screens/guided_lesson_screen.dart | 2D parity pending; reviewed binding and media readiness gate required |
+| F-40 | screens/flashcards_screen.dart FlashcardsScreen / _rate | 2D parity pending; reviewed binding and media readiness gate required |
+| F-41 | screens/question_views.dart _pictureQuiz; core/quiz.dart SessionBuilder.make | 2D parity pending; reviewed binding and media readiness gate required |
+| F-42 | screens/question_views.dart _wordToPicture; core/quiz.dart SessionBuilder.make | 2D parity pending; reviewed binding and media readiness gate required |
+| F-43 | screens/question_views.dart _listenPick / _speak | 2D parity pending; reviewed binding and media readiness gate required |
+| F-44 | screens/question_views.dart _spell / _selectLetter / _undoLetter | 2D parity pending; reviewed binding and media readiness gate required |
+| F-45 | screens/question_views.dart _typeIt / _revealInput / _checkTyped | 2D parity pending; reviewed binding and media readiness gate required |
+| F-46 | screens/question_views.dart _meshScene; core/quiz.dart sceneHit | 2D parity pending; reviewed binding and media readiness gate required |
+| F-47 | screens/session_screen.dart _tick / _answer; core/quiz.dart SessionBuilder.lightning | 2D parity pending; reviewed binding and media readiness gate required |
+| F-48 | screens/memory_match_screen.dart MemoryMatchScreen / _pick | 2D parity pending; reviewed binding and media readiness gate required |
+| F-49 | screens/speak_screen.dart SpeakScreen / speechSimilarity / _start / _grade | 2D parity pending; reviewed binding and media readiness gate required |
+| F-50 | core/quiz.dart SessionBuilder.review / adaptive; core/progress_store.dart | Legacy behavior retained; regressions required |
+| F-51 | screens/topic_screen.dart PracticeKind.questions; core/quiz.dart SessionBuilder.fromWords | 2D parity pending; reviewed binding and media readiness gate required |
+| F-52 | screens/practice_hub_screen.dart PracticeHubScreen / _open | 2D parity pending; reviewed binding and media readiness gate required |
+| F-60 | screens/session_screen.dart; widgets/px_progress.dart PxProgressBar | Legacy behavior retained; regressions required |
+| F-61 | screens/session_screen.dart _FeedbackPanel | 2D parity pending; reviewed binding and media readiness gate required |
+| F-62 | core/quiz.dart SessionRun; screens/session_screen.dart | Legacy behavior retained; regressions required |
+| F-63 | core/quiz.dart SessionRun.answer / finish | Legacy behavior retained; regressions required |
+| F-64 | screens/result_screen.dart ResultScreen / SessionSummary | Legacy behavior retained; regressions required |
+| F-65 | screens/session_screen.dart _leave | Legacy behavior retained; regressions required |
+| F-80 | screens/progress_screen.dart ProgressScreen | Legacy behavior retained; regressions required |
+| F-81 | screens/progress_screen.dart recentDays / ProgressScreen | Legacy behavior retained; regressions required |
+| F-82 | screens/progress_screen.dart ProgressScreen; core/progress_store.dart | Legacy behavior retained; regressions required |
+| F-83 | screens/progress_screen.dart ProgressScreen | Legacy behavior retained; regressions required |
+| F-84 | screens/progress_screen.dart _AchievementMedallion; core/progress_store.dart badgeDefs | Legacy behavior retained; regressions required |
+| F-85 | screens/progress_screen.dart; screens/search_screen.dart; launchPractice | 2D parity pending; reviewed binding and media readiness gate required |
+| F-86 | screens/progress_screen.dart; screens/search_screen.dart SearchScreen | 2D parity pending; reviewed binding and media readiness gate required |
+| F-100 | screens/settings_screen.dart _save / build | Legacy behavior retained; regressions required |
+| F-101 | screens/settings_screen.dart SettingsScreen; core/audio.dart Speaker | Legacy behavior retained; regressions required |
+| F-102 | screens/settings_screen.dart SettingsScreen; main.dart Pupilex | Legacy behavior retained; regressions required |
+| F-103 | screens/settings_screen.dart; core/audio.dart; theme/haptic_prefs.dart | Legacy behavior retained; regressions required |
+| F-104 | screens/settings_screen.dart _reset; core/progress_store.dart resetAll | Legacy behavior retained; regressions required |
+| F-110 | main.dart; core/repository.dart Repository.load; screens/speak_screen.dart DeviceSpeechRecognition | 2D parity pending; reviewed binding and media readiness gate required |
+| F-111 | core/progress_store.dart flush / load; main.dart | Legacy behavior retained; regressions required |
+| F-112 | core/audio.dart Speaker; screens/question_views.dart _skip; screens/speak_screen.dart | 2D parity pending; reviewed binding and media readiness gate required |
+| F-113 | screens/app_shell.dart AppShell; screens/session_screen.dart _leave / PopScope | Legacy behavior retained; regressions required |
+| F-114 | test/redesign_quality_test.dart; test/phase_h_quality_gates_test.dart; test/phase9_audit_test.dart | 2D parity pending; reviewed binding and media readiness gate required |
+| F-115 | theme/motion_prefs.dart; theme/haptic_prefs.dart; test/redesign_quality_test.dart | 2D parity pending; reviewed binding and media readiness gate required |
