@@ -35,7 +35,7 @@ void main() {
           PxButton(label:'Continue'),
           Text('apple'),
         ])),
-      )))));
+      ))));
     await t.pumpAndSettle();
     expect(find.text('Discover words.'),findsOneWidget);
     expect(await controller.choose('bn'),isTrue);
