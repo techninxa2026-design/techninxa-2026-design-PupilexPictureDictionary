@@ -91,11 +91,13 @@ final class MultilingualEngine {
     required String profileId,required String courseId,required String senseId,
     required String eventId,required String sessionId,required String answer,
     required int timestamp,required bool firstAttempt,
+    Skill skill=Skill.production,
   }) {
+    requireData(skill==Skill.production||skill==Skill.speech,'Unsupported recall skill');
     final outcome=grade(courseId,senseId,answer);
     return repository.recordEvent(LearningEvent(
       id:eventId,profileId:profileId,courseId:courseId,senseId:senseId,
-      sessionId:sessionId,skill:Skill.production,outcome:outcome,
+      sessionId:sessionId,skill:skill,outcome:outcome,
       firstAttempt:firstAttempt,timestamp:timestamp,
       earnedXp:firstAttempt&&outcome==Outcome.correct?10:0,
     ));

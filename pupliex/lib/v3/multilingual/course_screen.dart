@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/audio.dart';
+import '../../screens/speak_screen.dart' show DeviceSpeechRecognition;
+import 'course_recognition.dart';
 import '../../core/progress_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../data/database.dart';
@@ -194,6 +196,9 @@ class CourseWordScreen extends StatefulWidget {
 class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBindingObserver {
   final answer=TextEditingController();
   late final CourseSpeech speech;
+  late final recognition=CourseRecognition(DeviceSpeechRecognition());
+  bool listening=false;
+  bool speechAnswer=false;
   final session='course-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1<<30)}';
   bool busy=false,revealed=false,practice=false;
   Outcome? outcome;
@@ -207,12 +212,17 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if(state!=AppLifecycleState.resumed) unawaited(speech.stop());
+    if(state!=AppLifecycleState.resumed) {
+      unawaited(speech.stop());
+      unawaited(recognition.cancel());
+      if(mounted) setState(()=>listening=false);
+    }
   }
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(speech.stop());
+    unawaited(recognition.cancel());
     answer.dispose();
     super.dispose();
   }
@@ -221,7 +231,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     if(!ok&&mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).voiceUnavailable)));
   }
   Future<void> _check() async {
-    if(busy||revealed||outcome!=null||answerKey(answer.text).isEmpty) return;
+    if(busy||listening||revealed||outcome!=null||answerKey(answer.text).isEmpty) return;
     pendingAnswer??=answer.text;
     pendingTime??=DateTime.now().millisecondsSinceEpoch;
     setState(()=>busy=true);
@@ -229,7 +239,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
       final result=widget.engine.grade(widget.course.id,widget.word.senseId,pendingAnswer!);
       await widget.engine.recordProduction(widget.database,profileId:_profileId,
         courseId:widget.course.id,senseId:widget.word.senseId,eventId:'$session-answer',
-        sessionId:session,answer:pendingAnswer!,timestamp:pendingTime!,firstAttempt:true);
+        sessionId:session,answer:pendingAnswer!,timestamp:pendingTime!,firstAttempt:true,skill:speechAnswer?Skill.speech:Skill.production);
       if(mounted) setState((){outcome=result;revealed=true;});
     } catch (_) {
       if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
@@ -237,6 +247,23 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
       if(mounted) setState(()=>busy=false);
     }
   }
+  Future<void> _recognize() async {
+    if(listening||busy||revealed||pendingAnswer!=null) return;
+    setState(()=>listening=true);
+    await speech.stop();
+    if(!mounted||!listening) return;
+    final heard=await recognition.recognize(widget.word.target.locale);
+    if(!mounted||!listening) return;
+    setState(()=>listening=false);
+    if(heard==null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).recognitionUnavailable)));
+      return;
+    }
+    answer.text=heard;
+    speechAnswer=true;
+    await _check();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l=AppLocalizations.of(context);
@@ -244,7 +271,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     return Scaffold(appBar:AppBar(title:Text(l.practice)),body:SafeArea(child:ListView(
       padding:const EdgeInsets.all(20),children:[
         LexemeText(word.source),
-        Wrap(children:[TextButton.icon(onPressed:()=>_speak(word.source),icon:const Icon(Icons.volume_up),label:Text(l.listen))]),
+        Wrap(children:[TextButton.icon(onPressed:listening?null:()=>_speak(word.source),icon:const Icon(Icons.volume_up),label:Text(l.listen))]),
         if(!practice||revealed) ...[
           LexemeText(word.target),
           if(word.target.plural!=null) Text('${l.plural}: ${word.target.plural}'),
@@ -258,13 +285,16 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
         ],
         if(!practice) FilledButton(onPressed:()=>setState(()=>practice=true),child:Text(l.practice)),
         if(practice&&!revealed) ...[
-          TextField(controller:answer,enabled:!busy&&pendingAnswer==null,
+          TextField(controller:answer,enabled:!busy&&!listening&&pendingAnswer==null,
             textDirection:localeIsRtl(word.target.locale)?TextDirection.rtl:TextDirection.ltr,
             decoration:InputDecoration(labelText:l.answer),
+            onChanged:(_)=>speechAnswer=false,
             onSubmitted:(_)=>_check(),
           ),
-          FilledButton(onPressed:busy?null:_check,child:Text(l.checkAnswer)),
-          TextButton(onPressed:busy||pendingAnswer!=null?null:()=>setState(()=>revealed=true),child:Text(l.showAnswer)),
+          FilledButton(onPressed:busy||listening?null:_check,child:Text(l.checkAnswer)),
+          Text(l.recognitionNote),
+          OutlinedButton.icon(onPressed:busy||pendingAnswer!=null?null:listening?() async {await recognition.cancel();if(mounted) setState(()=>listening=false);}:_recognize,icon:Icon(listening?Icons.stop:Icons.mic),label:Text(listening?l.stopListening:l.startMicrophone)),
+          TextButton(onPressed:busy||listening||pendingAnswer!=null?null:()=>setState(()=>revealed=true),child:Text(l.showAnswer)),
         ],
         if(outcome!=null) Text(outcome==Outcome.correct?l.correctAnswer:l.wrongAnswer),
       ],

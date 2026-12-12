@@ -19,5 +19,9 @@
   "nextWords": "Show more",
   "plural": "Plural",
   "contextExamples": "Examples",
-  "courseDirection": "Language direction"
+  "courseDirection": "Language direction",
+  "startMicrophone": "Start microphone",
+  "stopListening": "Stop listening",
+  "recognitionUnavailable": "Recognition unavailable. Try again or type the answer.",
+  "recognitionNote": "Offline recognition compares recognized text, not pronunciation quality."
 }

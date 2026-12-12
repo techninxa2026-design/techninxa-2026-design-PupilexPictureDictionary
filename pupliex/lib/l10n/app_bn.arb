@@ -19,5 +19,9 @@
   "nextWords": "আরও দেখুন",
   "plural": "বহুবচন",
   "contextExamples": "উদাহরণ",
-  "courseDirection": "ভাষার দিক"
+  "courseDirection": "ভাষার দিক",
+  "startMicrophone": "মাইক্রোফোন চালু করুন",
+  "stopListening": "শোনা বন্ধ করুন",
+  "recognitionUnavailable": "কথা শনাক্ত করা যায়নি। আবার চেষ্টা করুন বা উত্তর লিখুন।",
+  "recognitionNote": "অফলাইন শনাক্তকরণ শুধু শনাক্ত করা লেখা মেলায়, উচ্চারণের মান নয়।"
 }
