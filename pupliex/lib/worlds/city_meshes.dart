@@ -2630,10 +2630,11 @@ void _birdStudy(MeshBuilder b,String id,int n,{bool domestic=false}){
  if(n==9&&!domestic)_oval(b,id,.30,0,headZ+.17,.13,.12,.055,_red);
 }
 void _insectStudy(MeshBuilder b,String id,int n){
- final spider=n==30||n==31, c=n==27?_red:n==26||n==18?_gold:_ink;
+ final spider=n==30||n==31, c=n==27?_red:n==26?_tan:n==18?_gold:_ink;
  _oval(b,id,-.22,0,.38,.31,.23,.22,c);_oval(b,id,.14,0,.37,.19,.16,.17,c);_oval(b,id,.35,0,.40,.12,.12,.11,_ink);
  for(final q in [-1.0,1.0])for(var i=0;i<(spider?4:3);i++){final x=-.34+i*.23;_rod(b,id,V3(x,q*.13,.38),V3(x-.07,q*.43,.33),.023,_ink);_rod(b,id,V3(x-.07,q*.43,.33),V3(x-.16,q*.64,.09),.018,_ink);}
  if([18,22,23,26].contains(n))for(final q in [-1.0,1.0])_animalFin(b,id,[const V3(.08,0,.50),V3(-.33,q*.65,.55),V3(-.63,q*.40,.52),const V3(-.14,0,.44)],n==22?_tan:_glass);
+ if(n==26){_oval(b,id,-.25,0,.40,.29,.24,.23,_gold);for(var i=0;i<7;i++)_rod(b,id,V3(-.36+i*.04,.20,.40),V3(-.34+i*.04,.17,.55),.012,_tan);}
  if(n==27){for(var i=0;i<5;i++)_oval(b,id,-.39+i*.08,(i.isEven?-.10:.10),.57,.036,.036,.018,_ink);}
  if(n==18||n==26)for(var i=0;i<3;i++)b.vessel(-.39+i*.16,0,.35,.21,.025,_ink,_ink,id:id,wall:.018,sides:20);
  if(n==31){for(var i=0;i<8;i++){final a=i*.24;_oval(b,id,-.47-.30*math.sin(a),0,.38+.55*(1-math.cos(a)),.09,.08,.08,_wood);}for(final q in [-1.0,1.0]){_rod(b,id,V3(.32,q*.10,.40),V3(.60,q*.40,.45),.047,_wood);_oval(b,id,.68,q*.41,.45,.14,.08,.07,_wood);}}
@@ -2692,7 +2693,7 @@ void _domesticStudy(MeshBuilder b,String id,int n){
  case 8:_quadStudy(b,id,c:_pink,bulk:.37,leg:.29,head:.26,pattern:3,tail:.12);break;
  case 9:case 10:_quadStudy(b,id,c:_tan,body:n==9 ? .53:.34,leg:n==9 ? .35:.23,bulk:n==9 ? .22:.19,head:n==9 ? .18:.20,ears:1,tail:.43);break;
  case 11:case 12:_quadStudy(b,id,c:_fur,body:n==11 ? .60:.36,leg:n==11 ? .52:.25,bulk:.25,ears:3,head:n==11 ? .23:.21,tail:.30);break;
- case 15:_birdStudy(b,id,11);break;
+ case 15:_birdStudy(b,id,11);_oval(b,id,.27,0,.99,.13,.13,.10,_gold);_animalFin(b,id,[const V3(-.23,0,.53),const V3(-.98,0,.26),const V3(-.64,.12,.50)],_green);break;
  case 16:_fishStudy(b,id,length:.50,c:_gold);break;
  default:_rodentStudy(b,id,n);
  }
