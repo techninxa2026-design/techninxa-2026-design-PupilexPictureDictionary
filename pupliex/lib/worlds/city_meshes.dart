@@ -2922,3 +2922,132 @@ MeshBuilder _occupation(String id,double t){final b=MeshBuilder();
  return b;
 }
 String? occupationStudyNote(String id)=>occupationIds.contains(id)?'Original contextual job vocabulary. A person’s occupation cannot be inferred from their appearance; work equipment and hazard symbols are simplified, not safety instructions.':null;
+
+const lawStudyIds=<String>{'t073_01','t073_02','t073_03','t073_04','t073_05','t073_06','t073_07','t073_08','t073_09','t073_010','t073_011','t073_012','t073_013','t073_014'};
+const crimeStudyIds=<String>{'t074_01','t074_02','t074_03','t074_04','t074_05','t074_06','t074_07','t074_08','t074_09'};
+const publicSafetyIds=<String>{'t075_0A','t075_0B','t075_0C','t075_0D','t075_0E','t075_0F','t075_0G','t075_0H'};
+const disasterStudyIds=<String>{'t076_01','t076_02','t076_03','t076_04','t076_05','t076_06','t076_07','t076_08','t076_09','t076_110','t076_111','t076_112','t076_113','t076_114','t076_115','t076_116','t076_117'};
+const citizenshipIds=<String>{'t087_01','t087_02','t087_03','t087_04','t087_05','t087_06','t087_07','t087_08','t087_09','t087_0A','t087_0B','t087_0C','t087_0D','t087_0E','t087_0F','t087_0G','t087_0H'};
+const continentStudyIds=<String>{'t094_15','t094_17'};
+const communityStudyIds=<String>{...lawStudyIds,...crimeStudyIds,...publicSafetyIds,...disasterStudyIds,...citizenshipIds,...continentStudyIds};
+const communityActionIds=<String>{'t075_0A','t075_0B','t075_0C','t075_0D','t075_0E','t075_0F','t075_0G','t075_0H','t087_0A','t087_0B','t087_0C','t087_0D','t087_0E','t087_0F','t087_0G','t087_0H'};
+bool hasCommunityAction(String id)=>communityActionIds.contains(id);
+List<MeshFace> communityStudyFaces(String id)=>communityStudyIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_communityStudy(id,.35).faces)):const [];
+List<MeshFace> communityActionFaces(String id,double t)=>hasCommunityAction(id)?List.unmodifiable(_communityStudy(id,t.isFinite?t.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _lawScale(MeshBuilder b,String id,{double z=.08}){
+ b.cylinder(0,0,z,.27,.10,_wood,id:id,sides:24);_rod(b,id,V3(0,0,z+.10),V3(0,0,z+.93),.048,_gold);
+ _rod(b,id,V3(-.58,0,z+.85),V3(.58,0,z+.85),.032,_gold);
+ for(final x in [-.53,.53]){for(final q in [-1.0,1.0])_rod(b,id,V3(x,0,z+.85),V3(x+q*.22,0,z+.40),.015,_stone);b.vessel(x,0,z+.35,.26,.08,_gold,_white,id:id,wall:.035,sides:24);}
+}
+void _lawBadge(MeshBuilder b,String id,double x,double y,double z){
+ b.face([V3(x-.12,y,z+.13),V3(x+.12,y,z+.13),V3(x+.10,y,z-.04),V3(x,y,z-.15),V3(x-.10,y,z-.04)],_gold,id:id);
+}
+void _lawCourt(MeshBuilder b,String id,int n){
+ _ground(b,id,w:3.0,d:2.2,c:_wall);
+ b.box(-.86,-.87,.08,1.72,.50,.87,_wood,id:id);
+ _person(b,id,0,-.80,z:.36,s:.75,c:_ink);
+ for(final x in [-.95,.95]){b.box(x-.30,-.02,.08,.60,.48,.54,_wood,id:id);if(n==7)_person(b,id,x,-.13,s:.71);}
+ for(var i=0;i<3;i++)_bench(b,id,-.82+i*.82,.74,s:.69);
+ if(n==8)for(var i=0;i<3;i++)_person(b,id,-.82+i*.82,.69,s:.62,c:[_navy,_green,_pink][i]);
+ if(n==12){_officeType(b,id);_person(b,id,-.83,.40,s:.67,c:_green);}
+}
+void _lawModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:case 3:case 13:_person(b,id,0,0,s:1.35,c:n==3?_ink:_navy);_lawBadge(b,id,-.10,.17,1.16);if(n==1||n==13){b.cylinder(0,0,1.66,.20,.10,_navy,id:id,sides:24);b.box(-.17,.11,1.65,.34,.14,.045,_navy,id:id);}if(n==13)_lawScale(b,id,z:.08);break;
+ case 2:for(final x in [-.36,.36])b.vessel(x,0,.08,.27,.14,_silverCity,_ink,id:id,wall:.05,sides:32);for(var i=0;i<3;i++)_officeLoop(b,id,-.12+i*.12,0,.15,.07,.055,.021,_stone);break;
+ case 4:case 5:case 6:case 10:case 11:case 14:
+ _ground(b,id);_person(b,id,-.55,0,s:1.16,c:n==6?_ink:n==14?_stone:_navy);
+ if(n==4||n==10){_jobTable(b,id);_paper(b,id,.51,.17,.78,w:.49,h:.60,lines:4);if(n==10)_lawScale(b,id,z:.79);}
+ if(n==5||n==11){b.box(.10,-.33,.08,.77,.66,.76,_wood,id:id);_paper(b,id,.48,.34,.86,w:.30,h:.38,lines:n==5?3:5);}
+ if(n==6){_lawScale(b,id);_rod(b,id,const V3(.55,.10,.36),const V3(.90,.10,.66),.042,_wood);}
+ if(n==14){for(var i=0;i<6;i++)_rod(b,id,V3(-.90+i*.32,.29,.08),V3(-.90+i*.32,.29,1.63),.028,_stone);}
+ break;
+ case 7:case 8:case 12:_lawCourt(b,id,n);break;
+ case 9:_ground(b,id);_paper(b,id,-.58,0,.08,w:.61,h:.87,lines:6);b.box(.04,-.33,.08,.80,.66,.15,_wood,id:id);_oval(b,id,.44,0,.28,.24,.15,.11,_stone);break;
+ }
+}
+void _crimeModel(MeshBuilder b,String id,int n){
+ // Non-graphic symbolic aftermath; no tactical depiction of offenses.
+ _ground(b,id,w:2.8,d:2.0);
+ switch(n){
+ case 1:b.box(-1.0,-.48,.08,2.0,.15,1.35,_wall,id:id);for(var i=0;i<7;i++)_rod(b,id,V3(-.78+i*.22,-.31,.40+.20*math.sin(i)),V3(-.64+i*.22,-.31,.62+.10*math.cos(i)),.027,_purple);break;
+ case 2:case 7:case 8:_person(b,id,-.73,-.10,s:1.05,c:_navy);_person(b,id,.71,-.10,s:1.05,c:_stone);if(n==2){_person(b,id,0,-.35,s:.99,c:_green);_jobHazard(b,id,8);}else if(n==7)_jobHazard(b,id,8);else{_lawScale(b,id);_flower(b,id,.85,.37,.08,_white);}break;
+ case 3:_vBody(b,id,c:_red);_rod(b,id,const V3(-.75,.51,.08),const V3(-.75,.51,.83),.025,_stone);_rod(b,id,const V3(-.75,.51,.83),const V3(-.75,.55,.83),.32,_red);b.box(-.99,.56,.79,.48,.022,.08,_white,id:id);break;
+ case 4:_jobHazard(b,id,3);b.box(-.32,.44,.15,.64,.35,.12,_white,id:id);break;
+ case 5:_travelBag(b,id,0,0,.08,s:.95);_jobHazard(b,id,8);break;
+ case 6:_partyDoor(b,id,.60);_jobHazard(b,id,8);break;
+ case 9:
+ // Deliberately nonfunctional silhouette for word recognition only.
+ foodPrism(b,id,const [Offset(-.65,.16),Offset(.61,.16),Offset(.61,-.06),Offset(.04,-.06),Offset(-.12,-.51),Offset(-.39,-.51),Offset(-.26,-.06),Offset(-.65,-.06)],.16,.10,_grayAnimal);break;
+ }
+}
+void _safeModel(MeshBuilder b,String id,double t){
+ final n=id.codeUnitAt(id.length-1)-65;
+ _ground(b,id,w:2.8,d:2.0,c:_wall);
+ if(n==0||n==1){_person(b,id,-.61+.40*t,.16,s:1.0);if(n==0)_person(b,id,.21+.40*t,.16,s:.97,c:_green);else _lamp(b,id,.91,-.45);}
+ if(n==2||n==3){_person(b,id,0,0,s:1.20);if(n==2)_travelBag(b,id,.23-.16*t,.23,.60,s:.43);else _bankCard(b,id,.23-.12*t,.21,.83,s:.48);}
+ if(n==4||n==5){_partyDoor(b,id,n==4 ? .32*(1-t):0);_person(b,id,n==5?1.14-.25*t:.98,.25,s:.78);if(n==4)_oval(b,id,.23,.14,.81,.08,.04,.08,_gold);}
+ if(n==6){final p=MeshBuilder();_vBody(p,id);_place(b,p,id,.31,0,.08,s:.83);_person(b,id,-.86-.16*t,0,s:.81);_jobHazard(b,id,8);}
+ if(n==7){_person(b,id,-.59,0,s:.98,c:_green);_person(b,id,.56,0,s:1.02);_lawBadge(b,id,.48,.15,.97);_paper(b,id,-.17+.35*t,.30,.78,w:.27,h:.38,lines:3);}
+}
+void _disasterCloud(MeshBuilder b,String id,{Color c=_stone,double z=1.35}){
+ for(var i=0;i<6;i++)_oval(b,id,-.73+i*.28,0,z+.09*math.sin(i),.28,.23,.19,c);
+}
+void _disasterModel(MeshBuilder b,String id,int n){
+ _ground(b,id,w:2.8,d:2.0,c:n==110?_sandLand:n==111?_white:_green);
+ switch(n){
+ case 1:_person(b,id,0,0,s:.63,c:_pink);_person(b,id,.88,-.34,s:1.05);break;
+ case 2:case 3:
+ final p=MeshBuilder();if(n==2)_vBody(p,id,c:_red);else _travelPlane(p,id);_place(b,p,id,-.35,-.12,.08,s:.75,yaw:.30);
+ if(n==2){final q=MeshBuilder();_vBody(q,id,c:_navy);_place(b,q,id,.75,.47,.08,s:.70,yaw:-.70);} _jobHazard(b,id,8);break;
+ case 4:for(var i=0;i<6;i++){final a=i*2.4;_oval(b,id,.28*math.cos(a),.28*math.sin(a),.49+i*.14,.26,.24,.26,_stone);}_jobHazard(b,id,8);break;
+ case 5:for(var i=0;i<8;i++){final x=-1.3+i*.32;_rod(b,id,V3(x,.20*math.sin(i*2.0),.12),V3(x+.32,.20*math.sin((i+1)*2.0),.12),.025,_ink);}b.box(-.96,-.62,.08,.61,.50,.86,_wall,id:id);b.box(.53,-.50,.08,.59,.51,.72,_stone,id:id);break;
+ case 6:_landTerrain(b,id,(x,y)=>_landHill(x,y,0,-.67,.83,.89),_wood);for(var i=0;i<11;i++)_oval(b,id,-.64+(i%4)*.40,-.14+(i~/4)*.32,.15+(i%2)*.06,.18,.15,.11,_wood);break;
+ case 7:_recFire(b,id);break;
+ case 8:_person(b,id,0,0,s:1.25,c:_navy);_jobHelmet(b,id,z:1.66,s:.52,c:_red);break;
+ case 9:_car(b,id,c:_red,kind:2,length:2.30,height:.56);_constructionLadder(b,id,-.65,.36,1.25);break;
+ case 110:for(var i=0;i<14;i++){final x=-1.2+(i%5)*.48,y=-.75+(i~/5)*.65;_studyLine(b,id,x,y,x+.21,y+.15,c:_wood,r:.012,z:.11);_studyLine(b,id,x+.21,y+.15,x+.34,y-.07,c:_wood,r:.012,z:.11);}break;
+ case 111:_disasterCloud(b,id,c:_white);for(var i=0;i<30;i++)_oval(b,id,-1.20+(i%7)*.39,-.30+(i%3)*.30,.21+i*.031,.032,.032,.031,_white);_tree(b,id,-.93,0,s:.59);break;
+ case 112:_disasterCloud(b,id);for(var j=0;j<3;j++)for(var i=0;i<28;i++){final a=i*math.pi/14,q=a+math.pi/14,r=.23+j*.30;_rod(b,id,V3(r*math.cos(a),r*.55*math.sin(a),.46+j*.12),V3(r*math.cos(q),r*.55*math.sin(q),.46+j*.12),.025,_glass);}break;
+ case 113:for(var j=0;j<14;j++)for(var i=0;i<20;i++){final a=i*math.pi/10+j*.20,q=a+math.pi/10,r=.08+j*.045;_rod(b,id,V3(r*math.cos(a),r*math.sin(a),.13+j*.10),V3(r*math.cos(q),r*math.sin(q),.13+j*.10),.028,_stone);}break;
+ case 114:_landTerrain(b,id,(x,y)=>_landHill(x,y,0,0,.66,1.04),_stone);for(var i=0;i<5;i++)_oval(b,id,.08*math.sin(i),0,1.12+i*.16,.16,.16,.17,_stone);_oval(b,id,.17,.10,.94,.12,.14,.06,_red);break;
+ case 115:_beachModel(b,id,6);b.box(-1.29,-.83,.08,.50,.45,.55,_wall,id:id);break;
+ case 116:b.box(-1.4,-1,.08,2.8,2,.35,_waterLand,id:id);for(final x in [-.76,.76]){b.box(x-.33,-.28,.08,.66,.56,.85,_wall,id:id);final p=MeshBuilder();_roof(p,id,.75,.65,.95,_red,h:.29);_place(b,p,id,x,0,0);}break;
+ case 117:for(var i=0;i<3;i++){final x=-.81+i*.81;_person(b,id,x,0,s:.90,c:_red);_jobHelmet(b,id,x:x,z:1.23,s:.38,c:_gold);}break;
+ }
+}
+void _govBuilding(MeshBuilder b,String id,int n){
+ _ground(b,id,w:3.1,d:2.1,c:_green);b.box(-1.23,-.58,.08,2.46,1.16,.77,_white,id:id);
+ for(var i=0;i<7;i++){final x=-1.05+i*.35;b.cylinder(x,.62,.14,.047,.68,_white,id:id,sides:16);_window(b,id,x,.29,.19,.32,y:.56);}
+ if(n==1||n==3){b.cylinder(0,0,.85,.38,.30,_white,id:id,sides:32);_oval(b,id,0,0,1.23,.43,.43,.35,_white);if(n==1)b.box(-1.23,-.58,.85,.72,1.16,.10,_stone,id:id);else b.box(.51,-.58,.85,.72,1.16,.10,_stone,id:id);}
+ else if(n==5){b.box(-.43,.59,.12,.86,.22,.71,_white,id:id);for(final x in [-.33,.33])b.cylinder(x,.81,.12,.045,.71,_white,id:id,sides:16);b.box(-.47,.58,.83,.94,.28,.08,_white,id:id);}
+ else b.face([const V3(-1.20,.66,.85),const V3(1.20,.66,.85),const V3(0,.66,1.21)],_stone,id:id);
+}
+void _govModel(MeshBuilder b,String id,double t){
+ final key=id.split('_').last;
+ if(communityActionIds.contains(id)){
+ final n=id.codeUnitAt(id.length-1)-65;
+ _ground(b,id);_person(b,id,-.72+.15*t,0,s:1.02,c:_navy);
+ switch(n){
+ case 0:_partyCake(b,id,t,1);break;
+ case 1:_govBuilding(b,id,5);_vRoute(b,id,schedule:true);break;
+ case 2:case 4:case 5:_jobTable(b,id);_officePage(b,id,.35,0,.78,w:.65,d:.72,lines:6);_lessonPencil(b,id,.15+.20*t,.18,.84,s:.65);if(n==4)_cash(b,id,.61,.34,.79,s:.45);if(n==5)_bankCard(b,id,.62,.25,.80,s:.40);break;
+ case 3:b.box(.04,-.31,.08,.88,.62,.74,_navy,id:id);b.box(.18,-.05,.82,.59,.10,.025,_ink,id:id);_paper(b,id,.48,0,.86+.28*(1-t),w:.42,h:.36,lines:2);break;
+ case 6:_lawCourt(b,id,8);break;
+ case 7:_lawScale(b,id);break;
+ }return;
+ }
+ final n=int.parse(key);
+ if([1,3,5,8].contains(n)){_govBuilding(b,id,n);return;}
+ _person(b,id,-.65,0,s:1.16,c:_navy);
+ if(n==2||n==4){final p=MeshBuilder();_govBuilding(p,id,n==2?1:3);_place(b,p,id,.60,0,.08,s:.50);}
+ else if(n==9)_lawScale(b,id);
+ else{b.box(.03,-.29,.08,.81,.58,.86,n==6?_navy:_wood,id:id);_lawBadge(b,id,.44,.31,.60);if(n==7)_paper(b,id,.41,.31,.95,w:.43,h:.42,lines:4);}
+}
+void _continentModel(MeshBuilder b,String id,bool antarctic){
+ final outline=antarctic?<Offset>[const Offset(-.98,.12),const Offset(-.78,.49),const Offset(-.42,.37),const Offset(-.11,.67),const Offset(.24,.54),const Offset(.55,.65),const Offset(.89,.27),const Offset(.73,-.19),const Offset(.35,-.52),const Offset(-.22,-.50),const Offset(-.54,-.29),const Offset(-.91,-.41)]:<Offset>[const Offset(-.70,.57),const Offset(-.37,.83),const Offset(.20,.78),const Offset(.45,.52),const Offset(.51,.23),const Offset(.84,.09),const Offset(.50,-.20),const Offset(.32,-.63),const Offset(.09,-.88),const Offset(-.12,-.60),const Offset(-.26,-.18),const Offset(-.62,.02),const Offset(-.82,.29)];
+ b.cylinder(0,0,.08,1.07,.08,_waterLand,id:id,sides:48);foodPrism(b,id,outline,.16,.14,antarctic?_white:_sandLand);if(!antarctic)_oval(b,id,.74,-.60,.22,.08,.17,.06,_green);
+}
+MeshBuilder _communityStudy(String id,double t){final b=MeshBuilder();
+ if(id.startsWith('t075_'))_safeModel(b,id,t);else if(id.startsWith('t087_'))_govModel(b,id,t);else if(id.startsWith('t094_'))_continentModel(b,id,id.endsWith('17'));else{final n=int.parse(id.split('_').last);if(id.startsWith('t073_'))_lawModel(b,id,n);else if(id.startsWith('t074_'))_crimeModel(b,id,n);else _disasterModel(b,id,n);}return b;}
+String? communityStudyNote(String id)=>communityStudyIds.contains(id)?'Non-graphic illustrative vocabulary scene. Civic roles and laws vary; these are not legal, disaster-response or safety instructions. Geographic outlines are schematic.':null;

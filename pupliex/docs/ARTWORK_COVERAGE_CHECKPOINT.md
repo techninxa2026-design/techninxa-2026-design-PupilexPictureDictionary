@@ -308,3 +308,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Occupations, Job Skills, Job Search and Safety (candidate)
 
 103 original contextual job and workplace models. Candidate 2584/2786. Exact-head CI and semantic/device review required.
+
+### Legal, public safety, natural disasters, civics and continents (candidate)
+
+67 original non-graphic source-matched study models, including contextual action scenes. Candidate 2651/2786; CI, semantic and device validation required.
