@@ -1,0 +1,253 @@
+import 'dart:convert';
+import 'dart:math' as math;
+import 'package:crypto/crypto.dart';
+import 'package:sqflite/sqflite.dart';
+
+import 'catalog.dart';
+import 'models.dart';
+
+typedef TransactionHook = Future<void> Function();
+
+abstract interface class V3Repository {
+  Future<void> importCatalog(Catalog catalog);
+  Future<List<Json>> lexemesFor(String courseId, String locale,{int limit=50,int offset=0});
+  Future<bool> recordEvent(LearningEvent event);
+  Future<Json?> progress(String profileId,String courseId,String senseId,Skill skill);
+  Future<void> saveSense(String profileId,String courseId,String senseId,bool saved,{required int timestamp});
+  Future<List<String>> savedSenses(String profileId,String courseId);
+}
+
+final class V3Database implements V3Repository {
+  static const version=1;
+  static const legacyCourse='legacy-en';
+  final Database db;
+  V3Database._(this.db);
+  static Future<V3Database> open(DatabaseFactory factory,String path) async {
+    final db=await factory.openDatabase(path,options:OpenDatabaseOptions(
+      version:version,
+      onConfigure:(db)=>db.execute('PRAGMA foreign_keys = ON'),
+      onCreate:(db,version)async {
+        for(final sql in _schema) {await db.execute(sql);}
+        await db.insert('courses',{'id':legacyCourse,'source_locale':'en','target_locale':'en','payload':'{"legacy":true}'});
+      },
+      onDowngrade:(db,oldVersion,newVersion)async {throw const DataViolation('Unsupported database downgrade');},
+    ));
+    return V3Database._(db);
+  }
+  Future<void> close()=>db.close();
+  static const _schema=[
+    'CREATE TABLE rights(id TEXT PRIMARY KEY,payload TEXT NOT NULL)',
+    'CREATE TABLE categories(id TEXT PRIMARY KEY,parent_id TEXT REFERENCES categories(id) DEFERRABLE INITIALLY DEFERRED,rights_id TEXT NOT NULL REFERENCES rights(id),payload TEXT NOT NULL)',
+    'CREATE TABLE concepts(id TEXT PRIMARY KEY,category_id TEXT NOT NULL REFERENCES categories(id),rights_id TEXT NOT NULL REFERENCES rights(id),payload TEXT NOT NULL)',
+    'CREATE TABLE senses(id TEXT PRIMARY KEY,concept_id TEXT NOT NULL REFERENCES concepts(id),rights_id TEXT NOT NULL REFERENCES rights(id),payload TEXT NOT NULL)',
+    'CREATE TABLE legacy_map(word_id TEXT PRIMARY KEY,sense_id TEXT NOT NULL REFERENCES senses(id))',
+    'CREATE TABLE lexemes(id TEXT PRIMARY KEY,sense_id TEXT NOT NULL REFERENCES senses(id),locale TEXT NOT NULL,headword TEXT NOT NULL,rights_id TEXT NOT NULL REFERENCES rights(id),payload TEXT NOT NULL)',
+    'CREATE INDEX lexemes_locale ON lexemes(locale,headword,id)',
+    'CREATE INDEX lexemes_sense_locale ON lexemes(sense_id,locale)',
+    'CREATE TABLE media(id TEXT PRIMARY KEY,sense_id TEXT REFERENCES senses(id),rights_id TEXT NOT NULL REFERENCES rights(id),revision INTEGER NOT NULL CHECK(revision>0),payload TEXT NOT NULL)',
+    'CREATE TABLE scenes(id TEXT PRIMARY KEY,asset_id TEXT NOT NULL REFERENCES media(id),payload TEXT NOT NULL)',
+    'CREATE TABLE catalog_packs(id TEXT NOT NULL,version TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(id,version))',
+    'CREATE TABLE courses(id TEXT PRIMARY KEY,source_locale TEXT NOT NULL,target_locale TEXT NOT NULL,payload TEXT NOT NULL)',
+    'CREATE TABLE lessons(id TEXT PRIMARY KEY,course_id TEXT NOT NULL REFERENCES courses(id),payload TEXT NOT NULL)',
+    'CREATE TABLE course_senses(course_id TEXT NOT NULL REFERENCES courses(id),sense_id TEXT NOT NULL REFERENCES senses(id),PRIMARY KEY(course_id,sense_id))',
+    'CREATE TABLE profiles(id TEXT PRIMARY KEY,ui_locale TEXT NOT NULL,settings TEXT NOT NULL,legacy_rewards TEXT NOT NULL)',
+    'CREATE TABLE progress(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),sense_id TEXT NOT NULL REFERENCES senses(id),skill TEXT NOT NULL,seen INTEGER NOT NULL CHECK(seen>=0),correct INTEGER NOT NULL CHECK(correct>=0),wrong INTEGER NOT NULL CHECK(wrong>=0),box INTEGER NOT NULL CHECK(box BETWEEN 0 AND 5),due_at INTEGER NOT NULL,last_at INTEGER NOT NULL,PRIMARY KEY(profile_id,course_id,sense_id,skill))',
+    'CREATE INDEX due_progress ON progress(profile_id,course_id,due_at,box)',
+    'CREATE TABLE saved(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),sense_id TEXT NOT NULL REFERENCES senses(id),saved_at INTEGER NOT NULL,PRIMARY KEY(profile_id,course_id,sense_id))',
+    'CREATE TABLE events(id TEXT PRIMARY KEY,profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),sense_id TEXT NOT NULL REFERENCES senses(id),skill TEXT NOT NULL,session_id TEXT NOT NULL,first_attempt INTEGER NOT NULL CHECK(first_attempt IN (0,1)),timestamp INTEGER NOT NULL,earned_xp INTEGER NOT NULL CHECK(earned_xp>=0),due_at INTEGER NOT NULL,payload TEXT NOT NULL)',
+    'CREATE UNIQUE INDEX first_event ON events(profile_id,course_id,sense_id,skill,session_id) WHERE first_attempt=1',
+    'CREATE TABLE activity(profile_id TEXT NOT NULL REFERENCES profiles(id),day TEXT NOT NULL,PRIMARY KEY(profile_id,day))',
+    'CREATE TABLE legacy_import(profile_id TEXT PRIMARY KEY REFERENCES profiles(id),sha256 TEXT NOT NULL,raw TEXT NOT NULL,recovery TEXT,imported_at INTEGER NOT NULL)',
+    'CREATE TABLE legacy_words(profile_id TEXT NOT NULL REFERENCES profiles(id),word_id TEXT NOT NULL,sense_id TEXT REFERENCES senses(id),payload TEXT NOT NULL,PRIMARY KEY(profile_id,word_id))',
+    'CREATE TABLE installed_packs(id TEXT NOT NULL,version TEXT NOT NULL,path TEXT NOT NULL,manifest TEXT NOT NULL,PRIMARY KEY(id,version))',
+    'CREATE TABLE active_packs(id TEXT PRIMARY KEY,version TEXT NOT NULL,FOREIGN KEY(id,version) REFERENCES installed_packs(id,version))',
+  ];
+
+  Future<void> _immutable(DatabaseExecutor tx,String table,Json row,{String where='id = ?',List<Object?>? args}) async {
+    final old=await tx.query(table,where:where,whereArgs:args??[row['id']]);
+    if(old.isNotEmpty) {
+      requireData(row.entries.every((e)=>old.single[e.key]==e.value),'Conflicting stable identity in $table');
+      return;
+    }
+    await tx.insert(table,row);
+  }
+
+  @override
+  Future<void> importCatalog(Catalog input) async {
+    // Revalidate a detached snapshot at the persistence boundary.
+    final c=Catalog.parse(jsonMap(jsonDecode(jsonEncode(input.source))));
+    await db.transaction((tx) async {
+      for(final row in records(c.source,'rights')) {
+        await _immutable(tx,'rights',{'id':row['rightsId'],'payload':jsonEncode(row)});
+      }
+      for(final row in records(c.source,'categories')) {
+        await _immutable(tx,'categories',{'id':row['categoryId'],'parent_id':row['parentId'],'rights_id':row['rightsId'],'payload':jsonEncode(row)});
+      }
+      for(final row in records(c.source,'concepts')) {
+        await _immutable(tx,'concepts',{'id':row['conceptId'],'category_id':row['categoryId'],'rights_id':row['rightsId'],'payload':jsonEncode(row)});
+      }
+      for(final row in records(c.source,'senses')) {
+        await _immutable(tx,'senses',{'id':row['senseId'],'concept_id':row['conceptId'],'rights_id':row['rightsId'],'payload':jsonEncode(row)});
+      }
+      for(final e in c.legacyMap.entries) {
+        await _immutable(tx,'legacy_map',{'word_id':e.key,'sense_id':e.value},where:'word_id = ?',args:[e.key]);
+      }
+      for(final row in records(c.source,'lexemes')) {
+        await _immutable(tx,'lexemes',{'id':row['lexemeId'],'sense_id':row['senseId'],'locale':row['locale'],'headword':row['headword'],'rights_id':row['rightsId'],'payload':jsonEncode(row)});
+      }
+      for(final row in records(c.source,'media')) {
+        await _immutable(tx,'media',{'id':row['assetId'],'sense_id':row['senseId'],'rights_id':row['rightsId'],'revision':row['revision'],'payload':jsonEncode(row)});
+      }
+      for(final row in records(c.source,'scenes')) {
+        await _immutable(tx,'scenes',{'id':row['sceneId'],'asset_id':row['assetId'],'payload':jsonEncode(row)});
+      }
+      for(final row in records(c.source,'packs')) {
+        await _immutable(tx,'catalog_packs',{'id':row['packId'],'version':row['version'],'payload':jsonEncode(row)},where:'id = ? AND version = ?',args:[row['packId'],row['version']]);
+      }
+      for(final row in records(c.source,'courses')) {
+        await _immutable(tx,'courses',{'id':row['courseId'],'source_locale':row['sourceLocale'],'target_locale':row['targetLocale'],'payload':jsonEncode(row)});
+      }
+      for(final row in records(c.source,'lessons')) {
+        await _immutable(tx,'lessons',{'id':row['lessonId'],'course_id':row['courseId'],'payload':jsonEncode(row)});
+        for(final id in stringList(row['orderedSenseIds'],'orderedSenseIds')) {
+          await tx.insert('course_senses',{'course_id':row['courseId'],'sense_id':id},conflictAlgorithm:ConflictAlgorithm.ignore);
+        }
+      }
+    });
+  }
+
+  Future<void> createProfile(String id,{String uiLocale='en',Json settings=const {}}) async {
+    stableId(id);localeTag(uiLocale);
+    await db.transaction((tx) => _immutable(tx,'profiles',{'id':id,'ui_locale':uiLocale,'settings':jsonEncode(settings),'legacy_rewards':'{}'}));
+  }
+
+  @override
+  Future<List<Json>> lexemesFor(String courseId,String locale,{int limit=50,int offset=0}) async {
+    requireData(limit>0 && limit<=200 && offset>=0,'Invalid pagination');
+    final courses=await db.query('courses',where:'id = ?',whereArgs:[courseId]);
+    requireData(courses.isNotEmpty && [courses.first['source_locale'],courses.first['target_locale']].contains(locale),'Locale not in course');
+    final rows=await db.rawQuery('SELECT l.payload FROM lexemes l JOIN course_senses cs ON cs.sense_id=l.sense_id WHERE cs.course_id=? AND l.locale=? ORDER BY l.headword,l.id LIMIT ? OFFSET ?',[courseId,locale,limit,offset]);
+    return rows.map((r)=>jsonMap(jsonDecode(r['payload'] as String))).toList(growable:false);
+  }
+
+  static const _key='profile_id = ? AND course_id = ? AND sense_id = ? AND skill = ?';
+
+  @override
+  Future<Json?> progress(String profileId,String courseId,String senseId,Skill skill) async {
+    final rows=await db.query('progress',where:_key,whereArgs:[profileId,courseId,senseId,skill.name]);
+    return rows.isEmpty?null:rows.single;
+  }
+
+  Future<void> _assertCourseSense(DatabaseExecutor tx,String course,String sense) async {
+    final rows=await tx.query('course_senses',where:'course_id = ? AND sense_id = ?',whereArgs:[course,sense],limit:1);
+    requireData(rows.isNotEmpty,'Sense not in course');
+  }
+
+  @override
+  Future<bool> recordEvent(LearningEvent e) async => db.transaction((tx) async {
+    final payload=canonicalJson(e.toJson());
+    final prior=await tx.query('events',where:'id = ?',whereArgs:[e.id]);
+    if(prior.isNotEmpty) {
+      requireData(prior.single['payload']==payload,'Event ID reused with changed payload');
+      return false;
+    }
+    await _assertCourseSense(tx,e.courseId,e.senseId);
+    final ids=[e.profileId,e.courseId,e.senseId,e.skill.name];
+    final old=await tx.query('progress',where:_key,whereArgs:ids);
+    final p=old.isEmpty?<String,Object?>{}:old.single;
+    final earlier=await tx.query('events',where:'profile_id=? AND course_id=? AND sense_id=? AND skill=? AND session_id=? AND first_attempt=1',whereArgs:[...ids,e.sessionId],limit:1);
+    requireData(e.firstAttempt?earlier.isEmpty:earlier.isNotEmpty,'Invalid first attempt/retry ordering');
+    var box=(p['box'] as int?)??0,seen=(p['seen'] as int?)??0,correct=(p['correct'] as int?)??0,wrong=(p['wrong'] as int?)??0;
+    var due=(p['due_at'] as int?)??0,last=(p['last_at'] as int?)??0;
+    requireData(e.timestamp>=last,'Out-of-order learning event');
+    if(e.firstAttempt) {
+      seen++;last=e.timestamp;
+      if(e.outcome==Outcome.correct) {
+        correct++;box=math.min(5,box+1);
+        due=last+[10,1440,4320,10080,20160,43200][box]*60000;
+      } else if(e.outcome==Outcome.incorrect) {
+        wrong++;box=math.max(0,box-1);due=last+600000;
+      } else if(due==0) {
+        due=last+600000;
+      }
+      await tx.insert('progress',{'profile_id':e.profileId,'course_id':e.courseId,'sense_id':e.senseId,'skill':e.skill.name,'seen':seen,'correct':correct,'wrong':wrong,'box':box,'due_at':due,'last_at':last},conflictAlgorithm:ConflictAlgorithm.replace);
+    }
+    await tx.insert('events',{'id':e.id,'profile_id':e.profileId,'course_id':e.courseId,'sense_id':e.senseId,'skill':e.skill.name,'session_id':e.sessionId,'first_attempt':e.firstAttempt?1:0,'timestamp':e.timestamp,'earned_xp':e.earnedXp,'due_at':due,'payload':payload});
+    final day=DateTime.fromMillisecondsSinceEpoch(e.timestamp).toIso8601String().substring(0,10);
+    await tx.insert('activity',{'profile_id':e.profileId,'day':day},conflictAlgorithm:ConflictAlgorithm.ignore);
+    return true;
+  });
+
+  @override
+  Future<void> saveSense(String profileId,String courseId,String senseId,bool saved,{required int timestamp}) async {
+    nonnegative(timestamp,'savedAt');
+    await db.transaction((tx) async {
+      await _assertCourseSense(tx,courseId,senseId);
+      if(saved) {
+        await tx.insert('saved',{'profile_id':profileId,'course_id':courseId,'sense_id':senseId,'saved_at':timestamp},conflictAlgorithm:ConflictAlgorithm.ignore);
+      } else {
+        await tx.delete('saved',where:'profile_id=? AND course_id=? AND sense_id=?',whereArgs:[profileId,courseId,senseId]);
+      }
+    });
+  }
+
+  @override
+  Future<List<String>> savedSenses(String profileId,String courseId) async =>
+    (await db.query('saved',columns:['sense_id'],where:'profile_id=? AND course_id=?',whereArgs:[profileId,courseId],orderBy:'saved_at DESC,sense_id')).map((x)=>x['sense_id'] as String).toList();
+
+  /// Explicit one-time cutover only. Source preferences remain untouched.
+  /// An unmapped or ambiguous legacy entry stays in legacy_words losslessly.
+  Future<bool> migrateLegacy({required String profileId,required String raw,String? recovery,required int importedAt,TransactionHook? beforeCommit}) async {
+    stableId(profileId);nonnegative(importedAt,'importedAt');
+    final hash=sha256.convert(utf8.encode(raw)).toString();
+    final source=jsonMap(jsonDecode(raw));
+    requireData(source['schemaVersion']==null || source['schemaVersion']==1,'Unsupported legacy schema');
+    final settings=jsonMap(source['profile']??<String,dynamic>{});
+    final rewards=jsonMap(source['stats']??<String,dynamic>{});
+    final words=jsonMap(source['words']??<String,dynamic>{});
+    return db.transaction((tx) async {
+      final prior=await tx.query('legacy_import',where:'profile_id=?',whereArgs:[profileId]);
+      if(prior.isNotEmpty) {
+        requireData(prior.single['sha256']==hash && prior.single['raw']==raw,'Legacy source changed after cutover; manual reconciliation required');
+        return false;
+      }
+      requireData((await tx.query('profiles',where:'id=?',whereArgs:[profileId])).isEmpty,'Profile already exists before legacy migration');
+      await tx.insert('profiles',{'id':profileId,'ui_locale':'en','settings':jsonEncode(settings),'legacy_rewards':jsonEncode(rewards)});
+      final maps=await tx.query('legacy_map');
+      final lookup={for(final row in maps) row['word_id'] as String:row['sense_id'] as String};
+      final counts=<String,int>{};
+      for(final key in words.keys) {
+        final id=lookup[key];if(id!=null) {counts[id]=(counts[id]??0)+1;}
+      }
+      for(final e in words.entries) {
+        stableId(e.key);
+        final p=jsonMap(e.value);
+        int v(String k)=>nonnegative(p[k]??0,k);
+        final box=v('b');
+        requireData(box<=5 && {0,1}.contains(v('st')),'Invalid legacy mastery/star');
+        final seen=v('s'),correct=v('c'),wrong=v('w'),due=v('d'),last=v('l');
+        final mapped=lookup[e.key],sense=mapped!=null && counts[mapped]==1?mapped:null;
+        await tx.insert('legacy_words',{'profile_id':profileId,'word_id':e.key,'sense_id':sense,'payload':jsonEncode(p)});
+        if(sense!=null) {
+          await tx.insert('course_senses',{'course_id':legacyCourse,'sense_id':sense},conflictAlgorithm:ConflictAlgorithm.ignore);
+          await tx.insert('progress',{'profile_id':profileId,'course_id':legacyCourse,'sense_id':sense,'skill':Skill.legacyComposite.name,'seen':seen,'correct':correct,'wrong':wrong,'box':box,'due_at':due,'last_at':last});
+          if(v('st')==1) {
+            await tx.insert('saved',{'profile_id':profileId,'course_id':legacyCourse,'sense_id':sense,'saved_at':last});
+          }
+        }
+      }
+      final rows=await tx.query('legacy_words',where:'profile_id=?',whereArgs:[profileId]);
+      requireData(rows.length==words.length && rows.every((r)=>jsonEncode(words[r['word_id']])==r['payload']),'Legacy readback mismatch');
+      final profile=(await tx.query('profiles',where:'id=?',whereArgs:[profileId])).single;
+      requireData(profile['settings']==jsonEncode(settings)&&profile['legacy_rewards']==jsonEncode(rewards),'Legacy profile readback mismatch');
+      await tx.insert('legacy_import',{'profile_id':profileId,'sha256':hash,'raw':raw,'recovery':recovery,'imported_at':importedAt});
+      if(beforeCommit!=null) {await beforeCommit();}
+      return true;
+    });
+  }
+  Future<Json?> legacyBackup(String profileId) async {
+    final rows=await db.query('legacy_import',where:'profile_id=?',whereArgs:[profileId]);
+    return rows.isEmpty?null:rows.single;
+  }
+  Future<List<Json>> unmappedLegacy(String profileId) =>db.query('legacy_words',where:'profile_id=? AND sense_id IS NULL',whereArgs:[profileId],orderBy:'word_id');
+}
