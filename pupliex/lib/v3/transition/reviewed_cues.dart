@@ -67,11 +67,18 @@ class _ReviewedSceneQuestionState extends State<ReviewedSceneQuestion> {
   @override
   void didUpdateWidget(ReviewedSceneQuestion old) {
     super.didUpdateWidget(old);
-    if(old.transition!=widget.transition||old.wordId!=widget.wordId||old.topicId!=widget.topicId||
-        old.page!=widget.page||old.lowMemory!=widget.lowMemory) {
-      _transform.value=Matrix4.identity();
-      _state=PilotImageState.loading;
-      _resolved=false;
+    final questionChanged = old.transition != widget.transition ||
+        old.wordId != widget.wordId ||
+        old.topicId != widget.topicId ||
+        old.page != widget.page;
+    if (questionChanged) {
+      _transform.value = Matrix4.identity();
+      _resolved = false;
+    }
+    if (questionChanged || old.lowMemory != widget.lowMemory) {
+      // Decode quality changes are not new questions; a previously scored
+      // question stays resolved and cannot award progress a second time.
+      _state = PilotImageState.loading;
     }
   }
   void _skip() {
