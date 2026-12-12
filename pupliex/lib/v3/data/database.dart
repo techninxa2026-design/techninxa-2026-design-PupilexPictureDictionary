@@ -456,7 +456,14 @@ final class V3Database implements V3Repository {
         );
         return false;
       }
-      requireData((await tx.query('legacy_import',where:'sha256=?',whereArgs:[hash])).isEmpty,'Legacy source already imported under another profile');
+      requireData(
+        (await tx.query(
+          'legacy_import',
+          where: 'sha256=?',
+          whereArgs: [hash],
+        )).isEmpty,
+        'Legacy source already imported under another profile',
+      );
       requireData(
         (await tx.query(
           'profiles',

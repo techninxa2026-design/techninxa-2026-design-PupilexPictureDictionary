@@ -189,4 +189,3 @@ final class PackManifest {
     requireData(valid, 'Invalid pack signature');
   }
 }
-
