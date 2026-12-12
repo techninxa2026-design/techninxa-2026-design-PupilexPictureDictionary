@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import '../worlds/native_model_review.dart';
+import 'reference_gallery_screen.dart';
 import 'package:flutter/material.dart';
 import '../worlds/kitchen_screen.dart';
 import '../worlds/mesh_object.dart';
@@ -170,6 +171,9 @@ Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic
 void openTopic(BuildContext context,Topic topic,{Word? word}){
   final p=context.read<ProgressStore>();p.openTopic(topic.id);
   if(word!=null)p.markSeen(word);
+  if(hasReferenceGallery(topic)){
+    Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReferenceGalleryScreen(topic:topic)));return;
+  }
   if(supports3DTopic(topic)){
     Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>MeshWorldScreen(topic:topic,initialWord:word)));return;
   }
