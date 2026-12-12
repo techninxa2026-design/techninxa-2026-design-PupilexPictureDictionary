@@ -152,4 +152,28 @@ void main(){
     await t.pump();
   });
 
+  test('Home activity streak counts one per recorded day, keeps goal streak independent',()async{
+    SharedPreferences.setMockInitialValues({});
+    var now=DateTime(2026,12,10,12);
+    final store=await ProgressStore.load(clock:()=>now);
+    store.addXp(10);
+    store.addXp(5);
+    expect(homeActivityStreak(store,now),1);
+    expect(store.streak,0);
+    now=DateTime(2026,12,11,12);
+    store.addXp(10);
+    expect(homeActivityStreak(store,now),2);
+    expect(store.streak,0);
+    await store.flush();
+    store.dispose();
+    final restored=await ProgressStore.load(clock:()=>now);
+    expect(homeActivityStreak(restored,now),2);
+    now=DateTime(2026,12,12,12);
+    expect(homeActivityStreak(restored,now),2);
+    now=DateTime(2026,12,13,12);
+    expect(homeActivityStreak(restored,now),0);
+    expect(restored.xp,25);
+    restored.dispose();
+  });
+
 }
