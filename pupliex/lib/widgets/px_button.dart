@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import '../core/progress_store.dart';
 import '../core/ui_feedback.dart';
 import '../theme/tokens.dart';
+import '../theme/haptic_prefs.dart';
 import '../theme/px_text.dart';
 
 enum PxButtonVariant{filled,tonal,text}
@@ -36,7 +34,7 @@ class _PxButtonState extends State<PxButton>{
         padding:EdgeInsets.only(top:down?3:0,bottom:filled?(down?1:PxTokens.keycap):0),
         child:Material(color:color,borderRadius:radius,clipBehavior:Clip.antiAlias,
           child:InkWell(borderRadius:radius,enableFeedback:false,splashFactory:NoSplash.splashFactory,highlightColor:Colors.transparent,onHighlightChanged:_highlight,
-            onTap:enabled?(){if(context.read<ProgressStore?>()?.haptics??true){HapticFeedback.selectionClick();}UiFeedback.tap(context);widget.onTap!();}:null,
+            onTap:enabled?(){HapticPrefs.play(context,PxHaptic.selection);UiFeedback.tap(context);widget.onTap!();}:null,
             child:ConstrainedBox(constraints:BoxConstraints(minHeight:filled?PxTokens.buttonHeight-PxTokens.keycap:PxTokens.buttonHeight,minWidth:PxTokens.target),
               child:Padding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s16,vertical:PxTokens.s12),
                 child:Row(mainAxisAlignment:MainAxisAlignment.center,mainAxisSize:MainAxisSize.min,children:[
