@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show Offset;
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:cryptography/cryptography.dart';
@@ -8,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/v3/data/models.dart';
 import 'package:pupliex/v3/data/pack_manifest.dart';
-import 'package:pupliex/v3/pilot/pilot_catalog.dart';
 import 'package:pupliex/v3/transition/reviewed_bindings.dart';
 
 // Only this test creates ephemeral test approvals and a signing key. Neither
@@ -37,7 +35,7 @@ Future<PackManifest> signFiles(Directory directory, KeyPair key, List<String> pa
   }
   final raw=<String,dynamic>{
     'packId':'fixture-c','version':'1.0.0','locale':'en','compatibility':'v3-exchange-1',
-    'minimumAppVersion':'0.1.0','bytes':files.fold<int>(0,(a,f)=>a+f['bytes'] as int),
+    'minimumAppVersion':'0.1.0','bytes':files.fold<int>(0,(a,f)=>a+(f['bytes'] as int)),
     'files':files,'licenseRightsIds':['synthetic-test-rights'],'dependencies':<Json>[],
   };
   final sig=await Ed25519().sign(utf8.encode(canonicalJson(raw)),keyPair:key);
@@ -101,7 +99,7 @@ void main() {
         ('t',0,'kitchen-scene',<String,String>{'old-cup':'v3-cup'}),
         ('t',1,'market-scene',<String,String>{'old-apple':'v3-apple'}),
         ('gallery',0,'home-scene',<String,String>{}),
-      ]) {'topicId':p.$1,'page':p.$2,'sceneId':p.$3,'imageRevision':1,'wordSenses':p.$4,
+      ]) {'topicId':p.$1,'page':p.$2,'sceneId':p.$3,'imageRevision':sourceScenes[p.$3]!['imageRevision'],'wordSenses':p.$4,
           'reviewStatus':'approved','reviewerId':'synthetic-test-reviewer','reviewedAt':1},
     ];
     final bindings=<String,dynamic>{'schemaVersion':1,'words':words,'pages':pages};
