@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show Offset;
 
 import 'package:crypto/crypto.dart';
 
@@ -127,6 +128,7 @@ final class Reviewed2DTransition {
       final boundScene = scene!;
       final target = catalog.assets[boundScene.assetId]!;
       requireData(target.visualApproved && target.rightsApproved && target.mapped && target.acquired, 'Unapproved scene');
+      requireData(!boundScene.referenceOnly || (boundTopic.words.isEmpty && page.wordSenses.isEmpty), 'Reference-only scene cannot replace vocabulary');
       for (final word in boundTopic.wordsOnPage(page.page)) {
         final sense = mappings.words[word.id]!.senseId;
         // Source page locations do not become approved scene geometry.
@@ -154,6 +156,30 @@ final class Reviewed2DTransition {
       return null;
     }
     return asset;
+  }
+
+  /// The scene grade requires a separately approved scene asset, a reviewed
+  /// word-to-sense binding and a registered polygon. No old page coordinates.
+  bool sceneEligible(String wordId, String topicId, int page) {
+    final word = bindings.words[wordId];
+    final binding = bindings.pages['$topicId:$page'];
+    final scene = pageScene(topicId, page);
+    if (word == null || binding == null || scene == null ||
+        scene.referenceOnly || binding.wordSenses[wordId] != word.senseId) {
+      return false;
+    }
+    return catalog.eligible(catalog.assets[scene.assetId]!, 'scene') &&
+        scene.regions.any((r) => r.senseId == word.senseId);
+  }
+
+  bool sceneHit(String wordId, String topicId, int page, Offset normalized) {
+    if (!normalized.dx.isFinite || !normalized.dy.isFinite ||
+        normalized.dx < 0 || normalized.dx > 1 || normalized.dy < 0 ||
+        normalized.dy > 1 || !sceneEligible(wordId, topicId, page)) {
+      return false;
+    }
+    return pageScene(topicId, page)!.hit(normalized)?.senseId ==
+        bindings.words[wordId]!.senseId;
   }
 
   PilotScene? pageScene(String topicId, int page) {
