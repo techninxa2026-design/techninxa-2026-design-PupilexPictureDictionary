@@ -9,6 +9,24 @@ import '../data/models.dart';
 import '../data/pack_manifest.dart';
 import '../pilot/pilot_catalog.dart';
 
+/// Bind reviewed meanings to the *runtime* vocabulary, not just stable IDs.
+/// A corrected spelling, label, kind, topic context or page assignment must
+/// receive new editorial review. This digest excludes legacy crop coordinates
+/// (they are never reused for 2D geometry), but includes their presence.
+String corpusIdentity(Repository repo) {
+  final units = [...repo.units]..sort((a,b)=>a.id.compareTo(b.id));
+  final topics = [...repo.topics]..sort((a,b)=>a.id.compareTo(b.id));
+  return sha256.convert(utf8.encode(canonicalJson({
+    'units': [for (final u in units) {'id':u.id,'title':u.title,'topics':u.topicIds}],
+    'topics': [for (final t in topics) {
+      'id':t.id,'unit':t.unitId,'title':t.title,
+      'pages':[for(final p in t.pages) {'image':p.image,'book':p.book,'w':p.w,'h':p.h}],
+      'words':[for(final w in ([...t.words]..sort((a,b)=>a.id.compareTo(b.id))))
+        {'id':w.id,'label':w.label,'text':w.text,'kind':w.kind,'page':w.page,'located':w.hasPic}],
+    }],
+  }))).toString();
+}
+
 /// Explicit reviewer-authored identities, never inferred from matching words,
 /// page coordinates, or the appearance of an old 3D model.
 final class ReviewedWordBinding {
@@ -113,7 +131,9 @@ final class Reviewed2DTransition {
     requireData(await FileSystemEntity.type(file.path, followLinks: false) == FileSystemEntityType.file && await file.length() == signedFile.single.bytes, 'Missing or unsafe legacy mapping file');
     final bytes = await file.readAsBytes();
     requireData(sha256.convert(bytes).toString() == signedFile.single.sha256, 'Legacy binding checksum mismatch');
-    final mappings = TransitionBindings.parse(jsonMap(jsonDecode(utf8.decode(bytes))));
+    final rawBindings = jsonMap(jsonDecode(utf8.decode(bytes)));
+    requireData(rawBindings['corpusIdentity'] == corpusIdentity(repository), 'Stale reviewed vocabulary revision; re-review changed meanings and coverage');
+    final mappings = TransitionBindings.parse(rawBindings);
     requireData(mappings.missingCoverage(repository).isEmpty, 'Incomplete legacy replacement coverage');
     for (final row in mappings.words.values) {
       final word = repository.word(row.wordId);

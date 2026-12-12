@@ -14,7 +14,7 @@ import 'package:pupliex/v3/transition/reviewed_bindings.dart';
 
 // Only this test creates ephemeral test approvals and a signing key. Neither
 // the generated manifest nor the test signing key enters the content bundle.
-Repository repositoryFixture() => Repository.fromJson({
+Repository repositoryFixture({String cupText = 'cup'}) => Repository.fromJson({
   'units': [
     {'id':'u','title':'Fixture','emoji':'x','color':'087C9D','topics':['t','gallery']},
   ],
@@ -22,7 +22,7 @@ Repository repositoryFixture() => Repository.fromJson({
     {'id':'t','unit':'u','title':'Fixture','emoji':'x',
      'pages':[{'image':'p1.webp','w':100,'h':100,'book':1},{'image':'p2.webp','w':100,'h':100,'book':2}],
      'words':[
-       {'id':'old-cup','label':'1','text':'cup','kind':'word','page':0,'hx':.8,'hy':.8},
+       {'id':'old-cup','label':'1','text':cupText,'kind':'word','page':0,'hx':.8,'hy':.8},
        {'id':'old-apple','label':'2','text':'apple','kind':'word','page':1,'hx':.8,'hy':.8},
      ]},
     {'id':'gallery','unit':'u','title':'Reference','emoji':'x',
@@ -105,7 +105,7 @@ void main() {
       ]) {'topicId':p.$1,'page':p.$2,'sceneId':p.$3,'imageRevision':sourceScenes[p.$3]!['imageRevision'],'wordSenses':p.$4,
           'reviewStatus':'approved','reviewerId':'synthetic-test-reviewer','reviewedAt':1},
     ];
-    final bindings=<String,dynamic>{'schemaVersion':1,'words':words,'pages':pages};
+    final bindings=<String,dynamic>{'schemaVersion':1,'corpusIdentity':corpusIdentity(repositoryFixture()),'words':words,'pages':pages};
     final manifestFile=File('${temp.path}/manifest.json');
     final bindingsFile=File('${temp.path}/legacy_bindings.json');
     await manifestFile.writeAsString(jsonEncode(manifest));
@@ -113,10 +113,13 @@ void main() {
     final pair=await Ed25519().newKeyPair(),publicKey=await pair.extractPublicKey();
     final keys={'synthetic-test-key':publicKey.bytes};
     final signed=await signFiles(temp,pair,paths);
-    Future<Reviewed2DTransition> open(PackManifest m,{Map<String,List<int>>? trust}) =>
-      Reviewed2DTransition.open(repository:repositoryFixture(),directory:temp,signedManifest:m,
+    Future<Reviewed2DTransition> open(PackManifest m,{Map<String,List<int>>? trust, Repository? repository}) =>
+      Reviewed2DTransition.open(repository:repository??repositoryFixture(),directory:temp,signedManifest:m,
         trustedKeys:trust??keys,appVersion:'0.1.0');
     final transition=await open(signed);
+    final corrected=repositoryFixture(cupText:'corrected cup');
+    expect(corpusIdentity(corrected),isNot(corpusIdentity(repositoryFixture())));
+    await expectLater(open(signed,repository:corrected),throwsA(isA<DataViolation>()));
     expect(transition.wordImage('old-cup',gradedCapability:'recognition')?.id,'pilot-cup');
     expect(transition.wordImage('old-cup',gradedCapability:'speech'),isNull);
     expect(transition.wordImage('cup'),isNull);
