@@ -69,16 +69,46 @@ def main():
     validate_contract()
     corpus = inventory_corpus()
     scope = load(ROOT / "docs/v3/content_scope.json")
-    # Phase 0 has no independently reviewed content records or owner sign-off.
-    # An assertion here is a fail-closed release-scope gate, not an approval engine.
-    approved = (scope["status"] == "approved" and scope["ownerApproval"]
-                and scope["approvedCourseIds"] and scope["approvedRightsRecords"]
-                and scope["approvedReleaseSenseCount"] is not None
-                and scope["approvedReleaseSenseCount"] > 0)
-    if not approved:
-        print("BLOCKED: independent rights evidence and owner-approved language/content scope missing")
-    if args.require_content and (not corpus or not approved):
+    owner = scope.get("ownerApproval") or {}
+    expected_pairs = [
+        {"sourceLocale": "en", "targetLocale": "bn"},
+        {"sourceLocale": "en", "targetLocale": "es"},
+        {"sourceLocale": "bn", "targetLocale": "en"},
+    ]
+    signed_scope = (
+        bool(owner.get("verbatim") and owner.get("evidenceUrl"))
+        and scope.get("approvedCoursePairs") == expected_pairs
+        and owner.get("scope", {}).get("coursePairs") == expected_pairs
+        and owner.get("scope", {}).get("uiLocales") == ["en"]
+        and owner.get("scope", {}).get("pilot") == {"concepts": 100, "scenes": 5}
+    )
+    if signed_scope:
+        print("PASS: product-owner language, pilot and content strategy scope")
+    else:
+        print("BLOCKED: product-owner scope approval missing or inconsistent")
+    # A missing legacy pack is inventory evidence, not permission to invent
+    # counts or to publish it. Independent release rights still require review.
+    rights = load(ROOT / "docs/v3/rights_inventory.json")
+    reviewed = rights.get("reviewedReleaseContentRecords", [])
+    reviewed_ids = {record.get("rightsId") for record in reviewed
+                    if record.get("reviewStatus") == "approved"
+                    and record.get("commercialUse") is True
+                    and record.get("redistribution") is True
+                    and record.get("evidenceRef")
+                    and record.get("reviewerId")}
+    approved_ids = set(scope.get("approvedRightsRecords", []))
+    rights_ready = (scope.get("rightsStatus") == "approved"
+                    and bool(approved_ids)
+                    and approved_ids.issubset(reviewed_ids)
+                    and isinstance(scope.get("approvedReleaseSenseCount"), int)
+                    and scope["approvedReleaseSenseCount"] > 0)
+    if not rights_ready:
+        print("BLOCKED: independently reviewed content provenance/rights and release denominator missing")
+    if not corpus:
+        print("NOTE: legacy corpus inventory unavailable; no historical counts certified")
+    if args.require_content and not (signed_scope and rights_ready):
         raise SystemExit(2)
+
 
 
 if __name__ == "__main__":

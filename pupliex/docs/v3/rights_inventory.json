@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "baselineCommit": "079410e56a3e4cec4339cb0d6bc4384efd28d758",
+  "entries": [
+    {
+      "id": "legacy-corpus",
+      "kind": "text",
+      "availability": "absent",
+      "rightsStatus": "unverified",
+      "releaseDisposition": "excluded until independently cleared",
+      "evidence": "assets/data/README.txt and missing authorized pupilex.json; historical counts not verified"
+    },
+    {
+      "id": "legacy-page-art",
+      "kind": "image",
+      "availability": "absent",
+      "rightsStatus": "unverified",
+      "releaseDisposition": "excluded from V3",
+      "evidence": "assets/art/README.txt; original spec rights note; no redistribution grant provided"
+    },
+    {
+      "id": "legacy-native-art",
+      "kind": "procedural-art",
+      "availability": "tracked",
+      "rightsStatus": "not independently certified",
+      "releaseDisposition": "retained only in baseline until 2D parity, not V3 release imagery",
+      "evidence": "lib/worlds and lib/illustrations tree inventory"
+    },
+    {
+      "id": "nunito-font",
+      "kind": "font",
+      "availability": "tracked",
+      "rightsStatus": "license notice observed; binary provenance review pending",
+      "releaseDisposition": "retain license notice; verify actual file before release",
+      "evidence": "assets/fonts/OFL-Nunito.txt Git blob c8210f08ca3cece05b4f7baa428afe8e1abe3293",
+      "creator": "The Nunito Project Authors",
+      "license": "SIL OFL 1.1",
+      "sourceUrl": "https://github.com/googlefonts/nunito"
+    },
+    {
+      "id": "v3-2d-pilot",
+      "kind": "image-and-text",
+      "availability": "not acquired",
+      "rightsStatus": "pending",
+      "releaseDisposition": "not approved for distribution",
+      "evidence": "Phase B asset-by-asset review required; no placeholder approval"
+    }
+  ],
+  "reviewedReleaseContentRecords": [],
+  "note": "Owner approval of scope is not asset-specific permission. This inventory is not a signed license grant or semantic review."
+}
