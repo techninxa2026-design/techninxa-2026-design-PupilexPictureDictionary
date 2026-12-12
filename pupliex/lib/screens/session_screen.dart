@@ -159,9 +159,23 @@ class _SessionScreenState extends State<SessionScreen> with WidgetsBindingObserv
               PxButton(label:'Done',onTap:()=>unawaited(_leave()))
             ]))):SingleChildScrollView(controller:scroll,padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s12,PxTokens.s20,PxTokens.s20),
               keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,
-              child:TweenAnimationBuilder<double>(key:ValueKey((round,run.index)),tween:Tween(begin:0,end:1),duration:PxTokens.motion(context,PxTokens.standard),curve:PxTokens.curveEnter,
-                builder:(context,v,child)=>Opacity(opacity:v,child:Transform.translate(offset:Offset(20*(1-v),0),child:child)),
-                child:Stack(children:[
+              child:AnimatedSwitcher(
+                duration:MotionPrefs.fade(context,const Duration(milliseconds:320)),
+                reverseDuration:MotionPrefs.fade(context,const Duration(milliseconds:200)),
+                switchInCurve:PxTokens.curveEnter,
+                switchOutCurve:Curves.easeIn,
+                layoutBuilder:(current,previous)=>Stack(alignment:Alignment.topCenter,children:[
+                  for(final old in previous)IgnorePointer(child:ExcludeSemantics(child:old)),
+                  if(current!=null)current,
+                ]),
+                transitionBuilder:(child,animation)=>AnimatedBuilder(animation:animation,child:child,
+                  builder:(context,c){
+                    final v=animation.value.clamp(0.0,1.0).toDouble();
+                    final direction=animation.status==AnimationStatus.reverse?-1.0:1.0;
+                    return Opacity(opacity:v,child:Transform.translate(
+                      offset:Offset(MotionPrefs.reduced(context)?0:direction*32*(1-v),0),child:c));
+                  }),
+                child:Stack(key:ValueKey((round,run.index)),children:[
                   buildQuestionView(run.current!,_answer,builder:widget.builder,onUnavailable:_skip,attemptKey:(round,run.index),enabled:accepting),
                   if(lastGain>0&&!reduceMotion(context))Positioned(top:12,right:8,child:IgnorePointer(child:ExcludeSemantics(child:_FloatingXp(key:ValueKey((round,run.index)),gain:lastGain)))),
                 ])))),
@@ -200,7 +214,7 @@ class _FeedbackPanel extends StatelessWidget{
             if(gain>0)Text('+$gain XP',style:const TextStyle(fontWeight:FontWeight.w800))
           ]),
           Row(children:[
-            Expanded(child:Text(correct?word:'Correct answer: $word',style:const TextStyle(fontWeight:FontWeight.w700))),
+            Expanded(child:Text(correct?word:'Correct answer: $word',style:PxText.titleM.copyWith(color:PxTokens.ink(b)))),
             SpeakerButton(text:speech,color:PX.primary)
           ]),
           if(!correct&&!retry)const Align(alignment:Alignment.centerLeft,child:Text('You will practice this word again at the end.')),
