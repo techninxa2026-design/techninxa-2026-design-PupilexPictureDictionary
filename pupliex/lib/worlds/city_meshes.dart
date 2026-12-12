@@ -1051,7 +1051,7 @@ MeshBuilder _childcare(String id,double t){
   _oval(b,id,.23,.34,.93+.035*wave,.24,.11,.24,_white);break;
  case 't069_0D':
   _childSeat(b,id,1);_baby(b,id,0,0,.98,s:.64);
-  final x=.85-.55*t;_childBottle(b,id,x,.25,1.08+.13*wave,s:.42);
+  final x=.85-.55*t;_childBottle(b,id,x:x,y:.25,z:1.08+.13*wave,s:.42);
   break;
  case 't069_0E':
   _childTable(b,id);_oval(b,id,-.31,.04,1.06,.20,.17,.14,_skin);
