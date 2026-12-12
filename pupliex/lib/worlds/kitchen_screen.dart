@@ -56,7 +56,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  static const boardSize=6;
  bool get boardMode=>collection&&widget.revealOnSelect&&!recalling&&!finished;
  Map<String,Offset> boardPoints={};
- final _pageViews=<int,({Matrix4 matrix,Word? word,bool reveal,int section,int batch})>{};
+ final _pageViews=<int,({Matrix4 matrix,Word? word,bool reveal,int section,int batch,bool collection})>{};
  void _warmPage(){
    // Native geometry replaces the removed source page images. Only prime a
    // bounded first viewport, never decode or load private dictionary scans.
@@ -66,7 +66,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
      for(final w in pageWords.where(hasMeshObject).skip(boardBatch*boardSize).take(boardSize)){cachedObjectFaces(w);}
    });
  }
- void _rememberPage(){_pageViews[page]=(matrix:Matrix4.copy(transform.value),word:selected,reveal:reveal,section:section,batch:boardBatch);}
+ void _rememberPage(){_pageViews[page]=(matrix:Matrix4.copy(transform.value),word:selected,reveal:reveal,section:section,batch:boardBatch,collection:showCollection);}
  bool get paged=>widget.topic.pages.length>1;
  List<Word> get pageWords=>words.values.where((w)=>!paged||w.page==page).toList();
  Map<String,int> get numbers=>{for(var i=0;i<widget.topic.words.length;i++)widget.topic.words[i].id:i+1};
@@ -95,7 +95,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    if(value==page)return;
    _rememberPage();_resetZoom();
    final saved=_pageViews[value];
-   setState((){page=value;selected=saved?.word;reveal=saved?.reveal??false;section=saved?.section??0;boardBatch=saved?.batch??0;});
+   setState((){page=value;selected=saved?.word;reveal=saved?.reveal??false;section=saved?.section??0;boardBatch=saved?.batch??0;showCollection=saved?.collection??false;});
    if(saved!=null)transform.value=Matrix4.copy(saved.matrix);
    _warmPage();
  }
@@ -316,28 +316,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
            child:Text('${numbers[w.id]}',style:PxText.label.copyWith(color:active?Colors.white:PxTokens.ink(Theme.of(context).brightness))))));
      }));
  }
- Widget _practice(){
-   final approved=context.read<PictureApprovals?>()?.ids??const <String>{};
-   final eligible=widget.topic.words.any((w)=>approved.contains(w.id));
-   return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-     LayoutBuilder(builder:(context,constraints){
-       final single=MediaQuery.textScalerOf(context).scale(15)>23||constraints.maxWidth<300;
-       final width=single?constraints.maxWidth:(constraints.maxWidth-PxTokens.s12)/2;
-       return Wrap(spacing:PxTokens.s12,runSpacing:PxTokens.s12,children:[
-         for(final kind in PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily))
-           SizedBox(width:width,child:Semantics(button:true,enabled:!kind.needsPictures||eligible,child:ListTile(
-             contentPadding:const EdgeInsets.symmetric(horizontal:PxTokens.s8,vertical:PxTokens.s4),
-             tileColor:PxTokens.tonal(Theme.of(context).brightness),
-             shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(PxTokens.md)),
-             leading:Icon(kind.icon),title:Text(kind.title,style:PxText.label),
-             trailing:Icon(kind.needsPictures&&!eligible?Icons.lock_outline:Icons.chevron_right_rounded),
-             enabled:!kind.needsPictures||eligible,
-             onTap:kind.needsPictures&&!eligible?null:()=>unawaited(launchPractice(context,kind,topic:widget.topic))))),
-       ]);
-     }),
-     if(!eligible)const Text('Visual games require reviewed 3D models.'),
-   ]);
- }
+ Widget _practice()=>TopicPracticePanel(topic:widget.topic);
  Widget _panel(ScrollController scroll){
    panelScroll=scroll;
    final b=Theme.of(context).brightness,ink=PxTokens.ink(b),cue=target??selected;
