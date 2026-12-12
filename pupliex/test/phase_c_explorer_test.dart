@@ -17,6 +17,10 @@ import 'package:pupliex/v3/pilot/pilot_widgets.dart';
 
 void main() {
   testWidgets('Reviewed explorer restores page selection and does not award scores', (t) async {
+    t.view.physicalSize = const Size(412, 915);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
     SharedPreferences.setMockInitialValues({});
     final store = await ProgressStore.load();
     store.updateSettings(haptics:false,autoSpeak:false);
@@ -43,14 +47,15 @@ void main() {
     await t.tap(row);
     await t.pump();
     expect(find.text('Selected: ${first.label}'),findsOneWidget);
-    final tabs = find.byType(ChoiceChip);
-    await t.ensureVisible(tabs.last);
+    final firstPage = find.byKey(const ValueKey('pilot-page:0'));
+    final secondPage = find.byKey(const ValueKey('pilot-page:1'));
+    await t.ensureVisible(secondPage);
     await t.pump();
-    await t.tap(tabs.last);
+    await t.tap(secondPage);
     await t.pump();
-    await t.ensureVisible(tabs.first);
+    await t.ensureVisible(firstPage);
     await t.pump();
-    await t.tap(tabs.first);
+    await t.tap(firstPage);
     await t.pump();
     expect(find.text('Selected: ${first.label}'),findsOneWidget);
     expect(store.xp,0);

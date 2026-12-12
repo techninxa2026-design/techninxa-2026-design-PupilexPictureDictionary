@@ -96,7 +96,7 @@ void main() {
             ),
           );
           expect(find.byType(TopicScreen), findsOneWidget);
-          expect(find.text('Reviewed scene unavailable. Vocabulary and audio remain available.'), findsOneWidget);
+          expect(find.byKey(const ValueKey('topic:audio-text-fallback')), findsOneWidget);
           await mount(const Scaffold(body: PracticeHubScreen()));
           expect(find.text('Practice studio'), findsOneWidget);
           final practiceScroll = find

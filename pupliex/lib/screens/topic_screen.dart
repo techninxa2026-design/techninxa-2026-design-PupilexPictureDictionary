@@ -570,6 +570,7 @@ class _TopicScreenState extends State<TopicScreen> {
     final reviewed=context.watch<Reviewed2DTransition?>();
     if(reviewed!=null) {return _reviewedSceneContent(reviewed);}
     return ListView(
+      key: const ValueKey('topic:audio-text-fallback'),
       padding: const EdgeInsets.all(PxTokens.s16),
       children: [
         const Text('Reviewed scene unavailable. Vocabulary and audio remain available.'),

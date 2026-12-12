@@ -244,7 +244,9 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
         : null;
     final activeScene = scene;
     final activeCatalog = widget.catalog;
-    return Column(
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.pages.length > 1)
@@ -254,6 +256,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
             children: [
               for (var i = 0; i < widget.pages.length; i++)
                 ChoiceChip(
+                  key: ValueKey('pilot-page:$i'),
                   label: Text(
                     widget.catalog.assets[widget.pages[i].assetId]!.label,
                   ),
@@ -367,6 +370,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
             ),
           ),
       ],
+      ),
     );
   }
 }
