@@ -11,6 +11,7 @@ import '../theme/px_text.dart';
 import '../widgets/glass_bar.dart';
 import '../widgets/px_button.dart';
 import '../widgets/px_progress.dart';
+import '../widgets/px_sheet.dart';
 import '../screens/topic_screen.dart';
 import '../screens/word_card.dart';
 import 'world_hotspots.dart';
@@ -25,7 +26,8 @@ export 'world_registry.dart';
 class MeshWorldScreen extends StatefulWidget{
  final Topic topic;
  final Word? initialWord;
- const MeshWorldScreen({super.key,required this.topic,this.initialWord});
+ final bool revealOnSelect;
+ const MeshWorldScreen({super.key,required this.topic,this.initialWord,this.revealOnSelect=false});
  @override State<MeshWorldScreen> createState()=>_MeshWorldScreenState();
 }
 class KitchenWorldScreen extends MeshWorldScreen{
@@ -34,9 +36,10 @@ class KitchenWorldScreen extends MeshWorldScreen{
 class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProviderStateMixin{
  late final MeshWorld? mesh;
  bool showCollection=false;
+ late bool revealOnSelect=widget.revealOnSelect;
  bool get collection=>mesh==null||showCollection;
  late final Set<String> collectionIds;
- bool get hasSupplement=>mesh!=null&&meshCollections.containsKey(widget.topic.id)&&collectionIds.any((id)=>!mesh!.visibleIds.contains(id));
+ bool get hasSupplement=>mesh!=null&&collectionIds.any((id)=>!mesh!.visibleIds.contains(id));
  Set<String> get visibleIds=>collection?collectionIds:mesh!.visibleIds;
  List<String> get recallIds=>discovered.where(visibleIds.contains).toList();
  late final Speaker speaker;
@@ -49,7 +52,21 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  Matrix4Tween? zoom;
  Size viewport=Size.zero;
  Rect artRect=Rect.zero;
- int page=0,section=0;
+ int page=0,section=0,boardBatch=0;
+ static const boardSize=6;
+ bool get boardMode=>collection&&widget.revealOnSelect&&!recalling&&!finished;
+ Map<String,Offset> boardPoints={};
+ final _pageViews=<int,({Matrix4 matrix,Word? word,bool reveal,int section,int batch,bool collection})>{};
+ void _warmPage(){
+   // Native geometry replaces the removed source page images. Only prime a
+   // bounded first viewport, never decode or load private dictionary scans.
+   final current=page;
+   WidgetsBinding.instance.addPostFrameCallback((_){
+     if(!mounted||page!=current)return;
+     for(final w in pageWords.where(hasMeshObject).skip(boardBatch*boardSize).take(boardSize)){cachedObjectFaces(w);}
+   });
+ }
+ void _rememberPage(){_pageViews[page]=(matrix:Matrix4.copy(transform.value),word:selected,reveal:reveal,section:section,batch:boardBatch,collection:showCollection);}
  bool get paged=>widget.topic.pages.length>1;
  List<Word> get pageWords=>words.values.where((w)=>!paged||w.page==page).toList();
  Map<String,int> get numbers=>{for(var i=0;i<widget.topic.words.length;i++)widget.topic.words[i].id:i+1};
@@ -65,17 +82,22 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    if(MotionPrefs.reduced(context)&&focus.isAnimating){focus.stop();final end=zoom?.end;if(end!=null)transform.value=end;}
  }
  void _focus(String id){
-   final point=mesh?.visiblePoint(id);
+   final point=boardMode?boardPoints[id]:mesh?.visiblePoint(id);
    if(point==null||viewport.isEmpty||artRect.isEmpty)return;
-   final end=sceneFocusTransform(viewport,artRect,point.dx/MeshWorld.canvasSize.width,point.dy/MeshWorld.canvasSize.height,scale:2.2);
+   final normalized=boardMode?point:Offset(point.dx/MeshWorld.canvasSize.width,point.dy/MeshWorld.canvasSize.height);
+   final end=sceneFocusTransform(viewport,artRect,normalized.dx,normalized.dy,scale:2.2);
    focus.stop();
    if(MediaQuery.disableAnimationsOf(context)){transform.value=end;return;}
    zoom=Matrix4Tween(begin:Matrix4.copy(transform.value),end:end);
    focus.forward(from:0);
  }
  void _changePage(int value){
-   _resetZoom();
-   setState((){page=value;selected=null;reveal=false;section=0;});
+   if(value==page)return;
+   _rememberPage();_resetZoom();
+   final saved=_pageViews[value];
+   setState((){page=value;selected=saved?.word;reveal=saved?.reveal??false;section=saved?.section??0;boardBatch=saved?.batch??0;showCollection=saved?.collection??false;});
+   if(saved!=null)transform.value=Matrix4.copy(saved.matrix);
+   _warmPage();
  }
  Word? selected;
  List<Word> recall=const [];
@@ -89,6 +111,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    focus.addListener((){final tween=zoom;if(tween!=null)transform.value=tween.transform(PxTokens.curveEnter.transform(focus.value));});
    words={for(final w in widget.topic.words)w.id:w};
    collectionIds=words.values.where(hasMeshObject).map((w)=>w.id).toSet();
+   _warmPage();
    final initial=widget.initialWord;
    if(initial!=null&&words.containsKey(initial.id)){
      WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){_choose(initial.id,userInitiated:false);setState(()=>reveal=true);}});
@@ -113,12 +136,20 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
      return;
    }
    // A tap is an explicit pronunciation request. No competing click cue.
-   if(hasSupplement&&!collection&&collectionIds.contains(id)&&!visibleIds.contains(id)){
-     _resetZoom();
-     setState(()=>showCollection=true);
-   }
-   setState((){selected=w;reveal=false;feedback=null;section=0;page=w.page;if(visibleIds.contains(id))discovered.add(id);});
-   _panelTop();_focus(id);_snap(.42);
+   final switchToBoard=hasSupplement&&!collection&&collectionIds.contains(id)&&!visibleIds.contains(id);
+   final pageChanged=page!=w.page;
+   if(pageChanged)_rememberPage();
+   if(switchToBoard){showCollection=true;}
+   final index=words.values.where((entry)=>(!paged||entry.page==w.page)&&collectionIds.contains(entry.id)).toList().indexWhere((entry)=>entry.id==id);
+   final nextBatch=boardMode&&index>=0?index~/boardSize:pageChanged?0:boardBatch;
+   final needsLayout=pageChanged||switchToBoard||nextBatch!=boardBatch;
+   if(needsLayout)_resetZoom();
+   setState((){selected=w;reveal=revealOnSelect;feedback=null;section=0;page=w.page;boardBatch=nextBatch;if(visibleIds.contains(id))discovered.add(id);});
+   _panelTop();_snap(.42);
+   if(needsLayout){
+     _warmPage();
+     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&selected?.id==id&&(!collection||boardMode))_focus(id);});
+   }else if(!collection||boardMode){_focus(id);}
    final store=context.read<ProgressStore>();
    store.markSeen(w);
    if(userInitiated&&store.haptics)unawaited(HapticFeedback.lightImpact().catchError((Object _){}));
@@ -155,7 +186,58 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    ])));
    if(mounted&&id!=null)_choose(id);
  }
+ /// A paginated board of genuine authored models, not a synthetic shared
+ /// dictionary scene. All coordinates are calculated from displayed cells.
+ Widget _board(){
+   final items=pageWords.where((w)=>collectionIds.contains(w.id)).toList();
+   if(items.isEmpty)return const Center(child:Text('No native models on this page. Browse the Words tab.'));
+   final batches=(items.length+boardSize-1)~/boardSize;
+   final batch=boardBatch.clamp(0,batches-1).toInt();
+   final entries=items.skip(batch*boardSize).take(boardSize).toList();
+   final p=context.watch<ProgressStore>();
+   return Column(children:[
+     Expanded(child:LayoutBuilder(builder:(context,c){
+       viewport=Size(c.maxWidth,c.maxHeight);
+       artRect=Offset.zero&viewport;
+       final columns=entries.length==1?1:entries.length<=4?2:3;
+       final rows=(entries.length+columns-1)~/columns;
+       final width=c.maxWidth/columns,height=c.maxHeight/rows;
+       boardPoints={for(var i=0;i<entries.length;i++)entries[i].id:Offset((i%columns+.5)/columns,(i~/columns+.78)/rows)};
+       return Stack(children:[
+         Positioned.fill(child:InteractiveViewer(
+           key:const ValueKey('native-collection-viewer'),
+           transformationController:transform,minScale:1,maxScale:4,
+           onInteractionStart:(_)=>focus.stop(),
+           child:Stack(children:[
+             for(var i=0;i<entries.length;i++)Positioned(
+               left:i%columns*width,top:i~/columns*height,width:width,height:height,
+               child:Padding(padding:const EdgeInsets.all(4),child:Semantics(
+                 button:true,selected:selected?.id==entries[i].id,label:entries[i].display,
+                 child:Material(color:const Color(0xffedf4f8),borderRadius:BorderRadius.circular(PxTokens.md),clipBehavior:Clip.antiAlias,
+                   child:InkWell(key:ValueKey('model:${entries[i].id}'),onTap:()=>_choose(entries[i].id),
+                     child:Padding(padding:const EdgeInsets.only(bottom:18),child:MeshObjectPreview(word:entries[i])))),
+               )),
+             ),
+           ]),
+         )),
+         Positioned.fill(child:WorldHotspots(artRect:artRect,points:boardPoints,numbers:numbers,
+           mastered:boardPoints.keys.where((id)=>p.boxOf(id)>=4).toSet(),selected:selected?.id,transform:transform)),
+       ]);
+     })),
+     if(batches>1)ColoredBox(color:const Color(0xffeaf1f3),child:Row(children:[
+       IconButton(tooltip:'Previous model group',onPressed:batch==0?null:()=>_changeBatch(batch-1),icon:const Icon(Icons.chevron_left_rounded,color:PxTokens.inkLight)),
+       Expanded(child:Text('Models ${batch+1} / $batches',textAlign:TextAlign.center,style:PxText.label.copyWith(color:PxTokens.inkLight))),
+       IconButton(tooltip:'Next model group',onPressed:batch+1==batches?null:()=>_changeBatch(batch+1),icon:const Icon(Icons.chevron_right_rounded,color:PxTokens.inkLight)),
+     ])),
+   ]);
+ }
+ void _changeBatch(int value){
+   _resetZoom();
+   setState((){boardBatch=value;selected=null;reveal=false;});
+   _warmPage();
+ }
  Widget _collection(){
+   if(boardMode)return _board();
    final items=(recalling?words.values:pageWords).where((w)=>visibleIds.contains(w.id)).toList();
    return GridView.builder(padding:const EdgeInsets.all(8),
      gridDelegate:const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent:150,mainAxisSpacing:8,crossAxisSpacing:8),
@@ -217,13 +299,13 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
        child:ConstrainedBox(constraints:const BoxConstraints(minWidth:48,minHeight:48),child:Center(child:Text('${page+1}/${widget.topic.pages.length}',style:PxText.label.copyWith(color:PxTokens.ink(b)))))),
      if(hasSupplement&&!recalling&&!finished)IconButton(
        key:const ValueKey('world-view-toggle'),tooltip:collection?'Show interactive scene':'Show all 3D models',
-       onPressed:(){_resetZoom();setState((){showCollection=!showCollection;selected=null;reveal=false;section=0;});},
+       onPressed:(){_resetZoom();setState((){showCollection=!showCollection;selected=null;reveal=false;section=0;boardBatch=0;});_warmPage();},
        icon:Icon(collection?Icons.view_in_ar_rounded:Icons.grid_view_rounded)),
      if(!recalling&&!finished)IconButton(tooltip:'All vocabulary',onPressed:()=>unawaited(_objectList()),icon:const Icon(Icons.list_rounded)),
    ]));
  }
  Widget _wordRail(){
-   final entries=pageWords.where((w)=>visibleIds.contains(w.id)).toList();
+   final entries=pageWords;
    return SizedBox(height:48,child:ListView.separated(scrollDirection:Axis.horizontal,itemCount:entries.length,
      padding:const EdgeInsets.symmetric(horizontal:2),separatorBuilder:(_,_)=>const SizedBox(width:8),
      itemBuilder:(context,i){final w=entries[i];final active=selected?.id==w.id;
@@ -234,28 +316,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
            child:Text('${numbers[w.id]}',style:PxText.label.copyWith(color:active?Colors.white:PxTokens.ink(Theme.of(context).brightness))))));
      }));
  }
- Widget _practice(){
-   final approved=context.read<PictureApprovals?>()?.ids??const <String>{};
-   final eligible=widget.topic.words.any((w)=>approved.contains(w.id));
-   return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-     LayoutBuilder(builder:(context,constraints){
-       final single=MediaQuery.textScalerOf(context).scale(15)>23||constraints.maxWidth<300;
-       final width=single?constraints.maxWidth:(constraints.maxWidth-PxTokens.s12)/2;
-       return Wrap(spacing:PxTokens.s12,runSpacing:PxTokens.s12,children:[
-         for(final kind in PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily))
-           SizedBox(width:width,child:Semantics(button:true,enabled:!kind.needsPictures||eligible,child:ListTile(
-             contentPadding:const EdgeInsets.symmetric(horizontal:PxTokens.s8,vertical:PxTokens.s4),
-             tileColor:PxTokens.tonal(Theme.of(context).brightness),
-             shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(PxTokens.md)),
-             leading:Icon(kind.icon),title:Text(kind.title,style:PxText.label),
-             trailing:Icon(kind.needsPictures&&!eligible?Icons.lock_outline:Icons.chevron_right_rounded),
-             enabled:!kind.needsPictures||eligible,
-             onTap:kind.needsPictures&&!eligible?null:()=>unawaited(launchPractice(context,kind,topic:widget.topic))))),
-       ]);
-     }),
-     if(!eligible)const Text('Visual games require reviewed 3D models.'),
-   ]);
- }
+ Widget _practice()=>TopicPracticePanel(topic:widget.topic);
  Widget _panel(ScrollController scroll){
    panelScroll=scroll;
    final b=Theme.of(context).brightness,ink=PxTokens.ink(b),cue=target??selected;
@@ -298,9 +359,10 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
              if(hasMeshObject(cue))IconButton(tooltip:'Inspect 3D object',onPressed:()=>unawaited(inspectMeshObject(context,cue)),icon:const Icon(Icons.threed_rotation_rounded)),
            ]),
          ]else Text(collection?'Tap a model to hear its name.':'Tap a numbered object. Pinch to look closer.',style:PxText.bodyM.copyWith(color:ink)),
+         if(reveal&&cue!=null)WordCard(word:cue,onSpeak:()=>unawaited(_say(cue)),onSlow:()=>unawaited(_say(cue,slow:true))),
          const SizedBox(height:4),
          PxButton(label:'Find by sound',icon:Icons.hearing_rounded,onTap:recallIds.length>=2?_beginRecall:null),
-         if(reveal&&cue!=null)WordCard(word:cue,onSpeak:()=>unawaited(_say(cue)),onSlow:()=>unawaited(_say(cue,slow:true))),
+         SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Reveal words on selection'),value:revealOnSelect,onChanged:(value)=>setState(()=>revealOnSelect=value)),
          const SizedBox(height:8),const Divider(height:1),
          Row(children:[
            Expanded(child:Semantics(selected:section==1,child:TextButton(onPressed:(){setState(()=>section=section==1?0:1);if(section==1)_snap(.9);},child:Text(section==1?'Hide words':'Words')))),
@@ -318,7 +380,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
        Positioned(top:60,left:0,right:0,height:(c.maxHeight*.58-60).clamp(1.0,c.maxHeight).toDouble(),
          child:collection?_collection():_scene()),
        Positioned(top:0,left:8,right:8,child:_toolbar()),
-       if(!collection)Positioned(top:66,right:8,child:IconButton.filledTonal(tooltip:'Reset zoom',
+       if(!collection||boardMode)Positioned(top:66,right:8,child:IconButton.filledTonal(tooltip:'Reset zoom',
          onPressed:_resetZoom,icon:const Icon(Icons.center_focus_strong_rounded))),
        if(!recalling&&!finished)Positioned.fill(key:const ValueKey('collapsed-word-rail'),child:AnimatedBuilder(animation:panel,builder:(context,_){
          final extent=panel.isAttached?panel.size:.42;
@@ -328,8 +390,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
            child:GlassBar(padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:_wordRail()),
          ));
        })),
-       Positioned.fill(key:const ValueKey('explorer-panel-host'),child:DraggableScrollableSheet(controller:panel,initialChildSize:.42,minChildSize:.18,maxChildSize:.9,
-         snap:!MediaQuery.disableAnimationsOf(context),snapSizes:const [.42],snapAnimationDuration:MediaQuery.disableAnimationsOf(context)?null:const Duration(milliseconds:280),
+       Positioned.fill(key:const ValueKey('explorer-panel-host'),child:PxSheet(controller:panel,initialSize:.42,expand:true,wrapSurface:false,
          builder:(context,scroll)=>_panel(scroll))),
      ]);
    })));

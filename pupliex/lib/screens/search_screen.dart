@@ -15,13 +15,14 @@ import 'topic_screen.dart';
 import 'word_card.dart';
 
 class SearchScreen extends StatefulWidget{
-  final bool initialSaved;
-  const SearchScreen({super.key,this.initialSaved=false});
+  final bool initialSaved,fromLibrary;
+  final String initialQuery;
+  const SearchScreen({super.key,this.initialSaved=false,this.fromLibrary=false,this.initialQuery=''});
   @override State<SearchScreen> createState()=>_SearchScreenState();
 }
 class _SearchScreenState extends State<SearchScreen>{
-  final field=TextEditingController();
-  String query='';
+  late final field=TextEditingController(text:widget.initialQuery);
+  late String query=widget.initialQuery;
   late bool saved=widget.initialSaved;
   @override void dispose(){field.dispose();super.dispose();}
   Future<void> _details(Word w)async{
@@ -39,6 +40,7 @@ class _SearchScreenState extends State<SearchScreen>{
     ));
     if(mounted&&open==true)openTopic(context,repo.topicOfWord(w),word:w);
   }
+  Widget _searchHero(Widget field)=>widget.fromLibrary?Hero(tag:'library-search-pill',child:Material(type:MaterialType.transparency,child:field)):field;
   @override Widget build(BuildContext context){
     final repo=context.read<Repository>(),p=context.watch<ProgressStore>(),b=Theme.of(context).brightness;
     final q=normalizedText(query),surface=PxTokens.surface(b),ink=PxTokens.ink(b);
@@ -49,14 +51,14 @@ class _SearchScreenState extends State<SearchScreen>{
           IconButton(tooltip:'Back',onPressed:()=>Navigator.maybePop(context),icon:const Icon(Icons.arrow_back_rounded,color:Colors.white)),
           Expanded(child:Text(saved?'Saved vocabulary':'Search dictionary',style:PxText.titleL.copyWith(color:Colors.white))),
         ])),
-        Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s12),child:TextField(controller:field,onChanged:(v)=>setState(()=>query=v),
+        Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s12),child:_searchHero(TextField(controller:field,onChanged:(v)=>setState(()=>query=v),
           textInputAction:TextInputAction.search,style:PxText.bodyM.copyWith(color:PxTokens.inkLight),
           decoration:InputDecoration(hintText:'Search vocabulary',hintStyle:PxText.bodyM.copyWith(color:PxTokens.secondaryLight),
             fillColor:Colors.white,filled:true,prefixIcon:const Icon(Icons.search_rounded,color:PxTokens.indigo),
             suffixIcon:query.isEmpty?null:IconButton(tooltip:'Clear search',onPressed:(){field.clear();setState(()=>query='');},icon:const Icon(Icons.close_rounded,color:PxTokens.inkLight)),
             border:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
             enabledBorder:OutlineInputBorder(borderSide:BorderSide.none,borderRadius:BorderRadius.circular(PxTokens.lg)),
-            focusedBorder:OutlineInputBorder(borderSide:const BorderSide(color:PxTokens.mint,width:2),borderRadius:BorderRadius.circular(PxTokens.lg))))),
+            focusedBorder:OutlineInputBorder(borderSide:const BorderSide(color:PxTokens.mint,width:2),borderRadius:BorderRadius.circular(PxTokens.lg)))))),
         Container(height:24,decoration:BoxDecoration(color:surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(32)))),
       ])),
       Padding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s20),child:Row(children:[

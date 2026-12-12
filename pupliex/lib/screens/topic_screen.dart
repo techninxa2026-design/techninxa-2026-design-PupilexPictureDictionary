@@ -33,6 +33,9 @@ import '../theme/px_text.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/cover_art.dart';
 import 'word_card.dart';
+import 'guided_lesson_screen.dart';
+import '../widgets/pip_mascot.dart';
+import 'reference_gallery_screen.dart';
 import 'session_screen.dart';
 import 'flashcards_screen.dart';
 import 'memory_match_screen.dart';
@@ -130,8 +133,11 @@ Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic
 void openTopic(BuildContext context,Topic topic,{Word? word}){
   final p=context.read<ProgressStore>();p.openTopic(topic.id);
   if(word!=null)p.markSeen(word);
+  if(hasReferenceGallery(topic)){
+    Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReferenceGalleryScreen(topic:topic)));return;
+  }
   if(supports3DTopic(topic)){
-    Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>MeshWorldScreen(topic:topic,initialWord:word)));return;
+    Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>MeshWorldScreen(topic:topic,initialWord:word,revealOnSelect:true)));return;
   }
   Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>TopicScreen(topic:topic,initialWord:word,meshOnly:true)));
 }
@@ -152,7 +158,8 @@ class TopicScreen extends StatefulWidget{
 class _TopicScreenState extends State<TopicScreen>{
   final transform=TransformationController();
   late final Speaker speaker;
-  int tab=0;
+  int tab=0,page=0;
+  final _pageTransforms=<int,Matrix4>{};
   Word? selected;
   int motion=0,_speechTicket=0;
   Topic get topic=>widget.topic;
@@ -162,7 +169,7 @@ class _TopicScreenState extends State<TopicScreen>{
     selected=initial!=null&&initial.topicId==topic.id?initial:null;
     if(selected!=null){
       tab=2;
-      final word=selected!;
+      final word=selected!;page=word.page;
       WidgetsBinding.instance.addPostFrameCallback((_){
         if(mounted&&selected?.id==word.id&&_speechTicket==0&&context.read<ProgressStore>().autoSpeak)unawaited(_speak(word));
       });
@@ -174,12 +181,19 @@ class _TopicScreenState extends State<TopicScreen>{
     store.markSeen(word);
     // Start pronunciation before replaying art; Speaker cancels stale taps.
     if(store.autoSpeak)unawaited(_speak(word));
-    setState((){selected=word;motion++;if(cards)tab=2;});
+    if(page!=word.page){_pageTransforms[page]=Matrix4.copy(transform.value);transform.value=Matrix4.copy(_pageTransforms[word.page]??Matrix4.identity());}
+    setState((){selected=word;page=word.page;motion++;if(cards)tab=2;});
   }
   Future<void> _speak(Word w,{bool slow=false})async{
     final ticket=++_speechTicket;
     context.read<ProgressStore>().markSeen(w);await speaker.say(w.speech,slow:slow);
     if(!mounted||ticket!=_speechTicket)return;if(!speaker.available)showSnack(context,'English voice unavailable. Check Android voice settings.');
+  }
+  void _switchPage(int value){
+    if(value==page)return;
+    _pageTransforms[page]=Matrix4.copy(transform.value);
+    transform.value=Matrix4.copy(_pageTransforms[value]??Matrix4.identity());
+    setState(()=>page=value);
   }
   void _setTab(int value){
     transform.value=Matrix4.identity();
@@ -193,7 +207,10 @@ class _TopicScreenState extends State<TopicScreen>{
     final p=context.watch<ProgressStore>(),stats=p.topicStats(topic),count=widget.meshOnly?topic.words.where(hasMeshObject).length:vectorWords(topic).length;
     final b=Theme.of(context).brightness,ink=PxTokens.ink(b),surface=PxTokens.surface(b);
     return Scaffold(backgroundColor:surface,appBar:AppBar(title:Text(topic.title),backgroundColor:PxTokens.indigo,
-      foregroundColor:Colors.white,titleTextStyle:PxText.titleM.copyWith(color:Colors.white),surfaceTintColor:Colors.transparent),
+      foregroundColor:Colors.white,titleTextStyle:PxText.titleM.copyWith(color:Colors.white),surfaceTintColor:Colors.transparent,
+      actions:[if(topic.pages.length>1)PopupMenuButton<int>(tooltip:'Vocabulary page',onSelected:_switchPage,
+        itemBuilder:(_)=>[for(var i=0;i<topic.pages.length;i++)PopupMenuItem(value:i,child:Text('Vocabulary page ${i+1}'))],
+        child:SizedBox(width:56,height:48,child:Center(child:Text('${page+1}/${topic.pages.length}'))))]),
       body:SafeArea(top:false,child:Column(children:[
         ColoredBox(color:PxTokens.indigo,child:Column(children:[
           Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s8,PxTokens.s20,PxTokens.s16),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
@@ -222,7 +239,7 @@ class _TopicScreenState extends State<TopicScreen>{
       ])));
   }
   Widget _sceneContent(){
-    final available=(widget.meshOnly?topic.words.where(hasMeshObject):vectorWords(topic)).toList(),room=!widget.meshOnly&&available.any(vectorSceneContains);
+    final available=(widget.meshOnly?topic.words.where(hasMeshObject):vectorWords(topic)).where((w)=>w.page==page).toList(),room=!widget.meshOnly&&available.any(vectorSceneContains);
     return ListView(padding:const EdgeInsets.fromLTRB(PxTokens.s16,PxTokens.s4,PxTokens.s16,PxTokens.s24),children:[
       if(topic.words.isEmpty)...[
         AspectRatio(aspectRatio:16/9,child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.lg),child:TopicCover(topic:topic))),
@@ -310,20 +327,77 @@ class _TopicScreenState extends State<TopicScreen>{
         final w=topic.words[i];return Padding(padding:const EdgeInsets.only(bottom:PxTokens.s8),child:VocabularyRow(word:w,topic:topic,onOpen:()=>_choose(w,cards:true)));
       });
   }
-  Widget _activities(){
-    final approvals=context.read<PictureApprovals>();
-    final visual=topic.words.any((w)=>approvals.ids.contains(w.id));
-    final kinds=PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily);
+  Widget _activities()=>TopicPracticePanel(topic:topic);
+
+}
+/// The same topic-scoped practice menu is used by native and fallback routes.
+/// Keep graded visual launch guards separate from discovery artwork.
+class TopicPracticePanel extends StatelessWidget {
+  final Topic topic;
+  const TopicPracticePanel({super.key,required this.topic});
+  @override Widget build(BuildContext context){
+    final store=context.watch<ProgressStore>();
+    final approved=context.read<PictureApprovals?>()?.ids??const <String>{};
+    final visual=topic.words.any((w)=>approved.contains(w.id)&&hasMeshObject(w));
+    final scene=meshForTopic(topic.id);
+    final sceneReady=scene!=null&&topic.words.any((w)=>approved.contains(w.id)&&scene.visiblePoint(w.id)!=null);
+    final memoryReady=memoryDeck(topic.words,approved,meshOnly:true).isNotEmpty;
+    bool enabled(PracticeKind k)=>topic.words.isNotEmpty&&switch(k){
+      PracticeKind.scene=>sceneReady,
+      PracticeKind.memory=>memoryReady,
+      PracticeKind.picture||PracticeKind.find||PracticeKind.lightning=>visual,
+      PracticeKind.tiles||PracticeKind.typing=>topic.words.any((w)=>w.spellable),
+      _=>true,
+    };
+    final b=Theme.of(context).brightness;
+    final primary=<({String label,IconData icon,PracticeKind? kind,String hint})>[
+      (label:'Learn',icon:Icons.school_rounded,kind:null,hint:'Study words first'),
+      (label:'Quiz',icon:Icons.quiz_rounded,kind:PracticeKind.mixed,hint:'Mixed questions'),
+      (label:'Spell',icon:Icons.abc_rounded,kind:PracticeKind.tiles,hint:'Build the word'),
+      (label:'Scene hunt',icon:Icons.travel_explore_rounded,kind:PracticeKind.scene,hint:'Find the object'),
+      (label:'Memory',icon:Icons.extension_rounded,kind:PracticeKind.memory,hint:'Match six pairs'),
+      (label:'Speak',icon:Icons.mic_none_rounded,kind:PracticeKind.speak,hint:'Say it aloud'),
+    ];
+    void learn(){
+      final words=planGuidedWords(topic,store);
+      if(words.isEmpty)return;
+      Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GuidedLessonScreen(topic:topic,words:words)));
+    }
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Wrap(spacing:8,runSpacing:8,children:[for(final k in kinds)ActionChip(avatar:Icon(k.icon,size:20),label:Text(k.title),
-        onPressed:k.needsPictures&&!visual?null:()=>unawaited(launchPractice(context,k,topic:topic)))]),
-      if(!visual)const Text('Visual games will become available as original artwork is added.',style:TextStyle(fontSize:12))
+      Row(children:[const PipMascot(mood:PipMood.happy,size:40,animate:false),const SizedBox(width:PxTokens.s8),
+        Expanded(child:Text('Choose how to practise this topic',style:PxText.titleM.copyWith(color:PxTokens.ink(b))))]),
+      const SizedBox(height:PxTokens.s12),
+      LayoutBuilder(builder:(context,c){
+        final one=c.maxWidth<300||MediaQuery.textScalerOf(context).scale(15)>23;
+        final width=one?c.maxWidth:(c.maxWidth-PxTokens.s12)/2;
+        return Wrap(spacing:PxTokens.s12,runSpacing:PxTokens.s12,children:[
+          for(final mode in primary)SizedBox(width:width,child:ListTile(
+            key:ValueKey('topic:practice:${mode.label}'),
+            contentPadding:const EdgeInsets.all(PxTokens.s8),
+            tileColor:PxTokens.tonal(b),
+            shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(PxTokens.md)),
+            leading:Icon(mode.icon),
+            title:Text(mode.label,style:PxText.titleM),
+            subtitle:Text(mode.kind!=null&&!enabled(mode.kind!)?'Not available yet':mode.hint,style:PxText.label),
+            enabled:mode.kind==null?topic.words.isNotEmpty:enabled(mode.kind!),
+            onTap:mode.kind==null?(topic.words.isEmpty?null:learn):enabled(mode.kind!)?()=>unawaited(launchPractice(context,mode.kind!,topic:topic)):null,
+          )),
+        ]);
+      }),
+      const SizedBox(height:PxTokens.s16),
+      Text('More activities',style:PxText.titleM),
+      Wrap(spacing:PxTokens.s8,runSpacing:PxTokens.s8,children:[
+        for(final k in PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily&&!primary.any((m)=>m.kind==k)))
+          ActionChip(avatar:Icon(k.icon,size:20),label:Text(k.title),onPressed:enabled(k)?()=>unawaited(launchPractice(context,k,topic:topic)):null),
+      ]),
+      if(!visual||!sceneReady||!memoryReady)const Text('Some visual games need reviewed 3D artwork or six distinct approved models.',style:PxText.label),
     ]);
   }
 }
 class VocabularyRow extends StatelessWidget{
   final Word word;final Topic topic;final VoidCallback onOpen;
-  const VocabularyRow({super.key,required this.word,required this.topic,required this.onOpen});
+  final bool showTopic;
+  const VocabularyRow({super.key,required this.word,required this.topic,required this.onOpen,this.showTopic=false});
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),b=Theme.of(context).brightness;
     return Material(color:Colors.transparent,child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:onOpen,
@@ -332,6 +406,7 @@ class VocabularyRow extends StatelessWidget{
         const SizedBox(width:PxTokens.s12),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(word.display,style:PxText.titleM.copyWith(color:PxTokens.ink(b))),
+          if(showTopic)Text(topic.title,style:PxText.label.copyWith(color:PxTokens.secondary(b))),
           Text(word.kind+' · '+(hasMeshObject(word)?'3D model':'Audio and text'),
             style:PxText.label.copyWith(color:PxTokens.secondary(b))),
           const SizedBox(height:5),MasteryPips(box:p.boxOf(word.id)),
