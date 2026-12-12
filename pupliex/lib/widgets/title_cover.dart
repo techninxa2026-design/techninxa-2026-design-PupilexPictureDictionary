@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+
 import 'motion.dart';
 
 /// Curated title-specific pictorial navigation covers. These symbolic
 /// compositions are not word-level illustrations or graded picture cues.
 typedef CoverMotifs = (IconData, IconData);
-const topicCoverMotifs=<String,CoverMotifs>{
+const topicCoverMotifs = <String, CoverMotifs>{
   "a classroom": (Icons.school, Icons.edit),
   "personal information": (Icons.badge, Icons.person),
   "school": (Icons.school, Icons.menu_book),
@@ -134,7 +135,7 @@ const topicCoverMotifs=<String,CoverMotifs>{
   "holidays": (Icons.celebration, Icons.calendar_month),
   "a party": (Icons.cake, Icons.celebration),
 };
-const activityCoverMotifs=<String,CoverMotifs>{
+const activityCoverMotifs = <String, CoverMotifs>{
   "mixed": (Icons.shuffle, Icons.category),
   "review": (Icons.history, Icons.check_circle),
   "daily": (Icons.calendar_today, Icons.bolt),
@@ -149,32 +150,87 @@ const activityCoverMotifs=<String,CoverMotifs>{
   "memory": (Icons.extension, Icons.psychology),
   "speak": (Icons.mic, Icons.record_voice_over),
 };
-CoverMotifs? topicMotifs(String title)=>topicCoverMotifs[title.trim().toLowerCase()];
+CoverMotifs? topicMotifs(String title) =>
+    topicCoverMotifs[title.trim().toLowerCase()];
+
 class TitleCover extends StatelessWidget {
   final CoverMotifs motifs;
   final String title;
-  const TitleCover({super.key,required this.motifs,required this.title});
-  @override Widget build(BuildContext context){
-    return Semantics(image:true,label:'Preview of $title',child:ExcludeSemantics(
-      child:LayoutBuilder(builder:(context,box){
-        final width=box.maxWidth,height=box.maxHeight;
-        final size=(height*.76).clamp(0.0,width*.52).toDouble();
-        return DecoratedBox(decoration:const BoxDecoration(color:Color(0xffe4f2fa)),
-          child:Stack(clipBehavior:Clip.hardEdge,alignment:Alignment.center,children:[
-            Positioned(left:width*.08,top:height*.12,child:Container(width:size*1.25,height:size*1.05,
-              decoration:BoxDecoration(color:const Color(0xffd0e6f3),borderRadius:BorderRadius.circular(size*.42)))),
-            Positioned(left:width*.14,top:(height-size)/2,child:Icon(motifs.$1,size:size,color:const Color(0xff1c648e))),
-            Positioned(right:width*.08,bottom:height*.09,child:Container(
-              padding:EdgeInsets.all(size*.1),decoration:BoxDecoration(color:const Color(0xfffff3da),
-                borderRadius:BorderRadius.circular(size*.2),border:Border.all(color:const Color(0xffc4d8e5))),
-              child:Icon(motifs.$2,size:size*.53,color:const Color(0xff8d5929)))),
-          ]));
-      })));
+  const TitleCover({super.key, required this.motifs, required this.title});
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      image: true,
+      label: 'Preview of $title',
+      child: ExcludeSemantics(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = box.maxWidth, height = box.maxHeight;
+            final size = (height * .76).clamp(0.0, width * .52).toDouble();
+            return DecoratedBox(
+              decoration: const BoxDecoration(color: Color(0xffe4f2fa)),
+              child: Stack(
+                clipBehavior: Clip.hardEdge,
+                alignment: Alignment.center,
+                children: [
+                  Positioned(
+                    left: width * .08,
+                    top: height * .12,
+                    child: Container(
+                      width: size * 1.25,
+                      height: size * 1.05,
+                      decoration: BoxDecoration(
+                        color: const Color(0xffd0e6f3),
+                        borderRadius: BorderRadius.circular(size * .42),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: width * .14,
+                    top: (height - size) / 2,
+                    child: Icon(
+                      motifs.$1,
+                      size: size,
+                      color: const Color(0xff1c648e),
+                    ),
+                  ),
+                  Positioned(
+                    right: width * .08,
+                    bottom: height * .09,
+                    child: Container(
+                      padding: EdgeInsets.all(size * .1),
+                      decoration: BoxDecoration(
+                        color: const Color(0xfffff3da),
+                        borderRadius: BorderRadius.circular(size * .2),
+                        border: Border.all(color: const Color(0xffc4d8e5)),
+                      ),
+                      child: Icon(
+                        motifs.$2,
+                        size: size * .53,
+                        color: const Color(0xff8d5929),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 }
+
 class ActivityCover extends StatelessWidget {
   final String activity;
-  const ActivityCover({super.key,required this.activity});
-  @override Widget build(BuildContext context)=>ArtReveal(key:ValueKey(activity),child:TitleCover(key:ValueKey('activity-cover:$activity'),
-    title:activity,motifs:activityCoverMotifs[activity]??(Icons.school,Icons.edit)));
+  const ActivityCover({super.key, required this.activity});
+  @override
+  Widget build(BuildContext context) => ArtReveal(
+    key: ValueKey(activity),
+    child: TitleCover(
+      key: ValueKey('activity-cover:$activity'),
+      title: activity,
+      motifs: activityCoverMotifs[activity] ?? (Icons.school, Icons.edit),
+    ),
+  );
 }

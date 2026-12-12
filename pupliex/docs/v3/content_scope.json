@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "status": "owner-approved-rights-pending",
+  "uiLocales": [
+    "en"
+  ],
+  "proposedCourses": [
+    {
+      "sourceLocale": "en",
+      "targetLocale": "bn"
+    },
+    {
+      "sourceLocale": "en",
+      "targetLocale": "es"
+    },
+    {
+      "sourceLocale": "bn",
+      "targetLocale": "en"
+    }
+  ],
+  "historicalScope": {
+    "units": 12,
+    "topics": 128,
+    "legacyEntries": 2786,
+    "sourcePages": 168,
+    "verified": false
+  },
+  "pilot": {
+    "concepts": 100,
+    "scenes": 5
+  },
+  "approvedReleaseSenseCount": null,
+  "approvedCourseIds": [],
+  "approvedRightsRecords": [],
+  "ownerApproval": {
+    "date": "2026-12-12",
+    "source": "Product owner confirmation in ChatGPT project conversation; recorded in PR #88",
+    "verbatim": "all confirm do exactly what is said to done in v3",
+    "evidenceUrl": "https://github.com/techninxa2026-design/techninxa-2026-design-PupilexPictureDictionary/pull/88#issuecomment-7649609034",
+    "scope": {
+      "uiLocales": [
+        "en"
+      ],
+      "coursePairs": [
+        {
+          "sourceLocale": "en",
+          "targetLocale": "bn"
+        },
+        {
+          "sourceLocale": "en",
+          "targetLocale": "es"
+        },
+        {
+          "sourceLocale": "bn",
+          "targetLocale": "en"
+        }
+      ],
+      "pilot": {
+        "concepts": 100,
+        "scenes": 5
+      },
+      "contentStrategy": "original or independently verified rights-cleared 2D content"
+    }
+  },
+  "reviewedCorpusAvailable": false,
+  "policy": "Independent rights-cleared taxonomy and original or verified permissively licensed 2D media; no unlicensed Oxford artwork or extracted definitions; no machine-only translations approved.",
+  "approvedCoursePairs": [
+    {
+      "sourceLocale": "en",
+      "targetLocale": "bn"
+    },
+    {
+      "sourceLocale": "en",
+      "targetLocale": "es"
+    },
+    {
+      "sourceLocale": "bn",
+      "targetLocale": "en"
+    }
+  ],
+  "rightsStatus": "pending",
+  "legacyReleasePolicy": "exclude unverified legacy text and artwork from V3 distribution; retain stable identifiers and existing local progress; do not publish private pack"
+}

@@ -1,0 +1,137 @@
+name: Pupilex V3 Phase 0 baseline gates
+on:
+  push:
+    branches: [development/v3-phase-0-baseline-rights]
+permissions:
+  contents: read
+concurrency:
+  group: pupilex-v3-phase-0-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  freeze:
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create immutable rollback tag (never force)
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline=079410e56a3e4cec4339cb0d6bc4384efd28d758
+          tag=pupilex-v3-phase-0-baseline
+          git cat-file -e "$baseline^{commit}"
+          git merge-base --is-ancestor "$baseline" HEAD
+          existing="$(git ls-remote --tags origin "refs/tags/$tag" | cut -f1)"
+          if [ -n "$existing" ]; then
+            test "$existing" = "$baseline"
+          else
+            git tag "$tag" "$baseline"
+            git push origin "refs/tags/$tag"
+          fi
+          test "$(git ls-remote --tags origin "refs/tags/$tag" | cut -f1)" = "$baseline"
+          echo "Rollback tag $tag verified at $baseline"
+      - uses: actions/download-artifact@v4
+        with:
+          name: pupilex-golden-differences
+          run-id: 48956804895
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: baseline-screens
+      - name: Verify twelve rendered baseline captures
+        run: |
+          cd baseline-screens
+          sha256sum -c ../pupliex/docs/v3/baseline_screens.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-v3-pre-redevelopment-screens
+          path: baseline-screens/
+          retention-days: 90
+  source-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Check new Phase 0 test formatting
+        run: dart format --output=none --set-exit-if-changed test/v3_phase_0_baseline_test.dart
+      - name: Check formatter without modifying the frozen application
+        if: always()
+        run: dart format --output=none --set-exit-if-changed lib test quality_tests visual_tests
+      - name: Strict whole-app analyzer
+        if: always()
+        run: flutter analyze --fatal-infos
+  baseline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Legacy state fixture
+        run: flutter test test/v3_phase_0_baseline_test.dart --reporter expanded
+      - name: Full fixture regression
+        if: always()
+        run: flutter test --reporter expanded --timeout 60s
+      - name: Android fixture debug build (not content-ready release)
+        if: always()
+        run: |
+          flutter build apk --debug --no-pub
+          test -s build/app/outputs/flutter-apk/app-debug.apk
+          sha256sum build/app/outputs/flutter-apk/app-debug.apk
+  strict-goldens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test visual_tests/redesign_golden_test.dart --reporter expanded
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v3-phase-0-golden-differences
+          path: pupliex/visual_tests/failures/
+  content-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.25.1
+      - name: Schema and corpus inventory (fail closed if required scope is unavailable)
+        run: python scripts/v3_phase_0_inventory.py --require-content

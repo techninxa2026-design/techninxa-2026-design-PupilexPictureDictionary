@@ -1,0 +1,1034 @@
+{
+  "baselineCommit": "079410e56a3e4cec4339cb0d6bc4384efd28d758",
+  "rollbackTag": "pupilex-v3-phase-0-baseline",
+  "sourceDocuments": {
+    "planSha256": "d59a3887537b896a963c3209f19982dfd50a32c4cce819f2e3db5c882edecb25",
+    "instructionsSha256": "6fc9cd95aff7dd0f223e241fb2d466c1f3aa3d266da3ce16a98c1600742aafef"
+  },
+  "counts": {
+    "dartLib": 97,
+    "worlds": 37,
+    "illustrations": 10,
+    "testFiles": 89,
+    "qualityTestFiles": 2,
+    "visualTestFiles": 1,
+    "workflows": 10
+  },
+  "gitBlobs": [
+    {
+      "path": ".github/workflows/android.yml",
+      "sha": "f8762c70a699092878d457e727ed9bd2cc1d4a4a"
+    },
+    {
+      "path": ".github/workflows/phase-a-development.yml",
+      "sha": "bf771c823975640f8aa1d1547f95271eaa8514ae"
+    },
+    {
+      "path": ".github/workflows/phase-b-development.yml",
+      "sha": "b891757b945e48975c9e7dcb1136edb367a1c604"
+    },
+    {
+      "path": ".github/workflows/phase-c-development.yml",
+      "sha": "135e8b175ccd40957d06f6999347d42bb2f147cc"
+    },
+    {
+      "path": ".github/workflows/phase-d-development.yml",
+      "sha": "abe7fe9650466dcb338bc3eff378e52bc177b2d6"
+    },
+    {
+      "path": ".github/workflows/phase-e-development.yml",
+      "sha": "4d0555f78f1b3f80bae9c962fceb638ccac8f8bf"
+    },
+    {
+      "path": ".github/workflows/phase-f-development.yml",
+      "sha": "73c1f48cdd5358ffbcf45509292f34e7e0433b6d"
+    },
+    {
+      "path": ".github/workflows/phase-g-development.yml",
+      "sha": "65cfd7a85635e953c636c63d83f90eed6fce3109"
+    },
+    {
+      "path": ".github/workflows/phase-h-development.yml",
+      "sha": "39e62c5ec31f05a25c6b109031f1769150d69e30"
+    },
+    {
+      "path": ".github/workflows/visual-regression.yml",
+      "sha": "6a8c2525e6e9e820012fa34fe96ae1dbc1c49260"
+    },
+    {
+      "path": "pupliex/android/.gitignore",
+      "sha": "be3943c96d8eed92e2a329ce8327616d5e7dc440"
+    },
+    {
+      "path": "pupliex/android/app/build.gradle.kts",
+      "sha": "b16664c6a2762fc1bd9651df988d5c30f356613c"
+    },
+    {
+      "path": "pupliex/android/app/src/debug/AndroidManifest.xml",
+      "sha": "399f6981d5d35475eb18e6068ae67cdd7c731978"
+    },
+    {
+      "path": "pupliex/android/app/src/main/AndroidManifest.xml",
+      "sha": "fb0b8efd620d72532b2d904a0190b00b5a73786a"
+    },
+    {
+      "path": "pupliex/android/app/src/main/java/com/cytech/pupliex/MainActivity.java",
+      "sha": "bcfc62b585964324100b0415b7b602b77d306934"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/drawable-v21/launch_background.xml",
+      "sha": "f74085f3f6a2b995f8ad1f9ff7b2c46dc118a9e0"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/drawable/launch_background.xml",
+      "sha": "304732f8842013497e14bd02f67a55f2614fb8f7"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/drawable/pupilex_icon_foreground.xml",
+      "sha": "ba95619aa8997378bc4b93b398b4b8ce6176b440"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/mipmap-anydpi-v26/pupilex_icon.xml",
+      "sha": "01f4a2080ac02a944555bbd546fc41f6042d4f82"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/mipmap-anydpi/pupilex_icon.xml",
+      "sha": "21076148e5de72634739295d3d72462a93ef8992"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "sha": "db77bb4b7b0906d62b1847e87f15cdcacf6a4f29"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "sha": "17987b79bb8a35cc66c3c1fd44f5a5526c1b78be"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "sha": "09d4391482be68e9e4a07fab769b5de337d16eb1"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "sha": "d5f1c8d34e7a88e3f88bea192c3a370d44689c3c"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "sha": "4d6372eebdb28e45604e46eeda8dd24651419bc0"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/raw/pupilex_correct.wav",
+      "sha": "c18c3afe82fb41ecb35f5f820e679443575c2504"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/raw/pupilex_retry.wav",
+      "sha": "aaa038fb80cc42215f6fdbace20038f5ce008f09"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/raw/pupilex_tap.wav",
+      "sha": "384caeb50b5541fd8f0d714f2d725d5fa0f6045c"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/values-night/styles.xml",
+      "sha": "06952be745f9fa6fa75196e830d9578eb2ee631d"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/values/pupilex_colors.xml",
+      "sha": "e1eb43d2c7a1e8ddc3ceb568a22672d8e6973a8e"
+    },
+    {
+      "path": "pupliex/android/app/src/main/res/values/styles.xml",
+      "sha": "cb1ef88056edd1caf99a935e434e7ff6943a0ef6"
+    },
+    {
+      "path": "pupliex/android/app/src/profile/AndroidManifest.xml",
+      "sha": "399f6981d5d35475eb18e6068ae67cdd7c731978"
+    },
+    {
+      "path": "pupliex/android/build.gradle.kts",
+      "sha": "dbee657bb5b9158516486b3a1b47ef8b6fc72a2a"
+    },
+    {
+      "path": "pupliex/android/gradle.properties",
+      "sha": "e96108cfe4c4d200adab58b532e95774c88e485b"
+    },
+    {
+      "path": "pupliex/android/gradle/wrapper/gradle-wrapper.properties",
+      "sha": "a20f2c46d22ec5ccde3c08951676fda38a72949f"
+    },
+    {
+      "path": "pupliex/android/key.properties.example",
+      "sha": "3e7886e0b261cedc1d00ec107c2aa53a35a962ea"
+    },
+    {
+      "path": "pupliex/android/settings.gradle.kts",
+      "sha": "b88c625a50930ac44275644cfa116a18f723552f"
+    },
+    {
+      "path": "pupliex/assets/art/README.txt",
+      "sha": "2adde83eeade244de470c35b0b690b3422fe889e"
+    },
+    {
+      "path": "pupliex/assets/data/README.txt",
+      "sha": "796b14ad2b9c418c6f3e2ebee1d31f3fc9db9577"
+    },
+    {
+      "path": "pupliex/assets/fonts/Nunito-Variable.ttf",
+      "sha": "2ec1f4b0676c83ef33049db87b311171699e9192"
+    },
+    {
+      "path": "pupliex/assets/fonts/OFL-Nunito.txt",
+      "sha": "c8210f08ca3cece05b4f7baa428afe8e1abe3293"
+    },
+    {
+      "path": "pupliex/lib/catalog.dart",
+      "sha": "686e661519bc91514ab298f2fa7dc6468fd3a9c2"
+    },
+    {
+      "path": "pupliex/lib/core/audio.dart",
+      "sha": "05cae81526e8743a05cfd72c0429c87225953d8e"
+    },
+    {
+      "path": "pupliex/lib/core/models.dart",
+      "sha": "618801236ad742f03349de55789605afc9b714e3"
+    },
+    {
+      "path": "pupliex/lib/core/progress_store.dart",
+      "sha": "8ba552fc7f6ebc50b29d3f0bb3c6ad9747065fa5"
+    },
+    {
+      "path": "pupliex/lib/core/quiz.dart",
+      "sha": "f8ba2d8df3d650ce84ea5524fddd4be5b5d2534b"
+    },
+    {
+      "path": "pupliex/lib/core/repository.dart",
+      "sha": "9de9174fc8a6e947d2e57bfdd4b37c060516f87a"
+    },
+    {
+      "path": "pupliex/lib/core/theme.dart",
+      "sha": "f1432331921e64fd3c4a9cc22e8e7629485a11f7"
+    },
+    {
+      "path": "pupliex/lib/core/ui_feedback.dart",
+      "sha": "543594e1100783fa0b48397233265ee0ddd53121"
+    },
+    {
+      "path": "pupliex/lib/core/vocabulary_editorial.dart",
+      "sha": "afe681328079117cc2fb98b294b1bab622e1ac8f"
+    },
+    {
+      "path": "pupliex/lib/illustrations/bed_bath_art.dart",
+      "sha": "4f0843d82bb635952f3c7601072183c913c58f15"
+    },
+    {
+      "path": "pupliex/lib/illustrations/concept_art.dart",
+      "sha": "f4a1ff0624fa9f6906e1a6dd03731b433b722690"
+    },
+    {
+      "path": "pupliex/lib/illustrations/deli_pack_art.dart",
+      "sha": "c47ebeca7adbe6af18345fdb4c80288a436c9ef2"
+    },
+    {
+      "path": "pupliex/lib/illustrations/family_art.dart",
+      "sha": "0d9b713aa17309d65721d6ef51d3622548146985"
+    },
+    {
+      "path": "pupliex/lib/illustrations/housing_art.dart",
+      "sha": "e5a68726f1006fd35d895335c38c59b35b8730b8"
+    },
+    {
+      "path": "pupliex/lib/illustrations/kitchen_tools_art.dart",
+      "sha": "c106b248147bc3f3ef8803cf17c0a4f7bf187a04"
+    },
+    {
+      "path": "pupliex/lib/illustrations/maintenance_art.dart",
+      "sha": "93244f14114988754f30fb53b974c6fa8a79e616"
+    },
+    {
+      "path": "pupliex/lib/illustrations/market_art.dart",
+      "sha": "16e81b31622b133918a8afb622960dfc57c383e3"
+    },
+    {
+      "path": "pupliex/lib/illustrations/produce_art.dart",
+      "sha": "978fb2ac38b8150984a40083fe4bdd7cf891027f"
+    },
+    {
+      "path": "pupliex/lib/illustrations/vector_art.dart",
+      "sha": "aec0d1672636edfbc7f0c347b33eba87b9bd965c"
+    },
+    {
+      "path": "pupliex/lib/learning.dart",
+      "sha": "5e84f9efdcefe26a859985c4a57763e3b2f4613f"
+    },
+    {
+      "path": "pupliex/lib/main.dart",
+      "sha": "5575ad3fed0d2c410523437bd6f6c241c3f40a63"
+    },
+    {
+      "path": "pupliex/lib/screens/app_shell.dart",
+      "sha": "80e576d8c274b1a3c9117620bb6ef069e372d642"
+    },
+    {
+      "path": "pupliex/lib/screens/dev_gallery.dart",
+      "sha": "35853d9aabfa4c9a5bea4cbd5c5c0e2b05aa04aa"
+    },
+    {
+      "path": "pupliex/lib/screens/flashcards_screen.dart",
+      "sha": "ad2e9f50aa0f643c1478b071a845b9787bff7eb3"
+    },
+    {
+      "path": "pupliex/lib/screens/guided_lesson_screen.dart",
+      "sha": "3d727b9d71c1531670cb9bd0173d1caabb654f56"
+    },
+    {
+      "path": "pupliex/lib/screens/home_screen.dart",
+      "sha": "577619c9788fd59b18c6d804bdcfc2f546a6532d"
+    },
+    {
+      "path": "pupliex/lib/screens/library_screen.dart",
+      "sha": "1776b8efd93371f14daa60a1781763b59b0731ce"
+    },
+    {
+      "path": "pupliex/lib/screens/memory_match_screen.dart",
+      "sha": "660d838015e98ad2133ba977609e69b98064fbf1"
+    },
+    {
+      "path": "pupliex/lib/screens/onboarding_screen.dart",
+      "sha": "84b0264d9726d3dd85279c4fe6af7f6643a54b92"
+    },
+    {
+      "path": "pupliex/lib/screens/practice_hub_screen.dart",
+      "sha": "c48c93d7dd2ecfe00433628c82e5c5414205a882"
+    },
+    {
+      "path": "pupliex/lib/screens/progress_screen.dart",
+      "sha": "ee384b2cecf24562250b61bef89df718f53c05ed"
+    },
+    {
+      "path": "pupliex/lib/screens/question_views.dart",
+      "sha": "e0c95f67b8df51934c9c06678d803f0f75af73b9"
+    },
+    {
+      "path": "pupliex/lib/screens/reference_gallery_screen.dart",
+      "sha": "4a01de00e3f86980dd6fec35b5ed960aa82690e4"
+    },
+    {
+      "path": "pupliex/lib/screens/result_screen.dart",
+      "sha": "59009c13ca35ccc735af475009e3649026bee8fc"
+    },
+    {
+      "path": "pupliex/lib/screens/search_screen.dart",
+      "sha": "5b2229a56bf0624b4c931e286be4022b5fa3aad7"
+    },
+    {
+      "path": "pupliex/lib/screens/session_screen.dart",
+      "sha": "7e923ed8cf2135ba454367f3a6a0e856750bb920"
+    },
+    {
+      "path": "pupliex/lib/screens/settings_screen.dart",
+      "sha": "85f8a43b677fca98b514dce92ddcd4ccad67d0f5"
+    },
+    {
+      "path": "pupliex/lib/screens/speak_screen.dart",
+      "sha": "dd652105ca067e9cd63d4f99370bd24acd5c0dbb"
+    },
+    {
+      "path": "pupliex/lib/screens/splash_screen.dart",
+      "sha": "e296d42f32e5d9a2ec437bd515900139fb76f5ea"
+    },
+    {
+      "path": "pupliex/lib/screens/topic_screen.dart",
+      "sha": "4b537cee4f49bcd785ef1a1243bd60b836547cc4"
+    },
+    {
+      "path": "pupliex/lib/screens/unit_screen.dart",
+      "sha": "e3d67b3abb56e6169cad5fc8197b56108df58781"
+    },
+    {
+      "path": "pupliex/lib/screens/word_card.dart",
+      "sha": "a9e6c4cca0c07697ee6a0e36b675781ef2c78a8b"
+    },
+    {
+      "path": "pupliex/lib/theme/app_theme.dart",
+      "sha": "4440facce5b5bb881999a0608c0753a19b888ab9"
+    },
+    {
+      "path": "pupliex/lib/theme/haptic_prefs.dart",
+      "sha": "ad86468bf328207770ad2f7c5dc384c36cc8d789"
+    },
+    {
+      "path": "pupliex/lib/theme/motion_prefs.dart",
+      "sha": "d0b4bb9c3d0d401836dd21839999430a3b208f40"
+    },
+    {
+      "path": "pupliex/lib/theme/px_text.dart",
+      "sha": "c97190a0e33f14ae6b84ec1d9a20dec5386bee72"
+    },
+    {
+      "path": "pupliex/lib/theme/tokens.dart",
+      "sha": "f7d8182f4bfb77743abf1ba12580302fd90a9e92"
+    },
+    {
+      "path": "pupliex/lib/widgets/common.dart",
+      "sha": "b5e7211a7bf18a288877a8801b35bb4a40f75b2d"
+    },
+    {
+      "path": "pupliex/lib/widgets/cover_art.dart",
+      "sha": "a30252dfc0a20bc1536a92a60d876c4098121f21"
+    },
+    {
+      "path": "pupliex/lib/widgets/glass_bar.dart",
+      "sha": "c3e73c6dc850897929108532546cfb6819167b77"
+    },
+    {
+      "path": "pupliex/lib/widgets/motion.dart",
+      "sha": "27018097f33c8ea0d16a52bccfad717716f83c7f"
+    },
+    {
+      "path": "pupliex/lib/widgets/phase_b_motion.dart",
+      "sha": "2459201f6ceacce29471e5a4852df4b42c858b53"
+    },
+    {
+      "path": "pupliex/lib/widgets/picture_crop.dart",
+      "sha": "7d1956de4b462be28b5ba213dce403f3a68f1623"
+    },
+    {
+      "path": "pupliex/lib/widgets/pip_mascot.dart",
+      "sha": "7907726666c1d5aac4f085c4f5f0b174454b2d15"
+    },
+    {
+      "path": "pupliex/lib/widgets/px_button.dart",
+      "sha": "07f15d3d0f4e68e31cb084690208f7712d8864f9"
+    },
+    {
+      "path": "pupliex/lib/widgets/px_progress.dart",
+      "sha": "e4ed16524e25f292f5277d65f1e826ce0372481e"
+    },
+    {
+      "path": "pupliex/lib/widgets/px_sheet.dart",
+      "sha": "047ecd52565999a27308ea637ec147ae69d9d440"
+    },
+    {
+      "path": "pupliex/lib/widgets/px_tile.dart",
+      "sha": "e10df5383cac80aac15cfd62e0c23b241c165588"
+    },
+    {
+      "path": "pupliex/lib/widgets/skeleton.dart",
+      "sha": "18267f60a90b2433e477ed097d70d8116266d164"
+    },
+    {
+      "path": "pupliex/lib/widgets/title_cover.dart",
+      "sha": "1cdeeb58ba4b4f1971460fe534e871262eda8150"
+    },
+    {
+      "path": "pupliex/lib/worlds/age_description_meshes.dart",
+      "sha": "f8231b2d9b8efb59e39ad9e5b6d5b497129e483b"
+    },
+    {
+      "path": "pupliex/lib/worlds/anatomy_meshes.dart",
+      "sha": "c7bee8e5aca888f1025a4c03c2f5aa1cb75c650d"
+    },
+    {
+      "path": "pupliex/lib/worlds/city_meshes.dart",
+      "sha": "1a71e144a03a1c7fcfde57605a618b34809dcb55"
+    },
+    {
+      "path": "pupliex/lib/worlds/classroom_learning_meshes.dart",
+      "sha": "0c97e24b4be68d2e6655f2322fcd8835d7088934"
+    },
+    {
+      "path": "pupliex/lib/worlds/cleaning_meshes.dart",
+      "sha": "2d0a8073f156ea45e35a147888865347e1953575"
+    },
+    {
+      "path": "pupliex/lib/worlds/clothing_meshes.dart",
+      "sha": "bf884203fbaf354afb4563b3536cb5350665d002"
+    },
+    {
+      "path": "pupliex/lib/worlds/concept_meshes.dart",
+      "sha": "6429ec6c858c79d03b6501e0eaab087f95bb4f8d"
+    },
+    {
+      "path": "pupliex/lib/worlds/deli_meshes.dart",
+      "sha": "aae909d0389ab5317dee439ccdacb85166594f1d"
+    },
+    {
+      "path": "pupliex/lib/worlds/everyday_contrast_meshes.dart",
+      "sha": "0d0e639c6cd0ddd639e9928e0d40335d6f8a3ba2"
+    },
+    {
+      "path": "pupliex/lib/worlds/everyday_records_meshes.dart",
+      "sha": "bd750c8c8ca9da8f0ea9e87c077010044506e9e5"
+    },
+    {
+      "path": "pupliex/lib/worlds/expanded_worlds.dart",
+      "sha": "e1ea8721cc5a06cf707902ecf89aba7eb5067240"
+    },
+    {
+      "path": "pupliex/lib/worlds/family_meshes.dart",
+      "sha": "f63b20299fd354c8306091d757ee300e2ac7a77e"
+    },
+    {
+      "path": "pupliex/lib/worlds/feeling_meshes.dart",
+      "sha": "124044a7c4bba27eabd98ca118aa70a9eabfc02e"
+    },
+    {
+      "path": "pupliex/lib/worlds/food_geometry.dart",
+      "sha": "07742a935a0218ea06aa0b87331817a4a3cab51e"
+    },
+    {
+      "path": "pupliex/lib/worlds/fruit_meshes.dart",
+      "sha": "342b43fb2e37ee5481f7b070aa3edc30f2e3d40f"
+    },
+    {
+      "path": "pupliex/lib/worlds/garden_meshes.dart",
+      "sha": "9ec12b65ee4632f301c74633ce5eb98a2ec9aac6"
+    },
+    {
+      "path": "pupliex/lib/worlds/hair_tool_meshes.dart",
+      "sha": "c9266e20d24a69ea71cfe00b20913ebef931ac67"
+    },
+    {
+      "path": "pupliex/lib/worlds/house_meshes.dart",
+      "sha": "1d4ee28f309c2b087df3ce3a4411d3adf841aff0"
+    },
+    {
+      "path": "pupliex/lib/worlds/housing_place_meshes.dart",
+      "sha": "ae68842fe35361c0777e6f621640608cf552a2b4"
+    },
+    {
+      "path": "pupliex/lib/worlds/kitchen_screen.dart",
+      "sha": "e60f926cfd1a00468b17763b7f9845dd0fe5a0e4"
+    },
+    {
+      "path": "pupliex/lib/worlds/kitchen_world.dart",
+      "sha": "efd2a6cdb20fb8e2f43b0f0b232c899904f89e6b"
+    },
+    {
+      "path": "pupliex/lib/worlds/living_room_world.dart",
+      "sha": "dde1cd05a2d4fe1978a17a21db703c3f34ebfd34"
+    },
+    {
+      "path": "pupliex/lib/worlds/meal_meshes.dart",
+      "sha": "f7d1c14575b18e80a09b8ccf931b188171b9855a"
+    },
+    {
+      "path": "pupliex/lib/worlds/meat_meshes.dart",
+      "sha": "94483fd8a6e1ac9da88f7aa5e235d4889d86dfbf"
+    },
+    {
+      "path": "pupliex/lib/worlds/mesh_object.dart",
+      "sha": "7ee0f0f5ab5749838a4963d2531c3ee041a3f9ad"
+    },
+    {
+      "path": "pupliex/lib/worlds/mesh_world.dart",
+      "sha": "01e17548aa4f94afeaab2fc9fe4c1f6ba004c507"
+    },
+    {
+      "path": "pupliex/lib/worlds/money_meshes.dart",
+      "sha": "8c380fb4504b1a3c0d47ff075ea7243b5c1f6e17"
+    },
+    {
+      "path": "pupliex/lib/worlds/package_meshes.dart",
+      "sha": "c86747576abf299a190bfd357d9bc125d8cd9275"
+    },
+    {
+      "path": "pupliex/lib/worlds/room_extra_meshes.dart",
+      "sha": "cc4ff57592a9ca20341db9a120ab449f127523aa"
+    },
+    {
+      "path": "pupliex/lib/worlds/routine_meshes.dart",
+      "sha": "49d2b3d56dc9ef5b1d160d66f2295686f4232502"
+    },
+    {
+      "path": "pupliex/lib/worlds/school_phone_meshes.dart",
+      "sha": "b05720690d762fae8aa3a9a9b651f8d85c11c328"
+    },
+    {
+      "path": "pupliex/lib/worlds/time_calendar_meshes.dart",
+      "sha": "e08266dbe643b196c3709634c3a4c450d7938f56"
+    },
+    {
+      "path": "pupliex/lib/worlds/utensil_meshes.dart",
+      "sha": "cd822a97156d3f07f9980e7446624c1c1f0964ae"
+    },
+    {
+      "path": "pupliex/lib/worlds/vegetable_meshes.dart",
+      "sha": "9bff9709353c12e3c248c65e7dca35679c8783b3"
+    },
+    {
+      "path": "pupliex/lib/worlds/weather_meshes.dart",
+      "sha": "d1594be77d593f68cbac3e5a86e73f9a8de48412"
+    },
+    {
+      "path": "pupliex/lib/worlds/world_hotspots.dart",
+      "sha": "8682f88f87e5774ccd323b134fdbd2246fcf6d45"
+    },
+    {
+      "path": "pupliex/lib/worlds/world_registry.dart",
+      "sha": "9aa098a93043b5ae8aa280fe67b08da526afe68f"
+    },
+    {
+      "path": "pupliex/pubspec.lock",
+      "sha": "fd8985c80ebe2cb0bc37e0102fe3a463bf403f30"
+    },
+    {
+      "path": "pupliex/pubspec.yaml",
+      "sha": "d9c12f7bf2ad336b8ea57803bcebc30213255aee"
+    },
+    {
+      "path": "pupliex/quality_tests/full_corpus_acceptance_test.dart",
+      "sha": "18554bf3dca8520cbbfdec9363ad2901fa471632"
+    },
+    {
+      "path": "pupliex/quality_tests/full_mapping_acceptance_test.dart",
+      "sha": "1c6f16a01cf4b9381949f0b825819022e8ae67aa"
+    },
+    {
+      "path": "pupliex/scripts/audit_3d_coverage.py",
+      "sha": "17e793e03fad73e54410179634f3ecc711801061"
+    },
+    {
+      "path": "pupliex/scripts/audit_native_coverage.py",
+      "sha": "38362850cc7d553c564bf41dd832006e0599232f"
+    },
+    {
+      "path": "pupliex/scripts/bootstrap.ps1",
+      "sha": "b5f967505a80ff13fa61549ef2b6187338aa630e"
+    },
+    {
+      "path": "pupliex/scripts/bootstrap.sh",
+      "sha": "74374dfa7022192e05230ec897fae4b291fda8ab"
+    },
+    {
+      "path": "pupliex/scripts/generate_icons.py",
+      "sha": "2bbb43978e90465ee7521f99688aeb0e9fd82719"
+    },
+    {
+      "path": "pupliex/scripts/install_resources.py",
+      "sha": "991343d5d13bf164c1fdec3384716a710b8f9fcc"
+    },
+    {
+      "path": "pupliex/test/academic_meshes_test.dart",
+      "sha": "262a8356c1bc50ed1c2b275e2da13509de5638a2"
+    },
+    {
+      "path": "pupliex/test/age_description_meshes_test.dart",
+      "sha": "c04141e5aa614b4c570689a8cffb1417a6f41ad2"
+    },
+    {
+      "path": "pupliex/test/anatomy_meshes_test.dart",
+      "sha": "3ab3fe0ea1d8ad2d2e12005f03054c3ffca4508b"
+    },
+    {
+      "path": "pupliex/test/animal_study_meshes_test.dart",
+      "sha": "c6badb9616419db37a4632078ae33b54d44f3c49"
+    },
+    {
+      "path": "pupliex/test/apartment_meshes_test.dart",
+      "sha": "35facfe100f62fc11e6406babd0170141adfe99b"
+    },
+    {
+      "path": "pupliex/test/botanical_meshes_test.dart",
+      "sha": "e4d66449683e7d82ae79d05a653c486052ff411d"
+    },
+    {
+      "path": "pupliex/test/celebration_media_meshes_test.dart",
+      "sha": "b51c69aaab909b2829eccdd44743aec5bc6a0662"
+    },
+    {
+      "path": "pupliex/test/city_meshes_test.dart",
+      "sha": "6f24b9691bd08226baca875ba9d7bf9da3235138"
+    },
+    {
+      "path": "pupliex/test/civic_meshes_test.dart",
+      "sha": "9ce294a5bedd33e081894605ac71b00e6a361a23"
+    },
+    {
+      "path": "pupliex/test/classroom_learning_meshes_test.dart",
+      "sha": "875d43c66dd626f3fb026612b00c0bc1647fefe6"
+    },
+    {
+      "path": "pupliex/test/cleaning_meshes_test.dart",
+      "sha": "c1da046f3d55c3a8c012917bed3544f5cd5ddb2f"
+    },
+    {
+      "path": "pupliex/test/clinical_meshes_test.dart",
+      "sha": "355a64f448091d3deb6a181ad27f3d2f21723e2e"
+    },
+    {
+      "path": "pupliex/test/clothing_meshes_test.dart",
+      "sha": "adc68bb4c7d0d9e78de29e1c55758cc1562fd899"
+    },
+    {
+      "path": "pupliex/test/community_study_meshes_test.dart",
+      "sha": "4812a6d872bdd1144ead1407fc75ac93ef1b103e"
+    },
+    {
+      "path": "pupliex/test/concept_meshes_test.dart",
+      "sha": "b3189d0235c85f445f637924506cf06d73b220ff"
+    },
+    {
+      "path": "pupliex/test/condition_meshes_test.dart",
+      "sha": "71b273ead5b5b8a7dcd93b250a46cc3e5b1db117"
+    },
+    {
+      "path": "pupliex/test/craft_media_meshes_test.dart",
+      "sha": "b65d5cda6b5f901a64d17270c5a0d7daee8b070f"
+    },
+    {
+      "path": "pupliex/test/data_test.dart",
+      "sha": "238ca7fac6c31fefff0257bdb9c82ae62e11b461"
+    },
+    {
+      "path": "pupliex/test/everyday_contrast_records_test.dart",
+      "sha": "849a3a1e2bed55fc7ad436434e189fa40d26bef4"
+    },
+    {
+      "path": "pupliex/test/expanded_worlds_test.dart",
+      "sha": "093891c5588a816b11eb7c508769125e5852c1db"
+    },
+    {
+      "path": "pupliex/test/family_meshes_test.dart",
+      "sha": "20fbb22c3fa42afbea5ecd72b6b6dc28e40e06b3"
+    },
+    {
+      "path": "pupliex/test/feeling_meshes_test.dart",
+      "sha": "c49df2e8f3fb96ed104d334017f9184d594bb41a"
+    },
+    {
+      "path": "pupliex/test/field_work_meshes_test.dart",
+      "sha": "c1ce9a1fb2fe39e086c06c7f78645b549ad2fa07"
+    },
+    {
+      "path": "pupliex/test/final_audit_regression_test.dart",
+      "sha": "75ce261447a2684c5ce21c37472c6a4f5a0aacd3"
+    },
+    {
+      "path": "pupliex/test/finding_home_meshes_test.dart",
+      "sha": "0c95e8d1bb1941dbfe24f7ebce3a48426c84649c"
+    },
+    {
+      "path": "pupliex/test/food_meshes_test.dart",
+      "sha": "e08f7574136aa75b58702efaa23a484eefdef9ff"
+    },
+    {
+      "path": "pupliex/test/food_study_meshes_test.dart",
+      "sha": "939be2f29c35b9606057436cadbd23b987ca2404"
+    },
+    {
+      "path": "pupliex/test/fruit_meshes_test.dart",
+      "sha": "165a20771ce7f3c3a7d70b569c15bd83b740403b"
+    },
+    {
+      "path": "pupliex/test/garden_meshes_test.dart",
+      "sha": "8f834114be8640998d75f278a01ac4e5dc4bf4a6"
+    },
+    {
+      "path": "pupliex/test/graduation_meshes_test.dart",
+      "sha": "4a3561d4960c6add5c7b2c3af354825f32c5299d"
+    },
+    {
+      "path": "pupliex/test/guided_lesson_test.dart",
+      "sha": "ded72ca0b22c616ea9b408b678d45299d7a5b623"
+    },
+    {
+      "path": "pupliex/test/hair_tool_meshes_test.dart",
+      "sha": "707065630b693a7d814c05c3441cf229772d8a19"
+    },
+    {
+      "path": "pupliex/test/healthcare_meshes_test.dart",
+      "sha": "1531993188c99f93cf83aa036584cc822f10a806"
+    },
+    {
+      "path": "pupliex/test/hospital_meshes_test.dart",
+      "sha": "0bc01c485dcf4c30661527836eae81eee7018c80"
+    },
+    {
+      "path": "pupliex/test/house_meshes_test.dart",
+      "sha": "810cbffcb6041e4cc9f39729d7b35b8ab4858442"
+    },
+    {
+      "path": "pupliex/test/housework_meshes_test.dart",
+      "sha": "75503a0221f0fc1ed9f6ef68a1b6a3e373735cdf"
+    },
+    {
+      "path": "pupliex/test/housing_place_meshes_test.dart",
+      "sha": "c6bd3b6a3c4a0f3434538266bb39c37ee2577bf7"
+    },
+    {
+      "path": "pupliex/test/hygiene_meshes_test.dart",
+      "sha": "a3a798fc7b9953bff07c2ca1547221698956254f"
+    },
+    {
+      "path": "pupliex/test/kitchen_world_test.dart",
+      "sha": "625029a1fe55e3ea4cb9ee77458af891f3c9db8e"
+    },
+    {
+      "path": "pupliex/test/landscape_work_meshes_test.dart",
+      "sha": "8f5383513d009ce7a9a42c2d2aa4b7e6db7536b0"
+    },
+    {
+      "path": "pupliex/test/laundry_meshes_test.dart",
+      "sha": "9c824b07c0181739b7f6700d6e4003c848915038"
+    },
+    {
+      "path": "pupliex/test/learning_celebration_meshes_test.dart",
+      "sha": "8456a7b0f08d6ef296c60952ab2aa148bd8d35f9"
+    },
+    {
+      "path": "pupliex/test/learning_test.dart",
+      "sha": "50aab5cacb99ea43f09697e9704a852b55ce2651"
+    },
+    {
+      "path": "pupliex/test/life_event_meshes_test.dart",
+      "sha": "3834bcba18a23edb73c3eca67ce019e2f9107bef"
+    },
+    {
+      "path": "pupliex/test/living_room_world_test.dart",
+      "sha": "ea870830f1fbaeeac0c083320e06661f67414687"
+    },
+    {
+      "path": "pupliex/test/market_meshes_test.dart",
+      "sha": "b57f37b6f821291505a85c66dde548bafbb24bf7"
+    },
+    {
+      "path": "pupliex/test/meal_meshes_test.dart",
+      "sha": "09f80d159105a725641f3651378238cc9ed60b78"
+    },
+    {
+      "path": "pupliex/test/mesh_geometry_cache_test.dart",
+      "sha": "53aa6ab48c9b22e652b16ba142dfc3b999f5d48c"
+    },
+    {
+      "path": "pupliex/test/mesh_only_learning_test.dart",
+      "sha": "47b644fb0756c8be9e82cfe0e9a1e0f632cb8b00"
+    },
+    {
+      "path": "pupliex/test/money_meshes_test.dart",
+      "sha": "a65962d3ad7def6745a0e9b48baa3f2084cc9a98"
+    },
+    {
+      "path": "pupliex/test/motion_prefs_test.dart",
+      "sha": "2cecdb22e8d155f91a2c9fbc2196b80e11afad08"
+    },
+    {
+      "path": "pupliex/test/motion_test.dart",
+      "sha": "f10d82f3fda12c5a6302db87ede1c92bef5b7ebb"
+    },
+    {
+      "path": "pupliex/test/occupation_meshes_test.dart",
+      "sha": "45c247574e1e46de2ba6b9880c5b4e4aab8ee6c1"
+    },
+    {
+      "path": "pupliex/test/phase3_engine_test.dart",
+      "sha": "844ac0c771a4934f97c43a24f2ce65da14865fe9"
+    },
+    {
+      "path": "pupliex/test/phase4_widgets_test.dart",
+      "sha": "22b55a76a522181a1757cf7a7641f6dbc7574758"
+    },
+    {
+      "path": "pupliex/test/phase5_session_test.dart",
+      "sha": "631d487b691411e3beea4d9bd6845efb2eb83b73"
+    },
+    {
+      "path": "pupliex/test/phase6_navigation_test.dart",
+      "sha": "9dde91ebf6ea9ec5847b414c72dd832c016156d6"
+    },
+    {
+      "path": "pupliex/test/phase7_advanced_test.dart",
+      "sha": "f2fc1d99b6bdb071ef9d8139b79040dc47e5b8b0"
+    },
+    {
+      "path": "pupliex/test/phase9_audit_test.dart",
+      "sha": "5b38f74b168baa656e6a7fe45bb516ac38459aaf"
+    },
+    {
+      "path": "pupliex/test/phase_a_component_compliance_test.dart",
+      "sha": "4516028b75265bfb22dd6587c7447c628525e3ed"
+    },
+    {
+      "path": "pupliex/test/phase_b_shell_home_test.dart",
+      "sha": "317417b6345aa099bf49784eeb6bb3079aeec422"
+    },
+    {
+      "path": "pupliex/test/phase_c_explorer_test.dart",
+      "sha": "79bcbceed3754f1dc0b17a8070225ed2cae4d50a"
+    },
+    {
+      "path": "pupliex/test/phase_d_session_presentation_test.dart",
+      "sha": "f180908799b7e585abdfa3d6d280594cc27b7125"
+    },
+    {
+      "path": "pupliex/test/phase_e_practice_test.dart",
+      "sha": "fe744a3ed3263d1ebded821d08ecafcf25a8d9ed"
+    },
+    {
+      "path": "pupliex/test/phase_f_progress_settings_test.dart",
+      "sha": "a305c2bc2fc3fd46e2c727f7dbe20719ada858e8"
+    },
+    {
+      "path": "pupliex/test/phase_g_motion_haptics_test.dart",
+      "sha": "4ae82388648779d5c3604dc733736e74c68171aa"
+    },
+    {
+      "path": "pupliex/test/phase_h_quality_gates_test.dart",
+      "sha": "ab6527621173a0deb158265f43b318fc54db326a"
+    },
+    {
+      "path": "pupliex/test/practical_meshes_test.dart",
+      "sha": "c0c356b64da765591ab3682dd4a73ea99bb50ffb"
+    },
+    {
+      "path": "pupliex/test/reconciled_source_meshes_test.dart",
+      "sha": "5e0a1bf5353cd26efcb2c7f1bf7549df26d57fd6"
+    },
+    {
+      "path": "pupliex/test/recreation_meshes_test.dart",
+      "sha": "6c03ec4b94768989c6ea9ab3300f56309c8ff00b"
+    },
+    {
+      "path": "pupliex/test/redesign_quality_test.dart",
+      "sha": "a9bbe38a04e6a9c0a7d41301f66e9be17058aff5"
+    },
+    {
+      "path": "pupliex/test/reference_gallery_test.dart",
+      "sha": "3d9919d16b3cc9b2c862dc12583d677acc99ec39"
+    },
+    {
+      "path": "pupliex/test/repair_meshes_test.dart",
+      "sha": "8a95dcf25c8067d40a6a5d4dc54537479977d7af"
+    },
+    {
+      "path": "pupliex/test/restaurant_meshes_test.dart",
+      "sha": "5f46b0858fb83e061df8d760e2ecd33eb2fb843d"
+    },
+    {
+      "path": "pupliex/test/room_extra_meshes_test.dart",
+      "sha": "cf721c6f500100ce47e71326420988b2e05404e8"
+    },
+    {
+      "path": "pupliex/test/routine_meshes_test.dart",
+      "sha": "fb41f26d78b1d35eaca8a0e7f63e415f9b376a26"
+    },
+    {
+      "path": "pupliex/test/school_phone_meshes_test.dart",
+      "sha": "e004bc1419bbb2cab17170eb1a1cd6ef519503e5"
+    },
+    {
+      "path": "pupliex/test/sports_venue_meshes_test.dart",
+      "sha": "ea2bf033e0bfdf23485f27f04dc7a8a28a66bed0"
+    },
+    {
+      "path": "pupliex/test/symptom_meshes_test.dart",
+      "sha": "cecc72b8c5199bae4fac0fe29148309d5899aa52"
+    },
+    {
+      "path": "pupliex/test/time_calendar_meshes_test.dart",
+      "sha": "91c244738ad3691156a255975996d8fc773a4c83"
+    },
+    {
+      "path": "pupliex/test/tool_supply_meshes_test.dart",
+      "sha": "8702b169afea3c878b6bb3b0443f5db2a3e63773"
+    },
+    {
+      "path": "pupliex/test/transport_meshes_test.dart",
+      "sha": "10d48d435e65aa1587e090ab6528bc7d5ebc36ba"
+    },
+    {
+      "path": "pupliex/test/travel_study_meshes_test.dart",
+      "sha": "c19c3d5532f941020abd39d6b26d6c2eeb390b65"
+    },
+    {
+      "path": "pupliex/test/ui_quality_test.dart",
+      "sha": "ae198d35cb9b0c6ce5314851c28af99c013df85d"
+    },
+    {
+      "path": "pupliex/test/vector_art_test.dart",
+      "sha": "422583032a9212ab30eb766f1e54d5942cc50e16"
+    },
+    {
+      "path": "pupliex/test/vegetable_meshes_test.dart",
+      "sha": "040fc2eaa741bc79f65a9d338f136778e6ff6ba1"
+    },
+    {
+      "path": "pupliex/test/weather_meshes_test.dart",
+      "sha": "407d54cb69a322f73b49939fd48cb2159472d59f"
+    },
+    {
+      "path": "pupliex/test/widget_test.dart",
+      "sha": "71bb8580239654a85be635743466a4a32abc10cc"
+    },
+    {
+      "path": "pupliex/test/workplace_meshes_test.dart",
+      "sha": "21ac1639b41904b1b0320950e15367dd32e255c9"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_correct.png",
+      "sha": "bd939d10f944a050d92d078126e80bc20fc43153"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_home.png",
+      "sha": "560885db335a7c9d041989fc2eb70863a4bbe2f5"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_progress.png",
+      "sha": "af696b5434d9842a9add58bce17420fd267dec02"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_result.png",
+      "sha": "461d7941b0ccc96d818d787fcb1a449af8985aa9"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_topic.png",
+      "sha": "7c0d0a357a6bced8042f3f1673c2900fab90826d"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_wrong.png",
+      "sha": "3c07730824eb92b102897221b55cfe64a36ceac7"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_correct.png",
+      "sha": "faf636cb025d3a324a046aab21dc7e0c35e5f232"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_home.png",
+      "sha": "3453e9ebc44df102d5387f5a0efb7e4c7bb53189"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_progress.png",
+      "sha": "d2087573e6298e5f993206afe913e9562b6d6b7f"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_result.png",
+      "sha": "e77665f5a4498f5527c2fd6bb7335f886ba9e664"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_topic.png",
+      "sha": "191afc35b6ebc48ef8fea3154e6767c4f2627e74"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_wrong.png",
+      "sha": "0d550255850123b64e1c989bbfe572cce66e8fc9"
+    },
+    {
+      "path": "pupliex/visual_tests/redesign_golden_test.dart",
+      "sha": "75f6614d18ca6b717faf4e1a910a7b7ecc3f7bd3"
+    }
+  ],
+  "baselineRun": {
+    "id": 48956804931,
+    "passed": 365,
+    "skipped": 1,
+    "analyzerInfos": 1628,
+    "apk": "skipped"
+  },
+  "visualRun": {
+    "id": 48956804895,
+    "artifactId": 16609620592,
+    "archiveSha256": "b9e84066d62d1ce6dec0455b6fc2d28157edc66df376685475df3d67b52a902a",
+    "comparisonsFailed": 12,
+    "captureCount": 12,
+    "review": "observed, not approved"
+  }
+}

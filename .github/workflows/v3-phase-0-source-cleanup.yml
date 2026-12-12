@@ -1,0 +1,88 @@
+name: V3 Phase 0 mechanical source cleanup
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/v3-phase-0-baseline-rights]
+    paths: ['.github/workflows/v3-phase-0-source-cleanup.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/development/v3-phase-0-baseline-rights'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development/v3-phase-0-baseline-rights
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Repeat mechanical fixes until stable
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Dart fix can leave nested or overlapping edits for a second pass.
+          for round in {1..8}; do
+            before="$(git diff --binary -- lib test quality_tests visual_tests | sha256sum)"
+            dart fix --apply --code=curly_braces_in_flow_control_structures
+            dart format lib test quality_tests visual_tests
+            after="$(git diff --binary -- lib test quality_tests visual_tests | sha256sum)"
+            if [ "$before" = "$after" ]; then
+              echo "Mechanical fixes stabilized after pass $round"
+              break
+            fi
+          done
+          dart format --output=none --set-exit-if-changed lib test quality_tests visual_tests
+      - name: Inspect SDK deprecation fix availability without changing dependencies
+        run: dart fix --dry-run --code=deprecated_member_use
+      - name: Record exact source diff
+        run: |
+          git diff --stat
+          git diff --check
+          git diff --binary -- lib test quality_tests visual_tests > /tmp/v3-mechanical.patch
+      - name: Full fixture regression before committing
+        run: flutter test --no-pub --reporter expanded --timeout 60s
+      - name: Report remaining analyzer findings without suppressing them
+        run: |
+          set +e
+          flutter analyze --fatal-infos > /tmp/v3-analyzer.txt 2>&1
+          result=$?
+          cat /tmp/v3-analyzer.txt
+          echo "Strict analyzer exit: $result (separate mandatory Phase 0 gate)"
+          if grep -Eq '(^|[[:space:]])(error|warning) •' /tmp/v3-analyzer.txt; then exit 1; fi
+      - name: Preserve tracked dependencies
+        run: |
+          git diff -- pubspec.lock > /tmp/v3-lock-resolution.patch
+          git restore -- pubspec.lock
+          git diff --exit-code -- pubspec.yaml pubspec.lock
+      - name: Commit only tested Dart source changes to dedicated branch
+        run: |
+          set -euo pipefail
+          git diff --name-only | while IFS= read -r path; do
+            case "$path" in
+              pupliex/lib/*.dart|pupliex/test/*.dart|pupliex/quality_tests/*.dart|pupliex/visual_tests/*.dart) ;;
+              *) echo "Unexpected changed file: $path"; exit 1 ;;
+            esac
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add lib test quality_tests visual_tests
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "style(v3): mechanical Dart fixes and formatting after full regression"
+          git push origin HEAD:refs/heads/development/v3-phase-0-baseline-rights
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-mechanical-source-diff
+          path: |
+            /tmp/v3-mechanical.patch
+            /tmp/v3-analyzer.txt
+            /tmp/v3-lock-resolution.patch
