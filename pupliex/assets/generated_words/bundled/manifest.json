@@ -1519,6 +1519,61 @@
       "height": 320,
       "reviewStatus": "pending",
       "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t007_017",
+      "identitySha256": "11f44ec3a44f8e3688cd2f69fd90f34009cc8dace7cb6f7eb92ec94cea503806",
+      "file": "t007_017.png",
+      "sha256": "fbc13daa04feccc86031b874c0ed5f4cd7f3cfa41ce0b9066890926cd4d56065",
+      "bytes": 7402,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t007_018",
+      "identitySha256": "a412a4ba250c80eafd9e6daf446de7e54688c5f695c889f734f2425332e00d16",
+      "file": "t007_018.png",
+      "sha256": "c212c440b0715287b9ced03199df691014efeba815f54038da9aa6e7727d7ee0",
+      "bytes": 8045,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t007_019",
+      "identitySha256": "9971fa8ebc850b4714174bed903bbd0f5c7e1ebcbddf1471999e87df5d0d5f60",
+      "file": "t007_019.png",
+      "sha256": "3921634c63b0dffa0808e3991e0495c75551c8cf36b2814351dad0d5627c33a8",
+      "bytes": 8744,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t007_020",
+      "identitySha256": "33352c9d4701f934a357ebaecd2a9eb388737b62eb7b5bcffa79a186eae491a9",
+      "file": "t007_020.png",
+      "sha256": "ad6ec195b5cba77711b102165c42f1cb173258688ae70167af1575565c857a3a",
+      "bytes": 9668,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
+    },
+    {
+      "wordId": "t007_021",
+      "identitySha256": "487a09428bd6702a635033296c7d1141a0bb0411231130735595cd18085a4557",
+      "file": "t007_021.png",
+      "sha256": "36fe9970dd1d7016d561dc9262a4e09df085b63273ccc5e520b6f8313dbfdf61",
+      "bytes": 8383,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted 2D raster illustration; individually composed static artwork"
     }
   ]
 }
