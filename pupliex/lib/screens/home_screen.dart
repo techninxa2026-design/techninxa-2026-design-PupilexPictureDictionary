@@ -30,6 +30,22 @@ Word? wordOfDay(Repository repo,DateTime date){
   final day=DateTime.utc(date.year,date.month,date.day).difference(DateTime.utc(2000)).inDays;
   return repo.allWords[day%repo.allWords.length];
 }
+/// Consecutive recorded activity days, distinct from the existing goal-reward
+/// streak. Reads already persisted XP/goal history; no scoring or schema change.
+int homeActivityStreak(ProgressStore store,DateTime now){
+  bool active(DateTime date){
+    final key=dayKey(date);
+    return (store.xpByDay[key]??0)>0||store.goalDays.contains(key);
+  }
+  var day=DateTime(now.year,now.month,now.day);
+  if(!active(day))day=DateTime(day.year,day.month,day.day-1);
+  var count=0;
+  while(active(day)){
+    count++;
+    day=DateTime(day.year,day.month,day.day-1);
+  }
+  return count;
+}
 class HomeScreen extends StatelessWidget{
   final VoidCallback onLibrary;
   final VoidCallback? onProgress;
@@ -72,7 +88,8 @@ class HomeScreen extends StatelessWidget{
                   ])))),
                 const SizedBox(height:PxTokens.s16),
                 Wrap(spacing:PxTokens.s8,runSpacing:PxTokens.s8,children:[
-                  _HeaderPill(child:_StreakStat(streak:p.streak)),
+                  _HeaderPill(child:_StreakStat(streak:homeActivityStreak(p,now))),
+                  _HeaderPill(child:_HeaderStat(icon:Icons.flag_rounded,label:'${p.streak} goal streak')),
                   _HeaderPill(child:_HeaderStat(icon:Icons.bolt_rounded,label:'${p.xp} XP')),
                   _HeaderPill(child:_HeaderStat(icon:Icons.star_rounded,label:'Level ${p.level} · ${p.levelTitle}')),
                 ]),
@@ -190,13 +207,13 @@ class _StreakStatState extends State<_StreakStat> with SingleTickerProviderState
     if(store.haptics)unawaited(HapticFeedback.mediumImpact().catchError((Object _){}));
   }
   @override void dispose(){motion.dispose();super.dispose();}
-  @override Widget build(BuildContext context)=>Semantics(label:'${widget.streak} day streak',child:ExcludeSemantics(child:AnimatedBuilder(
+  @override Widget build(BuildContext context)=>Semantics(label:'${widget.streak} day activity streak',child:ExcludeSemantics(child:AnimatedBuilder(
     animation:motion,builder:(context,_){
       final v=MotionPrefs.reduced(context)?1.0:motion.value;
       final count=(previous+(widget.streak-previous)*Curves.easeOutCubic.transform(v)).round();
       return Row(mainAxisSize:MainAxisSize.min,children:[
         Transform.rotate(angle:.22*math.sin(v*math.pi*4)*(1-v),child:const Icon(Icons.local_fire_department_rounded,size:18,color:PxTokens.sun)),
-        const SizedBox(width:6),Flexible(child:Text('$count day streak',style:PxText.label.copyWith(color:Colors.white))),
+        const SizedBox(width:6),Flexible(child:Text('$count day activity streak',style:PxText.label.copyWith(color:Colors.white))),
       ]);
     },
   )));
