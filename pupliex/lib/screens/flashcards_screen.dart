@@ -364,137 +364,131 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                               ? 'Hide answer'
                               : 'Reveal answer',
                           child: TweenAnimationBuilder<double>(
-                            key: ValueKey((round, index)),
-                            tween: Tween(begin: 0, end: flipped ? math.pi : 0),
+                            key: ValueKey((round, index, flipped)),
+                            tween: Tween(begin: 0.72, end: 1.0),
                             duration: MotionPrefs.movement(
                               context,
                               MotionPrefs.cardFlip,
                             ),
-                            builder: (context, angle, _) {
-                              final back = angle >= math.pi / 2;
-                              return Transform(
-                                alignment: Alignment.center,
-                                transform: Matrix4.identity()
-                                  ..setEntry(3, 2, .0012)
-                                  ..rotateY(angle),
-                                child: Transform(
-                                  alignment: Alignment.center,
-                                  transform: Matrix4.identity()
-                                    ..rotateY(back ? math.pi : 0),
-                                  child: PxCard(
-                                    radius: 28,
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        minHeight: 210,
-                                      ),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          if (back) ...[
-                                            Text(
-                                              w.display,
-                                              textAlign: TextAlign.center,
-                                              style: PxText.titleL,
-                                            ),
-                                            const SizedBox(height: PxTokens.s8),
-                                            Text(
-                                              w.kind,
-                                              style: TextStyle(
-                                                color: context.subtle,
-                                              ),
-                                            ),
-                                            const SizedBox(
-                                              height: PxTokens.s12,
-                                            ),
-                                            Wrap(
-                                              alignment: WrapAlignment.center,
-                                              spacing: 8,
-                                              runSpacing: 8,
-                                              children: [
-                                                IconButton.filledTonal(
-                                                  tooltip: 'Hear pronunciation',
-                                                  onPressed: busy
-                                                      ? null
-                                                      : () =>
-                                                            unawaited(_hear()),
-                                                  icon: const Icon(
-                                                    Icons.volume_up_rounded,
-                                                  ),
-                                                ),
-                                                IconButton.filledTonal(
-                                                  tooltip: 'Slow pronunciation',
-                                                  onPressed: busy
-                                                      ? null
-                                                      : () => unawaited(
-                                                          _hear(slow: true),
-                                                        ),
-                                                  icon: const Icon(
-                                                    Icons
-                                                        .slow_motion_video_rounded,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ] else if (picture)
-                                            Stack(
-                                              children: [
-                                                PictureCrop(
-                                                  key: ValueKey(w.id),
-                                                  topic: repo.topicOfWord(w),
-                                                  word: w,
-                                                  aspect: 1.5,
-                                                  ring: true,
-                                                  meshOnly: widget.meshOnly,
-                                                  onReady: (ok) {
-                                                    if (mounted &&
-                                                        round == generation &&
-                                                        index < deck.length &&
-                                                        word.id == w.id &&
-                                                        ready != ok) {
-                                                      setState(
-                                                        () => ready = ok,
-                                                      );
-                                                    }
-                                                  },
-                                                ),
-                                                Positioned.fill(
-                                                  child: IgnorePointer(
-                                                    child: DecoratedBox(
-                                                      decoration: BoxDecoration(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              PxTokens.md,
-                                                            ),
-                                                        border: Border.all(
-                                                          color: PxTokens.coral,
-                                                          width: 3,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            )
-                                          else
-                                            Icon(
-                                              Icons.record_voice_over_rounded,
-                                              size: 70,
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary,
-                                            ),
-                                          const SizedBox(height: PxTokens.s12),
+                            builder: (context, opacity, _) {
+                              // Never keep the previous answer face in the tree.
+                              // A flat fade preserves recall and accessibility.
+                              final back = flipped;
+                              return Opacity(
+                                opacity: opacity,
+                                child: PxCard(
+                                  radius: 28,
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 210,
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        if (back) ...[
                                           Text(
-                                            back
-                                                ? 'Tap to hide'
-                                                : 'Tap to reveal',
+                                            w.display,
+                                            textAlign: TextAlign.center,
+                                            style: PxText.titleL,
+                                          ),
+                                          const SizedBox(height: PxTokens.s8),
+                                          Text(
+                                            w.kind,
                                             style: TextStyle(
                                               color: context.subtle,
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                          const SizedBox(
+                                            height: PxTokens.s12,
+                                          ),
+                                          Wrap(
+                                            alignment: WrapAlignment.center,
+                                            spacing: 8,
+                                            runSpacing: 8,
+                                            children: [
+                                              IconButton.filledTonal(
+                                                tooltip: 'Hear pronunciation',
+                                                onPressed: busy
+                                                    ? null
+                                                    : () =>
+                                                          unawaited(_hear()),
+                                                icon: const Icon(
+                                                  Icons.volume_up_rounded,
+                                                ),
+                                              ),
+                                              IconButton.filledTonal(
+                                                tooltip: 'Slow pronunciation',
+                                                onPressed: busy
+                                                    ? null
+                                                    : () => unawaited(
+                                                        _hear(slow: true),
+                                                      ),
+                                                icon: const Icon(
+                                                  Icons
+                                                      .slow_motion_video_rounded,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ] else if (picture)
+                                          Stack(
+                                            children: [
+                                              PictureCrop(
+                                                key: ValueKey(w.id),
+                                                topic: repo.topicOfWord(w),
+                                                word: w,
+                                                aspect: 1.5,
+                                                ring: true,
+                                                meshOnly: widget.meshOnly,
+                                                onReady: (ok) {
+                                                  if (mounted &&
+                                                      round == generation &&
+                                                      index < deck.length &&
+                                                      word.id == w.id &&
+                                                      ready != ok) {
+                                                    setState(
+                                                      () => ready = ok,
+                                                    );
+                                                  }
+                                                },
+                                              ),
+                                              Positioned.fill(
+                                                child: IgnorePointer(
+                                                  child: DecoratedBox(
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            PxTokens.md,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: PxTokens.coral,
+                                                        width: 3,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        else
+                                          Icon(
+                                            Icons.record_voice_over_rounded,
+                                            size: 70,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .primary,
+                                          ),
+                                        const SizedBox(height: PxTokens.s12),
+                                        Text(
+                                          back
+                                              ? 'Tap to hide'
+                                              : 'Tap to reveal',
+                                          style: TextStyle(
+                                            color: context.subtle,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
