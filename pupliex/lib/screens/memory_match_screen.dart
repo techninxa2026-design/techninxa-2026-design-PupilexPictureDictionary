@@ -80,7 +80,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
     store.finishSession(perfect:false,memoryWin:true);
     final badges=store.checkBadges(repo:repo);
     // Persist completion immediately, even if the route closes during the final pulse.
-    final reveal=Future<void>.delayed(MotionPrefs.movement(context,MotionPrefs.memoryMatch));
+    final reveal=Future<void>.delayed(MotionPrefs.movement(context,const Duration(milliseconds:360)+MotionPrefs.memoryMatch));
     await store.flush();await reveal;
     if(!mounted)return;
     setState(()=>summary=SessionSummary(planned:6,attempted:6,correct:6,skipped:0,recovered:0,xp:xp,
@@ -100,8 +100,18 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen>{
         const SizedBox(height:PxTokens.s12),
         LayoutBuilder(builder:(context,c){
           const cols=3;
+          final width=(c.maxWidth-16)/cols;
+          var height=width/.8;
+          // Keep all twelve cards in the 3-column grid, growing the rows
+          // to fit the longest word at the actual accessibility text scale.
+          final style=DefaultTextStyle.of(context).style.merge(const TextStyle(fontWeight:FontWeight.w800));
+          for(final tile in deck.where((tile)=>!tile.picture)){
+            final measure=TextPainter(text:TextSpan(text:tile.word.display,style:style),textDirection:Directionality.of(context),textScaler:MediaQuery.textScalerOf(context))
+              ..layout(maxWidth:max(1.0,width-12));
+            height=max(height,measure.height+20);measure.dispose();
+          }
           return GridView.count(crossAxisCount:cols,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
-            crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:.8,children:[
+            crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:width/height,children:[
               for(var i=0;i<deck.length;i++)_tile(i)
             ]);
         }),
