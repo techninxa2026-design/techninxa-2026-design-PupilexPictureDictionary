@@ -66,9 +66,9 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
   bool get picture=>(widget.meshOnly?hasMeshObject(word):word.hasPic||hasVectorArt(word))&&widget.approved.contains(word.id);
   @override void dispose(){watch.stop();unawaited(speaker.stop());unawaited(store.flush());super.dispose();}
   Future<void> _hear({bool slow=false})async{
-    final w=word,id=w.id,turn=index;
+    final w=word,id=w.id,turn=index,generation=round;
     await speaker.say(w.speech,slow:slow);
-    if(!mounted||summary!=null||index!=turn||word.id!=id)return;
+    if(!mounted||summary!=null||round!=generation||index!=turn||word.id!=id)return;
     setState(()=>audioReady=speaker.available);
     if(!speaker.available)showSnack(context,'English voice unavailable. Reveal the card to study it.');
   }
@@ -101,7 +101,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
     if(summary!=null)return ResultScreen(key:ValueKey(round),summary:summary!,onAgain:()=>setState(_reset),onDone:()=>Navigator.pop(context));
     if(deck.isEmpty)return Scaffold(appBar:AppBar(title:const Text('Flashcards')),body:const Center(child:EmptyState(
       emoji:'📚',title:'No words available',message:'Choose another topic.')));
-    final w=word;
+    final w=word,generation=round;
     return Scaffold(appBar:AppBar(title:const Text('Flashcards')),body:SafeArea(child:ListView(
       padding:const EdgeInsets.all(PxTokens.s20),children:[
         Wrap(spacing:8,runSpacing:8,children:[StatPill(emoji:'📚',text:retry?'Mistake review':'${index+1}/$firstCount'),
@@ -124,9 +124,13 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
               child:Transform(alignment:Alignment.center,transform:Matrix4.identity()..rotateY(back?math.pi:0),
                 child:PxCard(radius:28,child:ConstrainedBox(constraints:const BoxConstraints(minHeight:210),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
                   if(back)...[Text(w.display,textAlign:TextAlign.center,style:PxText.titleL),
-                    const SizedBox(height:PxTokens.s8),Text(w.kind,style:TextStyle(color:context.subtle))]
+                    const SizedBox(height:PxTokens.s8),Text(w.kind,style:TextStyle(color:context.subtle)),
+                    const SizedBox(height:PxTokens.s12),Wrap(alignment:WrapAlignment.center,spacing:8,runSpacing:8,children:[
+                      IconButton.filledTonal(tooltip:'Hear pronunciation',onPressed:busy?null:()=>unawaited(_hear()),icon:const Icon(Icons.volume_up_rounded)),
+                      IconButton.filledTonal(tooltip:'Slow pronunciation',onPressed:busy?null:()=>unawaited(_hear(slow:true)),icon:const Icon(Icons.slow_motion_video_rounded)),
+                    ])]
                   else if(picture)Stack(children:[PictureCrop(key:ValueKey(w.id),topic:repo.topicOfWord(w),word:w,aspect:1.5,ring:true,meshOnly:widget.meshOnly,
-                    onReady:(ok){if(mounted&&index<deck.length&&word.id==w.id&&ready!=ok)setState(()=>ready=ok);}),
+                    onReady:(ok){if(mounted&&round==generation&&index<deck.length&&word.id==w.id&&ready!=ok)setState(()=>ready=ok);}),
                     Positioned.fill(child:IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(borderRadius:BorderRadius.circular(PxTokens.md),border:Border.all(color:PxTokens.coral,width:3)))))])
                   else Icon(Icons.record_voice_over_rounded,size:70,color:Theme.of(context).colorScheme.primary),
                   const SizedBox(height:PxTokens.s12),Text(back?'Tap to hide':'Tap to reveal',style:TextStyle(color:context.subtle))
@@ -137,8 +141,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>{
             child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(swipeOffset>0?Icons.check_rounded:Icons.refresh_rounded),const SizedBox(width:8),Flexible(child:Text(swipeOffset>0?'Got it':'Still learning',style:PxText.titleM))]))))),
         ])),
         const SizedBox(height:PxTokens.s12),
-        OutlinedButton.icon(onPressed:busy?null:()=>unawaited(_hear()),icon:const Icon(Icons.volume_up_rounded),label:const Text('Hear pronunciation')),
-        if(flipped)TextButton.icon(onPressed:busy?null:()=>unawaited(_hear(slow:true)),icon:const Icon(Icons.slow_motion_video_rounded),label:const Text('Slow pronunciation')),
+        if(!flipped)OutlinedButton.icon(onPressed:busy?null:()=>unawaited(_hear()),icon:const Icon(Icons.volume_up_rounded),label:const Text('Hear pronunciation')),
         if(!picture&&!audioReady&&!flipped)const Text('You can listen first, or reveal the word for self-study.',textAlign:TextAlign.center),
         if(flipped)...[
           if(cueBeforeReveal)...[
