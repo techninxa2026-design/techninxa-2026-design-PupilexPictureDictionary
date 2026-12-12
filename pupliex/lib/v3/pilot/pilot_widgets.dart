@@ -124,12 +124,20 @@ class _PilotImageState extends State<PilotImage> {
 class PilotSceneExplorer extends StatefulWidget {
   final PilotCatalog catalog;
   final List<PilotScene> pages;
-  final bool lowMemory;
+  final bool lowMemory, requireDecoded;
+  final int? selectedPage, regionLimit;
+  final ValueChanged<int>? onPageChanged;
+  final ValueChanged<SceneRegion>? onRegionSelected;
   const PilotSceneExplorer({
     super.key,
     required this.catalog,
     required this.pages,
     this.lowMemory = false,
+    this.requireDecoded = false,
+    this.selectedPage,
+    this.regionLimit,
+    this.onPageChanged,
+    this.onRegionSelected,
   });
   @override
   State<PilotSceneExplorer> createState() => _PilotSceneExplorerState();
@@ -140,18 +148,41 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
   final selected = <String, String>{};
   final transforms = <String, Matrix4>{};
   int page = 0;
+  bool decoded = false;
+  List<SceneRegion> get regions => scene.regions.take(widget.regionLimit ?? scene.regions.length).toList(growable:false);
+  @override
+  void initState() {
+    super.initState();
+    page=widget.selectedPage??0;
+  }
+  @override
+  void didUpdateWidget(PilotSceneExplorer old) {
+    super.didUpdateWidget(old);
+    final next=widget.selectedPage??page;
+    if(next!=page||old.catalog!=widget.catalog) {
+      transforms[old.pages[page].id]=controller.value.clone();
+      page=next;
+      decoded=false;
+      controller.value=transforms[scene.id]?.clone()??Matrix4.identity();
+    }
+  }
   PilotScene get scene => widget.pages[page];
   PilotAsset get asset => widget.catalog.assets[scene.assetId]!;
   void _switch(int i) {
+    if(i==page) {return;}
+    if(widget.selectedPage!=null && widget.onPageChanged!=null) {widget.onPageChanged!(i);return;}
     transforms[scene.id] = controller.value.clone();
     setState(() {
       page = i;
+      decoded=false;
       controller.value = transforms[scene.id]?.clone() ?? Matrix4.identity();
     });
   }
 
-  void _select(SceneRegion region) =>
-      setState(() => selected[scene.id] = region.senseId);
+  void _select(SceneRegion region) {
+    setState(() => selected[scene.id] = region.senseId);
+    widget.onRegionSelected?.call(region);
+  }
   @override
   void dispose() {
     controller.dispose();
@@ -163,6 +194,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
     final role = widget.lowMemory ? ImageRole.low : ImageRole.normal;
     final variant = asset.variants[role]!;
     final current = selected[scene.id];
+    final sceneId=scene.id;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -219,7 +251,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
                         details.localPosition.dy / height,
                       ),
                     );
-                    if (region != null) {
+                    if (region != null && regions.contains(region) && (!widget.requireDecoded || decoded)) {
                       _select(region);
                     }
                   },
@@ -231,11 +263,16 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
                         catalog: widget.catalog,
                         asset: asset,
                         role: role,
+                        onStateChanged:(state) {
+                          if(mounted && scene.id==sceneId && decoded!=(state==PilotImageState.ready)) {
+                            setState(()=>decoded=state==PilotImageState.ready);
+                          }
+                        },
                       ),
                       IgnorePointer(
                         child: CustomPaint(
                           painter: _RegionPainter(
-                            scene.regions,
+                            regions,
                             current,
                             Theme.of(context).colorScheme.primary,
                           ),
@@ -251,13 +288,13 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
         const SizedBox(height: 12),
         Text(
           current == null
-              ? 'Select an object on the scene or in the list.'
+              ? (regions.isEmpty?'Reference image — no vocabulary hotspots.':'Select an object on the scene or in the list.')
               : 'Selected: ${scene.regions.firstWhere((r) => r.senseId == current).label}',
           key: const ValueKey('pilot-selection'),
         ),
         const SizedBox(height: 8),
-        Text('Objects', style: Theme.of(context).textTheme.titleMedium),
-        for (final region in scene.regions)
+        if(regions.isNotEmpty) Text('Objects', style: Theme.of(context).textTheme.titleMedium),
+        for (final region in regions)
           Semantics(
             selected: current == region.senseId,
             child: ListTile(

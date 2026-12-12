@@ -19,6 +19,8 @@ import '../widgets/phase_b_motion.dart';
 import '../theme/motion_prefs.dart';
 import '../worlds/kitchen_screen.dart';
 import '../worlds/mesh_world.dart';
+import '../v3/transition/reviewed_bindings.dart';
+import '../v3/pilot/pilot_widgets.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -499,6 +501,7 @@ class _WelcomeSceneState extends State<_WelcomeScene> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final active =
+        context.read<Reviewed2DTransition?>()==null &&
         TickerMode.valuesOf(context).enabled &&
         !MediaQuery.disableAnimationsOf(context);
     if (!active) {
@@ -528,7 +531,31 @@ class _WelcomeSceneState extends State<_WelcomeScene> {
 
   @override
   Widget build(BuildContext context) {
-    final repo = context.read<Repository>(), mesh = meshForTopic('t028')!;
+    final repo = context.read<Repository>();
+    final reviewed=context.watch<Reviewed2DTransition?>();
+    if(reviewed!=null) {
+      final preferred=repo.topicOrNull('t028');
+      final ordered=[if(preferred!=null) preferred,...repo.learnableTopics.where((t)=>t.id!=preferred?.id)];
+      for(final topic in ordered) {
+        for(var i=0;i<topic.pages.length;i++) {
+          final scene=reviewed.pageScene(topic.id,i);
+          final mapping=reviewed.bindings.pages['${topic.id}:$i'];
+          if(scene==null||mapping==null||scene.regions.isEmpty) {continue;}
+          return PilotSceneExplorer(catalog:reviewed.catalog,pages:[scene],regionLimit:3,requireDecoded:true,
+            onRegionSelected:(region) {
+              for(final id in mapping.wordSenses.keys) {
+                if(mapping.wordSenses[id]==region.senseId) {
+                  final word=repo.word(id);
+                  if(word!=null) {unawaited(context.read<Speaker>().say(word.speech));}
+                  break;
+                }
+              }
+            });
+        }
+      }
+      return const Text('Explore vocabulary by listening to words.');
+    }
+    final mesh = meshForTopic('t028')!;
     final topic = repo.topicOrNull('t028');
     final ids = mesh.visibleIds
         .where((id) => mesh.visiblePoint(id) != null)

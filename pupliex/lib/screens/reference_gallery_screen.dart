@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../v3/transition/reviewed_bindings.dart';
+import '../widgets/picture_crop.dart';
 
 import '../core/models.dart';
 import '../theme/tokens.dart';
@@ -215,6 +218,7 @@ class _ReferenceGalleryState extends State<ReferenceGalleryScreen> {
   int page = 0;
   @override
   Widget build(BuildContext context) {
+    final reviewed=context.watch<Reviewed2DTransition?>();
     final pages = referencePagesFor(widget.topic.id);
     return Scaffold(
       appBar: AppBar(
@@ -274,11 +278,15 @@ class _ReferenceGalleryState extends State<ReferenceGalleryScreen> {
                             ? 'Original supplementary reference illustrations. Not reproduced dictionary pages; no graded vocabulary is available for this topic.'
                             : 'Supplementary reference illustrations, separate from the vocabulary list. This gallery does not award learning progress.',
                         ),
+                        if(reviewed!=null) ...[
+                          const SizedBox(height:PxTokens.s12),
+                          AspectRatio(aspectRatio:1.6,child:ScenePreview(topic:widget.topic,page:page,maxDecodeWidth:2048)),
+                        ],
                         for (final figure in pages[page].figures) ...[
                           const SizedBox(height: PxTokens.s24),
                           Text(figure.title, style: PxText.titleM),
                           const SizedBox(height: PxTokens.s8),
-                          ReferenceFigureView(
+                          if(reviewed==null) ReferenceFigureView(
                             key: ValueKey(figure.title),
                             figure: figure,
                           ),

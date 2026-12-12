@@ -33,6 +33,8 @@ import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/picture_crop.dart';
 import '../v3/transition/reviewed_bindings.dart';
+import '../v3/pilot/pilot_catalog.dart';
+import '../v3/pilot/pilot_widgets.dart';
 
 import '../theme/tokens.dart';
 import '../theme/px_text.dart';
@@ -650,6 +652,8 @@ class _TopicScreenState extends State<TopicScreen> {
   }
 
   Widget _sceneContent() {
+    final reviewed=context.watch<Reviewed2DTransition?>();
+    if(reviewed!=null) {return _reviewedSceneContent(reviewed);}
     final available =
             (widget.meshOnly
                     ? topic.words.where(hasMeshObject)
@@ -800,6 +804,49 @@ class _TopicScreenState extends State<TopicScreen> {
           ),
         ],
         if (topic.words.isNotEmpty) ...[
+          const SectionTitle('More activities'),
+          _activities(),
+        ],
+      ],
+    );
+  }
+
+  Widget _reviewedSceneContent(Reviewed2DTransition reviewed) {
+    final pages=<PilotScene>[];
+    for(var i=0;i<topic.pages.length;i++) {
+      final scene=reviewed.pageScene(topic.id,i);
+      if(scene==null) {
+        return const Center(child:Text('Reviewed scene unavailable. Use Words or Practice.'));
+      }
+      pages.add(scene);
+    }
+    final currentWords=topic.wordsOnPage(page);
+    final word=selected?.page==page?selected:null;
+    return ListView(
+      padding:const EdgeInsets.fromLTRB(PxTokens.s16,PxTokens.s4,PxTokens.s16,PxTokens.s24),
+      children:[
+        PilotSceneExplorer(catalog:reviewed.catalog,pages:pages,
+          selectedPage:page,onPageChanged:_switchPage,requireDecoded:true,
+          onRegionSelected:(region) {
+            final mapping=reviewed.bindings.pages['${topic.id}:$page'];
+            if(mapping==null) {return;}
+            for(final w in currentWords) {
+              if(mapping.wordSenses[w.id]==region.senseId) {
+                _choose(w);
+                return;
+              }
+            }
+          }),
+        if(word!=null) ...[
+          const SizedBox(height:PxTokens.s12),
+          _wordCard(word),
+          FilledButton.tonalIcon(onPressed:()=>_choose(word,cards:true),
+            icon:const Icon(Icons.touch_app_outlined),label:const Text('Explore this object')),
+        ],
+        if(currentWords.isNotEmpty) ...[
+          const SectionTitle('All illustrated vocabulary'),
+          for(final w in currentWords)
+            VocabularyRow(word:w,topic:topic,onOpen:()=>_choose(w,cards:true)),
           const SectionTitle('More activities'),
           _activities(),
         ],
