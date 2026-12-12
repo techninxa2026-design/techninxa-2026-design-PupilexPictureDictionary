@@ -1314,3 +1314,184 @@ MeshBuilder _clinical(String id,double t){
 String? clinicalStudyNote(String id)=>clinicalIds.contains(id)
  ?'Vocabulary context only, not first-aid, diagnostic or treatment instructions. In a medical emergency seek local emergency assistance.'
  :null;
+
+
+/// Original hospital vocabulary. Roles are illustrated by contextual equipment,
+/// not inferred from a person's appearance, uniform or gender.
+const hospitalIds=<String>{'t065_01','t065_02','t065_03','t065_04','t065_05','t065_06','t065_07','t065_08','t065_09','t065_010','t065_011','t065_012','t065_013','t065_014','t065_015','t065_016','t065_017','t065_118','t065_119','t065_120','t065_121','t065_122','t065_123','t065_124','t065_125','t065_127','t065_129','t065_131','t065_132','t065_133','t065_134','t065_135'};
+List<MeshFace> hospitalFaces(String id)=>hospitalIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_hospital(id).faces)):const [];
+void _hospitalBed(MeshBuilder b,String id,{bool operating=false}){
+ for(final x in [-.74,.74])for(final y in [-.38,.38]){
+  _rod(b,id,V3(x,y,.15),V3(x,y,.62),.05,_silverH);
+  _rod(b,id,V3(x-.04,y,.10),V3(x+.04,y,.10),.08,_dark);
+ }
+ b.box(-.90,-.45,.59,1.80,.90,.10,_silverH,id:id);
+ b.box(-.87,-.42,.69,1.74,.84,.15,operating?_blueH:_white,id:id);
+ if(!operating){
+  _ell(b,id,-.57,0,.89,.26,.34,.09,_white);
+  b.box(-.28,-.40,.84,1.12,.80,.045,_blueH,id:id);
+  for(final y in [-.46,.46]){
+   for(final x in [-.35,.65])_rod(b,id,V3(x,y,.69),V3(x,y,1.13),.030,_silverH);
+   _rod(b,id,V3(-.35,y,1.13),V3(.65,y,1.13),.033,_silverH);
+  }
+  b.box(-.94,-.46,.61,.08,.92,.62,_white,id:id);
+ }else{
+  b.box(-.23,-.27,.15,.46,.54,.44,_grayAnatomy,id:id);
+  b.box(-.82,-.40,.85,.51,.80,.08,_mintH,id:id);
+ }
+}
+void _hospitalMonitor(MeshBuilder b,String id,{double x=0,double z=.05,double s=1}){
+ b.box(x-.60*s,-.23*s,z,1.20*s,.46*s,.90*s,_dark,id:id);
+ b.box(x-.51*s,.235*s,z+.13*s,1.02*s,.022*s,.66*s,_grayAnatomy,id:id);
+ final pts=[for(final (dx,h) in [(-.44,.35),(-.27,.35),(-.19,.47),(-.11,.26),(-.02,.65),(.07,.35),(.24,.35),(.31,.43),(.40,.35) ])V3(x+dx*s,.265*s,z+h*s)];
+ _tube(b,id,pts,.013*s,_mintH);
+ for(var i=0;i<3;i++)b.cylinder(x+(-.18+i*.18)*s,0,z+.90*s,.043*s,.025*s,_goldH,id:id,sides:16);
+}
+void _hospitalIV(MeshBuilder b,String id,{double x=0,double z=0,double s=1}){
+ _rod(b,id,V3(x,0,z+.14*s),V3(x,0,z+1.86*s),.033*s,_silverH);
+ for(var i=0;i<4;i++){final a=i*math.pi/2;_rod(b,id,V3(x,0,z+.14*s),V3(x+.39*s*math.cos(a),.39*s*math.sin(a),z+.07*s),.034*s,_silverH);}
+ _rod(b,id,V3(x-.28*s,0,z+1.85*s),V3(x+.28*s,0,z+1.85*s),.027*s,_silverH);
+ _ell(b,id,x+.19*s,0,z+1.49*s,.15*s,.08*s,.29*s,_blueH);
+ b.box(x+.10*s,.08*s,z+1.39*s,.18*s,.015*s,.15*s,_white,id:id);
+ _tube(b,id,[V3(x+.19*s,0,z+1.20*s),V3(x+.32*s,0,z+.88*s),V3(x+.55*s,.12*s,z+.55*s)],.016*s,_silverH);
+}
+void _hospitalTray(MeshBuilder b,String id){
+ b.box(-.64,-.38,.05,1.28,.76,.06,_silverH,id:id);
+ for(final x in [-.64,.59])b.box(x,-.38,.11,.05,.76,.10,_grayAnatomy,id:id);
+ for(final y in [-.38,.33])b.box(-.59,y,.11,1.18,.05,.10,_grayAnatomy,id:id);
+ for(var i=0;i<3;i++){
+  final x=-.39+i*.36;
+  b.vessel(x,0,.11,.13,.20,_white,_white,id:id,wall:.025,sides:20);
+ }
+}
+void _hospitalGown(MeshBuilder b,String id,bool surgery){
+ final c=surgery?_mintH:_blueH;
+ final outline=[const Offset(-.56,.04),const Offset(.56,.04),const Offset(.50,1.03),const Offset(.80,.91),const Offset(.91,1.22),const Offset(.40,1.52),const Offset(.19,1.50),const Offset(.10,1.37),const Offset(-.10,1.37),const Offset(-.19,1.50),const Offset(-.40,1.52),const Offset(-.91,1.22),const Offset(-.80,.91),const Offset(-.50,1.03)];
+ // Panels with garment depth; original silhouette rendered unoccupied.
+ final low=outline.map((p)=>V3(p.dx,-.10,p.dy)).toList(),high=outline.map((p)=>V3(p.dx,.10,p.dy)).toList();
+ b.face(low.reversed.toList(),c,id:id);b.face(high,c,id:id);
+ for(var i=0;i<low.length;i++){final j=(i+1)%low.length;b.face([low[i],low[j],high[j],high[i]],c,id:id);}
+ for(var i=0;i<5;i++)_rod(b,id,V3(-.39+i*.19,.108,.08),V3(-.39+i*.19,.108,.89),.009,_white);
+ if(surgery){_rod(b,id,const V3(-.55,.14,.81),const V3(.55,.14,.81),.027,_white);}
+ else for(final z in [.65,1.02])_rod(b,id,V3(-.11,-.13,z),V3(.11,-.13,z),.024,_white);
+}
+void _hospitalBlood(MeshBuilder b,String id,{bool lab=false}){
+ b.box(-.49,-.30,.05,.98,.60,.12,_white,id:id);
+ for(var i=0;i<3;i++){
+  final x=-.29+i*.29;
+  b.cylinder(x,0,.18,.105,.53,_silverH,id:id,sides:24);
+  b.cylinder(x,0,.71,.115,.12,[_blueH,_purpleH,_goldH][i],id:id,sides:24);
+  b.box(x-.075,.11,.28,.15,.014,.24,_white,id:id);
+ }
+ if(lab){
+  _rod(b,id,const V3(.78,0,.12),const V3(.78,0,.91),.10,_dark);
+  _rod(b,id,const V3(.78,0,.91),const V3(.57,0,1.15),.12,_blueH);
+  _rod(b,id,const V3(.57,0,1.15),const V3(.48,0,1.31),.06,_dark);
+  b.box(.45,-.23,.52,.55,.46,.09,_silverH,id:id);
+  b.box(.39,-.30,.05,.70,.60,.10,_dark,id:id);
+ }
+}
+void _hospitalRole(MeshBuilder b,String id,int n){
+ _clinicalDoctor(b,id,-.65,0,.06,s:.76,role:(n==8||n==16||n==129)?1:0);
+ final p=MeshBuilder();
+ switch(n){
+ case 1: // Obstetric context: stylized prenatal scan display.
+  b.box(.17,-.19,.46,.95,.38,.70,_dark,id:id);
+  b.box(.25,.20,.55,.79,.018,.51,_grayAnatomy,id:id);
+  _ell(b,id,.62,.226,.82,.19,.016,.17,_white);
+  _ell(b,id,.69,.24,.66,.12,.012,.08,_white);break;
+ case 2:_clinicalStethoscope(b,id,.64,.10,s:.72);_conditionGauge(b,id,.64,.10,1.38);break;
+ case 3:
+  _hospitalMonitor(b,id,x:.65,z:.09,s:.85);
+  _ell(b,id,.61,0,1.25,.24,.20,.28,_blood);break;
+ case 4:
+  _clinicalChair(b,id,.66,0);_clinicalDoctor(b,id,.66,.02,.40,s:.46,role:2);
+  _ell(b,id,.92,.23,.54,.13,.12,.13,_goldH);break;
+ case 5:case 8:
+  b.box(.14,-.20,.35,1.04,.40,.94,_dark,id:id);
+  _skeletonSpine(p,id,count:n==5?10:7,s:.62);
+  _clinicalPlace(b,p,id,.66,.24,.47,s:.66);
+  if(n==8)b.box(.20,-.31,.05,.92,.62,.21,_silverH,id:id);break;
+ case 6:
+  _clinicalChair(b,id,.66,0);_clinicalDoctor(b,id,.66,.05,.40,s:.64,role:2);
+  b.box(-.05,.25,.45,.36,.26,.08,_woodCare,id:id);break;
+ case 7:
+  _careGlasses(p,id);_clinicalPlace(b,p,id,.66,.06,.46,s:.65);
+  b.box(.28,-.20,.04,.76,.40,.17,_white,id:id);break;
+ case 16:_hospitalBlood(p,id,lab:true);_clinicalPlace(b,p,id,.43,.06,.09,s:.64);break;
+ case 118:
+  _hospitalBed(p,id);_clinicalPlace(b,p,id,.64,.08,.06,s:.64);break;
+ case 119:
+  b.box(.30,-.15,.05,.60,.30,.90,_pinkH,id:id);
+  _clinicalCross(b,id,.60,.16,.62,.60,_white);break;
+ case 122:
+  _clinicalStethoscope(b,id,.66,.08,s:.70);
+  b.box(.34,.16,.04,.64,.22,.14,_blueH,id:id);break;
+ case 124:
+  _hospitalTray(p,id);_clinicalPlace(b,p,id,.62,0,.16,s:.66);
+  _symThermometer(p,id);break;
+ case 125:
+  b.vessel(.65,0,.08,.47,.13,_white,_white,id:id,wall:.04,sides:28);
+  for(var i=0;i<5;i++){final a=i*math.pi*2/5;_ell(b,id,.65+.24*math.cos(a),.24*math.sin(a),.25,.11,.11,.07,[_mintH,_goldH,_pinkH][i%3]);}
+  break;
+ case 129:
+  _hospitalTray(p,id);_clinicalPlace(b,p,id,.67,.04,.34,s:.64);
+  _clinicalSyringe(b,id,x:.78,z:.45,s:.38);break;
+ case 135:
+  _hospitalMonitor(b,id,x:.68,z:.09,s:.70);
+  _ell(b,id,.70,.05,1.05,.23,.13,.19,_silverH);
+  _tube(b,id,const [V3(.70,0,.88),V3(.95,0,.57),V3(1.02,.12,.22)],.043,_dark);break;
+ }
+}
+MeshBuilder _hospital(String id){
+ final b=MeshBuilder(),n=int.parse(id.split('_').last);
+ if(n<=8||[16,118,119,122,124,125,129,135].contains(n)){_hospitalRole(b,id,n);return b;}
+ switch(n){
+ case 9:
+  _rod(b,id,const V3(-.48,0,.10),const V3(-.48,0,1.11),.055,_silverH);
+  b.box(-.57,-.42,1.10,1.29,.84,.10,_woodCare,id:id);
+  b.box(-.56,-.37,.05,1.10,.12,.10,_silverH,id:id);
+  for(final x in [-.47,.46])_rod(b,id,V3(x,-.36,.10),V3(x,.34,.10),.04,_silverH);break;
+ case 10:
+  b.box(-.29,-.16,.05,.58,.32,.89,_white,id:id);
+  _rod(b,id,const V3(0,.162,.58),const V3(0,.20,.58),.18,_goldH);
+  _tube(b,id,const [V3(0,0,.05),V3(.03,0,.01),V3(.49,.15,.03),V3(.62,.24,.40)],.024,_dark);break;
+ case 11:_hospitalBed(b,id);break;
+ case 12:
+  b.box(-.27,-.12,.05,.54,.24,1.32,_white,id:id);
+  for(var j=0;j<4;j++)for(final x in [-.12,.12])_rod(b,id,V3(x,.12,.30+j*.23),V3(x,.15,.30+j*.23),.085,_blueH);
+  _tube(b,id,const [V3(0,0,.05),V3(.15,0,.01),V3(.53,.12,.04)],.021,_dark);break;
+ case 13:
+  _ell(b,id,0,0,.19,.66,.46,.16,_silverH);
+  b.vessel(0,.07,.26,.36,.12,_silverH,_dark,id:id,wall:.04,sides:32);
+  b.box(-.25,-.48,.08,.50,.27,.11,_silverH,id:id);break;
+ case 14:
+  b.box(-.45,-.36,.05,.90,.72,1.03,_goldH,id:id);
+  b.box(-.48,-.39,1.08,.96,.78,.13,_dark,id:id);
+  b.box(-.25,-.17,1.21,.50,.34,.06,_grayAnatomy,id:id);
+  _clinicalCross(b,id,0,.37,.62,.65,_dark);break;
+ case 15:_hospitalGown(b,id,false);break;
+ case 17:_hospitalBlood(b,id);break;
+ case 120:
+  _clinicalCard(b,id,true);b.box(-.62,-.12,.02,1.24,.08,1.48,_blueH,id:id);
+  b.box(-.18,.08,1.49,.36,.08,.10,_silverH,id:id);break;
+ case 121:_hospitalMonitor(b,id);break;
+ case 123:_hospitalTray(b,id);break;
+ case 127:_hospitalIV(b,id);break;
+ case 131:
+  _ell(b,id,0,0,.49,.58,.51,.38,_mintH);
+  b.vessel(0,0,.14,.52,.10,_mintH,_white,id:id,wall:.045,sides:32);
+  for(var i=0;i<24;i++){final q=i*math.pi/12;_rod(b,id,V3(.52*math.cos(q),.47*math.sin(q),.17),V3(.55*math.cos(q),.49*math.sin(q),.40),.012,_white);}break;
+ case 132:_hospitalGown(b,id,true);break;
+ case 133:
+  final p=MeshBuilder();_hand(p,id,0,z:.65,s:.90);
+  for(final x in [-.52,.52])for(final f in p.faces)b.face(f.vertices.map((v)=>V3(x+(x<0?v.x:-v.x)*.75,v.y*.75,v.z*.75)).toList(),_blueH,id:id);
+  break;
+ case 134:_hospitalBed(b,id,operating:true);break;
+ }
+ return b;
+}
+String? hospitalStudyNote(String id)=>hospitalIds.contains(id)
+ ?'Illustrative hospital vocabulary. Equipment and roles vary; this is not a clinical or procedural guide.'
+ :null;
