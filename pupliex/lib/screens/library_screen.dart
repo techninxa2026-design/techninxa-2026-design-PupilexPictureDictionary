@@ -68,7 +68,7 @@ class _LibraryScreenState extends State<LibraryScreen>{
         if(!savedOnly&&matchingUnits.isNotEmpty)...[
           SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s12),child:Text(q.isEmpty?'Explore by topic':'Units',style:PxText.titleL.copyWith(color:ink)))),
           SliverPadding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,0,PxTokens.s20,PxTokens.s16),
-            sliver:SliverGrid(delegate:SliverChildBuilderDelegate((context,i)=>UnitTile(unit:matchingUnits[i]),childCount:matchingUnits.length),
+            sliver:SliverGrid(delegate:SliverChildBuilderDelegate((context,i)=>_LibraryEntrance(index:i,child:UnitTile(unit:matchingUnits[i])),childCount:matchingUnits.length),
               gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:large?1:2,mainAxisExtent:large?260:200,crossAxisSpacing:16,mainAxisSpacing:16))),
         ],
         if(!savedOnly&&matchingTopics.isNotEmpty)...[
@@ -79,7 +79,7 @@ class _LibraryScreenState extends State<LibraryScreen>{
         if(matchingWords.isNotEmpty)...[
           SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s12,PxTokens.s20,PxTokens.s8),child:Text(savedOnly?'Saved collection':'Vocabulary matches',style:PxText.titleL.copyWith(color:ink)))),
           SliverPadding(padding:const EdgeInsets.symmetric(horizontal:PxTokens.s20),sliver:SliverList.separated(
-            itemBuilder:(context,i){final w=matchingWords[i],t=repo.topicOfWord(w);return VocabularyRow(word:w,topic:t,onOpen:()=>openTopic(context,t,word:w));},
+            itemBuilder:(context,i){final w=matchingWords[i],t=repo.topicOfWord(w);return VocabularyRow(word:w,topic:t,showTopic:true,onOpen:()=>openTopic(context,t,word:w));},
             separatorBuilder:(_,_)=>const Divider(height:1),itemCount:matchingWords.length)),
         ],
         if(empty)SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.all(PxTokens.s24),child:Column(children:[
@@ -126,4 +126,17 @@ class IllustratedUnitCard extends StatelessWidget{
   final Unit unit;
   const IllustratedUnitCard({super.key,required this.unit});
   @override Widget build(BuildContext context)=>SizedBox(height:MediaQuery.textScalerOf(context).scale(15)>23?260:200,child:UnitTile(unit:unit));
+}
+
+class _LibraryEntrance extends StatelessWidget {
+  final int index;final Widget child;
+  const _LibraryEntrance({required this.index,required this.child});
+  @override Widget build(BuildContext context){
+    if(MediaQuery.disableAnimationsOf(context)||index>=8)return child;
+    final delay=index*40;
+    return TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),
+      duration:Duration(milliseconds:320+delay),curve:Interval(delay/(320+delay),1,curve:PxTokens.curveEnter),
+      builder:(context,v,child)=>Opacity(opacity:v.clamp(0.0,1.0).toDouble(),
+        child:Transform.translate(offset:Offset(0,16*(1-v)),child:child)),child:child);
+  }
 }
