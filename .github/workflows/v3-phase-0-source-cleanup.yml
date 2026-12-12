@@ -6,6 +6,7 @@ on:
     paths: ['.github/workflows/v3-phase-0-source-cleanup.yml']
 permissions:
   contents: write
+  actions: read
 jobs:
   cleanup:
     if: github.ref == 'refs/heads/development/v3-phase-0-baseline-rights'
@@ -23,11 +24,36 @@ jobs:
           flutter-version: '3.50.2'
           channel: stable
           cache: true
-      - run: flutter pub get
-      - name: Mechanical fixes only, no dependency upgrades or deprecation migration
+      - uses: actions/download-artifact@v4
+        with:
+          name: v3-mechanical-source-diff
+          run-id: 48960115821
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/v3-tested-patch
+      - name: Apply the exact previously tested source patch
+        working-directory: .
         run: |
           set -euo pipefail
-          dart fix --apply --code=curly_braces_in_flow_control_structures,unnecessary_brace_in_string_interps,unnecessary_this,prefer_interpolation_to_compose_strings,prefer_const_constructors
+          git apply --check /tmp/v3-tested-patch/v3-mechanical.patch
+          git apply /tmp/v3-tested-patch/v3-mechanical.patch
+      - run: flutter pub get
+      - name: Fix nine library-private painter entry points without behavior changes
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          directory = Path("lib/illustrations")
+          names = ["paintBedBath", "paintConcept", "paintDeliPack", "paintFamily", "paintHousing",
+                   "paintKitchenTools", "paintMaintenance", "paintMarket", "paintProduce"]
+          for name in names:
+              pattern = re.compile(r"\b" + name + r"\b")
+              hits = [(path, len(pattern.findall(path.read_text()))) for path in Path("lib").rglob("*.dart")]
+              hits = [(path, count) for path, count in hits if count]
+              assert sum(count for _, count in hits) == 2, (name, hits)
+              assert all(path.parent == directory for path, _ in hits), (name, hits)
+              for path, _ in hits:
+                  path.write_text(pattern.sub("_" + name, path.read_text()))
+          PY
           dart format lib test quality_tests visual_tests
           dart format --output=none --set-exit-if-changed lib test quality_tests visual_tests
       - name: Record exact source diff
@@ -36,7 +62,20 @@ jobs:
           git diff --check
           git diff --binary -- lib test quality_tests visual_tests > /tmp/v3-mechanical.patch
       - name: Full fixture regression before committing
-        run: flutter test --reporter expanded --timeout 60s
+        run: flutter test --no-pub --reporter expanded --timeout 60s
+      - name: Report remaining analyzer findings without suppressing them
+        run: |
+          set +e
+          flutter analyze --fatal-infos > /tmp/v3-analyzer.txt 2>&1
+          result=$?
+          cat /tmp/v3-analyzer.txt
+          echo "Strict analyzer exit: $result (separate mandatory Phase 0 gate)"
+          if grep -Eq '(^|[[:space:]])(error|warning) •' /tmp/v3-analyzer.txt; then exit 1; fi
+      - name: Preserve tracked dependencies
+        run: |
+          git diff -- pubspec.lock > /tmp/v3-lock-resolution.patch
+          git restore -- pubspec.lock
+          git diff --exit-code -- pubspec.yaml pubspec.lock
       - name: Commit only tested Dart source changes to dedicated branch
         run: |
           set -euo pipefail
@@ -56,4 +95,7 @@ jobs:
         if: always()
         with:
           name: v3-mechanical-source-diff
-          path: /tmp/v3-mechanical.patch
+          path: |
+            /tmp/v3-mechanical.patch
+            /tmp/v3-analyzer.txt
+            /tmp/v3-lock-resolution.patch
