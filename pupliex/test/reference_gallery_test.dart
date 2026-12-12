@@ -4,7 +4,7 @@ import 'package:pupliex/core/models.dart';
 import 'package:pupliex/screens/reference_gallery_screen.dart';
 import 'package:pupliex/theme/app_theme.dart';
 
-Topic topic(String id) => Topic(
+Topic topic(String id, {List<Word> words = const []}) => Topic(
   id: id,
   unitId: 'study',
   title: id == 't086' ? 'U.S. History' : 'North America and Central America',
@@ -13,9 +13,24 @@ Topic topic(String id) => Topic(
     TopicPage(image: 'p001.webp', w: 100, h: 100, book: 1),
     TopicPage(image: 'p002.webp', w: 100, h: 100, book: 2),
   ],
-  words: [],
+  words: words,
 );
 void main() {
+  testWidgets('Expanded geography keeps independent gallery with vocabulary present', (t) async {
+    final expanded = topic('t093', words: List.generate(19,(i)=>Word(id:'synthetic-$i',label:'$i',text:'Synthetic place $i',kind:'word',page:i%2,topicId:'t093')));
+    expect(hasReferenceGallery(expanded), isFalse);
+    expect(hasSupplementaryGallery(expanded), isTrue);
+    expect(expanded.words.length,19);
+    await t.pumpWidget(MaterialApp(home:ReferenceGalleryScreen(topic:expanded)));
+    await t.pumpAndSettle();
+    expect(find.text('Page 1 of 2'),findsOneWidget);
+    expect(find.text('Supplementary reference illustrations, separate from the vocabulary list. This gallery does not award learning progress.'),findsOneWidget);
+    await t.tap(find.byTooltip('Next reference page'));
+    await t.pumpAndSettle();
+    expect(find.text('Page 2 of 2'),findsOneWidget);
+    expect(t.takeException(),isNull);
+  });
+
   test(
     'Both reference topics have two original pages and finite authored faces',
     () {

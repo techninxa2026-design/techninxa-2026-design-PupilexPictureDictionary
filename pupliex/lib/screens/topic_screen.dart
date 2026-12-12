@@ -321,7 +321,9 @@ void openTopic(BuildContext context, Topic topic, {Word? word}) {
     );
     return;
   }
-  if (supports3DTopic(topic)) {
+  // Expanded source topics may now have words AND an existing gallery.
+  // Keep the vocabulary route primary; the gallery stays independently reachable.
+  if (supports3DTopic(topic) && !hasSupplementaryGallery(topic)) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => MeshWorldScreen(
@@ -493,6 +495,12 @@ class _TopicScreenState extends State<TopicScreen> {
         titleTextStyle: PxText.titleM.copyWith(color: Colors.white),
         surfaceTintColor: Colors.transparent,
         actions: [
+          if (topic.words.isNotEmpty && hasSupplementaryGallery(topic))
+            IconButton(
+              tooltip: 'Supplementary reference gallery',
+              icon: const Icon(Icons.collections_bookmark_outlined),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReferenceGalleryScreen(topic: topic))),
+            ),
           if (topic.pages.length > 1)
             PopupMenuButton<int>(
               tooltip: 'Vocabulary page',

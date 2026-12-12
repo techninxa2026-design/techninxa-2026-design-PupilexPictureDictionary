@@ -200,8 +200,9 @@ final _referencePages = <String, List<ReferencePage>>{
 };
 List<ReferencePage> referencePagesFor(String id) =>
     _referencePages[id] ?? const [];
+bool hasSupplementaryGallery(Topic topic) => referencePagesFor(topic.id).isNotEmpty;
 bool hasReferenceGallery(Topic topic) =>
-    topic.words.isEmpty && referencePagesFor(topic.id).isNotEmpty;
+    topic.words.isEmpty && hasSupplementaryGallery(topic);
 
 class ReferenceGalleryScreen extends StatefulWidget {
   final Topic topic;
@@ -268,8 +269,10 @@ class _ReferenceGalleryState extends State<ReferenceGalleryScreen> {
                       children: [
                         Text(pages[page].title, style: PxText.titleL),
                         const SizedBox(height: PxTokens.s8),
-                        const Text(
-                          'Original supplementary reference illustrations. Not reproduced dictionary pages; no graded vocabulary is available for this topic.',
+                        Text(
+                          widget.topic.words.isEmpty
+                            ? 'Original supplementary reference illustrations. Not reproduced dictionary pages; no graded vocabulary is available for this topic.'
+                            : 'Supplementary reference illustrations, separate from the vocabulary list. This gallery does not award learning progress.',
                         ),
                         for (final figure in pages[page].figures) ...[
                           const SizedBox(height: PxTokens.s24),
