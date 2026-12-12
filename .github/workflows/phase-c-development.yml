@@ -23,7 +23,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Analyze Phase C changes
-        run: flutter analyze --no-fatal-infos lib/screens/library_screen.dart lib/screens/unit_screen.dart lib/screens/topic_screen.dart lib/screens/word_card.dart lib/screens/reference_gallery_screen.dart lib/worlds/kitchen_screen.dart lib/widgets/px_sheet.dart test/reference_gallery_test.dart test/phase_c_explorer_test.dart
+        run: flutter analyze --no-fatal-infos lib/screens/library_screen.dart lib/screens/search_screen.dart lib/screens/unit_screen.dart lib/screens/topic_screen.dart lib/screens/word_card.dart lib/screens/reference_gallery_screen.dart lib/worlds/kitchen_screen.dart lib/worlds/mesh_object.dart lib/widgets/px_sheet.dart test/reference_gallery_test.dart test/phase_c_explorer_test.dart
       - name: Explorer and Library acceptance
         run: flutter test test/phase_c_explorer_test.dart test/reference_gallery_test.dart test/kitchen_world_test.dart test/living_room_world_test.dart test/phase6_navigation_test.dart test/redesign_quality_test.dart test/phase_a_component_compliance_test.dart --reporter expanded
       - name: Full fixture regression
