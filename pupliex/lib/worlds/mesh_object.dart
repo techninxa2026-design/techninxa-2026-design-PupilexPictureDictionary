@@ -27,12 +27,14 @@ import 'age_description_meshes.dart';
 import 'family_meshes.dart';
 import 'feeling_meshes.dart';
 import 'routine_meshes.dart';
+import 'anatomy_meshes.dart';
 import 'clothing_meshes.dart';
 import 'meal_meshes.dart';
 
 /// Uses only genuine authored faces. Never substitute a generic object.
 List<MeshFace> objectFaces(Word word){
  if(clothingIds.contains(word.id))return clothingFaces(word.id);
+ if(anatomyIds.contains(word.id))return anatomyFaces(word.id);
  if(laundryIds.contains(word.id))return laundryFaces(word.id);
  if(foodStudyIds.contains(word.id))return foodStudyFaces(word.id);
  if(marketMeshIds.contains(word.id))return marketMeshFaces(word.id);
@@ -232,7 +234,7 @@ class _MeshObjectInspectorState extends State<MeshObjectInspector> with SingleTi
    return SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(20,0,20,20),child:Column(
     mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      Text('Inspect the 3D object',style:Theme.of(context).textTheme.titleLarge),
-     Text(laundryStudyNote(widget.word.id) ?? clothingStudyNote(widget.word.id) ?? foodStudyNote(widget.word.id) ?? marketStudyNote(widget.word.id) ?? restaurantStudyNote(widget.word.id) ?? mealStudyNote(widget.word.id) ?? apartmentStudyNote(widget.word.id) ?? housingPlaceNote(widget.word.id) ?? ageContextNote(widget.word.id) ?? (familyMeshIds.contains(widget.word.id)?familyStudyLegend:'Turn the model to look at it from different sides.')),
+     Text(anatomyStudyNote(widget.word.id) ?? laundryStudyNote(widget.word.id) ?? clothingStudyNote(widget.word.id) ?? foodStudyNote(widget.word.id) ?? marketStudyNote(widget.word.id) ?? restaurantStudyNote(widget.word.id) ?? mealStudyNote(widget.word.id) ?? apartmentStudyNote(widget.word.id) ?? housingPlaceNote(widget.word.id) ?? ageContextNote(widget.word.id) ?? (familyMeshIds.contains(widget.word.id)?familyStudyLegend:'Turn the model to look at it from different sides.')),
      const SizedBox(height:12),
      SizedBox(height:220,child:ClipRRect(borderRadius:BorderRadius.circular(18),child:ColoredBox(
        color:const Color(0xffeaf1f3),child:AnimatedBuilder(animation:turn,builder:(_,__)=>RepaintBoundary(
