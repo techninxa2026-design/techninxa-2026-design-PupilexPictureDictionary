@@ -108,8 +108,9 @@ class PictureCrop extends StatelessWidget {
               : Center(child: PilotImage(
                   key: ValueKey((word.id,asset.revision)),
                   catalog: reviewed.catalog, asset:asset, answerFree:true,
-                  onStateChanged:(state) {
-                    if(state != PilotImageState.loading) {onReady?.call(state==PilotImageState.ready);}
+                  onStateChanged: (state) {
+                    // Loading a replacement is not a valid grading cue.
+                    onReady?.call(state == PilotImageState.ready);
                   },
                 )),
           ),
