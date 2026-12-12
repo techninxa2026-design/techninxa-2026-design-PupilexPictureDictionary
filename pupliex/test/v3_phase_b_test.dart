@@ -82,6 +82,13 @@ void main() {
           throwsA(isA<DataViolation>()),
         );
         root = jsonMap(jsonDecode(raw));
+        root['media'][1]['masterSha256'] = root['media'][0]['masterSha256'];
+        await manifest.writeAsString(jsonEncode(root));
+        await expectLater(
+          PilotCatalog.open(temp, allowReviewCandidates: true),
+          throwsA(isA<DataViolation>()),
+        );
+        root = jsonMap(jsonDecode(raw));
         root['media'][0]['variants'][0]['path'] = '../escape.webp';
         await manifest.writeAsString(jsonEncode(root));
         await expectLater(
@@ -277,6 +284,34 @@ void main() {
       );
     },
   );
+  test('shared hotspot boundary and nonfinite points cannot grade', () {
+    Json region(String id, int order, double left, double right) => {
+      'senseId': id,
+      'label': id,
+      'accessibleLabelKey': id,
+      'order': order,
+      'overlapRule': 'reject',
+      'polygon': [
+        [left, 0], [right, 0], [right, 1], [left, 1],
+      ],
+    };
+    final scene = PilotScene.fromJson({
+      'sceneId': 'fixture-scene',
+      'assetId': 'fixture-image',
+      'imageRevision': 1,
+      'pageIndex': 0,
+      'hotspots': [
+        region('left', 0, 0, .5),
+        region('right', 1, .5, 1),
+      ],
+    });
+    expect(scene.hit(const Offset(.25, .5))?.senseId, 'left');
+    expect(scene.hit(const Offset(.75, .5))?.senseId, 'right');
+    expect(scene.hit(const Offset(.5, .5)), isNull);
+    expect(scene.hit(const Offset(double.nan, .5)), isNull);
+    expect(scene.hit(const Offset(-.1, .5)), isNull);
+  });
+
   test('nonrectangular polygon and self-intersection validation', () {
     Json region(List<List<num>> polygon) => {
       'senseId': 'x',
