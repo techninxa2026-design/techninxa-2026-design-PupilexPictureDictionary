@@ -1,0 +1,3228 @@
+{
+  "schemaVersion": 1,
+  "kind": "editorial-candidates-only",
+  "source": "Original Phase B pilot sense IDs and descriptions; AI-assisted translation drafts, no independent approval",
+  "reviewStatus": "pending",
+  "records": [
+    {
+      "senseId": "v3-apple",
+      "context": "Flat illustration of apple.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "apple",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "আপেল",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "manzana",
+          "gender": "f",
+          "plural": "manzanas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-banana",
+      "context": "Flat illustration of banana.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "banana",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "কলা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "plátano",
+          "gender": "m",
+          "plural": "plátanos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-orange",
+      "context": "Flat illustration of orange.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "orange",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "কমলালেবু",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "naranja",
+          "gender": "f",
+          "plural": "naranjas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-pear",
+      "context": "Flat illustration of pear.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "pear",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "নাশপাতি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "pera",
+          "gender": "f",
+          "plural": "peras",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-carrot",
+      "context": "Flat illustration of carrot.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "carrot",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "গাজর",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "zanahoria",
+          "gender": "f",
+          "plural": "zanahorias",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-tomato",
+      "context": "Flat illustration of tomato.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "tomato",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "টমেটো",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "tomate",
+          "gender": "m",
+          "plural": "tomates",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-bread",
+      "context": "Flat illustration of bread.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "bread",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "পাউরুটি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "pan",
+          "gender": "m",
+          "plural": "panes",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-egg",
+      "context": "Flat illustration of egg.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "egg",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ডিম",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "huevo",
+          "gender": "m",
+          "plural": "huevos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-cheese",
+      "context": "Flat illustration of cheese.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "cheese",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "চিজ",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "queso",
+          "gender": "m",
+          "plural": "quesos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-watermelon",
+      "context": "Flat illustration of watermelon.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "watermelon",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "তরমুজ",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "sandía",
+          "gender": "f",
+          "plural": "sandías",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-cup",
+      "context": "Flat illustration of cup.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "cup",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "কাপ",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "taza",
+          "gender": "f",
+          "plural": "tazas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-bowl",
+      "context": "Flat illustration of bowl.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "bowl",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বাটি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cuenco",
+          "gender": "m",
+          "plural": "cuencos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-plate",
+      "context": "Flat illustration of plate.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "plate",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "থালা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "plato",
+          "gender": "m",
+          "plural": "platos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-spoon",
+      "context": "Flat illustration of spoon.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "spoon",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "চামচ",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cuchara",
+          "gender": "f",
+          "plural": "cucharas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-fork",
+      "context": "Flat illustration of fork.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "fork",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "কাঁটাচামচ",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "tenedor",
+          "gender": "m",
+          "plural": "tenedores",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-knife",
+      "context": "Flat illustration of knife.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "knife",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ছুরি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cuchillo",
+          "gender": "m",
+          "plural": "cuchillos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-kettle",
+      "context": "Flat illustration of kettle.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "kettle",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "কেটলি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "hervidor",
+          "gender": "m",
+          "plural": "hervidores",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-pan",
+      "context": "Flat illustration of frying pan.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "frying pan",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ফ্রাইপ্যান",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "sartén",
+          "gender": "f",
+          "plural": "sartenes",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-pot",
+      "context": "Flat illustration of cooking pot.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "cooking pot",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "হাঁড়ি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "olla",
+          "gender": "f",
+          "plural": "ollas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-bottle",
+      "context": "Flat illustration of water bottle.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "water bottle",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "পানির বোতল",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "botella de agua",
+          "gender": "f",
+          "plural": "botellas de agua",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-chair",
+      "context": "Flat illustration of chair.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "chair",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "চেয়ার",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "silla",
+          "gender": "f",
+          "plural": "sillas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-table",
+      "context": "Flat illustration of table.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "table",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "টেবিল",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "mesa",
+          "gender": "f",
+          "plural": "mesas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-bed",
+      "context": "Flat illustration of bed.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "bed",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বিছানা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cama",
+          "gender": "f",
+          "plural": "camas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-lamp",
+      "context": "Flat illustration of lamp.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "lamp",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বাতি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "lámpara",
+          "gender": "f",
+          "plural": "lámparas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-clock",
+      "context": "Flat illustration of clock.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "clock",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ঘড়ি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "reloj",
+          "gender": "m",
+          "plural": "relojes",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-mirror",
+      "context": "Flat illustration of mirror.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "mirror",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "আয়না",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "espejo",
+          "gender": "m",
+          "plural": "espejos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-sofa",
+      "context": "Flat illustration of sofa.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "sofa",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "সোফা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "sofá",
+          "gender": "m",
+          "plural": "sofás",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-door",
+      "context": "Flat illustration of door.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "door",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "দরজা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "puerta",
+          "gender": "f",
+          "plural": "puertas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-window",
+      "context": "Flat illustration of window.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "window",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "জানালা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "ventana",
+          "gender": "f",
+          "plural": "ventanas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-key",
+      "context": "Flat illustration of key.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "key",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "চাবি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "llave",
+          "gender": "f",
+          "plural": "llaves",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-book",
+      "context": "Flat illustration of book.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "book",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বই",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "libro",
+          "gender": "m",
+          "plural": "libros",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-pencil",
+      "context": "Flat illustration of pencil.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "pencil",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "পেনসিল",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "lápiz",
+          "gender": "m",
+          "plural": "lápices",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-eraser",
+      "context": "Flat illustration of eraser.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "eraser",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "রাবার",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "goma de borrar",
+          "gender": "f",
+          "plural": "gomas de borrar",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-ruler",
+      "context": "Flat illustration of ruler.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "ruler",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "স্কেল",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "regla",
+          "gender": "f",
+          "plural": "reglas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-scissors",
+      "context": "Flat illustration of scissors.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "scissors",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "কাঁচি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "tijeras",
+          "gender": "f",
+          "plural": "tijeras",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-backpack",
+      "context": "Flat illustration of backpack.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "backpack",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "পিঠে ঝোলানোর ব্যাগ",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "mochila",
+          "gender": "f",
+          "plural": "mochilas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-notebook",
+      "context": "Flat illustration of notebook.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "notebook",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "খাতা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cuaderno",
+          "gender": "m",
+          "plural": "cuadernos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-paintbrush",
+      "context": "Flat illustration of paintbrush.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "paintbrush",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "রংতুলি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "pincel",
+          "gender": "m",
+          "plural": "pinceles",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-glue",
+      "context": "Flat illustration of glue bottle.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "glue bottle",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "আঠার বোতল",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "bote de pegamento",
+          "gender": "m",
+          "plural": "botes de pegamento",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-calculator",
+      "context": "Flat illustration of calculator.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "calculator",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ক্যালকুলেটর",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "calculadora",
+          "gender": "f",
+          "plural": "calculadoras",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-shirt",
+      "context": "Flat illustration of shirt.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "shirt",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "শার্ট",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "camisa",
+          "gender": "f",
+          "plural": "camisas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-trousers",
+      "context": "Flat illustration of trousers.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "trousers",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "প্যান্ট",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "pantalones",
+          "gender": "m",
+          "plural": "pantalones",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-shoe",
+      "context": "Flat illustration of shoe.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "shoe",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "জুতা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "zapato",
+          "gender": "m",
+          "plural": "zapatos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-sock",
+      "context": "Flat illustration of sock.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "sock",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "মোজা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "calcetín",
+          "gender": "m",
+          "plural": "calcetines",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-hat",
+      "context": "Flat illustration of hat.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "hat",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "টুপি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "sombrero",
+          "gender": "m",
+          "plural": "sombreros",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-umbrella",
+      "context": "Flat illustration of umbrella.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "umbrella",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ছাতা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "paraguas",
+          "gender": "m",
+          "plural": "paraguas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-glasses",
+      "context": "Flat illustration of glasses.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "glasses",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "চশমা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "gafas",
+          "gender": "f",
+          "plural": "gafas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-watch",
+      "context": "Flat illustration of wristwatch.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "wristwatch",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "হাতঘড়ি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "reloj de pulsera",
+          "gender": "m",
+          "plural": "relojes de pulsera",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-scarf",
+      "context": "Flat illustration of scarf.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "scarf",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "স্কার্ফ",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "bufanda",
+          "gender": "f",
+          "plural": "bufandas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-belt",
+      "context": "Flat illustration of belt.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "belt",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বেল্ট",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cinturón",
+          "gender": "m",
+          "plural": "cinturones",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-tree",
+      "context": "Flat illustration of tree.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "tree",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "গাছ",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "árbol",
+          "gender": "m",
+          "plural": "árboles",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-flower",
+      "context": "Flat illustration of flower.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "flower",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ফুল",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "flor",
+          "gender": "f",
+          "plural": "flores",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-bird",
+      "context": "Flat illustration of bird.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "bird",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "পাখি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "pájaro",
+          "gender": "m",
+          "plural": "pájaros",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-fish",
+      "context": "Flat illustration of fish.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "fish",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "মাছ",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "pez",
+          "gender": "m",
+          "plural": "peces",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-cat",
+      "context": "Flat illustration of cat.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "cat",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বিড়াল",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "gato",
+          "gender": "m",
+          "plural": "gatos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-dog",
+      "context": "Flat illustration of dog.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "dog",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "কুকুর",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "perro",
+          "gender": "m",
+          "plural": "perros",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-bicycle",
+      "context": "Flat illustration of bicycle.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "bicycle",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "সাইকেল",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "bicicleta",
+          "gender": "f",
+          "plural": "bicicletas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-bus",
+      "context": "Flat illustration of bus.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "bus",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বাস",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "autobús",
+          "gender": "m",
+          "plural": "autobuses",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-car",
+      "context": "Flat illustration of car.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "car",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "গাড়ি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "coche",
+          "gender": "m",
+          "plural": "coches",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-boat",
+      "context": "Flat illustration of boat.",
+      "partOfSpeech": "noun",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "boat",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "নৌকা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "barca",
+          "gender": "f",
+          "plural": "barcas",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-drink",
+      "context": "A person brings a cup toward the mouth.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "drink",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "পান করা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "beber",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-eat",
+      "context": "A person raises an apple to eat.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "eat",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "খাওয়া",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "comer",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-read",
+      "context": "Person looks at an open book.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "read",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "পড়া",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "leer",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-write",
+      "context": "Pencil moves onto notebook.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "write",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "লেখা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "escribir",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-run",
+      "context": "Standing then running.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "run",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "দৌড়ানো",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "correr",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-jump",
+      "context": "Feet rise above ground.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "jump",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "লাফ দেওয়া",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "saltar",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-sit",
+      "context": "Standing beside a chair then seated.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "sit",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বসা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "sentarse",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-sleep",
+      "context": "Person in bed at night.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "sleep",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ঘুমানো",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "dormir",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-wash",
+      "context": "Hands under running water.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "wash hands",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "হাত ধোয়া",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "lavarse las manos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-brush",
+      "context": "Toothbrush raised to mouth.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "brush teeth",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "দাঁত মাজা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cepillarse los dientes",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-cook",
+      "context": "Person tends a steaming pot.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "cook",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "রান্না করা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cocinar",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-cut",
+      "context": "Carrot before and after slicing.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "cut",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "কাটা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cortar",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-pour",
+      "context": "Water flows from bottle into cup.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "pour",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ঢালা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "verter",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-open",
+      "context": "Door swings open.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "open",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "খোলা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "abrir",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-close",
+      "context": "Open door closes.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "close",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বন্ধ করা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cerrar",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-carry",
+      "context": "Person picks up a bag.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "carry",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বহন করা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "llevar",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-give",
+      "context": "Apple passes from one person to another.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "give",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "দেওয়া",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "dar",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-plant",
+      "context": "Plant placed in soil.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "plant",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "রোপণ করা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "plantar",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-swim",
+      "context": "Person swims horizontally.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "swim",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "সাঁতার কাটা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "nadar",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-ride",
+      "context": "Person mounts bicycle.",
+      "partOfSpeech": "verb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "ride a bicycle",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "সাইকেল চালানো",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "montar en bicicleta",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-big",
+      "context": "Arrow points to the larger of two apples.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "big",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বড়",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "grande",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-small",
+      "context": "Attention to smaller apple.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "small",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ছোট",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "pequeño",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-tall",
+      "context": "Arrow points to the taller of two trees.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "tall",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "লম্বা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "alto",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-short",
+      "context": "Attention to shorter tree.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "short",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "খাটো",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "bajo",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-full",
+      "context": "Glass full of water.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "full",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ভরা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "lleno",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-empty",
+      "context": "Empty glass.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "empty",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "খালি",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "vacío",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-hot",
+      "context": "Steam above drink.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "hot",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "গরম",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "caliente",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-cold",
+      "context": "Glass containing ice.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "cold",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ঠান্ডা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "frío",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-wet",
+      "context": "Dripping shirt.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "wet",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ভেজা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "mojado",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-dry",
+      "context": "Shirt on clothesline in sunshine.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "dry",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "শুকনো",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "seco",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-inside",
+      "context": "Apple inside box.",
+      "partOfSpeech": "adverb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "inside",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ভেতরে",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "dentro",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-outside",
+      "context": "Apple beside box.",
+      "partOfSpeech": "adverb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "outside",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "বাইরে",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "fuera",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-above",
+      "context": "Ball above table.",
+      "partOfSpeech": "adverb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "above",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "উপরে",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "encima",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-below",
+      "context": "Ball beneath table.",
+      "partOfSpeech": "adverb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "below",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "নিচে",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "debajo",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-near",
+      "context": "Cup close to chair.",
+      "partOfSpeech": "adverb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "near",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "কাছে",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "cerca",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-far",
+      "context": "Cup far from chair.",
+      "partOfSpeech": "adverb",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "far",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "দূরে",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "lejos",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-same",
+      "context": "Matching cups.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "same",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "একই",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "igual",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-different",
+      "context": "Cup and bowl differ.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "different",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "ভিন্ন",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "diferente",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-clean",
+      "context": "Spotless plate.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "clean",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "পরিষ্কার",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "limpio",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    },
+    {
+      "senseId": "v3-dirty",
+      "context": "Plate with food residue.",
+      "partOfSpeech": "adjective",
+      "lexemes": [
+        {
+          "locale": "en",
+          "headword": "dirty",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "bn",
+          "headword": "নোংরা",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        },
+        {
+          "locale": "es",
+          "headword": "sucio",
+          "reviewStatus": "pending",
+          "acceptedVariants": [],
+          "examples": [],
+          "reviewerId": null
+        }
+      ]
+    }
+  ]
+}
