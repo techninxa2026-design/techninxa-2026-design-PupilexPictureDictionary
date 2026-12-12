@@ -132,7 +132,7 @@ class _QuestionViewState extends State<QuestionView>{
   Widget _picture(Word w,{double aspect=1.5,double zoom=.36,bool ring=false}){
     if(!builder.visual(w))return const Text('Illustration not approved');
     return PictureCrop(key:ValueKey('crop:${w.id}'),topic:builder.repo.topicOfWord(w),word:w,
-      aspect:aspect,zoom:zoom,ring:ring,meshOnly:builder.meshArt,onReady:(ok)=>_image(w.id,ok));
+      aspect:aspect,zoom:zoom,ring:ring,radius:24,meshOnly:builder.meshArt,onReady:(ok)=>_image(w.id,ok));
   }
   Widget _audio({bool big=true})=>Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
     IconButton.filled(tooltip:'Play pronunciation',style:IconButton.styleFrom(minimumSize:Size.square(big?76:48)),
@@ -316,11 +316,20 @@ class _QuestionViewState extends State<QuestionView>{
           child:LayoutBuilder(builder:(context,c)=>GestureDetector(
             behavior:HitTestBehavior.opaque,
             onTapUp:canAnswer?(d){
-              final id=mesh.pick(Offset(d.localPosition.dx/c.maxWidth*MeshWorld.canvasSize.width,
-                d.localPosition.dy/c.maxHeight*MeshWorld.canvasSize.height));
-              if(id!=null&&builder.repo.word(id)!=null)_submit(id==q.word.id,choice:id);
+              final point=Offset(d.localPosition.dx/c.maxWidth,d.localPosition.dy/c.maxHeight);
+              final id=mesh.pick(Offset(point.dx*MeshWorld.canvasSize.width,point.dy*MeshWorld.canvasSize.height));
+              if(id!=null&&builder.repo.word(id)!=null)_submit(id==q.word.id,choice:id,point:point);
             }:null,
-            child:CustomPaint(painter:WorldMeshPainter(mesh,selected:result==null?null:q.word.id),child:const SizedBox.expand()),
+            child:Stack(fit:StackFit.expand,children:[
+              CustomPaint(painter:WorldMeshPainter(mesh,selected:result==null?null:q.word.id),child:const SizedBox.expand()),
+              if(result!=null&&mesh.visiblePoint(q.word.id)!=null)
+                Positioned(left:mesh.visiblePoint(q.word.id)!.dx/MeshWorld.canvasSize.width*c.maxWidth-20,
+                  top:mesh.visiblePoint(q.word.id)!.dy/MeshWorld.canvasSize.height*c.maxHeight-20,
+                  child:const IgnorePointer(child:_SceneAnswerRing())),
+              if(result==false&&sceneTap!=null)
+                Positioned(left:sceneTap!.dx*c.maxWidth-12,top:sceneTap!.dy*c.maxHeight-12,
+                  child:const IgnorePointer(child:Icon(Icons.cancel,key:ValueKey('scene:wrong-tap'),color:PxTokens.wrong,size:24))),
+            ]),
           )),
         )))),
       TextButton.icon(onPressed:()=>transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map),label:const Text('Reset zoom')),
@@ -344,4 +353,18 @@ class _QuestionViewState extends State<QuestionView>{
       child:OptionTile(state:_option(v.toString(),v==q.statementTrue),correctionPulse:result==false&&v==q.statementTrue,onTap:canAnswer?()=>_submit(v==q.statementTrue,choice:v.toString()):null,
         child:Center(child:Text(v?'True':'False',style:const TextStyle(fontWeight:FontWeight.w800))))))])
   ]);
+}
+
+/// A finite correction cue; no repeating ticker can block a session transition.
+class _SceneAnswerRing extends StatelessWidget {
+  const _SceneAnswerRing();
+  @override Widget build(BuildContext context)=>TweenAnimationBuilder<double>(
+    tween:Tween(begin:0,end:1),duration:MotionPrefs.movement(context,MotionPrefs.hotspotPulse),
+    builder:(context,v,_)=>SizedBox.square(dimension:40,child:Stack(alignment:Alignment.center,children:[
+      if(!MotionPrefs.reduced(context)&&v<1)Container(width:24+16*v,height:24+16*v,
+        decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:PxTokens.correct.withValues(alpha:1-v),width:3))),
+      Container(key:const ValueKey('scene:correct-ring'),width:24,height:24,
+        decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:PxTokens.correct,width:3))),
+    ])),
+  );
 }
