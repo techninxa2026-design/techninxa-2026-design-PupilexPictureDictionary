@@ -1059,3 +1059,258 @@ String? healthcareStudyNote(String id)=>switch(id){
  't060_125'||'t060_126'||'t060_127'=>'Pill is a broad term; tablets and capsules can both be called pills.',
  _=>healthcareIds.contains(id)?'Simplified vocabulary illustration, not instructions for treatment or equipment use.':null,
 };
+
+
+/// Emergency and clinic vocabulary: contextual, non-graphic and non-instructional.
+const emergencyIds=<String>{'t061_0A','t061_0B','t061_0C','t061_0D','t061_0E','t061_0F','t061_0G','t061_0H','t061_0J','t061_0K','t061_0L'};
+const firstAidIds=<String>{'t062_01','t062_02','t062_03','t062_04','t062_05','t062_06','t062_07','t062_08','t062_09','t062_010','t062_011','t062_012','t062_013','t062_014','t062_015','t062_016','t062_017','t062_018'};
+const clinicIds=<String>{'t063_01','t063_02','t063_03','t063_04','t063_05','t063_06','t063_07','t063_08','t063_09','t063_010','t063_011','t063_012','t063_013','t063_014','t063_015','t063_016','t063_019','t063_022'};
+const examIds=<String>{'t064_0A','t064_0C','t064_0D','t064_0E','t064_0F','t064_0G','t064_0H','t064_0J','t064_0K'};
+const clinicalIds=<String>{...emergencyIds,...firstAidIds,...clinicIds,...examIds};
+const clinicalActionIds=<String>{...emergencyIds,...examIds};
+bool hasClinicalAction(String id)=>clinicalActionIds.contains(id);
+List<MeshFace> clinicalFaces(String id)=>clinicalIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_clinical(id,.5).faces)):const [];
+List<MeshFace> clinicalActionFaces(String id,double phase)=>hasClinicalAction(id)
+ ?List.unmodifiable(_clinical(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _clinicalPlace(MeshBuilder b,MeshBuilder p,String id,double x,double y,double z,{double s=1,double angle=0}){
+ for(final f in p.faces)b.face(f.vertices.map((v)=>V3(x+v.x*s,y+(v.y*math.cos(angle)-v.z*math.sin(angle))*s,z+(v.y*math.sin(angle)+v.z*math.cos(angle))*s)).toList(),f.color,id:id);
+}
+void _clinicalCross(MeshBuilder b,String id,double x,double y,double z,double s,Color c){
+ b.box(x-.25*s,y,z-.055*s,.50*s,.04*s,.11*s,c,id:id);
+ b.box(x-.055*s,y,z-.25*s,.11*s,.04*s,.50*s,c,id:id);
+}
+void _clinicalAlert(MeshBuilder b,String id,double t,{double x=.94,double z=1.63}){
+ final s=.70+.12*math.sin(t*math.pi);
+ final p=[V3(x-.30*s,.12,z-.22*s),V3(x+.30*s,.12,z-.22*s),V3(x,.12,z+.32*s)];
+ b.face(p,_goldH,id:id);b.face(p.reversed.toList(),_goldH,id:id);
+ b.box(x-.021,.13,z-.035,.042,.035,.18,_dark,id:id);
+ _ell(b,id,x,.16,z-.13,.028,.015,.028,_dark);
+}
+void _clinicalBandage(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ b.box(x-.53*s,y-.17*s,z,1.06*s,.34*s,.045*s,_body,id:id);
+ b.box(x-.19*s,y-.15*s,z+.045*s,.38*s,.30*s,.030*s,_white,id:id);
+ for(final q in [-1.0,1.0])for(var i=0;i<4;i++)b.cylinder(x+q*(.25+i*.065)*s,y,z+.045*s,.012*s,.006*s,_dark,id:id,sides:8);
+}
+void _clinicalKit(MeshBuilder b,String id){
+ b.box(-.76,-.40,.05,1.52,.80,.81,_white,id:id);
+ b.box(-.77,-.41,.81,1.54,.82,.10,_blueH,id:id);
+ _clinicalCross(b,id,0,.411,.45,1,_symTeal);
+ for(final x in [-.26,.26])b.box(x-.045,-.06,.91,.09,.12,.17,_dark,id:id);
+ b.box(-.30,-.06,1.08,.60,.12,.075,_dark,id:id);
+}
+void _clinicalTape(MeshBuilder b,String id,Color c,{double r=.51,double h=.28,double wall=.19}){
+ b.vessel(0,0,.05,r,h,c,_white,id:id,wall:wall,sides:40);
+ b.box(.35,-.09,.05,.68,.18,.035,c,id:id);
+}
+void _clinicalStethoscope(MeshBuilder b,String id,double x,double z,{double s=1}){
+ final p=MeshBuilder();
+ for(var i=0;i<24;i++){
+  V3 pt(int k){final a=math.pi+k*math.pi/24;return V3(.43*math.cos(a),0,1.02+.46*math.sin(a));}
+  _rod(p,id,pt(i),pt(i+1),.037,_dark);
+ }
+ for(final q in [-1.0,1.0]){
+  _rod(p,id,V3(q*.43,0,1.02),V3(q*.31,0,1.48),.029,_silverH);
+  _ell(p,id,q*.31,0,1.49,.075,.055,.06,_dark);
+ }
+ _tube(p,id,const [V3(0,0,.56),V3(0,0,.26),V3(.36,0,.20),V3(.64,0,.28)],.036,_dark);
+ _rod(p,id,const V3(.64,0,.28),const V3(.64,.09,.28),.16,_silverH);
+ _clinicalPlace(b,p,id,x,0,z,s:s);
+}
+void _clinicalTable(MeshBuilder b,String id,{double x=0,double z=0}){
+ b.box(x-.78,-.39,z+.11,1.56,.78,.50,_silverH,id:id);
+ b.box(x-.82,-.43,z+.61,1.64,.86,.13,_blueH,id:id);
+ b.box(x-.82,-.43,z+.74,.53,.86,.09,_white,id:id);
+}
+void _clinicalCard(MeshBuilder b,String id,bool form){
+ b.box(-.59,-.055,.04,1.18,.11,form?1.45:.76,_white,id:id);
+ b.box(-.54,.059,form?1.23:.59,1.08,.017,.14,_blueH,id:id);
+ for(var i=0;i<(form?8:3);i++){
+  final z=.15+i*.12;
+  b.box(-.47,.061,z,form ? .88 : .78,.012,.023,_grayAnatomy,id:id);
+  if(form)b.box(-.49,.075,z,.06,.012,.06,_silverH,id:id);
+ }
+}
+void _clinicalDoctor(MeshBuilder b,String id,double x,double y,double z,{double s=.62,int role=0}){
+ final p=MeshBuilder();_symBust(p,id);
+ final coat=role==1?_mintH:role==2?_blueH:_white;
+ for(final f in p.faces)b.face(f.vertices.map((v)=>V3(x+v.x*s,y+v.y*s,z+v.z*s)).toList(),f.color==_cloth?coat:f.color,id:id);
+ b.box(x-.22*s,y+.27*s,z+.40*s,.24*s,.025,.11*s,_dark,id:id);
+ if(role==0)_clinicalStethoscope(b,id,x+.10*s,z+.18*s,s:.31*s);
+}
+void _clinicalChair(MeshBuilder b,String id,double x,double y){
+ b.box(x-.29,y-.25,.38,.58,.50,.08,_blueH,id:id);
+ b.box(x-.29,y-.29,.46,.58,.08,.55,_blueH,id:id);
+ for(final q in [-1.0,1.0])for(final r in [-1.0,1.0])_rod(b,id,V3(x+q*.24,y+r*.20,.05),V3(x+q*.24,y+r*.20,.38),.025,_silverH);
+}
+void _clinicalSyringe(MeshBuilder b,String id,{double x=0,double y=0,double z=.05,double s=1}){
+ // Capped training-object silhouette; no exposed needle or injection procedure.
+ b.cylinder(x,y,z+.19*s,.13*s,.76*s,_silverH,id:id,sides:24);
+ b.cylinder(x,y,z+.95*s,.13*s,.16*s,_blueH,id:id,sides:24,topRadius:.06*s);
+ b.cylinder(x,y,z+1.11*s,.08*s,.33*s,_white,id:id,sides:20);
+ b.cylinder(x,y,z+.12*s,.23*s,.07*s,_white,id:id,sides:24);
+ b.cylinder(x,y,z+.04*s,.065*s,.10*s,_dark,id:id,sides:20);
+ for(var i=0;i<7;i++)b.box(x-.07*s,y+.13*s,z+(.30+i*.08)*s,.12*s,.012*s,.016*s,_dark,id:id);
+}
+void _clinicalTooth(MeshBuilder b,String id,{double x=0,double z=.05,double s=1,bool filling=false}){
+ _ell(b,id,x,0,z+.62*s,.39*s,.31*s,.27*s,_bone);
+ for(final q in [-1.0,1.0])_rod(b,id,V3(x+q*.17*s,0,z+.46*s),V3(x+q*.20*s,0,z+.09*s),.11*s,_bone);
+ if(filling)_ell(b,id,x,.02,z+.88*s,.15*s,.14*s,.035*s,_silverH);
+}
+void _clinicalEmergency(MeshBuilder b,String id,double t){
+ final c=id.split('_').last;
+ final p=MeshBuilder();
+ if(c=='0B'||c=='0C'){
+  _figure(p,id,0);
+  _clinicalPlace(b,p,id,0,.76,.38,s:.67,angle:math.pi/2);
+  b.box(-.70,-1.36,.05,1.40,2.30,.07,_silverH,id:id);
+  if(c=='0C')_clinicalDoctor(b,id,.82,.03,.06,s:.53,role:1);
+ }else if(c=='0A'){
+  _symBust(b,id);_clinicalBandage(b,id,-.30,.30,.30,s:.58);
+ }else if(c=='0D'){
+  _symBust(b,id);_symArm(b,id,const V3(.50,0,.64),const V3(.62,.20,.40),const V3(-.12,.30,.60));
+  _symPulse(b,id,-.18,.32,.62,s:.70);
+ }else if(c=='0E'){
+  _head(b,id,0);for(final q in [-1.0,1.0])_ell(b,id,q*.25,.28,.98,.10,.05,.09,_symPink);
+ }else if(c=='0F'){
+  _symBust(b,id);
+  b.face([const V3(-.92,.10,1.56),const V3(-1.12,.10,1.04),const V3(-.87,.10,1.04),const V3(-.98,.10,.62),const V3(-.58,.10,1.19),const V3(-.82,.10,1.19)],_goldH,id:id);
+ }else if(c=='0G'){
+  _hand(b,id,0,z:.70,s:1.1);
+  for(var i=0;i<4;i++)_ell(b,id,-.20+i*.14,.01,1.30,.058,.063,.08,_blueH);
+ }else if(c=='0H'){
+  _symSkin(b,id,4);_clinicalBandage(b,id,.50,.16,.19,s:.43);
+ }else if(c=='0J'||c=='0K'){
+  _symBust(b,id); // Emergency context only: no substance, consumption or dose.
+  b.box(-.87,.06,.12,.37,.24,.42,_white,id:id);
+  _clinicalCross(b,id,-.685,.31,.32,.51,_symTeal);
+  if(c=='0K')_clinicalDoctor(b,id,-.78,-.36,.45,s:.48,role:1);
+ }else if(c=='0L'){
+  _symBust(b,id);
+  for(final q in [-1.0,1.0])_symArm(b,id,V3(q*.50,0,.64),V3(q*.64,.22,.79),V3(q*.10,.32,.82));
+ }
+ _clinicalAlert(b,id,t);
+}
+MeshBuilder _clinical(String id,double t){
+ final b=MeshBuilder(),wave=math.sin(t*math.pi);
+ if(emergencyIds.contains(id)){_clinicalEmergency(b,id,t);return b;}
+ switch(id){
+ case 't062_01':_clinicalKit(b,id);break;
+ case 't062_02':
+  for(final q in [-1.0,1.0])_rod(b,id,V3(q*.035,0,.05),V3(q*.15,0,1.25),.045,_silverH);
+  _rod(b,id,const V3(-.15,0,1.25),const V3(.15,0,1.25),.04,_silverH);break;
+ case 't062_03':_clinicalBandage(b,id,0,0,.05,s:1.4);break;
+ case 't062_04':
+  b.box(-.53,-.42,.05,1.06,.84,.065,_white,id:id);
+  for(var i=0;i<9;i++)for(var j=0;j<7;j++)b.box(-.48+i*.11,-.36+j*.11,.12,.065,.065,.006,_silverH,id:id);
+  b.box(-.63,-.49,.02,1.26,.98,.025,_blueH,id:id);break;
+ case 't062_05':_clinicalTape(b,id,_white);break;
+ case 't062_06':
+  _clinicalTape(b,id,_bone,r:.42,h:.48,wall:.15);
+  for(var i=0;i<7;i++)b.box(-.40+i*.11,-.29,.54,.055,.58,.015,_white,id:id);break;
+ case 't062_07':
+  _carePaper(b,id,0);_clinicalCross(b,id,0,.12,.98,.65,_symTeal);break;
+ case 't062_08':_hBottle(b,id,_woodCare,r:.35,h:1.06,cap:3);break;
+ case 't062_09':_hTube(b,id,_white,label:_mintH);break;
+ case 't062_010':_hTube(b,id,_blueH,label:_white);break;
+ case 't062_011':
+  _rod(b,id,const V3(0,0,.10),const V3(0,0,1.35),.17,_body);
+  for(final x in [-.23,.23])b.box(x-.05,-.16,.15,.10,.32,1.18,_woodCare,id:id);
+  for(final z in [.30,.68,1.07])b.vessel(0,0,z,.27,.10,_white,_white,id:id,wall:.045,sides:24);break;
+ case 't062_012':_clinicalTape(b,id,_body,r:.47,h:.52,wall:.19);break;
+ case 't062_013':
+  _ell(b,id,0,0,.22,.62,.45,.20,_blueH);
+  b.cylinder(0,-.06,.40,.16,.13,_white,id:id,sides:24);
+  for(var i=0;i<6;i++)_rod(b,id,V3(-.43+i*.15,.22,.35),V3(-.43+i*.15,.34,.30),.015,_white);break;
+ case 't062_014':
+  _careRing(b,id,0,0,.57,.50,.48,.063,_silverH);
+  b.box(-.26,.06,.93,.52,.10,.20,_white,id:id);
+  _clinicalCross(b,id,0,.17,1.03,.32,_symTeal);break;
+ case 't062_015':
+  _ell(b,id,0,0,.24,.62,.35,.15,_body);
+  for(var i=0;i<5;i++){final x=-.28+i*.14;_rod(b,id,V3(x,-.09,.39),V3(x+.06,.09,.39),.019,_dark);}
+  break;
+ case 't062_016':case 't062_017':case 't062_018':
+  // Training mannequin and aid-related context, no procedural steps.
+  final p=MeshBuilder();_symBust(p,id);
+  _clinicalPlace(b,p,id,0,.55,.45,s:.76,angle:math.pi/2);
+  b.box(-.67,-.90,.04,1.34,1.68,.10,_blueH,id:id);
+  if(id=='t062_016')b.vessel(.65,.05,.14,.23,.11,_white,_white,id:id,wall:.04,sides:28);
+  if(id=='t062_017'){b.box(.67,-.35,.05,.61,.50,.25,_white,id:id);_clinicalCross(b,id,.975,.151,.18,.40,_symTeal);}
+  if(id=='t062_018'){_clinicalDoctor(b,id,.85,-.04,.10,s:.57,role:1);_clinicalAlert(b,id,.5,x:.88,z:1.48);}
+  break;
+ case 't063_01':
+  for(final x in [-.70,0.0,.70])_clinicalChair(b,id,x,0);
+  b.box(-.97,-.58,.05,1.94,.12,1.45,_white,id:id);
+  b.box(-.31,-.45,1.11,.62,.025,.17,_blueH,id:id);break;
+ case 't063_02':
+  b.box(-.83,.10,.04,1.66,.61,.73,_cloth,id:id);
+  b.box(-.86,.06,.77,1.72,.69,.08,_white,id:id);
+  _clinicalDoctor(b,id,0,-.30,.39,s:.62,role:2);
+  b.box(.38,.23,.85,.38,.20,.29,_dark,id:id);break;
+ case 't063_03':
+  _clinicalChair(b,id,0,0);_clinicalDoctor(b,id,0,.07,.40,s:.74,role:2);break;
+ case 't063_04':_clinicalCard(b,id,false);break;
+ case 't063_05':_clinicalCard(b,id,true);break;
+ case 't063_06':_clinicalDoctor(b,id,0,0,.04,s:1.0);break;
+ case 't063_07':
+  b.box(-.44,-.35,.04,.88,.70,.12,_silverH,id:id);
+  _rod(b,id,const V3(0,-.25,.15),const V3(0,-.25,1.32),.055,_silverH);
+  _conditionGauge(b,id,0,-.25,1.38);break;
+ case 't063_08':_clinicalStethoscope(b,id,0,.05);break;
+ case 't063_09':
+  _clinicalTable(b,id,x:.32);b.box(-.95,-.36,.04,.46,.60,1.22,_white,id:id);
+  _clinicalStethoscope(b,id,-.72,.62,s:.34);break;
+ case 't063_010':_clinicalDoctor(b,id,0,0,.04,s:1.0,role:1);break;
+ case 't063_011':
+  b.box(-.55,-.055,.04,1.10,.11,1.62,_white,id:id);
+  for(var row=0;row<5;row++)for(var k=0;k<=row;k++){
+   final s=.19/(1+row*.27),x=(k-row*.5)*s*2.0,z=1.39-row*.25;
+   b.box(x-s*.40,.058,z,s*.18,.018,s,_dark,id:id);
+   for(var j=0;j<3;j++)b.box(x-s*.40,.058,z+j*s*.42,s*.80,.018,s*.16,_dark,id:id);
+  }break;
+ case 't063_012':_conditionGauge(b,id,.35,0,.86);b.box(-.60,-.24,.04,.56,.48,.24,_blueH,id:id);_tube(b,id,const [V3(-.04,.06,.22),V3(.35,.10,.22),V3(.35,.10,.54)],.032,_dark);break;
+ case 't063_013':_clinicalTable(b,id);break;
+ case 't063_014':_clinicalSyringe(b,id);break;
+ case 't063_015':_symThermometer(b,id);break;
+ case 't063_016':
+  _clinicalDoctor(b,id,-.63,0,.04,s:.73,role:1);_clinicalTooth(b,id,x:.54,s:.73);
+  _rod(b,id,const V3(.27,.25,.18),const V3(.80,.25,.86),.033,_silverH);break;
+ case 't063_019':
+  _clinicalDoctor(b,id,-.63,0,.04,s:.73,role:2);b.box(.10,-.30,.35,.86,.60,.07,_silverH,id:id);
+  _clinicalSyringe(b,id,x:.36,y:.10,z:.42,s:.40);_clinicalTooth(b,id,x:.75,z:.42,s:.40);break;
+ case 't063_022':_clinicalTooth(b,id,filling:true);break;
+ case 't064_0A':
+  _clinicalCard(b,id,true);_ell(b,id,.86,.11,.64+.13*wave,.22,.14,.31,_dark);_hHand(b,id,V3(.86,.18,.61+.13*wave));break;
+ case 't064_0C':
+  _symBust(b,id);_symThermometer(b,id);
+  _clinicalDoctor(b,id,-.80,-.30,.05,s:.58,role:1);_clinicalAlert(b,id,t,x:.85,z:1.60);break;
+ case 't064_0D':
+  _symBust(b,id);_clinicalStethoscope(b,id,.86,.08,s:.75);
+  _clinicalDoctor(b,id,-.82,-.35,.08,s:.58);_clinicalAlert(b,id,t,x:.86,z:1.63);break;
+ case 't064_0E':case 't064_0F':
+  _head(b,id,id=='t064_0F'?27:0,z:1.18);
+  _clinicalDoctor(b,id,-.83,-.25,.05,s:.58);
+  final z=id=='t064_0F'?1.28:.95;
+  _ell(b,id,.53,.39,z,.10+.02*wave,.06,.08,_goldH);break;
+ case 't064_0G':case 't064_0J':
+  _clinicalDoctor(b,id,-.72,0,.05,s:.70,role:1);_clinicalTable(b,id,x:.42);
+  _clinicalSyringe(b,id,x:.70,y:.18,z:.74,s:.48);
+  if(id=='t064_0G')b.cylinder(.35,.12,.75,.09,.35,_blueH,id:id,sides:24);
+  else _clinicalTooth(b,id,x:.20,z:.74,s:.36);
+  _clinicalAlert(b,id,t,x:.85,z:1.65);break;
+ case 't064_0H':
+  _clinicalTable(b,id);b.box(-.47,-.48,1.15,.94,.14,.70,_dark,id:id);
+  final p=MeshBuilder();_skeletonSpine(p,id,count:9,s:.70);
+  _clinicalPlace(b,p,id,0,-.31,1.19,s:.62);
+  _clinicalAlert(b,id,t,x:.86,z:1.60);break;
+ case 't064_0K':
+  _clinicalTooth(b,id,x:.35,filling:true);
+  _clinicalDoctor(b,id,-.75,-.22,.06,s:.68,role:2);
+  _ell(b,id,.90,.16,.58+.09*wave,.12,.12,.20,_silverH);break;
+ }
+ return b;
+}
+String? clinicalStudyNote(String id)=>clinicalIds.contains(id)
+ ?'Vocabulary context only, not first-aid, diagnostic or treatment instructions. In a medical emergency seek local emergency assistance.'
+ :null;

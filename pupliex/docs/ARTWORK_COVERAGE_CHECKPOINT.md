@@ -236,3 +236,7 @@ All 15 source-matched t059 entries represented by original schematic models and 
 ### Health — Healthcare (candidate)
 
 PR53 and PR54 passed both exact-head workflows and merged. All 40 t060 source inventory entries implemented: 34 objects/contextual scenes and six animated actions. Original assistive devices, pharmacy, medication forms, care roles, and non-instructional treatment context. Registry/cache, study-only exclusion, notes and four regression tests. Candidate 1455/2786 (1331 remaining); main 1415/2786. Exact-head CI and semantic/device validation pending. Next medical emergencies.
+
+### Health — Emergency, First Aid, Clinics and Exams (stacked candidate)
+
+56 source-reconciled entries across t061–t064 (11 emergency, 18 first aid, 18 clinic, 9 exams). Original equipment/context scenes and 20 animated contextual cues; no dangerous procedural sequences, dosing, diagnostic claims or graphic imagery. Explicit study-only exclusion, notes, registry/cache and four regression tests. Candidate 1511/2786; 22 short of 55%. Exact-head CI, upstream merge and medical semantic/device review remain required. CPR acronym and incomplete source phrases are represented by their unambiguous contextual concepts; source transcription cleanup remains pending.
