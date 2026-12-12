@@ -70,7 +70,8 @@ void main(){
       final catalog=c!;
       t.view.physicalSize=const Size(412,915);t.view.devicePixelRatio=1;
       addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
-      final handle=t.ensureSemantics();addTearDown(handle.dispose);
+      final handle=t.ensureSemantics();
+      try {
       final pages=catalog.scenes.values.take(2).toList();
       await t.pumpWidget(MaterialApp(builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(textScaler:const TextScaler.linear(2)),child:child!),home:Scaffold(body:SingleChildScrollView(child:PilotSceneExplorer(catalog:catalog,pages:pages,lowMemory:true)))));
       final scene=pages.first,r=scene.regions.first;
@@ -94,6 +95,7 @@ void main(){
       expect(find.text('Selected: ${second.label}'),findsOneWidget);
       expect(t.takeException(),isNull);
       await t.pumpWidget(const SizedBox());await t.pump();
+      } finally { handle.dispose(); }
     });
   });
   test('nonrectangular polygon and self-intersection validation',(){
