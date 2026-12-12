@@ -4,6 +4,7 @@ import '../core/theme.dart';
 import '../core/ui_feedback.dart';
 import '../theme/motion_prefs.dart';
 import '../theme/tokens.dart';
+import '../theme/haptic_prefs.dart';
 
 bool reduceMotion(BuildContext context)=>MotionPrefs.reduced(context);
 
@@ -47,8 +48,8 @@ class PxButton extends StatelessWidget{
     ]);
     final min=Size(PxTokens.target,math.max(PxTokens.target,height));
     return SizedBox(width:double.infinity,child:outlined
-      ?OutlinedButton(onPressed:UiFeedback.action(context,onTap),style:OutlinedButton.styleFrom(minimumSize:min,enableFeedback:false),child:child)
-      :FilledButton(onPressed:UiFeedback.action(context,onTap),style:FilledButton.styleFrom(enableFeedback:false,backgroundColor:color==PX.primary?Theme.of(context).colorScheme.primary:color,
+      ?OutlinedButton(onPressed:HapticPrefs.action(context,UiFeedback.action(context,onTap)),style:OutlinedButton.styleFrom(minimumSize:min,enableFeedback:false),child:child)
+      :FilledButton(onPressed:HapticPrefs.action(context,UiFeedback.action(context,onTap)),style:FilledButton.styleFrom(enableFeedback:false,backgroundColor:color==PX.primary?Theme.of(context).colorScheme.primary:color,
         foregroundColor:color==PX.primary?Theme.of(context).colorScheme.onPrimary:PxTokens.readableOn(color),
         minimumSize:min),child:child));
   }
