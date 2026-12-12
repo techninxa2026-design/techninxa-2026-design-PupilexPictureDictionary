@@ -33,6 +33,7 @@ import '../theme/px_text.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/cover_art.dart';
 import 'word_card.dart';
+import 'reference_gallery_screen.dart';
 import 'session_screen.dart';
 import 'flashcards_screen.dart';
 import 'memory_match_screen.dart';
@@ -130,6 +131,9 @@ Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic
 void openTopic(BuildContext context,Topic topic,{Word? word}){
   final p=context.read<ProgressStore>();p.openTopic(topic.id);
   if(word!=null)p.markSeen(word);
+  if(hasReferenceGallery(topic)){
+    Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReferenceGalleryScreen(topic:topic)));return;
+  }
   if(supports3DTopic(topic)){
     Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>MeshWorldScreen(topic:topic,initialWord:word)));return;
   }
