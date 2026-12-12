@@ -8,6 +8,8 @@ import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/theme/app_theme.dart';
 import 'package:pupliex/widgets/px_sheet.dart';
 import 'package:pupliex/worlds/kitchen_screen.dart';
+import 'package:pupliex/worlds/mesh_object.dart';
+import 'package:pupliex/worlds/utensil_meshes.dart';
 import 'package:pupliex/screens/word_card.dart';
 import 'kitchen_world_test.dart' show WorldVoice;
 
@@ -60,4 +62,45 @@ void main(){
     await t.pumpWidget(const SizedBox());await t.pump();
     await store.flush();store.dispose();
   });
+  testWidgets('Collection pages use real numbered model boards with zoom and bounded groups',(t)async{
+    SharedPreferences.setMockInitialValues({});
+    final store=await ProgressStore.load();
+    store.updateSettings(haptics:false,autoSpeak:false);
+    final voice=WorldVoice(store);
+    final entries=utensilMeshIds.take(8).map((id)=>Word(id:id,label:id,text:'object $id',kind:'word',page:0,topicId:'t045')).toList();
+    final topic=Topic(id:'t045',unitId:'food',title:'Utensils',emoji:'',pages:const [
+      TopicPage(image:'p001.webp',w:100,h:100,book:1)
+    ],words:entries);
+    expect(identical(cachedObjectFaces(entries.first),cachedObjectFaces(entries.first)),isTrue);
+    expect(cachedObjectFaces(entries.first),isNotEmpty);
+    t.view.physicalSize=const Size(412,915);
+    t.view.devicePixelRatio=1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await t.pumpWidget(MultiProvider(providers:[
+      ChangeNotifierProvider<ProgressStore>.value(value:store),
+      Provider<Speaker>.value(value:voice),
+    ],child:MaterialApp(theme:pupilexTheme(Brightness.light),
+      builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),
+      home:MeshWorldScreen(topic:topic,revealOnSelect:true),
+    )));
+    await t.pumpAndSettle();
+    final viewer=find.byKey(const ValueKey('native-collection-viewer'));
+    expect(viewer,findsOneWidget);
+    expect(find.byType(MeshObjectPreview),findsNWidgets(6));
+    await t.tap(find.byKey(ValueKey('model:${entries.first.id}')));
+    await t.pumpAndSettle();
+    expect(t.widget<InteractiveViewer>(viewer).transformationController!.value.getMaxScaleOnAxis(),closeTo(2.2,.01));
+    expect(voice.spoken.last,entries.first.speech);
+    await t.tap(find.byTooltip('Next model group'));
+    await t.pumpAndSettle();
+    expect(find.text('Models 2 / 2'),findsOneWidget);
+    expect(find.byType(MeshObjectPreview),findsNWidgets(2));
+    expect(t.widget<InteractiveViewer>(viewer).transformationController!.value.getMaxScaleOnAxis(),1);
+    expect(store.xp,0);
+    expect(t.takeException(),isNull);
+    await t.pumpWidget(const SizedBox());await t.pump();
+    await store.flush();store.dispose();
+  });
+
 }
