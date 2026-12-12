@@ -1,6 +1,5 @@
-import 'dart:async';
 import 'package:confetti/confetti.dart';
-import 'package:flutter/services.dart';
+import '../theme/haptic_prefs.dart';
 import 'package:flutter/physics.dart';
 import 'package:provider/provider.dart';
 import '../theme/motion_prefs.dart';
@@ -38,25 +37,27 @@ class ResultScreen extends StatefulWidget{
   const ResultScreen({super.key,required this.summary,required this.onAgain,required this.onDone});
   @override State<ResultScreen> createState()=>_ResultScreenState();
 }
-class _ResultScreenState extends State<ResultScreen>{
-  late final ConfettiController _confetti=ConfettiController(duration:PxTokens.celebrate);
+class _ResultScreenState extends State<ResultScreen> with WidgetsBindingObserver{
+  late final ConfettiController _confetti=ConfettiController(duration:widget.summary.leveledUp?MotionPrefs.levelUp:PxTokens.celebrate);
   bool _celebrated=false;
+  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
+  @override void didChangeAppLifecycleState(AppLifecycleState state){if(state!=AppLifecycleState.resumed)_confetti.stop();}
   final _playedStars=<int>{};
   void _starHaptic(int index){
     if(!mounted||index>=widget.summary.stars||!_playedStars.add(index))return;
-    if(!reduceMotion(context)&&(context.read<ProgressStore?>()?.haptics??false))unawaited(HapticFeedback.lightImpact().catchError((Object _){}));
+    if(!reduceMotion(context))HapticPrefs.play(context,PxHaptic.light,enabled:context.read<ProgressStore?>()?.haptics??false);
   }
   @override void didChangeDependencies(){
     super.didChangeDependencies();
     if(!_celebrated){
       _celebrated=true;
       if((widget.summary.leveledUp||widget.summary.attempted>0&&widget.summary.accuracy>=.6)&&!reduceMotion(context)){
-        WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&!reduceMotion(context))_confetti.play();});
+        WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&MotionPrefs.canRepeat(context))_confetti.play();});
       }
     }
-    if(reduceMotion(context))_confetti.stop();
+    if(!MotionPrefs.canRepeat(context))_confetti.stop();
   }
-  @override void dispose(){_confetti.dispose();super.dispose();}
+  @override void dispose(){WidgetsBinding.instance.removeObserver(this);_confetti.dispose();super.dispose();}
   @override Widget build(BuildContext context){
     final s=widget.summary,reduce=reduceMotion(context);
     final heading=s.memoryMoves!=null?'All six pairs matched!':s.attempted==0?'No graded answers yet':s.perfect?'Amazing work!':s.timedOut?'Time is up!':'Great practice!';
