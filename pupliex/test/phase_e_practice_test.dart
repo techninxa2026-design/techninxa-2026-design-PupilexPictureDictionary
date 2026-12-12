@@ -79,7 +79,7 @@ void main(){
     final repo=Repository.fromJson({'units':[{'id':'u','title':'Unit','emoji':'','color':'abcdef','topics':['t045']}],
       'topics':[{'id':'t045','unit':'u','title':'Utensils','emoji':'','pages':[{'image':'p001.webp','w':100,'h':100,'book':1}],
       'words':[for(var i=0;i<ids.length;i++){'id':ids[i],'label':'$i','text':'Utensil $i','kind':'word','page':0}]}]});
-    await t.pumpWidget(host(repo,MemoryMatchScreen(words:repo.allWords,approved:ids.toSet(),meshOnly:true)));
+    await t.pumpWidget(host(repo,MemoryMatchScreen(words:repo.allWords,approved:ids.toSet(),meshOnly:true),scale:2));
     await t.pumpAndSettle();
     final grid=t.widget<GridView>(find.byType(GridView));
     expect((grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount).crossAxisCount,3);
@@ -92,13 +92,19 @@ void main(){
       else{for(final w in repo.allWords){if(find.descendant(of:tile,matching:find.text(w.display)).evaluate().isNotEmpty)words[w.id]=i;}}
     }
     expect(pictures.length,6);expect(words.length,6);
+    // A mismatch consumes one move but never earns XP or locks either card.
+    final wrongA=find.byKey(ValueKey('memory:tile:${pictures[ids.first]}'));
+    final wrongB=find.byKey(ValueKey('memory:tile:${words[ids.last]}'));
+    await tap(t,wrongA);await tap(t,wrongB);
+    expect(store.xp,0);
+    await t.pump(const Duration(milliseconds:800));await t.pumpAndSettle();
     for(final id in ids){
       final a=find.byKey(ValueKey('memory:tile:${pictures[id]}')),b=find.byKey(ValueKey('memory:tile:${words[id]}'));
       await tap(t,a);await tap(t,b);
     }
     expect(store.xp,60);expect(store.sessions,1);
     final result=t.widget<ResultScreen>(find.byType(ResultScreen)).summary;
-    expect(result.memoryMoves,6);expect(result.perfect,isFalse);
+    expect(result.memoryMoves,7);expect(result.perfect,isFalse);
     expect(find.text('All six pairs matched!'),findsOneWidget);
     expect(t.takeException(),isNull);await clear(t);
   });
