@@ -156,7 +156,8 @@ class TopicScreen extends StatefulWidget{
 class _TopicScreenState extends State<TopicScreen>{
   final transform=TransformationController();
   late final Speaker speaker;
-  int tab=0;
+  int tab=0,page=0;
+  final _pageTransforms=<int,Matrix4>{};
   Word? selected;
   int motion=0,_speechTicket=0;
   Topic get topic=>widget.topic;
@@ -166,7 +167,7 @@ class _TopicScreenState extends State<TopicScreen>{
     selected=initial!=null&&initial.topicId==topic.id?initial:null;
     if(selected!=null){
       tab=2;
-      final word=selected!;
+      final word=selected!;page=word.page;
       WidgetsBinding.instance.addPostFrameCallback((_){
         if(mounted&&selected?.id==word.id&&_speechTicket==0&&context.read<ProgressStore>().autoSpeak)unawaited(_speak(word));
       });
@@ -178,12 +179,19 @@ class _TopicScreenState extends State<TopicScreen>{
     store.markSeen(word);
     // Start pronunciation before replaying art; Speaker cancels stale taps.
     if(store.autoSpeak)unawaited(_speak(word));
-    setState((){selected=word;motion++;if(cards)tab=2;});
+    if(page!=word.page){_pageTransforms[page]=Matrix4.copy(transform.value);transform.value=Matrix4.copy(_pageTransforms[word.page]??Matrix4.identity());}
+    setState((){selected=word;page=word.page;motion++;if(cards)tab=2;});
   }
   Future<void> _speak(Word w,{bool slow=false})async{
     final ticket=++_speechTicket;
     context.read<ProgressStore>().markSeen(w);await speaker.say(w.speech,slow:slow);
     if(!mounted||ticket!=_speechTicket)return;if(!speaker.available)showSnack(context,'English voice unavailable. Check Android voice settings.');
+  }
+  void _switchPage(int value){
+    if(value==page)return;
+    _pageTransforms[page]=Matrix4.copy(transform.value);
+    transform.value=Matrix4.copy(_pageTransforms[value]??Matrix4.identity());
+    setState(()=>page=value);
   }
   void _setTab(int value){
     transform.value=Matrix4.identity();
@@ -197,7 +205,10 @@ class _TopicScreenState extends State<TopicScreen>{
     final p=context.watch<ProgressStore>(),stats=p.topicStats(topic),count=widget.meshOnly?topic.words.where(hasMeshObject).length:vectorWords(topic).length;
     final b=Theme.of(context).brightness,ink=PxTokens.ink(b),surface=PxTokens.surface(b);
     return Scaffold(backgroundColor:surface,appBar:AppBar(title:Text(topic.title),backgroundColor:PxTokens.indigo,
-      foregroundColor:Colors.white,titleTextStyle:PxText.titleM.copyWith(color:Colors.white),surfaceTintColor:Colors.transparent),
+      foregroundColor:Colors.white,titleTextStyle:PxText.titleM.copyWith(color:Colors.white),surfaceTintColor:Colors.transparent,
+      actions:[if(topic.pages.length>1)PopupMenuButton<int>(tooltip:'Vocabulary page',onSelected:_switchPage,
+        itemBuilder:(_)=>[for(var i=0;i<topic.pages.length;i++)PopupMenuItem(value:i,child:Text('Vocabulary page ${i+1}'))],
+        child:SizedBox(width:56,height:48,child:Center(child:Text('${page+1}/${topic.pages.length}'))))]),
       body:SafeArea(top:false,child:Column(children:[
         ColoredBox(color:PxTokens.indigo,child:Column(children:[
           Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s8,PxTokens.s20,PxTokens.s16),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
@@ -226,7 +237,7 @@ class _TopicScreenState extends State<TopicScreen>{
       ])));
   }
   Widget _sceneContent(){
-    final available=(widget.meshOnly?topic.words.where(hasMeshObject):vectorWords(topic)).toList(),room=!widget.meshOnly&&available.any(vectorSceneContains);
+    final available=(widget.meshOnly?topic.words.where(hasMeshObject):vectorWords(topic)).where((w)=>w.page==page).toList(),room=!widget.meshOnly&&available.any(vectorSceneContains);
     return ListView(padding:const EdgeInsets.fromLTRB(PxTokens.s16,PxTokens.s4,PxTokens.s16,PxTokens.s24),children:[
       if(topic.words.isEmpty)...[
         AspectRatio(aspectRatio:16/9,child:ClipRRect(borderRadius:BorderRadius.circular(PxTokens.lg),child:TopicCover(topic:topic))),
@@ -327,7 +338,8 @@ class _TopicScreenState extends State<TopicScreen>{
 }
 class VocabularyRow extends StatelessWidget{
   final Word word;final Topic topic;final VoidCallback onOpen;
-  const VocabularyRow({super.key,required this.word,required this.topic,required this.onOpen});
+  final bool showTopic;
+  const VocabularyRow({super.key,required this.word,required this.topic,required this.onOpen,this.showTopic=false});
   @override Widget build(BuildContext context){
     final p=context.watch<ProgressStore>(),b=Theme.of(context).brightness;
     return Material(color:Colors.transparent,child:InkWell(borderRadius:BorderRadius.circular(PxTokens.md),onTap:onOpen,
@@ -336,6 +348,7 @@ class VocabularyRow extends StatelessWidget{
         const SizedBox(width:PxTokens.s12),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(word.display,style:PxText.titleM.copyWith(color:PxTokens.ink(b))),
+          if(showTopic)Text(topic.title,style:PxText.label.copyWith(color:PxTokens.secondary(b))),
           Text(word.kind+' · '+(hasMeshObject(word)?'3D model':'Audio and text'),
             style:PxText.label.copyWith(color:PxTokens.secondary(b))),
           const SizedBox(height:5),MasteryPips(box:p.boxOf(word.id)),
