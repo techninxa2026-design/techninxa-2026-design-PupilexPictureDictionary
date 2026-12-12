@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -357,7 +358,7 @@ class _QuestionViewState extends State<QuestionView> {
     double zoom = .36,
     bool ring = false,
   }) {
-    if (!builder.visual(w)) return const Text('Illustration not approved');
+    if (!builder.visual(w)) return const UiText('Illustration not approved');
     final reviewed = builder.reviewed2D;
     final Widget crop = reviewed != null
         ? AspectRatio(aspectRatio: aspect, child: ReviewedWordCue(transition: reviewed, wordId: w.id, capability: 'recognition', onStateChanged: (state) {
@@ -414,7 +415,7 @@ class _QuestionViewState extends State<QuestionView> {
         if (audioFailed)
           const Padding(
             padding: EdgeInsets.only(top: PxTokens.s8),
-            child: Text(
+            child: UiText(
               'Voice unavailable. Tap to retry.',
               textAlign: TextAlign.center,
             ),
@@ -580,7 +581,7 @@ class _QuestionViewState extends State<QuestionView> {
     children: [
       _audio(),
       const SizedBox(height: PxTokens.s16),
-      const Text(
+      const UiText(
         'Listen, then choose the written word.',
         textAlign: TextAlign.center,
       ),
@@ -839,7 +840,7 @@ class _QuestionViewState extends State<QuestionView> {
                 _flightOffsets.clear();
               })
             : null,
-        child: const Text('Clear letters'),
+        child: const UiText('Clear letters'),
       ),
     ],
   );
@@ -891,10 +892,10 @@ class _QuestionViewState extends State<QuestionView> {
     }
     return Column(
       children: [
-        const Text('Reviewed scene unavailable.'),
+        const UiText('Reviewed scene unavailable.'),
         TextButton(
           onPressed: active ? _skip : null,
-          child: const Text('Skip without penalty'),
+          child: const UiText('Skip without penalty'),
         ),
       ],
     );

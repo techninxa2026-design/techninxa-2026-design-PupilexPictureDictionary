@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -391,7 +392,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
     }
     if (deck.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Speak it')),
+        appBar: AppBar(title: const UiText('Speak it')),
         body: const Center(
           child: EmptyState(
             emoji: '🎙️',
@@ -402,7 +403,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Speak it')),
+      appBar: AppBar(title: const UiText('Speak it')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(PxTokens.s20),
@@ -443,7 +444,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
                       ? null
                       : () => unawaited(speaker.say(word.speech)),
                   icon: const Icon(Icons.volume_up),
-                  label: const Text('Listen to example'),
+                  label: const UiText('Listen to example'),
                 ),
                 const SizedBox(height: PxTokens.s12),
                 SizedBox.square(
@@ -574,17 +575,17 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
                     animate: false,
                   ),
                 ),
-                const Text(
+                const UiText(
                   'Listen and repeat',
                   style: PxText.titleL,
                   textAlign: TextAlign.center,
                 ),
-                const Text('Self-check only: no automatic grade or XP.'),
+                const UiText('Self-check only: no automatic grade or XP.'),
                 TextButton.icon(
                   onPressed: () =>
                       unawaited(speaker.say(word.speech, slow: true)),
                   icon: const Icon(Icons.volume_up_rounded),
-                  label: const Text('Listen slowly'),
+                  label: const UiText('Listen slowly'),
                 ),
                 PxButton(
                   label: 'I repeated it',
@@ -603,7 +604,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
                 ),
                 TextButton(
                   onPressed: () => unawaited(_start()),
-                  child: const Text('Try recognition again'),
+                  child: const UiText('Try recognition again'),
                 ),
               ],
               if (notice.isEmpty && !busy && !listening)
@@ -611,7 +612,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
                   onPressed: () => setState(
                     () => notice = 'Use self-check without the microphone.',
                   ),
-                  child: const Text('Listen and repeat instead'),
+                  child: const UiText('Listen and repeat instead'),
                 ),
               const SizedBox(height: PxTokens.s16),
               PxButton(
@@ -680,7 +681,7 @@ class _TranscriptComparison extends StatelessWidget {
       children: [
         Text('Target: $expected', style: PxText.bodyM),
         const SizedBox(height: PxTokens.s8),
-        const Text('Heard:', style: PxText.label),
+        const UiText('Heard:', style: PxText.label),
         Wrap(
           spacing: 6,
           runSpacing: 6,

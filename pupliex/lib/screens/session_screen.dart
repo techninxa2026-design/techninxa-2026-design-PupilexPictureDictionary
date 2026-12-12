@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -248,7 +249,7 @@ class _SessionScreenState extends State<SessionScreen>
       final yes = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Keep going?'),
+          title: const UiText('Keep going?'),
           content: const Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -261,14 +262,14 @@ class _SessionScreenState extends State<SessionScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Keep learning'),
+              child: const UiText('Keep learning'),
             ),
             TextButton(
               style: TextButton.styleFrom(
                 foregroundColor: Theme.of(dialogContext).colorScheme.error,
               ),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Leave'),
+              child: const UiText('Leave'),
             ),
           ],
         ),
@@ -630,7 +631,7 @@ class _FeedbackPanel extends StatelessWidget {
             if (!correct && !retry)
               const Align(
                 alignment: Alignment.centerLeft,
-                child: Text('You will practice this word again at the end.'),
+                child: UiText('You will practice this word again at the end.'),
               ),
             const SizedBox(height: PxTokens.s8),
             SizedBox(

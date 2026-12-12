@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -148,7 +149,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
     if (widget.words.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(widget.topic.title)),
-        body: const Center(child: Text('No words available.')),
+        body: const Center(child: UiText('No words available.')),
       );
     }
     final reviewed=context.watch<Reviewed2DTransition?>();
@@ -176,7 +177,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UiText(
                           'Discover',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
@@ -199,7 +200,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  UiText(
                     'Look, listen, then recall what you learned.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: context.subtle,
@@ -270,7 +271,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
                                 minimumSize: const Size(48, 52),
                               ),
                               icon: const Icon(Icons.volume_up_rounded),
-                              label: const Text('Listen'),
+                              label: const UiText('Listen'),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -281,7 +282,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
                                 enableFeedback: false,
                               ),
                               icon: const Icon(Icons.hearing_rounded),
-                              label: const Text('Slow'),
+                              label: const UiText('Slow'),
                             ),
                           ),
                         ],
@@ -318,7 +319,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
                   if (index > 0)
                     TextButton(
                       onPressed: opening ? null : () => _change(index - 1),
-                      child: const Text('Previous word'),
+                      child: const UiText('Previous word'),
                     ),
                 ],
               ),

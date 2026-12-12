@@ -1,3 +1,4 @@
+import 'l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -93,7 +94,7 @@ class ResourceSetup extends StatelessWidget {
                   color: PxTokens.indigo,
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UiText(
                   'Set up your picture dictionary',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium,

@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../v3/transition/reviewed_bindings.dart';
@@ -59,7 +60,7 @@ class ReadyArtwork extends StatelessWidget {
       if (context.mounted) onReady?.call(false);
     });
     return const Center(
-      child: Text(
+      child: UiText(
         'Original interactive scene not available',
         textAlign: TextAlign.center,
       ),
@@ -101,7 +102,7 @@ class PictureCrop extends StatelessWidget {
           child: ColoredBox(
             color: Theme.of(context).colorScheme.surfaceContainerLow,
             child: asset == null
-              ? const Center(child: Text('Picture unavailable',textAlign:TextAlign.center))
+              ? const Center(child: UiText('Picture unavailable',textAlign:TextAlign.center))
               : Center(child: PilotImage(
                   key: ValueKey((word.id,asset.revision)),
                   catalog: reviewed.catalog, asset:asset, answerFree:true,
@@ -121,7 +122,7 @@ class PictureCrop extends StatelessWidget {
       aspectRatio: aspect,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: const Center(child: Text('Picture unavailable', textAlign: TextAlign.center)),
+        child: const Center(child: UiText('Picture unavailable', textAlign: TextAlign.center)),
       ),
     );
   }
@@ -179,7 +180,7 @@ class ScenePreview extends StatelessWidget {
     borderRadius: BorderRadius.circular(16),
     child: ColoredBox(
       color: tint ?? Theme.of(context).colorScheme.surfaceContainerLow,
-      child: asset == null ? const Center(child: Text('Scene unavailable')) : Center(child: PilotImage(catalog: reviewed!.catalog, asset: asset, role: maxDecodeWidth <= 1280 ? ImageRole.low : ImageRole.normal)),
+      child: asset == null ? const Center(child: UiText('Scene unavailable')) : Center(child: PilotImage(catalog: reviewed!.catalog, asset: asset, role: maxDecodeWidth <= 1280 ? ImageRole.low : ImageRole.normal)),
     ),
   );
   }

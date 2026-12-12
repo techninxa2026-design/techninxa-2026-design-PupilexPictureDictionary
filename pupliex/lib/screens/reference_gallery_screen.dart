@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../v3/transition/reviewed_bindings.dart';
@@ -95,7 +96,7 @@ class _ReferenceGalleryState extends State<ReferenceGalleryScreen> {
       ),
       body: SafeArea(
         child: pages.isEmpty
-            ? const Center(child: Text('Reference content unavailable.'))
+            ? const Center(child: UiText('Reference content unavailable.'))
             : Column(
                 children: [
                   Padding(
@@ -147,7 +148,7 @@ class _ReferenceGalleryState extends State<ReferenceGalleryScreen> {
                           const SizedBox(height: PxTokens.s12),
                           AspectRatio(aspectRatio: 1.6, child: ScenePreview(topic: widget.topic, page: page, maxDecodeWidth: 2048)),
                         ] else
-                          const Text('Reviewed reference picture unavailable.'),
+                          const UiText('Reviewed reference picture unavailable.'),
                         for (final figure in pages[page].figures) ...[
                           const SizedBox(height: PxTokens.s24),
                           Text(figure.title, style: PxText.titleM),

@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -230,7 +231,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Memory match')),
+      appBar: AppBar(title: const UiText('Memory match')),
       body: SafeArea(
         child: deck.isEmpty
             ? const Center(
@@ -258,9 +259,9 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
                       'An illustration failed to load. Leave this round and check the resource pack.',
                     )
                   else if (!ready)
-                    const Text('Loading the six reviewed illustrations…')
+                    const UiText('Loading the six reviewed illustrations…')
                   else
-                    const Text(
+                    const UiText(
                       'Turn over two cards to match a picture with its word.',
                     ),
                   const SizedBox(height: PxTokens.s12),
