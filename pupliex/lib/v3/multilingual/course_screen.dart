@@ -142,14 +142,20 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
   @override
   Widget build(BuildContext context) {
     final l=AppLocalizations.of(context);
-    final words=widget.engine.search(widget.course.id,query,limit:200).take(limit).toList();
+    final words=<CourseWord>[];
+    for(var offset=0;offset<limit;offset+=50) {
+      final page=widget.engine.search(widget.course.id,query,limit:50,offset:offset);
+      words.addAll(page);
+      if(page.length<50) break;
+    }
+    final hasMore=words.length==limit&&widget.engine.search(widget.course.id,query,limit:1,offset:limit).isNotEmpty;
     return Scaffold(appBar:AppBar(title:Text('${languageName(widget.course.sourceLocale)} → ${languageName(widget.course.targetLocale)}')),
       body:SafeArea(child:Column(children:[
         Padding(padding:const EdgeInsets.all(16),child:TextField(
           decoration:InputDecoration(labelText:l.searchWords,prefixIcon:const Icon(Icons.search)),
           onChanged:(value)=>setState((){query=value;limit=50;}),
         )),
-        Expanded(child:ListView.builder(itemCount:words.length+(words.length==limit&&limit<200?1:0),itemBuilder:(context,i){
+        Expanded(child:ListView.builder(itemCount:words.length+(hasMore?1:0),itemBuilder:(context,i){
           if(i==words.length) return TextButton(onPressed:()=>setState(()=>limit+=50),child:Text(l.nextWords));
           final word=words[i];
           return ListTile(

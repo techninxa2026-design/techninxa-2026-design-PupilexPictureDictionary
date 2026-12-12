@@ -81,9 +81,11 @@ final class MultilingualEngine {
 
   /// Production recall uses the target lexeme only. Source text and search
   /// aliases cannot award credit unless explicitly accepted by the reviewer.
-  Outcome grade(String courseId,String senseId,String answer) =>
-      answerKey(answer).isEmpty ? Outcome.ungraded :
-      acceptsLexeme(word(courseId,senseId).target,answer) ? Outcome.correct : Outcome.incorrect;
+  Outcome grade(String courseId,String senseId,String answer) {
+    final target=word(courseId,senseId).target;
+    return answerKey(answer).isEmpty ? Outcome.ungraded :
+      acceptsLexeme(target,answer) ? Outcome.correct : Outcome.incorrect;
+  }
 
   Future<bool> recordProduction(V3Repository repository,{
     required String profileId,required String courseId,required String senseId,
