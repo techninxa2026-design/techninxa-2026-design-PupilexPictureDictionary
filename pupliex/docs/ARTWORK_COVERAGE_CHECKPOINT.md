@@ -276,3 +276,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Trees, Plants and Flowers (candidate)
 
 36 original source-matched botanical models (16/20), including highlighted plant structures, tree forms and flower structures. Candidate 2040/2786. Species identification and semantic/device review required; CI and upstream merges pending.
+
+### Airport, Plane Trip, Music and Types of Schools (candidate; 75% milestone)
+
+51 original source IDs (18/10/14/9), including ten travel animations, instruments and contextual school examples. Candidate 2091/2786 (75.05%; 695 remaining). Exact-head CI and upstream merges, semantic/device review pending.

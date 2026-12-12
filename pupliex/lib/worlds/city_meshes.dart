@@ -1659,3 +1659,185 @@ MeshBuilder _botanical(String id){
  return b;
 }
 String? botanicalStudyNote(String id)=>botanicalIds.contains(id)?'Simplified botanical study model; colors, sizes and shapes naturally vary by species and cultivar.':null;
+
+
+/// Original airport, travel, music and school contextual models.
+const airportIds=<String>{'t082_01','t082_02','t082_03','t082_04','t082_05','t082_06','t082_09','t082_010','t082_011','t082_012','t082_013','t082_014','t082_017','t082_018','t082_019','t082_020','t082_021','t082_022'};
+const planeTripIds=<String>{'t083_0B','t083_0C','t083_0D','t083_0E','t083_0G','t083_0H','t083_0I','t083_0J','t083_0K','t083_0L'};
+const musicStudyIds=<String>{'t091_01','t091_02','t091_03','t091_04','t091_05','t091_08','t091_09','t091_010','t091_013','t091_014','t091_015','t091_018','t091_019','t091_020'};
+const schoolTypeIds=<String>{'t084_01','t084_02','t084_03','t084_04','t084_05','t084_06','t084_07','t084_08','t084_09'};
+const travelStudyIds=<String>{...airportIds,...planeTripIds,...musicStudyIds,...schoolTypeIds};
+const travelActionIds=<String>{...planeTripIds};
+bool hasTravelAction(String id)=>travelActionIds.contains(id);
+List<MeshFace> travelStudyFaces(String id)=>travelStudyIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_travelStudy(id,.35).faces)):const [];
+List<MeshFace> travelActionFaces(String id,double phase)=>hasTravelAction(id)?List.unmodifiable(_travelStudy(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _travelPlane(MeshBuilder b,String id,{bool runway=false}){
+ _oval(b,id,0,0,.58,1.24,.20,.22,_white);
+ _oval(b,id,1.02,0,.60,.23,.20,.18,_white);
+ for(final q in [-1.0,1.0]){
+  foodPrism(b,id,[Offset(-.38,0),Offset(.28,0),Offset(-.55,q*.98),Offset(-.81,q*.98)],.48,.07,_silverCity);
+  foodPrism(b,id,[Offset(-1.03,0),Offset(-.66,0),Offset(-1.06,q*.46),Offset(-1.18,q*.46)],.69,.05,_silverCity);
+  _rod(b,id,V3(-.02,q*.48,.39),V3(.48,q*.48,.39),.10,_navy);
+  for(var i=0;i<10;i++)b.box(-.77+i*.16,q*.195-.012,.64,.075,.025,.064,_glass,id:id);
+ }
+ b.face([const V3(-1.14,0,.72),const V3(-.69,0,.72),const V3(-1.02,0,1.18),const V3(-1.20,0,1.18)],_navy,id:id);
+ _oval(b,id,1.10,.13,.67,.16,.07,.08,_navy);
+ if(runway)for(final x in [-.57,.57])for(final q in [-1.0,1.0])_rod(b,id,V3(x,q*.14,.29),V3(x,q*.14,.38),.075,_ink);
+}
+void _travelBag(MeshBuilder b,String id,double x,double y,double z,{double s=1,Color c=_navy}){
+ b.box(x-.32*s,y-.19*s,z+.07*s,.64*s,.38*s,.70*s,c,id:id);
+ b.box(x-.23*s,y+.195*s,z+.17*s,.46*s,.035*s,.45*s,_stone,id:id);
+ for(final q in [-1.0,1.0]){_rod(b,id,V3(x+q*.20*s,y,z+.76*s),V3(x+q*.20*s,y,z+.89*s),.025*s,_ink);_oval(b,id,x+q*.22*s,y,z+.06*s,.065*s,.07*s,.06*s,_ink);}
+ _rod(b,id,V3(x-.20*s,y,z+.89*s),V3(x+.20*s,y,z+.89*s),.032*s,_ink);
+}
+void _travelSeat(MeshBuilder b,String id,double x,double y,double z,{double s=1,bool belt=false}){
+ b.box(x-.25*s,y-.29*s,z+.24*s,.50*s,.58*s,.13*s,_navy,id:id);
+ b.box(x-.25*s,y-.30*s,z+.37*s,.50*s,.12*s,.78*s,_navy,id:id);
+ for(final q in [-1.0,1.0]){_rod(b,id,V3(x+q*.20*s,y,z+.05*s),V3(x+q*.20*s,y,z+.24*s),.035*s,_stone);_rod(b,id,V3(x+q*.29*s,y-.19*s,z+.53*s),V3(x+q*.29*s,y+.24*s,z+.53*s),.038*s,_stone);}
+ if(belt){_rod(b,id,V3(x-.25*s,y+.04*s,z+.40*s),V3(x+.25*s,y+.04*s,z+.40*s),.03*s,_gold);b.box(x-.055*s,y+.012*s,z+.39*s,.11*s,.10*s,.06*s,_silverCity,id:id);}
+}
+void _travelCounter(MeshBuilder b,String id,{int type=0}){
+ b.box(-.77,-.35,.08,1.54,.70,.79,_wall,id:id);
+ b.box(-.80,-.38,.87,1.60,.76,.08,_navy,id:id);
+ _computer(b,id,-.46,0,.95,s:.48);
+ if(type==1)b.box(.15,.355,.37,.46,.03,.30,_gold,id:id);
+ if(type==2){b.box(.20,-.34,.95,.49,.68,.07,_stone,id:id);_travelBag(b,id,.45,0,1.02,s:.49);}
+}
+void _travelBoard(MeshBuilder b,String id,{double x=0,double z=.15,double s=1}){
+ b.box(x-.77*s,-.055*s,z,1.54*s,.11*s,.91*s,_ink,id:id);
+ for(var i=0;i<5;i++){b.box(x-.67*s,.06*s,z+(.13+i*.14)*s,.45*s,.012,.05*s,_white,id:id);b.box(x+.22*s,.06*s,z+(.13+i*.14)*s,.39*s,.012,.05*s,i.isEven?_green:_gold,id:id);}
+}
+void _travelCarousel(MeshBuilder b,String id,bool hall){
+ b.vessel(0,0,.12,.81,.27,_stone,_ink,id:id,wall:.30,sides:40);
+ for(var i=0;i<24;i++){final a=i*math.pi/12;_rod(b,id,V3(.53*math.cos(a),.53*math.sin(a),.40),V3(.77*math.cos(a),.77*math.sin(a),.40),.012,_ink);}
+ _travelBag(b,id,.50,.34,.42,s:.53,c:_red);_travelBag(b,id,-.58,-.21,.42,s:.55);
+ if(hall){_person(b,id,.89,-.58,s:.74);_travelBoard(b,id,x:0,z:1.00,s:.66);}
+}
+void _travelCabin(MeshBuilder b,String id,{double t=.35,int mode=0}){
+ _ground(b,id,w:2.6,d:1.9,c:_wall);
+ b.box(-1.30,-.94,.08,2.60,.09,1.60,_stone,id:id);
+ for(var i=0;i<3;i++)_oval(b,id,-.79+i*.79,-.84,1.10,.23,.02,.29,_glass);
+ for(final x in [-.68,0.0,.68])_travelSeat(b,id,x,-.12,.08,s:.85,belt:mode==2);
+ if(mode==1){b.box(-1.12,-.82,1.38,2.24,.55,.22,_white,id:id);_travelBag(b,id,.62,.03,1.03+.48*t,s:.43,c:_red);}
+ if(mode==3){b.box(.93,-.80,.12,.32,.09,1.39,_green,id:id);_vArrow(b,id,1.08,-.69,1.38,s:.44);}
+}
+void _airportStudy(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:
+ _ground(b,id,w:3.4,d:2.0);b.box(-1.24,-.77,.08,2.48,1.05,.85,_glass,id:id);b.box(-1.31,-.82,.93,2.62,1.15,.11,_white,id:id);
+ for(var i=0;i<6;i++)b.box(-1.20+i*.46,.283,.08,.035,.035,.84,_stone,id:id);
+ final p=MeshBuilder();_travelPlane(p,id,runway:true);_place(b,p,id,.13,.68,.08,s:.49);break;
+ case 2:case 3:case 20:case 21:
+ _travelCounter(b,id,type:n==20||n==21?1:n==3?2:0);
+ if(n!=3)_person(b,id,-.15,-.52,s:.86,c:n==21?_ink:_navy);
+ if(n==20)_travelBag(b,id,.84,.54,.08,s:.66,c:_gold);break;
+ case 4:_travelBoard(b,id);break;
+ case 5:
+ _ground(b,id);b.box(-.91,-.55,.08,1.82,.13,1.41,_glass,id:id);b.box(-.35,-.40,.08,.70,.035,1.02,_ink,id:id);_travelBoard(b,id,z:1.12,s:.64);break;
+ case 6:_ground(b,id);for(final x in [-.68,0.0,.68])_travelSeat(b,id,x,-.12,.08,s:.85);_travelBoard(b,id,z:1.27,s:.64);break;
+ case 9:_travelPlane(b,id);break;
+ case 10:_travelCabin(b,id,t:.86,mode:1);break;
+ case 11:
+ _ground(b,id,w:2.0,d:1.7);for(final x in [-.42,.42])_travelSeat(b,id,x,-.32,.08,s:.85);
+ b.box(-.81,.24,.22,1.62,.48,.48,_ink,id:id);for(var i=0;i<5;i++)b.box(-.69+i*.28,.29,.70,.20,.29,.025,_glass,id:id);break;
+ case 12:case 13:
+ _person(b,id,0,0,s:1.27,c:n==12?_navy:_purple);
+ if(n==12){b.cylinder(0,0,1.68,.20,.08,_ink,id:id,sides:24);b.box(-.16,.12,1.64,.32,.14,.045,_ink,id:id);}
+ else{_travelBag(b,id,.60,.10,.08,s:.72,c:_pink);_oval(b,id,0,.15,.99,.13,.035,.07,_red);}break;
+ case 14:_oval(b,id,0,0,.49,.31,.23,.29,_gold);b.vessel(0,0,.25,.25,.18,_white,_glass,id:id,wall:.03,sides:28);_rod(b,id,const V3(0,0,.25),const V3(.24,0,.05),.034,_stone);break;
+ case 17:case 18:_travelCarousel(b,id,n==17);break;
+ case 19:
+ _ground(b,id);b.box(-.56,-.36,.24,1.12,.72,.10,_silverCity,id:id);for(final x in [-.44,.44])for(final y in [-.29,.29])_vWheel(b,id,x,y,.14,.13);
+ _rod(b,id,const V3(-.54,0,.30),const V3(-.71,0,1.02),.045,_stone);_travelBag(b,id,.15,0,.34,s:.73);break;
+ case 22:_officePage(b,id,0,0,.05,w:.86,d:1.24);for(var i=0;i<5;i++)b.box(-.37,-.43+i*.17,.083,.08,.08,.012,_navy,id:id);break;
+ }
+}
+void _tripStudy(MeshBuilder b,String id,double t){
+ final n=id.split('_').last;
+ if(n=='0B'||n=='0D'||n=='0E'){
+ _travelCounter(b,id,type:n=='0B'?2:0);_person(b,id,-.12,-.49,s:.83);
+ if(n=='0B')_travelBag(b,id,.90-.52*t,.49,.08+.80*t,s:.55,c:_red);
+ else{final p=MeshBuilder();_vTicket(p,id);_place(b,p,id,.30,.37+.40*t,.95,s:.36);if(n=='0D')_travelBoard(b,id,z:1.29,s:.62);}
+ }else if(n=='0C'){
+ _ground(b,id);for(final x in [-.50,.50])b.box(x-.07,-.32,.08,.14,.64,1.45,_stone,id:id);
+ b.box(-.57,-.32,1.53,1.14,.64,.12,_stone,id:id);_person(b,id,0,.68-1.30*t,s:.80);
+ }else if(n=='0G'){
+ _travelCabin(b,id);_person(b,id,-.94+.80*t,.58,s:.67,c:_pink);
+ }else if(n=='0H')_travelCabin(b,id,t:t,mode:1);
+ else if(n=='0I'){_travelSeat(b,id,0,0,.08,s:1.15);_rod(b,id,V3(-.29,0,.54),V3(-.10+.10*t,0,.54),.035,_gold);_rod(b,id,V3(.29,0,.54),V3(.10-.10*t,0,.54),.035,_gold);}
+ else if(n=='0J'){_travelCabin(b,id,mode:3);_person(b,id,-.95+1.55*t,.59,s:.64);}
+ else if(n=='0K'){_travelSeat(b,id,0,0,.08,s:.90);final p=MeshBuilder();_vTicket(p,id);_place(b,p,id,.64-.48*t,.32,1.16,s:.46);}
+ else{_ground(b,id,w:3.2,d:1.5,c:_road);final p=MeshBuilder();_travelPlane(p,id,runway:true);_place(b,p,id,-.42+.84*t,0,.08+.67*t,s:.65);}
+}
+void _musicWind(MeshBuilder b,String id,int n){
+ if(n==3){_rod(b,id,const V3(-.70,0,.55),const V3(.70,0,.55),.064,_silverCity);for(var i=0;i<9;i++)_oval(b,id,-.51+i*.12,0,.62,.047,.042,.025,_stone);_oval(b,id,-.60,0,.61,.065,.05,.024,_ink);}
+ else{_rod(b,id,const V3(0,0,.15),const V3(0,0,1.22),n==4 ? .074:.055,_ink);b.cylinder(0,0,.05,n==4 ? .17:.13,.21,_ink,id:id,sides:24,topRadius:.07);for(var i=0;i<7;i++)_oval(b,id,0,.07,.29+i*.13,.045,.028,.034,_silverCity);_rod(b,id,const V3(0,0,1.22),const V3(0,0,1.42),.027,n==4?_ink:_wood);}
+}
+void _musicString(MeshBuilder b,String id,int n){
+ final h=n==8?1.15:n==9?1.49:1.77,w=n==8 ? .30:n==9 ? .39:.48;
+ _oval(b,id,0,0,h*.29,w,.12,h*.27,_wood);_oval(b,id,0,0,h*.52,w*.74,.11,h*.19,_wood);_rod(b,id,V3(0,0,h*.62),V3(0,0,h),.065,_wood);
+ b.box(-.08,.11,h*.40,.16,.035,h*.46,_ink,id:id);
+ for(var i=0;i<4;i++){final x=-.045+i*.03;_rod(b,id,V3(x,.15,h*.18),V3(x,.12,h*.97),.009,_white);}
+ for(final q in [-1.0,1.0]){_rod(b,id,V3(q*.15,.12,h*.32),V3(q*.15,.12,h*.45),.018,_ink);for(var i=0;i<2;i++)_rod(b,id,V3(0,0,h*.87+i*.09),V3(q*.12,0,h*.87+i*.09),.025,_ink);}
+ if(n!=8)_rod(b,id,const V3(0,0,.05),V3(0,0,h*.09),.04,_stone);
+ _rod(b,id,const V3(.47,0,.12),V3(.52,0,h*.92),.025,_wood);
+}
+void _musicBrass(MeshBuilder b,String id,int n){
+ if(n==13){
+ _rod(b,id,const V3(-.64,0,.69),const V3(.45,0,.69),.057,_gold);
+ for(var i=0;i<3;i++){_rod(b,id,V3(-.28+i*.16,0,.57),V3(-.28+i*.16,0,.92),.045,_gold);b.cylinder(-.28+i*.16,0,.92,.08,.045,_silverCity,id:id,sides:16);}
+ _rod(b,id,const V3(-.48,0,.44),const V3(.38,0,.44),.055,_gold);
+ _rod(b,id,const V3(.38,0,.44),const V3(.38,0,.69),.055,_gold);
+ }else{
+ final rx=n==14 ? .44:.48,rz=n==14 ? .67:.48;
+ for(var i=0;i<40;i++){final a=i*math.pi/20,q=(i+1)*math.pi/20;_rod(b,id,V3(rx*math.cos(a),0,.81+rz*math.sin(a)),V3(rx*math.cos(q),0,.81+rz*math.sin(q)),.066,_gold);}
+ for(var i=0;i<3;i++)_rod(b,id,V3(-.16+i*.15,0,.59),V3(-.16+i*.15,0,1.04),.045,_gold);
+ }
+ if(n==14){b.cylinder(.38,0,1.06,.09,.42,_gold,id:id,sides:28,topRadius:.31);b.vessel(.38,0,1.48,.31,.055,_gold,_ink,id:id,wall:.035,sides:28);}
+ else{final end=n==13 ? .72:.68;_rod(b,id,V3(.45,0,.69),V3(end,0,.69),.13,_gold);_rod(b,id,V3(end,0,.69),V3(end+.05,0,.69),.24,_gold);_rod(b,id,V3(end+.051,0,.69),V3(end+.061,0,.69),.19,_ink);}
+}
+void _musicDrums(MeshBuilder b,String id){
+ _rod(b,id,const V3(0,-.20,.48),const V3(0,.20,.48),.40,_navy);_rod(b,id,const V3(0,.205,.48),const V3(0,.225,.48),.35,_white);
+ for(final x in [-.53,.53]){b.cylinder(x,0,.62,.25,.29,_navy,id:id,sides:28);b.cylinder(x,0,.91,.25,.035,_white,id:id,sides:28);}
+ for(final x in [-.76,.76]){_rod(b,id,V3(x,0,.08),V3(x,0,1.28),.025,_stone);b.cylinder(x,0,1.28,.29,.028,_gold,id:id,sides:32);}
+}
+void _musicKeyboard(MeshBuilder b,String id){
+ b.box(-.90,-.31,.05,1.80,.62,.12,_ink,id:id);
+ for(var i=0;i<14;i++)b.box(-.85+i*.12,-.13,.18,.111,.39,.032,_white,id:id);
+ for(var i=0;i<13;i++)if(i%7!=2&&i%7!=6)b.box(-.79+i*.12,-.15,.214,.070,.22,.042,_ink,id:id);
+}
+void _musicStudy(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:case 2:
+ _ground(b,id,w:3.3,d:2.0);for(var i=0;i<3;i++){_person(b,id,-.92+i*.92,-.38,s:.72,c:n==1?_ink:_navy);final p=MeshBuilder();if(n==1)_musicString(p,id,8+i%2);else if(i==1)_musicDrums(p,id);else _musicKeyboard(p,id);_place(b,p,id,-.92+i*.92,.28,.08,s:.42);}break;
+ case 3:case 4:case 5:_musicWind(b,id,n);break;
+ case 8:case 9:case 10:_musicString(b,id,n);break;
+ case 13:case 14:case 15:_musicBrass(b,id,n);break;
+ case 18:_musicDrums(b,id);break;
+ case 19:b.vessel(0,0,.05,.63,.15,_wood,_white,id:id,wall:.065,sides:40);for(var i=0;i<10;i++){final a=i*math.pi/5;b.cylinder(.58*math.cos(a),.58*math.sin(a),.20,.075,.035,_gold,id:id,sides:16);}break;
+ case 20:_musicKeyboard(b,id);break;
+ }
+}
+void _schoolStudy(MeshBuilder b,String id,int n){
+ // Types of school are contextual examples, not architecture-based classifications.
+ _ground(b,id,w:3.0,d:2.0);
+ if(n<=3){_building(b,id,127);if(n==1){_person(b,id,-.72,.62,s:.55);_person(b,id,.72,.62,s:.55,c:_pink);}
+ if(n==2){b.box(-.53,.72,.08,1.06,.05,.37,_wood,id:id);b.box(-.45,.78,.12,.90,.02,.22,_gold,id:id);}
+ if(n==3)_cross(b,id,0,.68,1.70,.46,_gold);
+ return;}
+ b.box(-1.26,-.77,.08,2.52,.14,1.62,_wall,id:id);
+ b.box(-.73,-.60,.96,1.46,.05,.51,_green,id:id);
+ if(n==4){final p=MeshBuilder();_childToys(p,id);_place(b,p,id,0,.30,.08,s:.86);_person(b,id,-.86,-.20,s:.65);return;}
+ final rows=n==5?2:n==6?3:2;
+ for(var i=0;i<rows;i++){final x=(i-(rows-1)*.5)*.68;_travelSeat(b,id,x,.29,.08,s:n==5 ? .57:.71);b.box(x-.27,.55,.61,.54,.30,.05,_wood,id:id);_person(b,id,x,.09,s:n==8 ? .77:.60,c:[_navy,_green,_pink][i%3]);}
+ if(n==7)_officePage(b,id,0,-.38,.14,w:.76,d:.66);
+ if(n==8)_person(b,id,.98,-.34,s:.95,c:_green);
+ if(n==9){final p=MeshBuilder();_toolHandle(p,id,c:_wood,h:.74);_place(b,p,id,.91,.38,.08,s:.72);b.box(.54,-.51,.08,.65,.43,.51,_stone,id:id);}
+}
+MeshBuilder _travelStudy(String id,double t){
+ final b=MeshBuilder();
+ if(id.startsWith('t083_'))_tripStudy(b,id,t);
+ else {final n=int.parse(id.split('_').last);if(id.startsWith('t082_'))_airportStudy(b,id,n);else if(id.startsWith('t091_'))_musicStudy(b,id,n);else _schoolStudy(b,id,n);}
+ return b;
+}
+String? travelStudyNote(String id)=>travelStudyIds.contains(id)?'Illustrative vocabulary example. Airport procedures, musical instruments and educational systems vary. School type cannot be inferred from appearance alone.':null;
