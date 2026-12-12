@@ -1,7 +1,7 @@
 name: Pupilex visual regression
 on:
   push:
-    branches: [main, 'feat/**']
+    branches: [main, 'feat/**', development/phase-b-shell-home]
   pull_request:
   workflow_dispatch:
 permissions:
