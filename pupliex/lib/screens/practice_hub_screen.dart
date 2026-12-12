@@ -9,12 +9,12 @@ import '../widgets/pip_mascot.dart';
 import '../core/models.dart';
 
 import 'package:provider/provider.dart';
+import '../v3/transition/reviewed_bindings.dart';
+
 
 import '../core/repository.dart';
 import '../core/progress_store.dart';
 import '../widgets/cover_art.dart';
-import '../worlds/mesh_object.dart';
-import '../worlds/world_registry.dart';
 import 'memory_match_screen.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
@@ -194,18 +194,16 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
         ink = PxTokens.ink(b),
         accent = _accent(k);
     final repo = context.read<Repository>();
-    final reviewed = repo.allWords.where(
-      (w) => approvals.ids.contains(w.id) && hasMeshObject(w),
-    );
+    final transition = context.watch<Reviewed2DTransition?>();
+    final reviewed = repo.allWords.where((w)=>transition?.wordImage(w.id, gradedCapability: 'recognition') != null);
     final locked = switch (k) {
           PracticeKind.memory => memoryDeck(
             reviewed,
             approvals.ids,
-            meshOnly: true,
+
+            reviewed2D:transition,
           ).isEmpty,
-          PracticeKind.scene => !reviewed.any(
-            (w) => meshForTopic(w.topicId)?.visibleIds.contains(w.id) ?? false,
-          ),
+          PracticeKind.scene => transition == null || !repo.allWords.any((w) => transition.sceneEligible(w.id, w.topicId, w.page)),
           _ => k.needsPictures && reviewed.isEmpty,
         },
         enabled = !opening && !locked;

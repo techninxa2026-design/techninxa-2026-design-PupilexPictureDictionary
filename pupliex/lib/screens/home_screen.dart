@@ -21,7 +21,7 @@ import '../widgets/phase_b_motion.dart';
 import '../widgets/motion.dart';
 import '../widgets/cover_art.dart';
 import '../widgets/picture_crop.dart';
-import '../worlds/mesh_object.dart';
+import '../v3/transition/reviewed_bindings.dart';
 import 'guided_lesson_screen.dart';
 import 'library_screen.dart';
 import 'search_screen.dart';
@@ -904,7 +904,7 @@ class _DailyWord extends StatelessWidget {
             word: word,
             aspect: 16 / 9,
             ring: true,
-            meshOnly: true,
+
           ),
         ),
         const SizedBox(height: PxTokens.s8),
@@ -924,7 +924,7 @@ class _DailyWord extends StatelessWidget {
                       ),
                       Text(
                         topic.title +
-                            (hasMeshObject(word) ? '' : ' · Audio and text'),
+                            ((context.watch<Reviewed2DTransition?>()?.wordImage(word.id) != null) ? '' : ' · Audio and text'),
                         style: PxText.bodyM.copyWith(
                           color: PxTokens.secondary(b),
                         ),

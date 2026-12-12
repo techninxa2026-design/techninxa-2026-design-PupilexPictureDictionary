@@ -14,9 +14,8 @@ import '../widgets/common.dart';
 import '../theme/tokens.dart';
 import '../theme/motion_prefs.dart';
 import '../widgets/picture_crop.dart';
-import '../illustrations/vector_art.dart';
-import '../worlds/mesh_world.dart';
-import '../worlds/world_registry.dart';
+import '../v3/pilot/pilot_widgets.dart';
+import '../v3/transition/reviewed_cues.dart';
 
 typedef AnswerCallback = void Function(bool correct);
 
@@ -225,7 +224,6 @@ class _QuestionViewState extends State<QuestionView> {
   final input = TextEditingController();
   final inputFocus = FocusNode();
   final inputKey = GlobalKey();
-  final transform = TransformationController();
   final Map<String, bool> images = {};
   late final List<String> tiles;
   final List<int> selectedTiles = [];
@@ -233,7 +231,6 @@ class _QuestionViewState extends State<QuestionView> {
   final Map<int, Offset> _flightOffsets = {};
   String? picked;
   bool? result;
-  Offset? sceneTap;
   bool terminal = false, audioFailed = false, audioPlayed = false;
   Question get q => widget.q;
   SessionBuilder get builder => widget.builder;
@@ -250,7 +247,7 @@ class _QuestionViewState extends State<QuestionView> {
           pictured &&
           !builder.audioAvailable);
   Set<String> get requiredImages {
-    if ((builder.nativeArt || builder.meshArt) && q.type == QType.sceneHunt) {
+    if (q.type == QType.sceneHunt) {
       return {};
     }
     if (q.type == QType.wordToPicture) {
@@ -305,7 +302,6 @@ class _QuestionViewState extends State<QuestionView> {
     inputFocus.removeListener(_revealInput);
     inputFocus.dispose();
     input.dispose();
-    transform.dispose();
     super.dispose();
   }
 
@@ -325,13 +321,12 @@ class _QuestionViewState extends State<QuestionView> {
     setState(() => images[id] = ok);
   }
 
-  void _submit(bool ok, {String? choice, Offset? point}) {
+  void _submit(bool ok, {String? choice}) {
     if (!canAnswer) return;
     setState(() {
       terminal = true;
       result = ok;
       picked = choice;
-      sceneTap = point;
     });
     FocusManager.instance.primaryFocus?.unfocus();
     final sp = context.read<Speaker>();
@@ -363,7 +358,12 @@ class _QuestionViewState extends State<QuestionView> {
     bool ring = false,
   }) {
     if (!builder.visual(w)) return const Text('Illustration not approved');
-    final crop = PictureCrop(
+    final reviewed = builder.reviewed2D;
+    final Widget crop = reviewed != null
+        ? AspectRatio(aspectRatio: aspect, child: ReviewedWordCue(transition: reviewed, wordId: w.id, capability: 'recognition', onStateChanged: (state) {
+            if (state != PilotImageState.loading) {_image(w.id,state == PilotImageState.ready);}
+          }))
+        : PictureCrop(
       key: ValueKey('crop:${w.id}'),
       topic: builder.repo.topicOfWord(w),
       word: w,
@@ -371,7 +371,6 @@ class _QuestionViewState extends State<QuestionView> {
       zoom: zoom,
       ring: ring,
       radius: 24,
-      meshOnly: builder.meshArt,
       onReady: (ok) => _image(w.id, ok),
     );
     if (!ring) return crop;
@@ -435,7 +434,8 @@ class _QuestionViewState extends State<QuestionView> {
             q.options.where((o) => o.id == q.word.id).length != 1)) {
       return false;
     }
-    if (visualRequired && !pictured) return false;
+    if (visualRequired && q.type != QType.sceneHunt && !pictured) return false;
+    if (q.type == QType.sceneHunt && builder.reviewed2D == null && !pictured) return false;
     if (q.type == QType.wordToPicture && !q.options.every(builder.visual)) {
       return false;
     }
@@ -881,216 +881,17 @@ class _QuestionViewState extends State<QuestionView> {
   }
 
   Widget _scene() {
-    if (builder.meshArt) return _meshScene();
-    if (builder.nativeArt) return _nativeScene();
-    final page = builder.repo.topicOfWord(q.word).pages[q.word.page];
-    return Column(
-      children: [
-        Text(
-          q.word.display,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        const SizedBox(height: PxTokens.s8),
-        const Text(
-          'Pinch to zoom. Tap the matching object.',
-          textAlign: TextAlign.center,
-        ),
+    final reviewed = builder.reviewed2D;
+    if (reviewed != null) {
+      return Column(children: [
+        Text(q.word.display,textAlign: TextAlign.center,style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: PxTokens.s12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(PxTokens.md),
-          child: AspectRatio(
-            aspectRatio: page.aspect,
-            child: LayoutBuilder(
-              builder: (context, c) {
-                final w = c.maxWidth, h = c.maxHeight;
-                return InteractiveViewer(
-                  transformationController: transform,
-                  maxScale: 4,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: canAnswer
-                        ? (d) {
-                            final n = Offset(
-                              d.localPosition.dx / w,
-                              d.localPosition.dy / h,
-                            );
-                            if (n.dx >= 0 &&
-                                n.dx <= 1 &&
-                                n.dy >= 0 &&
-                                n.dy <= 1) {
-                              _submit(
-                                builder.sceneHit(q.word, n.dx, n.dy),
-                                point: n,
-                              );
-                            }
-                          }
-                        : null,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ReadyArtwork(
-                          page: page,
-                          cacheWidth: page.w,
-                          onReady: (ok) => _image(q.word.id, ok),
-                        ),
-                        if (result != null)
-                          Positioned(
-                            left: q.word.hx! * w - 19,
-                            top: q.word.hy! * h - 19,
-                            child: const IgnorePointer(
-                              child: PulseDot(size: 20, color: PX.good),
-                            ),
-                          ),
-                        if (result == false && sceneTap != null)
-                          Positioned(
-                            left: sceneTap!.dx * w - 12,
-                            top: sceneTap!.dy * h - 12,
-                            child: const IgnorePointer(
-                              child: Icon(
-                                Icons.cancel,
-                                color: PX.bad,
-                                size: 24,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-        TextButton.icon(
-          onPressed: () => transform.value = Matrix4.identity(),
-          icon: const Icon(Icons.zoom_out_map),
-          label: const Text('Reset zoom'),
-        ),
-        if (!broken)
-          TextButton(
-            onPressed: active ? _skip : null,
-            child: const Text('Skip without penalty'),
-          ),
-      ],
-    );
-  }
-
-  Widget _meshScene() {
-    final mesh = meshForTopic(q.word.topicId);
-    if (mesh == null) {
-      return TextButton(
-        onPressed: active ? _skip : null,
-        child: const Text('Skip without penalty'),
-      );
+        ReviewedSceneQuestion(transition:reviewed,wordId:q.word.id,topicId:q.word.topicId,page:q.word.page,enabled:active,onAnswer:_submit,onSkip:_skip),
+      ]);
     }
     return Column(
       children: [
-        Text(
-          q.word.display,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        const SizedBox(height: PxTokens.s8),
-        const Text(
-          'Tap the matching 3D object. Pinch to zoom.',
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: PxTokens.s12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(PxTokens.md),
-          child: ColoredBox(
-            color: const Color(0xffeaf1f3),
-            child: AspectRatio(
-              aspectRatio: MeshWorld.canvasSize.aspectRatio,
-              child: InteractiveViewer(
-                transformationController: transform,
-                maxScale: 4,
-                child: Semantics(
-                  image: true,
-                  label: '3D scene. Locate the requested object, or use Skip without penalty.',
-                  child: LayoutBuilder(
-                    builder: (context, c) => GestureDetector(
-                      key: const ValueKey('scene:mesh-target'),
-                      excludeFromSemantics: true,
-                      behavior: HitTestBehavior.opaque,
-                      onTapUp: canAnswer
-                          ? (d) {
-                              final point = Offset(
-                                d.localPosition.dx / c.maxWidth,
-                                d.localPosition.dy / c.maxHeight,
-                              );
-                              final id = mesh.pick(
-                                Offset(
-                                  point.dx * MeshWorld.canvasSize.width,
-                                  point.dy * MeshWorld.canvasSize.height,
-                                ),
-                              );
-                              if (id != null && builder.repo.word(id) != null) {
-                                _submit(
-                                  id == q.word.id,
-                                  choice: id,
-                                  point: point,
-                                );
-                              }
-                            }
-                          : null,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          RepaintBoundary(
-                            child: CustomPaint(
-                              painter: WorldMeshPainter(
-                                mesh,
-                                selected: result == null ? null : q.word.id,
-                              ),
-                              child: const SizedBox.expand(),
-                            ),
-                          ),
-                          if (result != null &&
-                              mesh.visiblePoint(q.word.id) != null)
-                            Positioned(
-                              left:
-                                  mesh.visiblePoint(q.word.id)!.dx /
-                                      MeshWorld.canvasSize.width *
-                                      c.maxWidth -
-                                  20,
-                              top:
-                                  mesh.visiblePoint(q.word.id)!.dy /
-                                      MeshWorld.canvasSize.height *
-                                      c.maxHeight -
-                                  20,
-                              child: const IgnorePointer(
-                                child: _SceneAnswerRing(),
-                              ),
-                            ),
-                          if (result == false && sceneTap != null)
-                            Positioned(
-                              left: sceneTap!.dx * c.maxWidth - 12,
-                              top: sceneTap!.dy * c.maxHeight - 12,
-                              child: const IgnorePointer(
-                                child: Icon(
-                                  Icons.cancel,
-                                  key: ValueKey('scene:wrong-tap'),
-                                  color: PxTokens.wrong,
-                                  size: 24,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        TextButton.icon(
-          onPressed: () => transform.value = Matrix4.identity(),
-          icon: const Icon(Icons.zoom_out_map),
-          label: const Text('Reset zoom'),
-        ),
+        const Text('Reviewed scene unavailable.'),
         TextButton(
           onPressed: active ? _skip : null,
           child: const Text('Skip without penalty'),
@@ -1099,45 +900,6 @@ class _QuestionViewState extends State<QuestionView> {
     );
   }
 
-  Widget _nativeScene() => Column(
-    children: [
-      Text(
-        q.word.display,
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
-      const SizedBox(height: PxTokens.s8),
-      const Text(
-        'Tap the matching object. Pinch to zoom.',
-        textAlign: TextAlign.center,
-      ),
-      const SizedBox(height: PxTokens.s12),
-      AspectRatio(
-        aspectRatio: 1.6,
-        child: InteractiveViewer(
-          transformationController: transform,
-          maxScale: 4,
-          child: VectorRoom(
-            topic: builder.repo.topicOfWord(q.word),
-            selectedId: result == null ? null : q.word.id,
-            revealLabels: false,
-            onSelect: canAnswer
-                ? (word) => _submit(word.id == q.word.id, choice: word.id)
-                : null,
-          ),
-        ),
-      ),
-      TextButton.icon(
-        onPressed: () => transform.value = Matrix4.identity(),
-        icon: const Icon(Icons.zoom_out_map),
-        label: const Text('Reset zoom'),
-      ),
-      TextButton(
-        onPressed: active ? _skip : null,
-        child: const Text('Skip without penalty'),
-      ),
-    ],
-  );
   Widget _trueFalse() => Column(
     children: [
       _picture(q.word, ring: true),
@@ -1176,41 +938,3 @@ class _QuestionViewState extends State<QuestionView> {
   );
 }
 
-/// A finite correction cue; no repeating ticker can block a session transition.
-class _SceneAnswerRing extends StatelessWidget {
-  const _SceneAnswerRing();
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: MotionPrefs.movement(context, MotionPrefs.hotspotPulse),
-    builder: (context, v, _) => SizedBox.square(
-      dimension: 40,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          if (!MotionPrefs.reduced(context) && v < 1)
-            Container(
-              width: 24 + 16 * v,
-              height: 24 + 16 * v,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: PxTokens.correct.withValues(alpha: 1 - v),
-                  width: 3,
-                ),
-              ),
-            ),
-          Container(
-            key: const ValueKey('scene:correct-ring'),
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: PxTokens.correct, width: 3),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}

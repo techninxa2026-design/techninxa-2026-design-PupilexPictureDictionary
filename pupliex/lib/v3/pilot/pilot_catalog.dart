@@ -234,19 +234,22 @@ final class SceneRegion {
 final class PilotScene {
   final String id, assetId;
   final int revision, pageIndex;
+  final bool referenceOnly;
   final List<SceneRegion> regions;
   PilotScene.fromJson(Json j)
     : id = stableId(j['sceneId']),
       assetId = stableId(j['assetId']),
       revision = nonnegative(j['imageRevision'], 'image revision'),
       pageIndex = nonnegative(j['pageIndex'], 'page index'),
+      referenceOnly = j['referenceOnly'] == true,
       regions = List.unmodifiable(
         records(j, 'hotspots').map(SceneRegion.fromJson).toList()
           ..sort((a, b) => a.order.compareTo(b.order)),
       ) {
     requireData(
-      regions.isNotEmpty &&
-          regions.map((r) => r.order).toSet().length == regions.length,
+      (referenceOnly ? regions.isEmpty : regions.isNotEmpty) &&
+          regions.map((r) => r.order).toSet().length == regions.length &&
+          regions.map((r) => r.senseId).toSet().length == regions.length,
       'Invalid scene region order',
     );
     for (var i = 0; i < regions.length; i++) {
@@ -259,12 +262,20 @@ final class PilotScene {
     }
   }
   SceneRegion? hit(Offset normalized) {
+    if (!normalized.dx.isFinite || !normalized.dy.isFinite ||
+        normalized.dx < 0 || normalized.dx > 1 ||
+        normalized.dy < 0 || normalized.dy > 1) {
+      return null;
+    }
+    SceneRegion? match;
     for (final r in regions) {
       if (r.contains(normalized)) {
-        return r;
+        // Shared polygon boundaries cannot be graded by iteration order.
+        if (match != null) return null;
+        match = r;
       }
     }
-    return null;
+    return match;
   }
 }
 
@@ -289,6 +300,7 @@ final class PilotCatalog {
     PackManifest? signedManifest,
     Map<String, List<int>> trustedKeys = const {},
     String appVersion = '0.1.0',
+    bool requirePilotScope = true,
   }) async {
     requireData(
       await FileSystemEntity.type(directory.path, followLinks: false) ==
@@ -300,7 +312,7 @@ final class PilotCatalog {
     requireData(
       await FileSystemEntity.type(path, followLinks: false) ==
               FileSystemEntityType.file &&
-          await file.length() <= 4 * 1024 * 1024,
+          await file.length() <= (requirePilotScope ? 4 : 32) * 1024 * 1024,
       'Missing or oversized manifest',
     );
     final raw = await file.readAsBytes();
@@ -318,24 +330,19 @@ final class PilotCatalog {
       );
       final verified = PackManifest.parse(signedManifest!.toJson());
       await verified.verify(trustedKeys, appVersion);
-      final entry = verified.files
-          .where((f) => f.path == 'manifest.json')
-          .toList();
+      final signedFiles = {for (final f in verified.files) f.path: f};
+      final entry = signedFiles['manifest.json'];
       requireData(
-        entry.length == 1 &&
-            entry.single.bytes == raw.length &&
-            entry.single.sha256 == sha256.convert(raw).toString(),
+        entry != null && entry.bytes == raw.length &&
+            entry.sha256 == sha256.convert(raw).toString(),
         'Catalog not bound to signature',
       );
       for (final j in records(root, 'media')) {
         for (final v in records(j, 'variants')) {
-          final match = verified.files
-              .where((f) => f.path == v['path'])
-              .toList();
+          final match = signedFiles[v['path']];
           requireData(
-            match.length == 1 &&
-                match.single.bytes == v['bytes'] &&
-                match.single.sha256 == v['sha256'],
+            match != null && match.bytes == v['bytes'] &&
+                match.sha256 == v['sha256'],
             'Image not bound to signature',
           );
         }
@@ -345,15 +352,25 @@ final class PilotCatalog {
     for (final row in records(root, 'rights')) {
       final id = stableId(row['rightsId']);
       requireData(!rights.containsKey(id), 'Duplicate rights');
+      for (final field in ['creator','sourceUrl','license','licenseVersion','attribution','evidenceRef']) {
+        requiredText(row[field], field);
+      }
       rights[id] = row;
     }
     final assets = <String, PilotAsset>{};
     final senseIds = <String>{};
+    final masters = <String>{};
+    final normalHashes = <String>{};
     for (final j in records(root, 'media')) {
       final a = PilotAsset.fromJson(j);
       requireData(
         !assets.containsKey(a.id) && rights.containsKey(a.rightsId),
         'Duplicate asset or unknown rights',
+      );
+      requireData(
+        masters.add(a.masterHash) &&
+            normalHashes.add(a.variants[ImageRole.normal]!.hash),
+        'Duplicate visual asset; use one reviewed sense binding instead',
       );
       if (a.senseId != null) {
         requireData(senseIds.add(a.senseId!), 'Duplicate sense image');
@@ -364,10 +381,10 @@ final class PilotCatalog {
           r['commercialUse'] == true &&
           r['redistribution'] == true &&
           r['modificationsAllowed'] == true &&
-          r['modelRelease'] != 'missing' &&
-          r['propertyRelease'] != 'missing' &&
-          r['reviewerId'] != null &&
-          r['reviewedAt'] != null;
+          {'notApplicable','verified'}.contains(r['modelRelease']) &&
+          {'notApplicable','verified'}.contains(r['propertyRelease']) &&
+          r['reviewerId'] is String && (r['reviewerId'] as String).trim().isNotEmpty &&
+          r['reviewedAt'] is int && (r['reviewedAt'] as int) >= 0;
       requireData(!a.rightsApproved || cleared, 'Invalid asset rights');
       if (!reviewOnly) {
         requireData(
@@ -383,6 +400,7 @@ final class PilotCatalog {
       final asset = assets[scene.assetId];
       requireData(
         !scenes.containsKey(scene.id) &&
+            (!requirePilotScope || !scene.referenceOnly) &&
             asset?.type == 'scene' &&
             asset?.revision == scene.revision &&
             scene.regions.every((r) => senseIds.contains(r.senseId)),
@@ -390,10 +408,11 @@ final class PilotCatalog {
       );
       scenes[scene.id] = scene;
     }
-    requireData(
-      senseIds.length == 100 && scenes.length == 5 && assets.length == 105,
-      'Pilot scope mismatch',
-    );
+    if (requirePilotScope) {
+      requireData(senseIds.length == 100 && scenes.length == 5 && assets.length == 105, 'Pilot scope mismatch');
+    } else {
+      requireData(!reviewOnly && senseIds.isNotEmpty && scenes.isNotEmpty && assets.length <= 20000, 'Full catalog requires reviewed signed nonempty content');
+    }
     return PilotCatalog._(
       directory,
       Map.unmodifiable(assets),
@@ -424,6 +443,7 @@ final class PilotCatalog {
     final f = File(path);
     requireData(await f.length() == variant.byteCount, 'Image size mismatch');
     final bytes = await f.readAsBytes();
+    requireData(bytes.length >= 12 && String.fromCharCodes(bytes.take(4)) == 'RIFF' && String.fromCharCodes(bytes.skip(8).take(4)) == 'WEBP', 'Invalid WebP container');
     requireData(
       sha256.convert(bytes).toString() == variant.hash,
       'Image checksum mismatch',
@@ -449,7 +469,15 @@ final class PilotCatalog {
   Future<void> verifyAll() async {
     for (final a in assets.values) {
       for (final v in a.variants.values) {
-        await read(v);
+        final bytes = await read(v);
+        final codec = await instantiateImageCodec(bytes);
+        try {
+          requireData(codec.frameCount == 1, 'Expected a static 2D image');
+          final frame = await codec.getNextFrame();
+          try {
+            requireData(frame.image.width == v.width && frame.image.height == v.height, 'Frame dimensions mismatch');
+          } finally {frame.image.dispose();}
+        } finally {codec.dispose();}
       }
     }
   }

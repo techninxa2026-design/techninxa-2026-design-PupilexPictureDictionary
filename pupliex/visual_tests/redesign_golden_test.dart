@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupliex/core/audio.dart';
-import 'package:pupliex/core/models.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/quiz.dart';
 import 'package:pupliex/core/repository.dart';
@@ -14,9 +13,10 @@ import 'package:pupliex/screens/home_screen.dart';
 import 'package:pupliex/screens/progress_screen.dart';
 import 'package:pupliex/screens/result_screen.dart';
 import 'package:pupliex/screens/session_screen.dart';
-import 'package:pupliex/screens/topic_screen.dart' show PictureApprovals;
+import 'package:pupliex/screens/topic_screen.dart' show PictureApprovals, TopicScreen;
 import 'package:pupliex/theme/app_theme.dart';
-import 'package:pupliex/worlds/kitchen_screen.dart';
+import 'package:pupliex/v3/transition/reviewed_bindings.dart';
+import '../test/support/reviewed_fixture.dart';
 
 import '../test/phase3_engine_test.dart' show makeRepo;
 
@@ -70,39 +70,15 @@ void main() {
         final store = await ProgressStore.load(clock: () => fixed);
         store.completeOnboarding(name: 'Alex', avatar: 'A', goal: 60);
         store.updateSettings(autoSpeak: false, haptics: false);
-        final repo = makeRepo(), voice = _GoldenVoice(store);
+        final fixture = name == 'topic' ? await t.runAsync(makeReviewedFixture) : null;
+        final repo = fixture?.repository ?? makeRepo(), voice = _GoldenVoice(store);
         final engine = SessionBuilder(repo, store, rnd: Random(2));
         final question = engine.make(QType.listenPick, repo.word('w0')!)!;
-        final topic = Topic(
-          id: 't028',
-          unitId: 'housing',
-          title: 'A Kitchen',
-          emoji: '',
-          pages: const [TopicPage(image: 'p001.webp', w: 100, h: 100, book: 1)],
-          words: [
-            const Word(
-              id: 't028_09',
-              label: '',
-              text: 'refrigerator',
-              kind: 'word',
-              page: 0,
-              topicId: 't028',
-            ),
-            const Word(
-              id: 't028_010',
-              label: '',
-              text: 'freezer',
-              kind: 'word',
-              page: 0,
-              topicId: 't028',
-            ),
-          ],
-        );
         final screen = switch (name) {
           'home' => Scaffold(
             body: HomeScreen(onLibrary: () {}, asOf: fixed),
           ),
-          'topic' => MeshWorldScreen(topic: topic),
+          'topic' => TopicScreen(topic: repo.topics.first),
           'result' => ResultScreen(
             summary: SessionSummary(
               planned: 10,
@@ -134,6 +110,7 @@ void main() {
             child: MultiProvider(
               providers: [
                 Provider<Repository>.value(value: repo),
+                Provider<Reviewed2DTransition?>.value(value: fixture?.transition),
                 ChangeNotifierProvider<ProgressStore>.value(value: store),
                 Provider<Speaker>.value(value: voice),
                 Provider<PictureApprovals>.value(
@@ -155,6 +132,12 @@ void main() {
             ),
           ),
         );
+        if (fixture != null) {
+          for(var i=0;i<40;i++) {
+            await t.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:25)));
+            await t.pump(const Duration(milliseconds:25));
+          }
+        }
         await t.pumpAndSettle();
         if (name == 'correct' || name == 'wrong') {
           await t.tap(find.byTooltip('Play pronunciation'));
@@ -181,6 +164,7 @@ void main() {
         await t.pump();
         await store.flush();
         store.dispose();
+        if(fixture!=null) { await t.runAsync(fixture.dispose); }
       });
     }
   }

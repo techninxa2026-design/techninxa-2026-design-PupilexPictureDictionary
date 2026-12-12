@@ -7,7 +7,6 @@ import '../theme/haptic_prefs.dart';
 import 'package:provider/provider.dart';
 
 import '../core/audio.dart';
-import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../theme/tokens.dart';
@@ -15,10 +14,8 @@ import '../theme/px_text.dart';
 import '../widgets/pip_mascot.dart';
 import '../widgets/px_button.dart';
 import '../widgets/px_sheet.dart';
-import '../widgets/phase_b_motion.dart';
-import '../theme/motion_prefs.dart';
-import '../worlds/kitchen_screen.dart';
-import '../worlds/mesh_world.dart';
+import '../v3/transition/reviewed_bindings.dart';
+import '../v3/pilot/pilot_widgets.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -485,204 +482,45 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
 /// Demonstrates actual object locations in the independently authored kitchen.
 /// No private book page is copied into the public repository.
-class _WelcomeScene extends StatefulWidget {
+class _WelcomeScene extends StatelessWidget {
   const _WelcomeScene();
-  @override
-  State<_WelcomeScene> createState() => _WelcomeSceneState();
-}
-
-class _WelcomeSceneState extends State<_WelcomeScene> {
-  int? selected;
-  bool demonstrated = false;
-  Timer? timer;
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final active =
-        TickerMode.valuesOf(context).enabled &&
-        !MediaQuery.disableAnimationsOf(context);
-    if (!active) {
-      timer?.cancel();
-      timer = null;
-      return;
-    }
-    if (!demonstrated && timer == null) {
-      timer = Timer(const Duration(milliseconds: 900), () {
-        timer = null;
-        if (!mounted ||
-            !TickerMode.valuesOf(context).enabled ||
-            MediaQuery.disableAnimationsOf(context)) {
-          return;
-        }
-        demonstrated = true;
-        if (selected == null) setState(() => selected = 0);
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    final repo = context.read<Repository>(), mesh = meshForTopic('t028')!;
-    final topic = repo.topicOrNull('t028');
-    final ids = mesh.visibleIds
-        .where((id) => mesh.visiblePoint(id) != null)
-        .take(3)
-        .toList();
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    final Word? word = selected == null || selected! >= ids.length
-        ? null
-        : repo.word(ids[selected!]);
+    final repo = context.read<Repository>();
+    final reviewed=context.watch<Reviewed2DTransition?>();
+    if(reviewed!=null) {
+      final preferred=repo.topicOrNull('t028');
+      final ordered=[if(preferred!=null) preferred,...repo.learnableTopics.where((t)=>t.id!=preferred?.id)];
+      for(final topic in ordered) {
+        for(var i=0;i<topic.pages.length;i++) {
+          final scene=reviewed.pageScene(topic.id,i);
+          final mapping=reviewed.bindings.pages['${topic.id}:$i'];
+          if(scene==null||mapping==null||scene.regions.isEmpty) {continue;}
+          return PilotSceneExplorer(catalog:reviewed.catalog,pages:[scene],regionLimit:3,requireDecoded:true,
+            onRegionSelected:(region) {
+              for(final id in mapping.wordSenses.keys) {
+                if(mapping.wordSenses[id]==region.senseId) {
+                  final word=repo.word(id);
+                  if(word!=null) {unawaited(context.read<Speaker>().say(word.speech));}
+                  break;
+                }
+              }
+            });
+        }
+      }
+      return const Text('Explore vocabulary by listening to words.');
+    }
+    final examples = repo.learnableTopics.expand((t) => t.words).take(3);
     return Column(
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(PxTokens.lg),
-          child: AspectRatio(
-            aspectRatio: MeshWorld.canvasSize.aspectRatio,
-            child: LayoutBuilder(
-              builder: (context, c) => Stack(
-                children: [
-                  Positioned.fill(child: MeshWorldPreview(mesh: mesh)),
-                  for (var i = 0; i < ids.length; i++)
-                    Positioned(
-                      left:
-                          (mesh.visiblePoint(ids[i])!.dx /
-                                      MeshWorld.canvasSize.width *
-                                      c.maxWidth -
-                                  24)
-                              .clamp(
-                                0.0,
-                                (c.maxWidth - 48).clamp(0.0, double.infinity),
-                              )
-                              .toDouble(),
-                      top:
-                          (mesh.visiblePoint(ids[i])!.dy /
-                                      MeshWorld.canvasSize.height *
-                                      c.maxHeight -
-                                  24)
-                              .clamp(
-                                0.0,
-                                (c.maxHeight - 48).clamp(0.0, double.infinity),
-                              )
-                              .toDouble(),
-                      child: Semantics(
-                        button: true,
-                        selected: selected == i,
-                        label: repo.word(ids[i]) == null
-                            ? 'Explore object ${i + 1}'
-                            : 'Explore ${repo.word(ids[i])!.display}',
-                        child: InkWell(
-                          onTap: () {
-                            timer?.cancel();
-                            timer = null;
-                            demonstrated = true;
-                            setState(() => selected = i);
-                            HapticPrefs.play(context, PxHaptic.light);
-                            final w = repo.word(ids[i]);
-                            if (w != null) {
-                              unawaited(context.read<Speaker>().say(w.speech));
-                            }
-                          },
-                          borderRadius: BorderRadius.circular(24),
-                          child: SizedBox.square(
-                            dimension: 48,
-                            child: PhaseBPeriodicMotion(
-                              key: ValueKey('welcome:pulse:$i'),
-                              enabled: selected == null || selected == i,
-                              initialDelay: Duration(
-                                milliseconds: 1800 + i * 400,
-                              ),
-                              interval: MotionPrefs.hotspotPulse,
-                              duration: MotionPrefs.hotspotPulse,
-                              builder: (context, t, child) => Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  if (t < 1)
-                                    IgnorePointer(
-                                      child: Transform.scale(
-                                        scale: 1 + .9 * t,
-                                        child: Container(
-                                          width: 28,
-                                          height: 28,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: Colors.white.withValues(
-                                                alpha: .45 * (1 - t),
-                                              ),
-                                              width: 2,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  child!,
-                                ],
-                              ),
-                              child: AnimatedOpacity(
-                                opacity: selected != null && selected != i
-                                    ? .60
-                                    : 1,
-                                duration: MotionPrefs.fade(
-                                  context,
-                                  PxTokens.short,
-                                ),
-                                child: AnimatedScale(
-                                  scale: selected == i && !reduced ? 1.25 : 1,
-                                  duration: PxTokens.motion(
-                                    context,
-                                    PxTokens.emphasized,
-                                  ),
-                                  curve: PxTokens.releaseSpring,
-                                  child: Container(
-                                    width: 28,
-                                    height: 28,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: selected == i
-                                          ? PxTokens.mint
-                                          : PxTokens.indigo,
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 2.5,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      '${i + 1}',
-                                      style: PxText.label.copyWith(
-                                        color: selected == i
-                                            ? PxTokens.inkLight
-                                            : Colors.white,
-                                      ),
-                                      textScaler: TextScaler.noScaling,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+        const Text('Listen to a sample word. Pictures appear when reviewed content is installed.'),
+        for (final word in examples)
+          ListTile(
+            title: Text(word.display),
+            leading: const Icon(Icons.volume_up_outlined),
+            onTap: () => unawaited(context.read<Speaker>().say(word.speech)),
           ),
-        ),
-        const SizedBox(height: PxTokens.s8),
-        Text(
-          word?.display ??
-              (topic == null
-                  ? 'Explore the sample scene'
-                  : 'Tap an object to hear its name'),
-          textAlign: TextAlign.center,
-        ),
       ],
     );
   }

@@ -82,6 +82,13 @@ void main() {
           throwsA(isA<DataViolation>()),
         );
         root = jsonMap(jsonDecode(raw));
+        root['media'][1]['masterSha256'] = root['media'][0]['masterSha256'];
+        await manifest.writeAsString(jsonEncode(root));
+        await expectLater(
+          PilotCatalog.open(temp, allowReviewCandidates: true),
+          throwsA(isA<DataViolation>()),
+        );
+        root = jsonMap(jsonDecode(raw));
         root['media'][0]['variants'][0]['path'] = '../escape.webp';
         await manifest.writeAsString(jsonEncode(root));
         await expectLater(
@@ -89,6 +96,108 @@ void main() {
           throwsA(isA<DataViolation>()),
         );
       });
+
+      testWidgets('decoded image signals readiness, corruption signals unavailable once; clue semantics hide answer', (t) async {
+        final good = (await t.runAsync(() => PilotCatalog.open(dir, allowReviewCandidates: true)))!;
+        final temp = (await t.runAsync(() async {
+          final d = await Directory.systemTemp.createTemp('v3-cue-test-');
+          await File('${dir.path}/manifest.json').copy('${d.path}/manifest.json');
+          return d;
+        }))!;
+        final missing = (await t.runAsync(() => PilotCatalog.open(temp, allowReviewCandidates: true)))!;
+        final states = <PilotImageState>[];
+        final handle = t.ensureSemantics();
+        try {
+          Future<void> render(PilotCatalog c) => t.pumpWidget(MaterialApp(home: Scaffold(body: Center(child: SizedBox(width: 200, child: PilotImage(catalog: c, asset: c.assets['pilot-cup']!, role: ImageRole.thumb, answerFree: true, onStateChanged: states.add))))));
+          Future<void> until(PilotImageState expected) async {
+            for (var i = 0; i < 80 && !states.contains(expected); i++) {
+              await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+              await t.pump(const Duration(milliseconds: 25));
+            }
+            expect(states, contains(expected));
+          }
+          await render(good);
+          expect(states, contains(PilotImageState.loading));
+          await until(PilotImageState.ready);
+          expect(states.where((s) => s == PilotImageState.ready), hasLength(1));
+          expect(find.bySemanticsLabel('Picture clue'), findsOneWidget);
+          expect(find.bySemanticsLabel(good.assets['pilot-cup']!.description), findsNothing);
+          states.clear();
+          await render(missing);
+          await until(PilotImageState.unavailable);
+          await t.pump(const Duration(milliseconds: 100));
+          expect(states.where((s) => s == PilotImageState.unavailable), hasLength(1));
+          expect(states, isNot(contains(PilotImageState.ready)));
+          expect(find.text('Picture unavailable — skip without penalty'), findsOneWidget);
+          await t.pumpWidget(const SizedBox());
+          await t.pump();
+          expect(t.takeException(), isNull);
+        } finally {
+          handle.dispose();
+          await t.runAsync(() => temp.delete(recursive: true));
+        }
+      });
+
+      testWidgets(
+        'scene explorer handles shortened scope, empty pages and restricted regions',
+        (t) async {
+          final catalog = (await t.runAsync(
+            () => PilotCatalog.open(dir, allowReviewCandidates: true),
+          ))!;
+          final pages = catalog.scenes.values.take(2).toList();
+          Future<void> render(
+            List<PilotScene> visible, {
+            int? limit,
+            bool lowMemory = false,
+          }) => t.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: PilotSceneExplorer(
+                    catalog: catalog,
+                    pages: visible,
+                    selectedPage: 1,
+                    regionLimit: limit,
+                    lowMemory: lowMemory,
+                  ),
+                ),
+              ),
+            ),
+          );
+          await render(pages);
+          final region = pages[1].regions[1];
+          final item = find.byKey(ValueKey('pilot-object:${region.senseId}'));
+          await t.ensureVisible(item);
+          await t.pump();
+          await t.tap(item);
+          await t.pump();
+          expect(find.text('Selected: ${region.label}'), findsOneWidget);
+
+          await render(pages, limit: 1, lowMemory: true);
+          await t.pump();
+          expect(find.text('Selected: ${region.label}'), findsNothing);
+          expect(item, findsNothing);
+
+          await render([pages.first]);
+          await t.pump();
+          expect(
+            find.byKey(ValueKey('pilot-scene:${pages.first.id}')),
+            findsOneWidget,
+          );
+          await render([]);
+          await t.pump();
+          expect(find.text('Reviewed scene unavailable.'), findsOneWidget);
+          await render(pages);
+          await t.pump();
+          expect(
+            find.byKey(ValueKey('pilot-scene:${pages[1].id}')),
+            findsOneWidget,
+          );
+          expect(t.takeException(), isNull);
+          await t.pumpWidget(const SizedBox());
+          await t.pump();
+        },
+      );
 
       testWidgets(
         'scene tap and accessible list select same item; selection restores across pages at 200% text',
@@ -117,6 +226,7 @@ void main() {
                       catalog: catalog,
                       pages: pages,
                       lowMemory: true,
+                      focusOnSelect: true,
                     ),
                   ),
                 ),
@@ -136,6 +246,8 @@ void main() {
             );
             await t.pump();
             expect(find.text('Selected: ${r.label}'), findsOneWidget);
+            Matrix4 zoom() => t.widget<InteractiveViewer>(find.byType(InteractiveViewer)).transformationController!.value;
+            expect(zoom().getMaxScaleOnAxis(), greaterThan(1));
             final second = scene.regions[1];
             final list = find.byKey(ValueKey('pilot-object:${second.senseId}'));
             await t.ensureVisible(list);
@@ -144,8 +256,9 @@ void main() {
             await t.tap(list);
             await t.pump();
             expect(find.text('Selected: ${second.label}'), findsOneWidget);
+            final focused = zoom().clone();
             final tab = find.widgetWithText(
-              ChoiceChip,
+              OutlinedButton,
               catalog.assets[pages[1].assetId]!.label,
             );
             await t.ensureVisible(tab);
@@ -157,7 +270,7 @@ void main() {
               findsOneWidget,
             );
             final back = find.widgetWithText(
-              ChoiceChip,
+              OutlinedButton,
               catalog.assets[scene.assetId]!.label,
             );
             await t.ensureVisible(back);
@@ -165,6 +278,7 @@ void main() {
             await t.tap(back);
             await t.pump();
             expect(find.text('Selected: ${second.label}'), findsOneWidget);
+            expect(zoom().storage, orderedEquals(focused.storage));
             expect(t.takeException(), isNull);
             await t.pumpWidget(const SizedBox());
             await t.pump();
@@ -175,6 +289,34 @@ void main() {
       );
     },
   );
+  test('shared hotspot boundary and nonfinite points cannot grade', () {
+    Json region(String id, int order, double left, double right) => {
+      'senseId': id,
+      'label': id,
+      'accessibleLabelKey': id,
+      'order': order,
+      'overlapRule': 'reject',
+      'polygon': [
+        [left, 0], [right, 0], [right, 1], [left, 1],
+      ],
+    };
+    final scene = PilotScene.fromJson({
+      'sceneId': 'fixture-scene',
+      'assetId': 'fixture-image',
+      'imageRevision': 1,
+      'pageIndex': 0,
+      'hotspots': [
+        region('left', 0, 0, .5),
+        region('right', 1, .5, 1),
+      ],
+    });
+    expect(scene.hit(const Offset(.25, .5))?.senseId, 'left');
+    expect(scene.hit(const Offset(.75, .5))?.senseId, 'right');
+    expect(scene.hit(const Offset(.5, .5)), isNull);
+    expect(scene.hit(const Offset(double.nan, .5)), isNull);
+    expect(scene.hit(const Offset(-.1, .5)), isNull);
+  });
+
   test('nonrectangular polygon and self-intersection validation', () {
     Json region(List<List<num>> polygon) => {
       'senseId': 'x',

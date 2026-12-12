@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'pilot_catalog.dart';
 
+enum PilotImageState { loading, ready, unavailable }
+
 /// Local contained 2D image. No network fallback or generated vocabulary art.
 /// A failed asset stays explicitly unavailable; it never becomes a graded cue.
 class PilotImage extends StatefulWidget {
@@ -12,6 +14,7 @@ class PilotImage extends StatefulWidget {
   final ImageRole role;
   final bool answerFree;
   final VoidCallback? onUnavailable;
+  final ValueChanged<PilotImageState>? onStateChanged;
   const PilotImage({
     super.key,
     required this.catalog,
@@ -19,6 +22,7 @@ class PilotImage extends StatefulWidget {
     this.role = ImageRole.normal,
     this.answerFree = false,
     this.onUnavailable,
+    this.onStateChanged,
   });
   @override
   State<PilotImage> createState() => _PilotImageState();
@@ -26,6 +30,18 @@ class PilotImage extends StatefulWidget {
 
 class _PilotImageState extends State<PilotImage> {
   late Future<Uint8List> bytes;
+  int _generation = 0;
+  PilotImageState? _reported;
+  void _report(PilotImageState next) {
+    if (_reported == next) {return;}
+    _reported = next;
+    final generation = _generation;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || generation != _generation) {return;}
+      widget.onStateChanged?.call(next);
+      if (next == PilotImageState.unavailable) {widget.onUnavailable?.call();}
+    });
+  }
   PilotVariant get variant =>
       widget.asset.variants[widget.role] ??
       widget.asset.variants[ImageRole.low]!;
@@ -46,6 +62,8 @@ class _PilotImageState extends State<PilotImage> {
   }
 
   void _load() {
+    ++_generation;
+    _reported = null;
     bytes = widget.catalog.read(variant);
     // Error state is surfaced through FutureBuilder; caller may disable grading.
   }
@@ -60,14 +78,11 @@ class _PilotImageState extends State<PilotImage> {
         future: bytes,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
+            _report(PilotImageState.loading);
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError || !snapshot.hasData) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                widget.onUnavailable?.call();
-              }
-            });
+            _report(PilotImageState.unavailable);
             return const Center(
               child: Text(
                 'Picture unavailable — skip without penalty',
@@ -82,12 +97,12 @@ class _PilotImageState extends State<PilotImage> {
               cacheWidth: variant.width,
               cacheHeight: variant.height,
               gaplessPlayback: false,
+              frameBuilder: (context, child, frame, synchronous) {
+                _report(synchronous || frame != null ? PilotImageState.ready : PilotImageState.loading);
+                return child;
+              },
               errorBuilder: (context, error, stack) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) {
-                    widget.onUnavailable?.call();
-                  }
-                });
+                _report(PilotImageState.unavailable);
                 return const Center(
                   child: Text(
                     'Picture unavailable — skip without penalty',
@@ -109,12 +124,21 @@ class _PilotImageState extends State<PilotImage> {
 class PilotSceneExplorer extends StatefulWidget {
   final PilotCatalog catalog;
   final List<PilotScene> pages;
-  final bool lowMemory;
+  final bool lowMemory, requireDecoded, focusOnSelect;
+  final int? selectedPage, regionLimit;
+  final ValueChanged<int>? onPageChanged;
+  final ValueChanged<SceneRegion>? onRegionSelected;
   const PilotSceneExplorer({
     super.key,
     required this.catalog,
     required this.pages,
     this.lowMemory = false,
+    this.requireDecoded = false,
+    this.focusOnSelect = false,
+    this.selectedPage,
+    this.regionLimit,
+    this.onPageChanged,
+    this.onRegionSelected,
   });
   @override
   State<PilotSceneExplorer> createState() => _PilotSceneExplorerState();
@@ -125,18 +149,82 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
   final selected = <String, String>{};
   final transforms = <String, Matrix4>{};
   int page = 0;
+  bool decoded = false;
+  final _viewportKey = GlobalKey();
+  List<SceneRegion> get regions => scene.regions
+      .take(widget.regionLimit ?? scene.regions.length)
+      .toList(growable: false);
+
+  int _validPage(int requested) => widget.pages.isEmpty
+      ? 0
+      : requested.clamp(0, widget.pages.length - 1).toInt();
+
+  @override
+  void initState() {
+    super.initState();
+    page = _validPage(widget.selectedPage ?? 0);
+  }
+
+  @override
+  void didUpdateWidget(PilotSceneExplorer old) {
+    super.didUpdateWidget(old);
+    final previous = page < old.pages.length ? old.pages[page] : null;
+    final next = _validPage(widget.selectedPage ?? page);
+    final replacement = widget.pages.isEmpty ? null : widget.pages[next];
+    final catalogChanged = old.catalog != widget.catalog;
+    final sceneChanged = previous != replacement;
+    if (catalogChanged) {
+      // Geometry and selections from a previous revision are not reusable.
+      selected.clear();
+      transforms.clear();
+    } else if (sceneChanged && previous != null) {
+      transforms[previous.id] = controller.value.clone();
+    }
+    page = next;
+    if (catalogChanged || sceneChanged) {
+      decoded = false;
+      controller.value = replacement == null
+          ? Matrix4.identity()
+          : transforms[replacement.id]?.clone() ?? Matrix4.identity();
+    }
+    if (old.lowMemory != widget.lowMemory) {
+      decoded = false;
+    }
+  }
   PilotScene get scene => widget.pages[page];
   PilotAsset get asset => widget.catalog.assets[scene.assetId]!;
   void _switch(int i) {
+    if(i==page) {return;}
+    if(widget.selectedPage!=null && widget.onPageChanged!=null) {widget.onPageChanged!(i);return;}
     transforms[scene.id] = controller.value.clone();
     setState(() {
       page = i;
+      decoded=false;
       controller.value = transforms[scene.id]?.clone() ?? Matrix4.identity();
     });
   }
 
-  void _select(SceneRegion region) =>
-      setState(() => selected[scene.id] = region.senseId);
+  void _select(SceneRegion region) {
+    setState(() => selected[scene.id] = region.senseId);
+    if (widget.focusOnSelect && (!widget.requireDecoded || decoded)) {
+      final box = _viewportKey.currentContext?.findRenderObject();
+      if (box is RenderBox && box.hasSize && !box.size.isEmpty) {
+        final size = box.size;
+        final scale = (0.7 / region.bounds.longestSide).clamp(1.0, 4.0).toDouble();
+        final center = region.bounds.center;
+        final x = (size.width / 2 - center.dx * size.width * scale)
+            .clamp(size.width * (1 - scale), 0.0).toDouble();
+        final y = (size.height / 2 - center.dy * size.height * scale)
+            .clamp(size.height * (1 - scale), 0.0).toDouble();
+        controller.value = Matrix4.identity()
+          ..setEntry(0, 0, scale)
+          ..setEntry(1, 1, scale)
+          ..setEntry(0, 3, x)
+          ..setEntry(1, 3, y);
+      }
+    }
+    widget.onRegionSelected?.call(region);
+  }
   @override
   void dispose() {
     controller.dispose();
@@ -145,10 +233,20 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.pages.isEmpty) {
+      return const Center(child: Text('Reviewed scene unavailable.'));
+    }
     final role = widget.lowMemory ? ImageRole.low : ImageRole.normal;
     final variant = asset.variants[role]!;
-    final current = selected[scene.id];
-    return Column(
+    final previousSelection = selected[scene.id];
+    final current = regions.any((r) => r.senseId == previousSelection)
+        ? previousSelection
+        : null;
+    final activeScene = scene;
+    final activeCatalog = widget.catalog;
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.pages.length > 1)
@@ -157,13 +255,19 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
             runSpacing: 8,
             children: [
               for (var i = 0; i < widget.pages.length; i++)
-                ChoiceChip(
-                  label: Text(
-                    widget.catalog.assets[widget.pages[i].assetId]!.label,
-                  ),
+                Semantics(
                   selected: page == i,
-                  onSelected: (_) => _switch(i),
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  child: OutlinedButton(
+                    key: ValueKey('pilot-page:$i'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(48,48),
+                      backgroundColor: page == i
+                          ? Theme.of(context).colorScheme.primaryContainer
+                          : null,
+                    ),
+                    onPressed: () => _switch(i),
+                    child: Text(widget.catalog.assets[widget.pages[i].assetId]!.label),
+                  ),
                 ),
             ],
           ),
@@ -187,6 +291,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
             final width = constraints.maxWidth,
                 height = width * variant.height / variant.width;
             return SizedBox(
+              key: _viewportKey,
               width: width,
               height: height,
               child: InteractiveViewer(
@@ -204,7 +309,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
                         details.localPosition.dy / height,
                       ),
                     );
-                    if (region != null) {
+                    if (region != null && regions.contains(region) && (!widget.requireDecoded || decoded)) {
                       _select(region);
                     }
                   },
@@ -216,11 +321,23 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
                         catalog: widget.catalog,
                         asset: asset,
                         role: role,
+                        onStateChanged:(state) {
+                          if (mounted &&
+                              widget.pages.isNotEmpty &&
+                              scene == activeScene &&
+                              widget.catalog == activeCatalog &&
+                              widget.lowMemory == (role == ImageRole.low) &&
+                              decoded != (state == PilotImageState.ready)) {
+                            setState(() => decoded = state == PilotImageState.ready);
+                          }
+                        },
                       ),
                       IgnorePointer(
                         child: CustomPaint(
                           painter: _RegionPainter(
-                            scene.regions,
+                            widget.requireDecoded && !decoded
+                                ? const <SceneRegion>[]
+                                : regions,
                             current,
                             Theme.of(context).colorScheme.primary,
                           ),
@@ -236,13 +353,13 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
         const SizedBox(height: 12),
         Text(
           current == null
-              ? 'Select an object on the scene or in the list.'
+              ? (regions.isEmpty?'Reference image — no vocabulary hotspots.':'Select an object on the scene or in the list.')
               : 'Selected: ${scene.regions.firstWhere((r) => r.senseId == current).label}',
           key: const ValueKey('pilot-selection'),
         ),
         const SizedBox(height: 8),
-        Text('Objects', style: Theme.of(context).textTheme.titleMedium),
-        for (final region in scene.regions)
+        if(regions.isNotEmpty) Text('Objects', style: Theme.of(context).textTheme.titleMedium),
+        for (final region in regions)
           Semantics(
             selected: current == region.senseId,
             child: ListTile(
@@ -258,6 +375,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
             ),
           ),
       ],
+      ),
     );
   }
 }

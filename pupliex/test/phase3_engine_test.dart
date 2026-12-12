@@ -176,9 +176,9 @@ void main() {
       approvedPictures: {'w0', 'w1', 'w2', 'w3'},
       audioAvailable: false,
     );
-    expect(visual.make(QType.wordToPicture, w)!.options.length, 4);
+    expect(visual.make(QType.wordToPicture, w), isNull); // Old coordinate approvals are insufficient.
     expect(visual.make(QType.listenPick, w), isNull);
-    expect(visual.sceneHit(w, .2, .2), isTrue);
+    expect(visual.sceneHit(w, .2, .2), isFalse);
     expect(visual.sceneHit(w, .4, .4), isFalse);
     expect(visual.makeAny(repo.word('phrase')!, [QType.spell]), isNull);
     expect(b.scramble('apple').join(), isNot('apple'));

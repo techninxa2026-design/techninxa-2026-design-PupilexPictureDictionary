@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../v3/transition/reviewed_bindings.dart';
+import 'picture_crop.dart';
 
 import '../core/models.dart';
-import '../worlds/kitchen_screen.dart';
-import '../worlds/mesh_object.dart';
 import 'title_cover.dart';
 import 'motion.dart';
 export 'title_cover.dart';
@@ -46,19 +47,8 @@ class TopicCover extends StatelessWidget {
   const TopicCover({super.key, required this.topic});
   @override
   Widget build(BuildContext context) {
-    if (supportsMeshWorld(topic)) {
-      return MeshWorldPreview(mesh: meshForTopic(topic.id)!);
-    }
-    if (topic.words.any(hasMeshObject)) {
-      return ColoredBox(
-        color: const Color(0xffedf4f8),
-        child: Row(
-          children: [
-            for (final w in topic.words.where(hasMeshObject).take(3))
-              Expanded(child: MeshObjectPreview(word: w)),
-          ],
-        ),
-      );
+    if (context.watch<Reviewed2DTransition?>() != null) {
+      return ScenePreview(topic:topic);
     }
     final motifs = topicMotifs(topic.title);
     if (motifs != null) {
