@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -217,7 +218,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 ),
                                 const SizedBox(height: PxTokens.s12),
                                 if (i == 0) ...[
-                                  Text(
+                                  UiText(
                                     'Explore pictures, hear the words and remember what you learn.',
                                     textAlign: TextAlign.center,
                                     style: PxText.bodyL.copyWith(
@@ -250,7 +251,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: PxTokens.s12),
-                                  Text(
+                                  UiText(
                                     'Choose your avatar',
                                     style: PxText.titleM.copyWith(color: ink),
                                   ),
@@ -434,7 +435,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       ),
                                     ),
                                   const SizedBox(height: PxTokens.s8),
-                                  Text(
+                                  UiText(
                                     'No account required. Your learning data stays on your device.',
                                     textAlign: TextAlign.center,
                                     style: PxText.bodyM.copyWith(
@@ -509,12 +510,12 @@ class _WelcomeScene extends StatelessWidget {
             });
         }
       }
-      return const Text('Explore vocabulary by listening to words.');
+      return const UiText('Explore vocabulary by listening to words.');
     }
     final examples = repo.learnableTopics.expand((t) => t.words).take(3);
     return Column(
       children: [
-        const Text('Listen to a sample word. Pictures appear when reviewed content is installed.'),
+        const UiText('Listen to a sample word. Pictures appear when reviewed content is installed.'),
         for (final word in examples)
           ListTile(
             title: Text(word.display),

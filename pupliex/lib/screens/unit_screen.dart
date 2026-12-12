@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -283,7 +284,7 @@ class _PathTopic extends StatelessWidget {
                       animate: false,
                     ),
                     Flexible(
-                      child: Text(
+                      child: UiText(
                         'Up next',
                         style: PxText.label.copyWith(color: ink),
                       ),

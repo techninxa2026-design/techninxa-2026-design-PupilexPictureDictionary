@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -254,7 +255,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       ),
                       FilterChip(
-                        label: const Text('Saved'),
+                        label: const UiText('Saved'),
                         selected: saved,
                         onSelected: (v) => setState(() {
                           saved = v;
@@ -273,7 +274,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         horizontal: PxTokens.s20,
                       ),
                       child: FilterChip(
-                        label: const Text('Weak words'),
+                        label: const UiText('Weak words'),
                         selected: weak,
                         onSelected: (v) => setState(() {
                           weak = v;

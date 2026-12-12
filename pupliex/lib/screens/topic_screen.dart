@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -534,7 +535,7 @@ class _TopicScreenState extends State<TopicScreen> {
                     PxTokens.s24,
                   ),
                   children: [
-                    Text(
+                    UiText(
                       'Practice your vocabulary',
                       style: PxText.titleL.copyWith(color: ink),
                     ),
@@ -573,7 +574,7 @@ class _TopicScreenState extends State<TopicScreen> {
       key: const ValueKey('topic:audio-text-fallback'),
       padding: const EdgeInsets.all(PxTokens.s16),
       children: [
-        const Text('Reviewed scene unavailable. Vocabulary and audio remain available.'),
+        const UiText('Reviewed scene unavailable. Vocabulary and audio remain available.'),
         const SizedBox(height: PxTokens.s12),
         for (final word in topic.wordsOnPage(page))
           VocabularyRow(word: word, topic: topic, onOpen: () => _choose(word, cards: true)),
@@ -587,7 +588,7 @@ class _TopicScreenState extends State<TopicScreen> {
     for(var i=0;i<topic.pages.length;i++) {
       final scene=reviewed.pageScene(topic.id,i);
       if(scene==null) {
-        return const Center(child:Text('Reviewed scene unavailable. Use Words or Practice.'));
+        return const Center(child:UiText('Reviewed scene unavailable. Use Words or Practice.'));
       }
       pages.add(scene);
     }
@@ -613,7 +614,7 @@ class _TopicScreenState extends State<TopicScreen> {
           const SizedBox(height:PxTokens.s12),
           _wordCard(word),
           FilledButton.tonalIcon(onPressed:()=>_choose(word,cards:true),
-            icon:const Icon(Icons.touch_app_outlined),label:const Text('Explore this object')),
+            icon:const Icon(Icons.touch_app_outlined),label:const UiText('Explore this object')),
         ],
         if(currentWords.isNotEmpty) ...[
           const SectionTitle('All illustrated vocabulary'),
@@ -682,7 +683,7 @@ class _TopicScreenState extends State<TopicScreen> {
         ] else
           const Padding(
             padding: EdgeInsets.all(PxTokens.s8),
-            child: Text('Reviewed picture unavailable.'),
+            child: UiText('Reviewed picture unavailable.'),
           ),
         _wordCard(w),
         if (reviewed?.bindings.pages['${topic.id}:${w.page}']?.wordSenses.containsKey(w.id) == true)
@@ -691,7 +692,7 @@ class _TopicScreenState extends State<TopicScreen> {
             child: OutlinedButton.icon(
               onPressed: () => _setTab(0),
               icon: const Icon(Icons.open_in_full_rounded),
-              label: const Text('Find in scene'),
+              label: const UiText('Find in scene'),
             ),
           ),
       ],
@@ -827,7 +828,7 @@ class TopicPracticePanel extends StatelessWidget {
             const PipMascot(mood: PipMood.happy, size: 40, animate: false),
             const SizedBox(width: PxTokens.s8),
             Expanded(
-              child: Text(
+              child: UiText(
                 'Choose how to practise this topic',
                 style: PxText.titleM.copyWith(color: PxTokens.ink(b)),
               ),
@@ -880,7 +881,7 @@ class TopicPracticePanel extends StatelessWidget {
           },
         ),
         const SizedBox(height: PxTokens.s16),
-        const Text('More activities', style: PxText.titleM),
+        const UiText('More activities', style: PxText.titleM),
         Wrap(
           spacing: PxTokens.s8,
           runSpacing: PxTokens.s8,
