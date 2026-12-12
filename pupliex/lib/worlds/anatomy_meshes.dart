@@ -1103,7 +1103,7 @@ void _clinicalTape(MeshBuilder b,String id,Color c,{double r=.51,double h=.28,do
  b.vessel(0,0,.05,r,h,c,_white,id:id,wall:wall,sides:40);
  b.box(.35,-.09,.05,.68,.18,.035,c,id:id);
 }
-void _clinicalStethoscope(MeshBuilder b,String id,double x=0,double z=.05,{double s=1}){
+void _clinicalStethoscope(MeshBuilder b,String id,double x,double z,{double s=1}){
  final p=MeshBuilder();
  for(var i=0;i<24;i++){
   V3 pt(int k){final a=math.pi+k*math.pi/24;return V3(.43*math.cos(a),0,1.02+.46*math.sin(a));}
@@ -1257,7 +1257,7 @@ MeshBuilder _clinical(String id,double t){
   b.box(-.44,-.35,.04,.88,.70,.12,_silverH,id:id);
   _rod(b,id,const V3(0,-.25,.15),const V3(0,-.25,1.32),.055,_silverH);
   _conditionGauge(b,id,0,-.25,1.38);break;
- case 't063_08':_clinicalStethoscope(b,id);break;
+ case 't063_08':_clinicalStethoscope(b,id,0,.05);break;
  case 't063_09':
   _clinicalTable(b,id,x:.32);b.box(-.95,-.36,.04,.46,.60,1.22,_white,id:id);
   _clinicalStethoscope(b,id,-.72,.62,s:.34);break;
