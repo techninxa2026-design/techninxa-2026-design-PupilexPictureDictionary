@@ -128,8 +128,15 @@ class _WelcomeSceneState extends State<_WelcomeScene>{
   Timer? timer;
   @override void didChangeDependencies(){
     super.didChangeDependencies();
-    if(!demonstrated&&TickerMode.valuesOf(context).enabled&&!MediaQuery.disableAnimationsOf(context)){
-      demonstrated=true;timer=Timer(const Duration(milliseconds:900),(){if(mounted)setState(()=>selected=0);});
+    final active=TickerMode.valuesOf(context).enabled&&!MediaQuery.disableAnimationsOf(context);
+    if(!active){timer?.cancel();timer=null;return;}
+    if(!demonstrated&&timer==null){
+      timer=Timer(const Duration(milliseconds:900),(){
+        timer=null;
+        if(!mounted||!TickerMode.valuesOf(context).enabled||MediaQuery.disableAnimationsOf(context))return;
+        demonstrated=true;
+        if(selected==null)setState(()=>selected=0);
+      });
     }
   }
   @override void dispose(){timer?.cancel();super.dispose();}
@@ -147,7 +154,7 @@ class _WelcomeSceneState extends State<_WelcomeScene>{
             left:(mesh.visiblePoint(ids[i])!.dx/MeshWorld.canvasSize.width*c.maxWidth-24).clamp(0.0,(c.maxWidth-48).clamp(0.0,double.infinity)).toDouble(),
             top:(mesh.visiblePoint(ids[i])!.dy/MeshWorld.canvasSize.height*c.maxHeight-24).clamp(0.0,(c.maxHeight-48).clamp(0.0,double.infinity)).toDouble(),
             child:Semantics(button:true,selected:selected==i,label:'Explore object ${i+1}',child:InkWell(
-              onTap:(){setState(()=>selected=i);final w=repo.word(ids[i]);if(w!=null)unawaited(context.read<Speaker>().say(w.speech));},
+              onTap:(){timer?.cancel();timer=null;demonstrated=true;setState(()=>selected=i);final w=repo.word(ids[i]);if(w!=null)unawaited(context.read<Speaker>().say(w.speech));},
               borderRadius:BorderRadius.circular(24),child:SizedBox.square(dimension:48,child:Center(child:TweenAnimationBuilder<double>(
                 key:ValueKey((i,selected)),tween:Tween(begin:reduced?1:.8,end:1),
                 duration:PxTokens.motion(context,PxTokens.emphasized),curve:Curves.easeOutBack,
