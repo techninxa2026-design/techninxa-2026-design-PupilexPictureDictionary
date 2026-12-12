@@ -320,3 +320,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Entertainment and Holidays (candidate)
 
 34 original source-matched models, incomplete t127_01 “New” excluded pending source review. Candidate 2767/2786 based on preceding checkpoint. Every nonempty topic now has a registry. Exact missing-ID audit, corrupted label reconciliation, CI and semantic/device validation remain required.
+
+### Source reconciliation and full mapping candidate
+
+Added 19 previously documented gaps, preserving all original stable IDs. Fourteen contextually grounded extraction repairs are applied only when the exact damaged source value matches. Five IDs remain provisional (literal surname example; incomplete between phrase; sight; two ambiguous bathroom labels). They have explicit study models and source-review notes, not automatically approved graded assets. Cumulative candidate checkpoint 2786/2786 registered study mappings, 2767 previously mapped plus 19. Do not treat the checkpoint as an executed full-corpus test: private JSON raw bytes cannot be materialized in this environment; run the new owner-side `flutter test quality_tests/full_mapping_acceptance_test.dart` against the authorized local dataset. Original full acceptance test, source review, visual grading and device review remain separate gates. Two reference topics t086/t093 have no extracted entries. CI and upstream merges still required. No private corpus or book artwork committed.

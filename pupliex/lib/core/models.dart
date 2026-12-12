@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'vocabulary_editorial.dart';
 
 /// Stable, immutable vocabulary identity from the extracted dataset.
 class Word {
@@ -10,7 +11,7 @@ class Word {
 
   factory Word.fromJson(Map<String, dynamic> j, {required String topicId}) {
     final w = Word(id: j['id'] as String, label: j['label'].toString(),
-      text: j['text'] as String, kind: j['kind'] as String, page: j['page'] as int,
+      text: correctedSourceText(j['id'] as String,j['text'] as String), kind: j['kind'] as String, page: j['page'] as int,
       topicId: topicId, hx: (j['hx'] as num?)?.toDouble(), hy: (j['hy'] as num?)?.toDouble());
     if(w.id.trim().isEmpty || w.text.trim().isEmpty ||
         !const {'word','action','phrase'}.contains(w.kind) ||

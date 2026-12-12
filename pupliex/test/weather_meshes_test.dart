@@ -23,7 +23,9 @@ void main(){
       expect(signatures.add(signature),isTrue,reason:id);
     }
     expect(weatherMeshFaces('t007_04'),isEmpty);
-    expect(hasMeshObject(_word('t007_04')),isFalse);
+    expect(hasMeshObject(_word('t007_04')),isTrue);
+    expect(objectFaces(_word('t007_04')),isNotEmpty);
+    expect(hasMeshObject(_word('t007_unknown')),isFalse);
     expect(meshStudyTopicIds,contains('t007'));
   });
   testWidgets('Weather models render with native preview without a fallback picture',(t)async{

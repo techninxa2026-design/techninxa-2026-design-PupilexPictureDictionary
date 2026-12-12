@@ -3270,3 +3270,154 @@ void _holidayModel(MeshBuilder b,String id,int n){
 }
 MeshBuilder _celebrationMedia(String id){final b=MeshBuilder(),n=int.parse(id.split('_').last);if(id.startsWith('t126_'))_showScene(b,id,n);else _holidayModel(b,id,n);return b;}
 String? celebrationMediaStudyNote(String id)=>celebrationMediaIds.contains(id)?'Original contextual vocabulary model. Celebrations and entertainment formats vary across cultures.':null;
+
+const reconciledSourceIds=<String>{'t002_0B','t007_04','t010_010','t016_026','t031_017','t031_018','t045_03','t047_017','t052_140','t052_141','t053_131','t053_133','t055_05','t065_126','t067_122','t080_012','t101_014','t125_09','t127_01'};
+const provisionalSourceIds=<String>{'t002_0B','t010_010','t016_026','t031_017','t031_018'};
+bool hasReconciledSourceAction(String id)=>id=='t002_0B';
+List<MeshFace> reconciledSourceFaces(String id)=>reconciledSourceIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_reconciledSource(id,.35).faces)):const [];
+List<MeshFace> reconciledSourceActionFaces(String id,double t)=>hasReconciledSourceAction(id)?List.unmodifiable(_reconciledSource(id,t.isFinite?t.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _sourceSurname(MeshBuilder b,String id,double t){
+ // The extracted entry contains only an example surname. Do not infer its missing instruction.
+ b.box(-1.30,-.61,.08,2.60,1.22,.07,_white,id:id);
+ final glyphs=<List<List<double>>>[
+ [[0,1,0,0],[0,0,.60,0]],
+ [[0,0,.30,1],[.30,1,.60,0],[.12,.42,.48,.42]],
+ [[0,0,0,1],[0,1,.45,1],[.45,1,.60,.80],[.60,.80,.45,.53],[.45,.53,0,.53],[.23,.53,.60,0]],
+ [[.60,1,.12,1],[.12,1,0,.78],[0,.78,.60,.26],[.60,.26,.48,0],[.48,0,0,0]],
+ [[.12,0,.48,0],[.48,0,.60,.20],[.60,.20,.60,.80],[.60,.80,.48,1],[.48,1,.12,1],[.12,1,0,.80],[0,.80,0,.20],[0,.20,.12,0]],
+ [[0,0,0,1],[0,1,.60,0],[.60,0,.60,1]]
+ ];
+ for(var i=0;i<glyphs.length;i++){final x=-1.07+i*.38;for(final p in glyphs[i])_studyLine(b,id,x+p[0]*.44,-.13+p[1]*.37,x+p[2]*.44,-.13+p[3]*.37,c:_navy,r:.014,z:.16);}
+ _lessonPencil(b,id,-.88+1.75*t,-.40,.21,s:.57);
+}
+void _sourceShirt(MeshBuilder b,String id,{bool cuff=false}){
+ b.box(-.34,-.14,.36,.68,.28,1.0,_navy,id:id);
+ for(final q in [-1.0,1.0]){
+ _rod(b,id,V3(q*.33,0,1.23),V3(q*.67,0,.91),.14,_navy);
+ _rod(b,id,V3(q*.67,0,.91),V3(q*.73,0,.39),.12,_navy);
+ _rod(b,id,V3(q*.73,0,.39),V3(q*.73,0,.53),.128,cuff?_gold:_glass);
+ }
+ _animalFin(b,id,[const V3(-.18,.146,1.36),const V3(0,.146,1.08),const V3(.18,.146,1.36)],_glass);
+ for(var i=0;i<5;i++)_oval(b,id,0,.15,.46+i*.16,.025,.018,.025,_white);
+}
+MeshBuilder _reconciledSource(String id,double t){
+ final b=MeshBuilder();
+ switch(id){
+ case 't002_0B':_sourceSurname(b,id,t);break;
+ case 't007_04':
+ _ground(b,id,c:_white);_person(b,id,-.56,0,s:1.14,c:_navy);
+ _oval(b,id,-.56,0,.99,.22,.14,.08,_red);
+ _rod(b,id,const V3(.57,0,.29),const V3(.57,0,1.32),.09,_white);
+ _rod(b,id,const V3(.57,.095,.29),const V3(.57,.095,.55),.028,_red);
+ _oval(b,id,.57,.06,.23,.14,.12,.14,_red);
+ for(var i=0;i<7;i++)b.box(.65,-.01,.35+i*.13,.08,.025,.014,_stone,id:id);
+ break;
+ case 't010_010':
+ // Show only the recovered spatial relation; neutral third box is explicitly an example.
+ _ground(b,id,w:3,d:1.6,c:_wall);
+ for(var i=0;i<3;i++)b.box(-1.18+i*.82,-.30,.08,.72,.60,.68,[_purple,_pink,_stone][i],id:id);
+ break;
+ case 't016_026':
+ // Literal sight/vision example, not an inferred diagnosis.
+ _oval(b,id,-.44,0,.71,.53,.16,.33,_white);
+ _oval(b,id,-.44,.14,.71,.18,.055,.18,_navy);
+ _oval(b,id,-.44,.19,.71,.085,.025,.085,_ink);
+ _paper(b,id,.69,0,.12,w:.62,h:1.11,lines:0);
+ for(var i=0;i<4;i++){final y=.05,z=1.02-i*.21,w=.25-i*.043;_rod(b,id,V3(.61,y,z),V3(.61,y,z+w),.017,_ink);for(final zz in [z,z+w/2,z+w])_rod(b,id,V3(.61,y,zz),V3(.61+w,y,zz),.013,_ink);}
+ break;
+ case 't031_017':
+ // Toilet is a provisional bathroom-context reading; original page must confirm it.
+ b.vessel(0,.13,.18,.43,.25,_white,_white,id:id,wall:.07,sides:32);
+ b.cylinder(0,.10,.08,.24,.15,_white,id:id,sides:28);
+ b.box(-.43,-.43,.25,.86,.36,.77,_white,id:id);
+ b.box(-.45,-.45,1.02,.90,.40,.08,_stone,id:id);
+ b.vessel(0,.13,.43,.45,.05,_white,_white,id:id,wall:.075,sides:32);
+ break;
+ case 't031_018':
+ // Mirror is a provisional bathroom-context reading; original page must confirm it.
+ b.box(-.55,-.08,.08,1.10,.16,1.46,_wood,id:id);
+ b.box(-.47,.083,.16,.94,.025,1.30,_glass,id:id);
+ for(var i=0;i<3;i++)_rod(b,id,V3(-.42,.111,.32+i*.22),V3(.41,.111,.83+i*.22),.013,_white);
+ break;
+ case 't045_03':
+ b.box(-.65,-.44,.08,1.30,.88,.12,_glass,id:id);
+ for(final x in [-.65,.58])b.box(x,-.44,.20,.07,.88,.53,_glass,id:id);
+ for(final y in [-.44,.37])b.box(-.58,y,.20,1.16,.07,.53,_glass,id:id);
+ b.box(-.68,-.47,.73,1.36,.94,.10,_navy,id:id);
+ for(final x in [-.68,.58])b.box(x,-.15,.62,.10,.30,.14,_navy,id:id);
+ break;
+ case 't047_017':
+ foodPlate(b,id,radius:.90);
+ foodPrism(b,id,const [Offset(-.63,-.29),Offset(-.34,-.48),Offset(.48,-.37),Offset(.64,.02),Offset(.38,.44),Offset(-.53,.27)],.12,.15,_wood);
+ for(var i=0;i<35;i++){final x=-.48+(i%7)*.15,y=-.29+(i~/7)*.14;_oval(b,id,x,y,.28,.033,.03,.019,_gold);}
+ _oval(b,id,.62,.35,.17,.17,.12,.08,_gold);
+ break;
+ case 't052_140':
+ for(final q in [-1.0,1.0])foodPrism(b,id,[const Offset(0,0),Offset(q*.65,-.38),Offset(q*.65,.38),Offset(q*.15,.12)],.10,.14,_navy);
+ b.box(-.14,-.17,.12,.28,.34,.19,_navy,id:id);
+ break;
+ case 't052_141':
+ for(final y in [-.29,.29])_rod(b,id,V3(-.52,y,.16),V3(.52,y,.16),.072,_gold);
+ for(final x in [-.52,.52])_rod(b,id,V3(x,-.29,.16),V3(x,.29,.16),.072,_gold);
+ _rod(b,id,const V3(-.52,0,.18),const V3(.38,0,.18),.035,_gold);
+ break;
+ case 't053_131':_sourceShirt(b,id);break;
+ case 't053_133':
+ for(final x in [-.36,.36]){
+ _oval(b,id,x,.12,.29,.25,.55,.22,_fur);b.box(x-.22,-.39,.08,.44,.95,.08,_stone,id:id);
+ b.box(x-.18,-.32,.30,.36,.32,.28,_wood,id:id);
+ for(var i=0;i<4;i++)_rod(b,id,V3(x-.13,-.20+i*.10,.52),V3(x+.13,-.16+i*.10,.52),.022,_tan);
+ for(var i=0;i<5;i++)_rod(b,id,V3(x-.16+i*.07,.28,.43),V3(x-.13+i*.07,.41,.40),.012,_stone);
+ }
+ break;
+ case 't055_05':_sourceShirt(b,id,cuff:true);break;
+ case 't065_126':
+ _ground(b,id);_person(b,id,-.62,0,s:1.10,c:_navy);_lawBadge(b,id,-.73,.17,.98);
+ final p=MeshBuilder();_car(p,id,c:_white,kind:2,length:2.18,height:.56);
+ p.box(-.22,-.12,1.03,.44,.24,.09,_red,id:id);_cross(p,id,-.17,.31,.69,.49,_red);
+ _place(b,p,id,.57,.14,.08,s:.61);
+ break;
+ case 't067_122':
+ _shop(b,id,'books',_navy);final p=MeshBuilder();_officePrinter(p,id,2);_place(b,p,id,.18,.42,.08,s:.66);
+ break;
+ case 't080_012':
+ _rod(b,id,const V3(0,0,.08),const V3(0,0,1.34),.035,_stone);
+ _rod(b,id,const V3(0,0,1.24),const V3(0,.06,1.24),.49,_white);
+ for(var i=0;i<36;i++){final a=i*math.pi/18,q=(i+1)*math.pi/18;_rod(b,id,V3(.43*math.cos(a),.07,1.24+.43*math.sin(a)),V3(.43*math.cos(q),.07,1.24+.43*math.sin(q)),.045,_red);}
+ _rod(b,id,const V3(-.16,.08,.91),const V3(-.16,.08,1.51),.035,_ink);
+ _rod(b,id,const V3(-.16,.08,1.51),const V3(.10,.08,1.51),.035,_ink);
+ _rod(b,id,const V3(.10,.08,1.51),const V3(.18,.08,1.35),.035,_ink);
+ _rod(b,id,const V3(.18,.08,1.35),const V3(-.16,.08,1.26),.035,_ink);
+ _rod(b,id,const V3(-.32,.10,1.55),const V3(.32,.10,.93),.041,_red);
+ break;
+ case 't101_014':
+ _oval(b,id,0,0,.43,.62,.35,.34,_tan);_oval(b,id,.43,0,.52,.32,.29,.27,_tan);
+ _oval(b,id,-.24,.23,.51,.30,.14,.25,_white);_animalEye(b,id,.56,.27,.61,1);
+ for(final q in [-1.0,1.0]){_oval(b,id,.31,q*.21,.73,.09,.05,.085,_fur);_oval(b,id,.36,q*.25,.12,.14,.11,.08,_tan);}
+ break;
+ case 't125_09':
+ b.box(-.29,-.10,.08,.58,.20,1.51,_ink,id:id);
+ _oval(b,id,0,.105,1.45,.095,.028,.09,_red);
+ for(var i=0;i<4;i++)for(var j=0;j<3;j++)b.box(-.21+j*.15,.104,.43+i*.17,.11,.025,.11,_stone,id:id);
+ _rod(b,id,const V3(0,.108,.28),const V3(0,.145,.28),.105,_navy);
+ break;
+ case 't127_01':
+ _rod(b,id,const V3(0,0,.86),const V3(0,.12,.86),.58,_white);
+ _rod(b,id,const V3(0,.125,.86),const V3(0,.15,1.34),.027,_ink);
+ _rod(b,id,const V3(0,.15,.86),const V3(.025,.15,1.18),.023,_navy);
+ for(var i=0;i<12;i++){final a=i*math.pi/6;_rod(b,id,V3(.43*math.cos(a),.14,.86+.43*math.sin(a)),V3(.50*math.cos(a),.14,.86+.50*math.sin(a)),.016,_ink);}
+ for(var i=0;i<18;i++)b.box(.92*math.sin(i*2.4),.24,.15+i*.073,.07,.045,.036,[_red,_gold,_green,_navy][i%4],id:id);
+ break;
+ }
+ return b;
+}
+String? reconciledSourceStudyNote(String id)=>switch(id){
+ 't002_0B'=>'Source review required: the extracted label is only an example surname. The original action instruction is unavailable.',
+ 't010_010'=>'Source review required: the last box color is missing. The gray box is a neutral example of the between relationship, not a recovered source color.',
+ 't016_026'=>'Source review required: literal sight/vision is shown. The original disability-related wording may be incomplete.',
+ 't031_017'=>'Source review required: toilet is a provisional bathroom-context interpretation of an unreadable label.',
+ 't031_018'=>'Source review required: mirror is a provisional bathroom-context interpretation of an unreadable label.',
+ 't067_122'=>'Copy shop is a contextual expansion of the incomplete street-shop label; original page review remains advisable.',
+ 't127_01'=>'New Year is a contextual expansion of the incomplete holiday label; no specific day is assumed.',
+ _=>reconciledSourceIds.contains(id)?'Original study geometry for a contextually corrected extraction error. Stable source ID retained; visual approval remains separate.':null,
+};

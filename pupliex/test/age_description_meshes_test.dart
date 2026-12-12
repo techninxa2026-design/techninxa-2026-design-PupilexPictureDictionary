@@ -30,7 +30,8 @@ void main(){
     }
     for(final id in ['t016_026','t016_028']){
       expect(ageDescriptionFaces(id),isEmpty);
-      expect(hasMeshObject(_word(id)),isFalse);
+      expect(hasMeshObject(_word(id)),id=='t016_026');
+      if(id=='t016_026')expect(objectFaces(_word(id)),isNotEmpty);
     }
   });
   test('Height comparisons alter vertical extent while body-size scenes retain the same head heights',(){

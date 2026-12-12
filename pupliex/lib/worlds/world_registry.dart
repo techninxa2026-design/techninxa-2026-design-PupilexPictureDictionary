@@ -55,9 +55,26 @@ const meshCollections=<String,Set<String>>{
  't001':classroomExtraIds,'t004':studyingMeshIds,'t005':conversationMeshIds,'t003':schoolMeshIds,'t006':phoneMeshIds,'t007':weatherMeshIds,'t014':moneyMeshIds,'t009':colorMeshIds,'t010':positionMeshIds,'t011':{...quantityMeshIds,...measurementMeshIds},'t002':personalMeshIds,'t008':contrastMeshIds,'t015':shoppingMeshIds,'t012':timeMeshIds,'t013':calendarMeshIds,
 };
 const meshStudyTopicIds=[...meshWorldTopicIds,'t037','t038','t039','t040','t042','t045','t035','t027','t026','t009','t010','t011','t007','t014','t003','t006','t004','t005','t012','t013','t002','t008','t015','t017','t016','t018','t021','t019','t020','t022','t023','t024','t025','t033','t034','t036','t046','t047','t048','t041','t043','t044','t049','t050','t051','t052','t053','t055','t054','t056','t057','t058','t059','t060','t061','t062','t063','t064','t065','t066','t067','t068','t070','t071','t072','t077','t078','t079','t080','t081','t069','t107','t108','t114','t089','t090','t096','t097','t098','t082','t083','t091','t084','t088','t095','t109','t110','t112','t113','t116','t117','t118','t123','t124','t125','t085','t092','t128','t099','t100','t101','t102','t103','t104','t105','t106','t111','t073','t074','t075','t076','t087','t094','t115','t119','t120','t121','t122','t126','t127'];
-bool supportsMeshCollection(Topic topic){
- final ids=meshCollections[topic.id];
- return ids!=null&&topic.words.any((w)=>ids.contains(w.id));
-}
+/// Supplemental, source-reconciled models preserve the original collection inventories.
+const meshReconciliationCollections=<String,Set<String>>{
+ 't002':{'t002_0B'},
+ 't007':{'t007_04'},
+ 't010':{'t010_010'},
+ 't016':{'t016_026'},
+ 't031':{'t031_017','t031_018'},
+ 't045':{'t045_03'},
+ 't047':{'t047_017'},
+ 't052':{'t052_140','t052_141'},
+ 't053':{'t053_131','t053_133'},
+ 't055':{'t055_05'},
+ 't065':{'t065_126'},
+ 't067':{'t067_122'},
+ 't080':{'t080_012'},
+ 't101':{'t101_014'},
+ 't125':{'t125_09'},
+ 't127':{'t127_01'},
+};
+Set<String> meshCollectionIdsForTopic(String id)=>{...?meshCollections[id],...?meshReconciliationCollections[id]};
+bool supportsMeshCollection(Topic topic)=>topic.words.any((w)=>meshCollectionIdsForTopic(topic.id).contains(w.id));
 bool supports3DTopic(Topic topic)=>supportsMeshCollection(topic)||supportsMeshWorld(topic);
 bool supportsKitchenWorld(Topic topic)=>topic.id==kitchenTopicId&&supportsMeshWorld(topic);
