@@ -2625,6 +2625,7 @@ void _birdStudy(MeshBuilder b,String id,int n,{bool domestic=false}){
  }
  if(n==15){for(var i=0;i<11;i++){final a=-1.20+i*.24;_rod(b,id,const V3(-.28,0,.55),V3(-.45,.83*math.sin(a),.67+.86*math.cos(a)),.037,_green);_oval(b,id,-.45,.83*math.sin(a),.67+.86*math.cos(a),.07,.07,.12,_navy);}}
  else for(var i=0;i<(domestic&&n==6?5:3);i++)_animalFin(b,id,[const V3(-.26,0,.60),V3(-.79,(i-1)*.11,.75+(domestic&&n==6 ? .14*i:0)),V3(-.53,(i-1)*.11,.46)],c);
+ if(domestic&&n==5){_oval(b,id,0,0,.55,.43,.29,.37,_tan);_oval(b,id,.31,0,headZ+.18,.10,.045,.07,_red);_oval(b,id,.44,0,headZ-.12,.065,.060,.08,_red);}
  if(domestic&&n==6)for(var i=0;i<3;i++)_oval(b,id,.24+i*.08,0,headZ+.20,.055,.05,.10,_red);
  if(n==17&&!domestic)_oval(b,id,.23,.23,.55,.21,.07,.25,_red);
  if(n==9&&!domestic)_oval(b,id,.30,0,headZ+.17,.13,.12,.055,_red);
