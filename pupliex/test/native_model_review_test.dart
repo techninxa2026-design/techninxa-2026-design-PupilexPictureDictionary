@@ -7,6 +7,7 @@ import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/worlds/native_model_review.dart';
 import 'package:pupliex/screens/memory_match_screen.dart';
+import 'package:pupliex/screens/topic_screen.dart';
 Repository demo()=>Repository.fromJson({'units':[{'id':'u','title':'Test','emoji':'x','color':'6755D8','topics':['t099','t031']}],
  'topics':[{'id':'t099','unit':'u','title':'Test sea life','emoji':'x','pages':[{'image':'p001.webp','w':100,'h':100,'book':1}],
  'words':[for(final e in {'t099_04':'octopus','t099_05':'eel','t099_10':'squid','t099_11':'fish','t099_12':'swordfish','t099_13':'flatfish'}.entries)
@@ -22,6 +23,8 @@ void main(){
  final good=entry(word);expect(good['fingerprint'],matches(RegExp(r'^[0-9a-f]{8}$')));
  expect(readNativeReview(manifest([good]),repo),{word.id});
  expect(readNativeReview(manifest([]),repo),isEmpty);
+ expect(()=>readNativeReview({...manifest([good]),'draft':true},repo),throwsFormatException);
+ expect(()=>readNativeReview(manifest([{...good,'reviewed':false}]),repo),throwsFormatException);
  expect(()=>readNativeReview(manifest([good,good]),repo),throwsFormatException);
  expect(()=>readNativeReview(manifest([{'id':word.id,'fingerprint':'00000000'}]),repo),throwsFormatException);
  expect(()=>readNativeReview(manifest([{'id':'unknown','fingerprint':'00000000'}]),repo),throwsFormatException);
@@ -42,6 +45,12 @@ void main(){
  expect(engine.make(QType.sceneHunt,words.first),isNull);
  expect(engine.visual(repo.word('t031_017')!),isFalse);
  expect(memoryDeck(words,ids,meshOnly:true).length,12);
+ expect(visualPracticeBlock(PracticeKind.memory,repo,words,ids),isNull);
+ expect(visualPracticeBlock(PracticeKind.memory,repo,words,{words.first.id}),isNotNull);
+ expect(visualPracticeBlock(PracticeKind.find,repo,words,{words.first.id}),isNotNull);
+ expect(visualPracticeBlock(PracticeKind.find,repo,words,ids),isNull);
+ expect(visualPracticeBlock(PracticeKind.scene,repo,words,ids),isNotNull);
+ expect(visualPracticeBlock(PracticeKind.listen,repo,words,{}),isNull);
  expect(memoryDeck(words,{},meshOnly:true),isEmpty);
  final blocked=SessionBuilder(repo,store,meshArt:true,nativeArt:true,audioAvailable:false);
  expect(blocked.make(QType.pictureQuiz,words.first),isNull);

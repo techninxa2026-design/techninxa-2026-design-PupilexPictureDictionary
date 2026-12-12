@@ -99,6 +99,35 @@ extension PracticeKindInfo on PracticeKind{
     PracticeKind.lightning=>e.lightning(pool,count:20),
     PracticeKind.flashcards||PracticeKind.memory||PracticeKind.speak=>const []};
 }
+
+/// Visual activities need different prerequisites. A collection with one
+/// reviewed illustration does not automatically have a six-pair memory deck,
+/// four visually distinct choices, or an authored scene.
+String? visualPracticeBlock(PracticeKind kind,Repository repo,Iterable<Word> pool,Set<String> approved){
+ if(!kind.needsPictures)return null;
+ final reviewed=pool.where((w)=>approved.contains(w.id)&&hasMeshObject(w)).toList();
+ if(kind==PracticeKind.scene){
+  return reviewed.any((w)=>meshForTopic(w.topicId)?.visibleIds.contains(w.id)??false)
+    ?null:'Needs a reviewed object in a shared 3D scene.';
+ }
+ if(kind==PracticeKind.memory){
+  return reviewed.map((w)=>normalizedText(w.text)).toSet().length>=6
+    ?null:'Needs six distinct reviewed vocabulary illustrations.';
+ }
+ if(reviewed.isEmpty)return 'Needs individually reviewed 3D models.';
+ if(kind==PracticeKind.find||kind==PracticeKind.picture){
+  final alternatives=<String,Set<String>>{};
+  for(final w in repo.allWords){
+   if(kind==PracticeKind.find&&(!approved.contains(w.id)||!hasMeshObject(w)))continue;
+   alternatives.putIfAbsent(w.kind,()=> <String>{}).add(normalizedText(w.text));
+  }
+  if(!reviewed.any((w)=>(alternatives[w.kind]?.length??0)>=4)){
+   return kind==PracticeKind.find?'Needs four distinct reviewed picture choices.':'Needs four distinct vocabulary choices.';
+  }
+ }
+ return null;
+}
+
 final Set<NavigatorState> _launching={};
 Future<void> launchPractice(BuildContext context,PracticeKind kind,{Topic? topic,List<Word>? words})async{
   final nav=Navigator.of(context);
@@ -322,13 +351,15 @@ class _TopicScreenState extends State<TopicScreen>{
       });
   }
   Widget _activities(){
-    final approvals=context.read<PictureApprovals>();
-    final visual=topic.words.any((w)=>approvals.ids.contains(w.id));
+    final approvals=context.read<PictureApprovals>(),repo=context.read<Repository>();
     final kinds=PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily);
+    final blocked={for(final k in kinds)k:visualPracticeBlock(k,repo,topic.words,approvals.ids)};
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Wrap(spacing:8,runSpacing:8,children:[for(final k in kinds)ActionChip(avatar:Icon(k.icon,size:20),label:Text(k.title),
-        onPressed:k.needsPictures&&!visual?null:()=>unawaited(launchPractice(context,k,topic:topic)))]),
-      if(!visual)const Text('Visual games will become available as original artwork is added.',style:TextStyle(fontSize:12))
+      Wrap(spacing:8,runSpacing:8,children:[for(final k in kinds)
+        Tooltip(message:blocked[k]??k.title,child:ActionChip(
+          avatar:Icon(blocked[k]!=null?Icons.lock_outline:k.icon,size:20),label:Text(k.title),
+          onPressed:blocked[k]!=null?null:()=>unawaited(launchPractice(context,k,topic:topic))))]),
+      if(blocked.values.any((v)=>v!=null))const Text('Locked activities need reviewed illustrations, enough choices or a shared scene.',style:PxText.label)
     ]);
   }
 }

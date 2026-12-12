@@ -11,3 +11,5 @@ Mapping is not editorial approval. Existing conservative built-in picture cues r
 6. Approved models become eligible for picture quiz, find-picture, lightning and memory (six distinct approved words required). Scene hunt still requires a real shared scene and object picking. SRS and XP logic are unchanged.
 
 No additional models are automatically approved by this PR. Full-corpus semantic review, actual device verification, remaining shared environments, and distribution rights remain outstanding.
+
+Practice menus now explain missing prerequisites per visual activity; the review parser rejects unreviewed draft inventories explicitly.

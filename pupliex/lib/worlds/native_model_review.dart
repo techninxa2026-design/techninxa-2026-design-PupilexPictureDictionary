@@ -28,12 +28,12 @@ String? nativeReviewFingerprint(Word word){
 /// Owner-reviewed native models only. Old scan approvals cannot be used here.
 /// Reject malformed, duplicate, unknown, provisional or stale entries atomically.
 Set<String> readNativeReview(Object? json,Repository repo){
- if(json is! Map<String,dynamic>||json['version']!=1||json['entries'] is! List){
+ if(json is! Map<String,dynamic>||json['version']!=1||json['draft']==true||json['entries'] is! List){
   throw const FormatException('Invalid native model approval manifest');
  }
  final ids=<String>{};
  for(final entry in json['entries'] as List){
-  if(entry is! Map<String,dynamic>||entry['id'] is! String||entry['fingerprint'] is! String){
+  if(entry is! Map<String,dynamic>||entry['id'] is! String||entry['fingerprint'] is! String||entry['reviewed']==false){
    throw const FormatException('Invalid model review entry');
   }
   final id=entry['id'] as String,word=repo.word(id);

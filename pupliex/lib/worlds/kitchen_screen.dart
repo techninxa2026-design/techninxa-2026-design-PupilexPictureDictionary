@@ -236,24 +236,26 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  }
  Widget _practice(){
    final approved=context.read<PictureApprovals?>()?.ids??const <String>{};
-   final eligible=widget.topic.words.any((w)=>approved.contains(w.id));
+   final repo=context.read<Repository>();
+   final blocked={for(final kind in PracticeKind.values)kind:visualPracticeBlock(kind,repo,widget.topic.words,approved)};
    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      LayoutBuilder(builder:(context,constraints){
        final single=MediaQuery.textScalerOf(context).scale(15)>23||constraints.maxWidth<300;
        final width=single?constraints.maxWidth:(constraints.maxWidth-PxTokens.s12)/2;
        return Wrap(spacing:PxTokens.s12,runSpacing:PxTokens.s12,children:[
          for(final kind in PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily))
-           SizedBox(width:width,child:Semantics(button:true,enabled:!kind.needsPictures||eligible,child:ListTile(
+           SizedBox(width:width,child:Semantics(button:true,enabled:blocked[kind]==null,child:ListTile(
              contentPadding:const EdgeInsets.symmetric(horizontal:PxTokens.s8,vertical:PxTokens.s4),
              tileColor:PxTokens.tonal(Theme.of(context).brightness),
              shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(PxTokens.md)),
              leading:Icon(kind.icon),title:Text(kind.title,style:PxText.label),
-             trailing:Icon(kind.needsPictures&&!eligible?Icons.lock_outline:Icons.chevron_right_rounded),
-             enabled:!kind.needsPictures||eligible,
-             onTap:kind.needsPictures&&!eligible?null:()=>unawaited(launchPractice(context,kind,topic:widget.topic))))),
+             subtitle:blocked[kind]==null?null:Text(blocked[kind]!,style:PxText.label),
+             trailing:Icon(blocked[kind]!=null?Icons.lock_outline:Icons.chevron_right_rounded),
+             enabled:blocked[kind]==null,
+             onTap:blocked[kind]!=null?null:()=>unawaited(launchPractice(context,kind,topic:widget.topic))))),
        ]);
      }),
-     if(!eligible)const Text('Visual games require reviewed 3D models.'),
+     
    ]);
  }
  Widget _panel(ScrollController scroll){
