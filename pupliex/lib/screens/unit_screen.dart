@@ -35,7 +35,7 @@ class _UnitScreenState extends State<UnitScreen>{
             title:Text(unit.title,style:PxText.titleM.copyWith(color:fg)),actions:[
               IconButton(tooltip:path?'Switch to list':'Switch to learning path',onPressed:()=>setState(()=>path=!path),icon:Icon(path?Icons.view_list_rounded:Icons.route_rounded)),
             ]),
-          SliverToBoxAdapter(child:ColoredBox(color:bg,child:Column(children:[
+          SliverToBoxAdapter(child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[bg,Color.lerp(bg,PxTokens.indigoDeep,.35)!])),child:Column(children:[
             Padding(padding:const EdgeInsets.fromLTRB(PxTokens.s20,PxTokens.s16,PxTokens.s20,PxTokens.s24),child:Row(children:[
               Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text(unit.emoji,style:const TextStyle(fontSize:48),textScaler:TextScaler.noScaling),
