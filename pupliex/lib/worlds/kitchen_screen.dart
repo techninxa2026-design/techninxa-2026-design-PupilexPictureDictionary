@@ -54,6 +54,15 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
  Rect artRect=Rect.zero;
  int page=0,section=0;
  final _pageViews=<int,({Matrix4 matrix,Word? word,bool reveal,int section})>{};
+ void _warmPage(){
+   // Native geometry replaces the removed source page images. Only prime a
+   // bounded first viewport, never decode or load private dictionary scans.
+   final current=page;
+   WidgetsBinding.instance.addPostFrameCallback((_){
+     if(!mounted||page!=current)return;
+     for(final w in pageWords.where(hasMeshObject).take(6)){objectFaces(w);}
+   });
+ }
  void _rememberPage(){_pageViews[page]=(matrix:Matrix4.copy(transform.value),word:selected,reveal:reveal,section:section);}
  bool get paged=>widget.topic.pages.length>1;
  List<Word> get pageWords=>words.values.where((w)=>!paged||w.page==page).toList();
@@ -84,6 +93,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    final saved=_pageViews[value];
    setState((){page=value;selected=saved?.word;reveal=saved?.reveal??false;section=saved?.section??0;});
    if(saved!=null)transform.value=Matrix4.copy(saved.matrix);
+   _warmPage();
  }
  Word? selected;
  List<Word> recall=const [];
@@ -97,6 +107,7 @@ class _MeshWorldScreenState extends State<MeshWorldScreen> with SingleTickerProv
    focus.addListener((){final tween=zoom;if(tween!=null)transform.value=tween.transform(PxTokens.curveEnter.transform(focus.value));});
    words={for(final w in widget.topic.words)w.id:w};
    collectionIds=words.values.where(hasMeshObject).map((w)=>w.id).toSet();
+   _warmPage();
    final initial=widget.initialWord;
    if(initial!=null&&words.containsKey(initial.id)){
      WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){_choose(initial.id,userInitiated:false);setState(()=>reveal=true);}});
