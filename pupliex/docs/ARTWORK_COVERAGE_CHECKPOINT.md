@@ -280,3 +280,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Airport, Plane Trip, Music and Types of Schools (candidate; 75% milestone)
 
 51 original source IDs (18/10/14/9), including ten travel animations, instruments and contextual school examples. Candidate 2091/2786 (75.05%; 695 remaining). Exact-head CI and upstream merges, semantic/device review pending.
+
+### Geography, Energy, Hotels and Factories (candidate)
+
+69 original source-reconciled terrain, environment and workplace models. Candidate 2160/2786. Exact-head CI and semantic/device review required.
