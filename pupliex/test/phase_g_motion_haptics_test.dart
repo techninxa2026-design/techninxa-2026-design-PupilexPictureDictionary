@@ -67,7 +67,7 @@ void main(){
     await t.pumpWidget(ChangeNotifierProvider.value(value:store,child:MaterialApp(home:
       MediaQuery(data:const MediaQueryData(disableAnimations:true),child:Scaffold(body:Builder(builder:(context){
         ctx=context;return PxButton(label:'Press',onTap:()=>presses++);
-      })))))));
+      }))))));
     await t.tap(find.text('Press'));await t.pumpAndSettle();
     expect(presses,1);expect(calls,isEmpty);
     store.updateSettings(haptics:true);await t.pump();
