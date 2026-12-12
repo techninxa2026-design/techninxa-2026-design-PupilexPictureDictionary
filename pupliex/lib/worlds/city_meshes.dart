@@ -362,3 +362,165 @@ MeshBuilder _city(String id){
 }
 String? cityStudyNote(String id)=>cityIds.contains(id)
  ?'Illustrative urban example. Buildings and shops vary by location; study the named feature or context.':null;
+
+
+/// Mail, banking and library vocabulary. All account/address examples are
+/// synthetic and contain no personal information, real codes or credentials.
+const mailIds=<String>{'t070_01','t070_02','t070_03','t070_04','t070_05','t070_06','t070_07','t070_08','t070_09','t070_010','t070_011','t070_012','t070_013','t070_014','t070_015'};
+const bankIds=<String>{'t071_01','t071_02','t071_03','t071_04','t071_05','t071_06','t071_08','t071_09','t071_0A','t071_0B','t071_0C','t071_0D','t071_0E','t071_0F'};
+const libraryIds=<String>{'t072_01','t072_02','t072_03','t072_04','t072_05','t072_06','t072_07','t072_08','t072_09','t072_010','t072_011','t072_012','t072_013','t072_014','t072_015','t072_016','t072_017','t072_018','t072_019','t072_020','t072_021','t072_022'};
+const civicIds=<String>{...mailIds,...bankIds,...libraryIds};
+const civicActionIds=<String>{'t071_0A','t071_0B','t071_0C','t071_0D','t071_0E','t071_0F'};
+bool hasCivicAction(String id)=>civicActionIds.contains(id);
+List<MeshFace> civicFaces(String id)=>civicIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_civic(id,.5).faces)):const [];
+List<MeshFace> civicActionFaces(String id,double phase)=>hasCivicAction(id)
+ ?List.unmodifiable(_civic(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _paper(MeshBuilder b,String id,double x,double y,double z,{double w=.85,double h=1.10,int lines=6,Color c=_white}){
+ b.box(x-w/2,y,z,w,.035,h,c,id:id);
+ for(var i=0;i<lines;i++)b.box(x-w*.37,y+.036,z+.12+i*(h-.20)/lines,w*(i%3==0 ? .58 : .74),.008,.025,_stone,id:id);
+}
+void _envelope(MeshBuilder b,String id,double x,double y,double z,{int mode=0,double s=1}){
+ b.box(x-.63*s,y,z,1.26*s,.07*s,.78*s,_white,id:id);
+ b.face([V3(x-.63*s,y+.071,z+.78*s),V3(x+.63*s,y+.071,z+.78*s),V3(x,y+.075,z+.32*s)],_wall,id:id);
+ if(mode==0)return;
+ b.box(x+.38*s,y+.077,z+.55*s,.18*s,.009,.16*s,mode==4?_red:_blueCity,id:id);
+ if(mode==1||mode==3||mode==6){
+  for(var i=0;i<3;i++)b.box(x-.51*s,y+.079,z+(.54+i*.065)*s,.35*s,.008,.018*s,mode==1?_gold:_stone,id:id);
+ }
+ if(mode==2||mode==3||mode==6)for(var i=0;i<3;i++)b.box(x-.18*s,y+.079,z+(.20+i*.075)*s,.58*s,.008,.026*s,mode==2?_gold:_stone,id:id);
+ if(mode==4)for(var i=0;i<16;i++){
+  final a=i*math.pi/8,q=(i+1)*math.pi/8;
+  _rod(b,id,V3(x+.34*s+.12*s*math.cos(a),y+.094,z+.61*s+.12*s*math.sin(a)),V3(x+.34*s+.12*s*math.cos(q),y+.094,z+.61*s+.12*s*math.sin(q)),.008*s,_ink);
+ }
+ if(mode==5||mode==6)for(var i=0;i<13;i++)b.box(x-.62*s+i*.097*s,y+.081,z+.02*s,.050*s,.012,.035*s,i.isEven?_red:_blueCity,id:id);
+}
+void _parcel(MeshBuilder b,String id,{int mode=0}){
+ b.box(-.68,-.43,.05,1.36,.86,.80,_wood,id:id);
+ b.box(-.10,-.435,.05,.20,.87,.81,_gold,id:id);
+ b.box(.10,.06,.86,.48,.30,.014,_white,id:id);
+ for(var i=0;i<9;i++)b.box(.14+i*.042,.13,.878,.017,.16,.006,_ink,id:id);
+ if(mode!=0)b.box(-.59,.435,.42,1.18,.020,.28,mode==1?_blueCity:_red,id:id);
+}
+void _atm(MeshBuilder b,String id,{double x=0}){
+ b.box(x-.48,-.30,.05,.96,.60,1.78,_stone,id:id);
+ b.box(x-.40,.305,1.17,.80,.035,.49,_ink,id:id);
+ b.box(x-.32,.344,1.23,.64,.016,.36,_glass,id:id);
+ for(var i=0;i<3;i++)b.box(x-.25,.363,1.28+i*.085,.38,.007,.022,_white,id:id);
+ b.box(x-.37,.31,.94,.74,.19,.10,_navy,id:id);
+ for(var i=0;i<3;i++)for(var j=0;j<4;j++)b.box(x-.24+i*.12,.37,.98+j*.038,.075,.035,.022,_white,id:id);
+ b.box(x+.16,.31,.72,.20,.03,.075,_ink,id:id);
+ b.box(x-.29,.31,.52,.58,.03,.10,_ink,id:id);
+}
+void _bankCard(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ b.box(x-.43*s,y,z,.86*s,.038*s,.54*s,_navy,id:id);
+ b.box(x-.30*s,y+.040,z+.28*s,.17*s,.009,.13*s,_gold,id:id);
+ for(var i=0;i<4;i++)b.box(x-.32*s+i*.18*s,y+.041,z+.12*s,.12*s,.009,.025*s,_white,id:id);
+}
+void _cash(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ for(var i=0;i<3;i++)b.box(x-.36*s,y-.14*s,z+i*.035*s,.72*s,.28*s,.027*s,_green,id:id);
+ _oval(b,id,x,y,z+.11*s,.09*s,.07*s,.014*s,_white);
+}
+void _desk(MeshBuilder b,String id,{Color c=_wood}){
+ b.box(-.83,-.32,.08,1.66,.64,.70,c,id:id);
+ b.box(-.89,-.38,.78,1.78,.76,.09,_white,id:id);
+}
+void _computer(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ b.box(x-.29*s,y-.08*s,z,.58*s,.16*s,.06*s,_ink,id:id);
+ _rod(b,id,V3(x,y,z+.06*s),V3(x,y,z+.24*s),.055*s,_stone);
+ b.box(x-.43*s,y-.08*s,z+.23*s,.86*s,.16*s,.61*s,_ink,id:id);
+ b.box(x-.36*s,y+.082*s,z+.30*s,.72*s,.015,.46*s,_glass,id:id);
+ for(var i=0;i<4;i++)b.box(x-.30*s,y+.098*s,z+(.34+i*.09)*s,.50*s,.008,.025*s,_white,id:id);
+}
+void _openBook(MeshBuilder b,String id,{double x=0,double y=0,double z=.06,double s=1,int highlight=0}){
+ for(final q in [-1.0,1.0]){
+  final v=[V3(x,y-.40*s,z+.10*s),V3(x+q*.66*s,y-.40*s,z+.06*s),V3(x+q*.66*s,y+.40*s,z+.06*s),V3(x,y+.40*s,z+.10*s)];
+  b.face(v,_white,id:id);b.face(v.reversed.toList(),_navy,id:id);
+  for(var i=0;i<6;i++)b.box(x+(q<0?-.57:.10)*s,y+(-.28+i*.095)*s,z+.105*s,.47*s,.02*s,.007*s,(highlight==1&&i==0)||(highlight==2&&i==4)?_gold:_stone,id:id);
+ }
+}
+void _mediaDisc(MeshBuilder b,String id,bool record){
+ final r=record ? .66 : .49;
+ b.vessel(0,0,.05,r,.04,record?_ink:_stone,_stone,id:id,wall:r-.065,sides:48);
+ b.vessel(0,0,.092,.16,.02,record?_red:_glass,_white,id:id,wall:.10,sides:24);
+ for(var j=0;j<6;j++)b.vessel(0,0,.094,.22+j*.045,.008,record?_navy:_glass,_stone,id:id,wall:.007,sides:36);
+}
+void _cassette(MeshBuilder b,String id,bool video){
+ final w=video?1.60:1.30,h=video ? .84:.69;
+ b.box(-w/2,-.12,.05,w,.24,h,video?_ink:_wall,id:id);
+ b.box(-w*.32,.122,.28,w*.64,.024,.24,_glass,id:id);
+ for(final x in [-w*.20,w*.20])_rod(b,id,V3(x,.15,.40),V3(x,.17,.40),.095,_stone);
+ b.box(-w*.33,.126,.08,w*.66,.015,.12,_navy,id:id);
+}
+MeshBuilder _civic(String id,double t){
+ final b=MeshBuilder();
+ if(id.startsWith('t070_')){
+  final n=int.parse(id.split('_').last);
+  switch(n){
+   case 1:_envelope(b,id,0,0,.05);break;
+   case 2:_paper(b,id,0,0,.05);_envelope(b,id,.69,.10,.04,s:.58);break;
+   case 3:b.box(-.69,-.04,.05,1.38,.08,.80,_white,id:id);b.box(-.62,.045,.13,.58,.014,.63,_glass,id:id);_tree(b,id,-.34,.10,s:.35);for(var i=0;i<4;i++)b.box(.04,.045,.15+i*.12,.53,.009,.024,_stone,id:id);break;
+   case 4:_paper(b,id,0,0,.05,w:1.00,h:1.22,lines:2,c:_pink);_flower(b,id,0,.09,.56,_red);break;
+   case 5:_parcel(b,id);break;
+   case 6:_person(b,id,-.20,0,s:1.2,c:_blueCity);b.box(.03,.19,.55,.49,.25,.46,_wood,id:id);_envelope(b,id,.43,.25,.99,s:.42);break;
+   case 7:case 8:case 9:_envelope(b,id,0,0,.05,mode:n==7?1:n==8?2:4);break;
+   case 10:b.box(-.45,-.04,.05,.90,.08,1.05,_blueCity,id:id);for(var i=0;i<8;i++){b.box(-.49,-.04,.05+i*.14,.07,.08,.065,_white,id:id);b.box(.42,-.04,.05+i*.14,.07,.08,.065,_white,id:id);}b.box(-.33,.043,.18,.66,.016,.78,_wall,id:id);_flower(b,id,0,.075,.42,_green);break;
+   case 11:_envelope(b,id,0,0,.05,mode:3);b.box(-.52,.085,.12,.29,.020,.26,_green,id:id);break;
+   case 12:_parcel(b,id,mode:1);break;
+   case 13:_envelope(b,id,0,0,.05,mode:5);break;
+   case 14:_parcel(b,id);final p=MeshBuilder();_car(p,id,c:_blueCity,kind:2,length:1.60,height:.42);_place(b,p,id,.85,.10,.05,s:.55);break;
+   case 15:_parcel(b,id,mode:2);for(var i=0;i<3;i++)b.box(-.98,.46,.20+i*.20,.22,.025,.04,_gold,id:id);break;
+  }return b;
+ }
+ if(id.startsWith('t071_')){
+  switch(id){
+   case 't071_01':_desk(b,id);_person(b,id,0,-.40,z:.38,s:.80,c:_navy);_cash(b,id,.50,.10,.87,s:.65);break;
+   case 't071_02':b.box(-.73,-.45,.05,1.46,.90,1.50,_stone,id:id);_rod(b,id,const V3(0,.45,.80),const V3(0,.54,.80),.59,_ink);_rod(b,id,const V3(0,.55,.80),const V3(0,.59,.80),.45,_stone);for(var i=0;i<6;i++){final a=i*math.pi/3;_rod(b,id,const V3(0,.62,.80),V3(.32*math.cos(a),.62,.80+.32*math.sin(a)),.031,_ink);}break;
+   case 't071_03':_atm(b,id);break;
+   case 't071_04':_person(b,id,0,0,s:1.4,c:_navy);b.box(-.15,.18,1.10,.12,.025,.16,_gold,id:id);break;
+   case 't071_05':_openBook(b,id,s:.84);b.box(-.50,-.38,.04,1.00,.76,.025,_green,id:id);break;
+   case 't071_06':case 't071_08':_paper(b,id,0,0,.05,lines:4);b.box(-.34,.04,id=='t071_06' ? .82 : .43,.68,.016,.09,_gold,id:id);for(var i=0;i<6;i++)b.box(-.27+i*.09,.058,id=='t071_06' ? .84 : .45,.058,.009,.025,_ink,id:id);break;
+   case 't071_09':_bankCard(b,id,0,0,.05,s:1.5);break;
+   default:
+    _atm(b,id);
+    final wave=math.sin(t*math.pi);
+    switch(id){
+     case 't071_0A':_bankCard(b,id,.24,.89-.55*t,.71,s:.48);break;
+     case 't071_0B':_oval(b,id,.12,.64-.24*wave,1.10,.10,.08,.11,_skin);break;
+     case 't071_0C':_cash(b,id,0,.83-.49*t,.51,s:.58);break;
+     case 't071_0D':_cash(b,id,0,.36+.53*t,.51,s:.62);break;
+     case 't071_0E':_bankCard(b,id,-.75+.65*t,.62,1.18,s:.40);_bankCard(b,id,.74-.37*t,.65,1.39,s:.40);break;
+     case 't071_0F':_bankCard(b,id,.24,.34+.61*t,.71,s:.48);break;
+    }
+  }
+  return b;
+ }
+ final n=int.parse(id.split('_').last);
+ switch(n){
+ case 1:_desk(b,id);_person(b,id,0,-.40,z:.36,s:.80,c:_green);_openBook(b,id,x:.43,y:.15,z:.88,s:.60);break;
+ case 2:_desk(b,id);_computer(b,id,-.35,0,.88,s:.63);_openBook(b,id,x:.45,y:.15,z:.88,s:.55);break;
+ case 3:_openBook(b,id);for(var i=0;i<5;i++)_oval(b,id,-.35+.03*math.sin(i),-.24+i*.10,.18,.17,.075,.018,_green);break;
+ case 4:_computer(b,id,0,0,.30);b.box(-.52,-.28,.05,1.04,.56,.24,_stone,id:id);b.vessel(.35,.12,.29,.13,.065,_ink,_white,id:id,wall:.05,sides:20);break;
+ case 5:for(final x in [-.33,.33])b.vessel(x,0,.05,.28,.14,_ink,_white,id:id,wall:.13,sides:32);b.box(-.34,-.09,.19,.68,.18,.026,_stone,id:id);break;
+ case 6:_shelf(b,id);for(var j=0;j<3;j++)for(var i=0;i<6;i++)_book(b,id,-.80+i*.26,.20,.22+j*.40,[_pink,_green,_gold][i%3],w:.22,h:.28);break;
+ case 7:_paper(b,id,0,0,.05,lines:3,c:_pink);b.box(-.29,.038,.61,.58,.018,.31,_glass,id:id);break;
+ case 8:_paper(b,id,0,0,.05,lines:8);for(var i=0;i<5;i++)b.box(.12,.043,.15+i*.14,.26,.01,.026,_ink,id:id);break;
+ case 9:_computer(b,id,0,0,.05,s:1.35);break;
+ case 10:b.box(-.72,-.36,.05,1.44,.72,1.26,_wood,id:id);for(var i=0;i<3;i++)for(var j=0;j<4;j++){final x=-.65+i*.44,z=.11+j*.29;b.box(x,.362,z,.40,.035,.26,_wall,id:id);b.box(x+.15,.40,z+.10,.11,.025,.05,_stone,id:id);}break;
+ case 11:_shelf(b,id);for(var j=0;j<3;j++)for(var i=0;i<5;i++)_book(b,id,-.78+i*.31,.20,.22+j*.40,_navy,w:.24,h:.25);_computer(b,id,.85,-.24,.13,s:.45);break;
+ case 12:_cassette(b,id,false);break;
+ case 13:_cassette(b,id,true);break;
+ case 14:_mediaDisc(b,id,false);break;
+ case 15:_mediaDisc(b,id,true);break;
+ case 16:_desk(b,id,c:_navy);_computer(b,id,-.36,-.03,.88,s:.62);for(var i=0;i<3;i++)b.box(.18,.03,.88+i*.075,.60,.38,.062,[_green,_gold,_pink][i],id:id);break;
+ case 17:_desk(b,id,c:_navy);_person(b,id,0,-.40,z:.36,s:.80,c:_pink);_computer(b,id,.53,.01,.88,s:.48);break;
+ case 18:for(var i=0;i<6;i++)_book(b,id,-.84+i*.28,0,.05,_navy,w:.24,h:.91);break;
+ case 19:_bankCard(b,id,0,0,.05,s:1.5);for(var i=0;i<9;i++)b.box(-.50+i*.11,.064,.55,.045,.012,.12,_white,id:id);break;
+ case 20:_book(b,id,-.49,0,.05,_green,w:.98,h:1.30);b.box(-.40,.21,.93,.80,.025,.20,_white,id:id);break;
+ case 21:_openBook(b,id,highlight:1,s:1.10);break;
+ case 22:_openBook(b,id,highlight:2,s:1.10);break;
+ }
+ return b;
+}
+String? civicStudyNote(String id)=>civicIds.contains(id)
+ ?'Illustrative vocabulary model; forms, service names and equipment may vary. No real account or address information is shown.':null;
