@@ -237,3 +237,249 @@ MeshBuilder _anatomy(String id){
 String? anatomyStudyNote(String id)=>anatomyIds.contains(id)
  ?'Simplified anatomy study model. Gold marks the named region where applicable; not a clinical or diagnostic illustration.'
  :null;
+
+
+/// Original hygiene study objects and contextual animated scenes.
+const hygieneIds=<String>{'t057_01','t057_02','t057_03','t057_04','t057_05','t057_06','t057_07','t057_08','t057_09','t057_010','t057_012','t057_013','t057_015','t057_016','t057_018','t057_019','t057_120','t057_121','t057_122','t057_123','t057_124','t057_125','t057_126','t057_127','t057_128','t057_129','t057_130','t057_131','t057_132','t057_133','t057_134','t057_135','t057_136','t057_137','t057_138','t057_139','t057_140','t057_0G','t057_1K','t057_1L'};
+const hygieneActionIds=<String>{'t057_0G','t057_1K','t057_1L'};
+bool hasHygieneAction(String id)=>hygieneActionIds.contains(id);
+List<MeshFace> hygieneFaces(String id)=>hygieneIds.contains(id)
+ ?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_hygiene(id,.5).faces)):const [];
+List<MeshFace> hygieneActionFaces(String id,double phase)=>hasHygieneAction(id)
+ ?List.unmodifiable(_hygiene(id,phase.isFinite?phase.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+const _mintH=Color(0xff63a69b),_pinkH=Color(0xffd58ca3),_blueH=Color(0xff668fbe),
+ _purpleH=Color(0xff8f79af),_silverH=Color(0xffb5c5cb),_goldH=Color(0xffd8b354);
+void _hLabel(MeshBuilder b,String id,double r,double z,double h,Color c){
+ b.box(-r*.70,r*.84,z,r*1.4,.035,h,c,id:id);
+ for(var i=0;i<3;i++)b.box(-r*.53,r*.84+.035,z+h*(.22+i*.21),r*1.06,.008,.025,_dark,id:id);
+}
+void _hBottle(MeshBuilder b,String id,Color c,{double r=.33,double h=1.05,int cap=0,Color label=_white}){
+ b.cylinder(0,0,.05,r,h*.78,c,id:id,sides:32,topRadius:r*1.02);
+ b.cylinder(0,0,.05+h*.78,r*1.02,h*.16,c,id:id,sides:32,topRadius:r*.57);
+ b.cylinder(0,0,.05+h*.94,r*.58,.13,_silverH,id:id,sides:28);
+ if(cap==1){
+  b.cylinder(0,0,h+.17,.07,.18,_white,id:id,sides:20);
+  b.box(-.13,-.10,h+.34,.40,.20,.08,_white,id:id);
+ }else if(cap==2){
+  b.cylinder(0,0,h+.12,r*.62,.15,_dark,id:id,sides:28);
+  b.box(-.045,r*.55,h+.19,.09,.035,.045,_white,id:id);
+ }else if(cap==3){
+  b.cylinder(0,0,h+.12,r*.74,.35,_dark,id:id,sides:28);
+ }else b.cylinder(0,0,h+.12,r*.62,.13,_white,id:id,sides:28);
+ _hLabel(b,id,r,.22,h*.30,label);
+}
+void _hTube(MeshBuilder b,String id,Color c,{double w=.70,double h=1.20,Color label=_white}){
+ b.cylinder(0,0,.05,.17,.18,_white,id:id,sides:28);
+ final p=[V3(-w*.29,-.16,.23),V3(w*.29,-.16,.23),V3(w*.50,-.09,h),V3(-w*.50,-.09,h)];
+ final q=[V3(-w*.29,.16,.23),V3(w*.29,.16,.23),V3(w*.50,.09,h),V3(-w*.50,.09,h)];
+ b.face(p.reversed.toList(),c,id:id);b.face(q,c,id:id);
+ for(var i=0;i<4;i++)b.face([p[i],p[(i+1)%4],q[(i+1)%4],q[i]],c,id:id);
+ b.box(-w*.50,-.10,h,w,.20,.055,_silverH,id:id);
+ b.box(-w*.28,.165,.40,w*.56,.02,.30,label,id:id);
+ for(var i=0;i<3;i++)b.box(-w*.22,.186,.45+i*.065,w*.44,.009,.018,_dark,id:id);
+}
+void _hComb(MeshBuilder b,String id,double x,double y,double z,{double s=1}){
+ b.box(x-.70*s,y-.06*s,z,1.40*s,.12*s,.15*s,_purpleH,id:id);
+ for(var i=0;i<19;i++){
+  final xx=x+(-.67+i*.073)*s;
+  _rod(b,id,V3(xx,y,z+.14*s),V3(xx,y,z+.46*s),.019*s,_purpleH);
+ }
+}
+void _hPencil(MeshBuilder b,String id,Color c,{bool cap=false,double length=1.50}){
+ b.cylinder(0,0,.04,.078,length,c,id:id,sides:18);
+ b.cylinder(0,0,length+.04,.078,.16,_goldH,id:id,sides:18,topRadius:.023);
+ b.cylinder(0,0,length+.20,.024,.075,_dark,id:id,sides:16,topRadius:.006);
+ for(var i=0;i<4;i++)b.cylinder(0,0,.14+i*.075,.081,.025,_silverH,id:id,sides:18);
+ if(cap)b.cylinder(.26,0,.04,.10,.54,_dark,id:id,sides:20);
+}
+void _hCompact(MeshBuilder b,String id,int kind){
+ b.vessel(0,0,.04,.62,.18,_dark,_white,id:id,wall:.045,sides:36);
+ if(kind==1){
+  for(var i=0;i<4;i++){
+   final a=i*math.pi/2;
+   b.cylinder(.27*math.cos(a),.27*math.sin(a),.22,.19,.045,[_purpleH,_pinkH,_goldH,_blueH][i],id:id,sides:24);
+  }
+ }else b.cylinder(0,0,.19,.56,.045,kind==2?_pinkH:_body,id:id,sides:36);
+ _rod(b,id,const V3(-.50,-.45,.20),const V3(.50,-.45,.20),.045,_silverH);
+ // Raised open lid with mirror surface.
+ _rod(b,id,const V3(0,-.49,.72),const V3(0,-.43,.72),.60,_dark);
+ _rod(b,id,const V3(0,-.42,.72),const V3(0,-.39,.72),.53,_silverH);
+ if(kind==3){
+  _ell(b,id,.82,.05,.17,.19,.25,.10,_white);
+  b.box(.64,.00,.24,.35,.12,.035,_pinkH,id:id);
+ }
+}
+void _hRazor(MeshBuilder b,String id,{bool electric=false}){
+ _ell(b,id,0,0,.62,.20,.13,.55,_dark);
+ _ell(b,id,0,.10,.65,.16,.055,.35,_blueH);
+ if(electric){
+  for(var i=0;i<3;i++){
+   final a=i*math.pi*2/3;
+   final x=.16*math.cos(a),y=.16*math.sin(a);
+   b.cylinder(x,y,1.14,.16,.09,_silverH,id:id,sides:24);
+   for(var j=0;j<12;j++){final q=j*math.pi/6;b.cylinder(x+.105*math.cos(q),y+.105*math.sin(q),1.23,.012,.012,_dark,id:id,sides:8);}
+  }
+ }else{
+  b.box(-.40,-.10,1.08,.80,.20,.25,_blueH,id:id);
+  for(var i=0;i<3;i++)b.box(-.35,.103,1.13+i*.062,.70,.025,.025,_silverH,id:id);
+ }
+}
+void _hHand(MeshBuilder b,String id,V3 pos){
+ _rod(b,id,V3(pos.x+.53,pos.y-.28,pos.z-.55),pos,.08,_body);
+ _ell(b,id,pos.x,pos.y,pos.z,.12,.095,.12,_body);
+}
+MeshBuilder _hygiene(String id,double t){
+ final b=MeshBuilder();
+ switch(id){
+ case 't057_01':
+  _ell(b,id,0,0,.61,.66,.59,.47,_pinkH);
+  b.vessel(0,0,.17,.57,.12,_pinkH,_white,id:id,wall:.05,sides:36);
+  for(var i=0;i<32;i++){final a=i*math.pi/16;_rod(b,id,V3(.57*math.cos(a),.52*math.sin(a),.18),V3(.63*math.cos(a),.57*math.sin(a),.46),.017,_white);}
+  break;
+ case 't057_02':
+  _ell(b,id,0,0,.21,.66,.42,.20,_mintH);
+  for(var i=0;i<5;i++)_rod(b,id,V3(-.28,.12+i*.036,.39),V3(.28,.12+i*.036,.39),.012,_white);
+  break;
+ case 't057_03':
+  b.cylinder(0,0,.05,.43,.83,_purpleH,id:id,sides:32);
+  b.cylinder(0,0,.88,.44,.12,_white,id:id,sides:32);
+  for(var i=0;i<7;i++){final a=i*2.399,r=.25*math.sqrt(i/7);b.cylinder(r*math.cos(a),r*math.sin(a),1,.024,.013,_dark,id:id,sides:10);}
+  _hLabel(b,id,.43,.30,.32,_white);break;
+ case 't057_04':
+  b.cylinder(0,0,.05,.32,.84,_blueH,id:id,sides:32);
+  _ell(b,id,0,0,.94,.30,.30,.26,_white);
+  b.vessel(.78,0,.05,.34,.54,_silverH,_white,id:id,wall:.035,sides:28);
+  _hLabel(b,id,.32,.27,.30,_white);break;
+ case 't057_05':
+  b.box(-.47,-.29,.05,.94,.58,.81,const Color(0xffe8c88c),id:id);
+  b.box(-.25,-.18,.86,.50,.36,.13,_goldH,id:id);
+  b.cylinder(0,0,.99,.14,.19,_goldH,id:id,sides:24);
+  b.cylinder(0,0,1.18,.18,.15,_dark,id:id,sides:24);
+  b.box(-.31,.29,.31,.62,.02,.30,_white,id:id);break;
+ case 't057_06':
+  _hTube(b,id,_goldH,h:1.28);_ell(b,id,0,.19,.83,.12,.025,.12,_white);
+  for(var i=0;i<8;i++){final q=i*math.pi/4;_rod(b,id,V3(.13*math.cos(q),.20,.83+.13*math.sin(q)),V3(.19*math.cos(q),.20,.83+.19*math.sin(q)),.014,_white);}break;
+ case 't057_07':_hBottle(b,id,_pinkH,r:.36,h:1.18,cap:1);break;
+ case 't057_08':
+  b.vessel(0,0,.05,.55,.48,_white,_white,id:id,wall:.055,sides:32);
+  b.cylinder(0,0,.43,.49,.03,_body,id:id,sides:32);
+  b.cylinder(.70,0,.05,.51,.12,_pinkH,id:id,sides:32);
+  _hLabel(b,id,.55,.20,.20,_pinkH);break;
+ case 't057_09':_hBottle(b,id,_mintH,r:.34,h:1.42,cap:0);break;
+ case 't057_010':_hBottle(b,id,_purpleH,r:.39,h:1.18,cap:3);break;
+ case 't057_012':
+  b.cylinder(0,0,.05,.28,1.36,_silverH,id:id,sides:32);
+  b.cylinder(0,0,1.41,.28,.12,_purpleH,id:id,sides:32,topRadius:.16);
+  b.box(-.09,-.09,1.53,.18,.18,.17,_dark,id:id);
+  _hLabel(b,id,.28,.43,.50,_purpleH);break;
+ case 't057_013':_hComb(b,id,0,0,.05,s:1.22);break;
+ case 't057_015':
+  _rod(b,id,const V3(0,0,.05),const V3(0,0,.82),.15,_dark);
+  _rod(b,id,const V3(0,0,.82),const V3(0,0,1.70),.10,_silverH);
+  _rod(b,id,const V3(.10,0,.91),const V3(.10,0,1.62),.06,_silverH);
+  b.box(-.09,.13,.60,.18,.08,.10,_pinkH,id:id);
+  break;
+ case 't057_016':
+  _rod(b,id,const V3(-.68,0,1.12),const V3(.25,0,1.12),.33,_mintH);
+  _rod(b,id,const V3(.25,0,1.12),const V3(.73,0,1.12),.22,_dark);
+  _rod(b,id,const V3(.73,0,1.12),const V3(.80,0,1.12),.18,_silverH);
+  _rod(b,id,const V3(-.35,0,.92),const V3(-.53,0,.12),.14,_dark);
+  b.box(-.49,.13,.54,.14,.05,.16,_pinkH,id:id);break;
+ case 't057_018':
+  _ell(b,id,0,0,.12,.80,.18,.10,_pinkH);
+  _rod(b,id,const V3(-.63,0,.05),const V3(.62,0,.05),.042,_silverH);
+  for(var i=0;i<5;i++)_ell(b,id,-.48+i*.24,0,.22,.075,.07,.05,_goldH);
+  break;
+ case 't057_019':
+  for(final y in [-.25,.25]){
+   _rod(b,id,V3(-.65,y,.10),V3(.68,y,.10),.035,_dark);
+   for(var i=0;i<13;i++)_rod(b,id,V3(-.64+i*.10,y+.04,.19+.025*math.sin(i*math.pi)),V3(-.54+i*.10,y+.04,.19+.025*math.cos(i*math.pi)),.027,_dark);
+   _ell(b,id,-.65,y,.145,.045,.06,.045,_silverH);
+  }break;
+ case 't057_0G':
+  _head(b,id,0,z:1.12);
+  final x=.45+.10*math.sin(t*math.pi),z=1.59-.72*t;
+  _hComb(b,id,x,.02,z,s:.50);
+  _hHand(b,id,V3(x+.30,.03,z+.03));break;
+ case 't057_120':
+  _rod(b,id,const V3(0,0,.05),const V3(0,0,1.48),.065,_mintH);
+  b.box(-.14,-.065,1.30,.28,.13,.43,_mintH,id:id);
+  for(var i=0;i<5;i++)for(var j=0;j<3;j++)_rod(b,id,V3(-.09+j*.09,.068,1.34+i*.08),V3(-.09+j*.09,.24,1.34+i*.08),.022,i.isEven?_white:_blueH);
+  break;
+ case 't057_121':_hTube(b,id,_mintH,w:.65,h:1.16,label:_blueH);break;
+ case 't057_122':
+  b.box(-.43,-.26,.05,.86,.52,.78,_white,id:id);
+  b.box(-.43,-.26,.83,.86,.52,.14,_blueH,id:id);
+  _rod(b,id,const V3(.03,.05,.98),const V3(.49,.08,1.17),.014,_white);
+  _hLabel(b,id,.30,.27,.29,_blueH);break;
+ case 't057_123':_hBottle(b,id,_blueH,r:.44,h:1.35,cap:3);break;
+ case 't057_124':_hRazor(b,id,electric:true);break;
+ case 't057_125':_hRazor(b,id);break;
+ case 't057_126':
+  b.box(-.68,-.31,.05,1.36,.62,.045,_silverH,id:id);
+  b.box(-.32,-.08,.096,.64,.16,.018,_dark,id:id);
+  for(final x in [-.49,.49])b.cylinder(x,0,.096,.072,.018,_dark,id:id,sides:24);
+  for(final y in [-.30,.30])b.box(-.68,y,.096,1.36,.012,.012,_white,id:id);
+  break;
+ case 't057_127':
+  b.cylinder(0,0,.05,.34,1.08,_blueH,id:id,sides:32);
+  b.cylinder(0,0,1.13,.34,.15,_white,id:id,sides:28,topRadius:.20);
+  b.box(-.14,-.11,1.28,.28,.22,.19,_white,id:id);
+  _hLabel(b,id,.34,.32,.39,_white);break;
+ case 't057_128':_hBottle(b,id,_goldH,r:.37,h:.82,cap:3,label:_dark);break;
+ case 't057_129':
+  _ell(b,id,0,0,.19,.23,.70,.14,_silverH);
+  _rod(b,id,const V3(0,-.44,.29),const V3(0,.46,.40),.105,_silverH);
+  b.box(-.22,.43,.24,.44,.18,.06,_dark,id:id);
+  b.cylinder(0,-.43,.40,.12,.055,_dark,id:id,sides:20);
+  break;
+ case 't057_130':
+  _ell(b,id,0,0,.09,.17,.79,.065,_goldH);
+  for(var i=0;i<22;i++)for(var j=0;j<3;j++)b.cylinder(-.09+j*.09,-.65+i*.061,.15,.012,.012,_dark,id:id,sides:8);
+  break;
+ case 't057_131':
+  b.box(-.34,-.28,.05,.68,.56,.64,_pinkH,id:id);
+  b.cylinder(0,0,.69,.18,.65,_dark,id:id,sides:24);
+  b.box(-.21,.28,.25,.42,.024,.22,_white,id:id);break;
+ case 't057_132':_hBottle(b,id,_purpleH,r:.36,h:.99,cap:3,label:_white);break;
+ case 't057_133':_hPencil(b,id,_hair);break;
+ case 't057_134':_hCompact(b,id,1);break;
+ case 't057_135':_hPencil(b,id,_dark,cap:true,length:1.28);break;
+ case 't057_136':_hCompact(b,id,2);break;
+ case 't057_137':
+  b.cylinder(0,0,.05,.22,.64,_dark,id:id,sides:28);
+  b.cylinder(0,0,.69,.18,.18,_goldH,id:id,sides:28);
+  b.cylinder(0,0,.87,.14,.44,_pinkH,id:id,sides:28,topRadius:.11);
+  b.vessel(.54,0,.05,.24,.72,_dark,_white,id:id,wall:.03,sides:28);
+  break;
+ case 't057_138':
+  b.cylinder(-.35,0,.05,.18,1.05,_dark,id:id,sides:28);
+  b.cylinder(.30,0,.05,.15,.38,_goldH,id:id,sides:24);
+  _rod(b,id,const V3(.30,0,.43),const V3(.30,0,1.36),.032,_dark);
+  for(var i=0;i<10;i++)for(var j=0;j<6;j++){
+   final q=j*math.pi/3;_rod(b,id,V3(.30,0,1.01+i*.035),V3(.30+.105*math.cos(q),.105*math.sin(q),1.01+i*.035),.014,_dark);
+  }break;
+ case 't057_139':_hCompact(b,id,3);break;
+ case 't057_140':_hBottle(b,id,_body,r:.28,h:.88,cap:1,label:_goldH);break;
+ case 't057_1K':
+  _mouth(b,id,0);
+  final a=.15+t*math.pi*.89,x=.57*math.cos(a),y=.42*math.sin(a);
+  _tube(b,id,[V3(x-.25,y+.14,.95),V3(x,y,.62+.14*math.sin(t*math.pi)),V3(x+.25,y+.14,.95)],.013,_white);
+  _hHand(b,id,V3(x+.25,y+.14,.95));
+  break;
+ case 't057_1L':
+  final p=MeshBuilder();_head(p,id,0,z:1.10);
+  final angle=-.18-.34*math.sin(t*math.pi);
+  for(final f in p.faces)b.face(f.vertices.map((v)=>V3(v.x,v.y*math.cos(angle)-(v.z-.55)*math.sin(angle),.55+v.y*math.sin(angle)+(v.z-.55)*math.cos(angle))).toList(),f.color,id:id);
+  final z=.25+.57*math.sin(t*math.pi);
+  b.vessel(.73,.24,z,.20,.38,_blueH,_white,id:id,wall:.025,sides:28);
+  b.cylinder(.73,.24,z+.21,.17,.015,_blueH,id:id,sides:24);
+  _hHand(b,id,V3(.91,.24,z+.18));break;
+ }
+ return b;
+}
+String? hygieneStudyNote(String id)=>switch(id){
+ 't057_0G'||'t057_1K'||'t057_1L'=>'Contextual vocabulary animation, not a medical or dental instruction.',
+ 't057_06'||'t057_07'||'t057_08'||'t057_09'||'t057_010'||'t057_132'||'t057_140'=>'Illustrative package. Products can look similar; use their actual labels.',
+ _=>null,
+};
