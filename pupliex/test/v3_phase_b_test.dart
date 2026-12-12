@@ -132,6 +132,67 @@ void main() {
       });
 
       testWidgets(
+        'scene explorer handles shortened scope, empty pages and restricted regions',
+        (t) async {
+          final catalog = (await t.runAsync(
+            () => PilotCatalog.open(dir, allowReviewCandidates: true),
+          ))!;
+          final pages = catalog.scenes.values.take(2).toList();
+          Future<void> render(
+            List<PilotScene> visible, {
+            int? limit,
+            bool lowMemory = false,
+          }) => t.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: PilotSceneExplorer(
+                    catalog: catalog,
+                    pages: visible,
+                    selectedPage: 1,
+                    regionLimit: limit,
+                    lowMemory: lowMemory,
+                  ),
+                ),
+              ),
+            ),
+          );
+          await render(pages);
+          final region = pages[1].regions[1];
+          final item = find.byKey(ValueKey('pilot-object:${region.senseId}'));
+          await t.ensureVisible(item);
+          await t.pump();
+          await t.tap(item);
+          await t.pump();
+          expect(find.text('Selected: ${region.label}'), findsOneWidget);
+
+          await render(pages, limit: 1, lowMemory: true);
+          await t.pump();
+          expect(find.text('Selected: ${region.label}'), findsNothing);
+          expect(item, findsNothing);
+
+          await render([pages.first]);
+          await t.pump();
+          expect(
+            find.byKey(ValueKey('pilot-scene:${pages.first.id}')),
+            findsOneWidget,
+          );
+          await render([]);
+          await t.pump();
+          expect(find.text('Reviewed scene unavailable.'), findsOneWidget);
+          await render(pages);
+          await t.pump();
+          expect(
+            find.byKey(ValueKey('pilot-scene:${pages[1].id}')),
+            findsOneWidget,
+          );
+          expect(t.takeException(), isNull);
+          await t.pumpWidget(const SizedBox());
+          await t.pump();
+        },
+      );
+
+      testWidgets(
         'scene tap and accessible list select same item; selection restores across pages at 200% text',
         (t) async {
           final c = await t.runAsync(
