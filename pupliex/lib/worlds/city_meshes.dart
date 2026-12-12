@@ -3050,3 +3050,138 @@ void _continentModel(MeshBuilder b,String id,bool antarctic){
 MeshBuilder _communityStudy(String id,double t){final b=MeshBuilder();
  if(id.startsWith('t075_'))_safeModel(b,id,t);else if(id.startsWith('t087_'))_govModel(b,id,t);else if(id.startsWith('t094_'))_continentModel(b,id,id.endsWith('17'));else{final n=int.parse(id.split('_').last);if(id.startsWith('t073_'))_lawModel(b,id,n);else if(id.startsWith('t074_'))_crimeModel(b,id,n);else _disasterModel(b,id,n);}return b;}
 String? communityStudyNote(String id)=>communityStudyIds.contains(id)?'Non-graphic illustrative vocabulary scene. Civic roles and laws vary; these are not legal, disaster-response or safety instructions. Geographic outlines are schematic.':null;
+
+const venueIds=<String>{'t115_01','t115_02','t115_03','t115_04','t115_05','t115_06','t115_07','t115_08','t115_09','t115_010','t115_011','t115_012','t115_013','t115_014','t115_015','t115_016','t115_017','t115_018','t115_019','t115_020','t115_021','t115_022','t115_023','t115_024','t115_025','t115_026','t115_027'};
+const sportVerbIds=<String>{'t119_0A','t119_0B','t119_0C','t119_0D','t119_0E','t119_0F','t119_0H','t119_0I','t119_0J','t119_0K','t119_0L'};
+const teamSportIds=<String>{'t120_01','t120_02','t120_03','t120_04','t120_05','t120_06','t120_07','t120_08','t120_09','t120_010','t120_011','t120_012','t120_013','t120_014','t120_015'};
+const individualSportIds=<String>{'t121_01','t121_02','t121_03','t121_04','t121_05','t121_06','t121_07','t121_08','t121_09','t121_010','t121_012','t121_013','t121_014','t121_015','t121_016','t121_017','t121_018'};
+const winterWaterSportIds=<String>{'t122_01','t122_02','t122_03','t122_04','t122_05','t122_06','t122_07','t122_08','t122_09','t122_010','t122_011','t122_012'};
+const sportsVenueIds=<String>{...venueIds,...sportVerbIds,...teamSportIds,...individualSportIds,...winterWaterSportIds};
+bool hasSportsVenueAction(String id)=>sportVerbIds.contains(id);
+List<MeshFace> sportsVenueFaces(String id)=>sportsVenueIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_sportsVenue(id,.35).faces)):const [];
+List<MeshFace> sportsVenueActionFaces(String id,double t)=>hasSportsVenueAction(id)?List.unmodifiable(_sportsVenue(id,t.isFinite?t.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _athlete(MeshBuilder b,String id,double x,double y,double z,{double s=1,double stride=0,double arm=0,Color c=_navy}){
+ _oval(b,id,x,y,z+1.02*s,.14*s,.13*s,.16*s,_skin);
+ _oval(b,id,x,y,z+.70*s,.19*s,.12*s,.23*s,c);
+ for(final q in [-1.0,1.0]){
+ final kx=x+q*.18*s*stride,fx=x+q*.32*s*stride,kz=z+.28*s+.13*s*stride.abs(),fz=z+.07*s+.10*s*math.max(0,q*stride);
+ _rod(b,id,V3(x+q*.09*s,y,z+.53*s),V3(kx,y,kz),.060*s,_ink);_rod(b,id,V3(kx,y,kz),V3(fx,y,fz),.052*s,_ink);_oval(b,id,fx+.06*s,y,fz,.115*s,.07*s,.055*s,_stone);
+ final ax=x+q*.26*s,az=z+(.71+q*.16*arm)*s;
+ _rod(b,id,V3(x+q*.14*s,y,z+.87*s),V3(ax,y+.04*s,az),.047*s,c);
+ _rod(b,id,V3(ax,y+.04*s,az),V3(x+q*(.36+.12*arm.abs())*s,y+.11*s,z+(.63+q*.34*arm)*s),.039*s,_skin);
+ }
+}
+void _sportField(MeshBuilder b,String id,{Color c=_green,bool net=false,bool hoop=false}){
+ _ground(b,id,w:3.0,d:2.0,c:c);
+ for(final y in [-.77,.77])_studyLine(b,id,-1.22,y,1.22,y,c:_white,r:.014,z:.11);
+ for(final x in [-1.22,0.0,1.22])_studyLine(b,id,x,-.77,x,.77,c:_white,r:.014,z:.11);
+ if(net){for(final y in [-.76,.76])_rod(b,id,V3(0,y,.08),V3(0,y,1.16),.025,_stone);
+ for(var i=0;i<11;i++)_rod(b,id,V3(0,-.76+i*.152,.61),V3(0,-.76+i*.152,1.16),.009,_white);
+ for(var j=0;j<5;j++)_rod(b,id,V3(0,-.76,.61+j*.137),V3(0,.76,.61+j*.137),.009,_white);}
+ if(hoop){_rod(b,id,const V3(1.22,0,.08),const V3(1.22,0,1.58),.035,_stone);b.box(1.18,-.35,1.29,.08,.70,.43,_white,id:id);_officeLoop(b,id,.90,0,1.31,.22,.22,.022,_red);}
+}
+void _sportGoal(MeshBuilder b,String id,double x,{double h=.68,double w=.88}){
+ for(final y in [-w/2,w/2])_rod(b,id,V3(x,y,.08),V3(x,y,h),.025,_white);
+ _rod(b,id,V3(x,-w/2,h),V3(x,w/2,h),.025,_white);
+ for(var j=0;j<5;j++)_rod(b,id,V3(x,-w/2+j*w/4,h),V3(x+.25,-w/2+j*w/4,.08),.010,_stone);
+}
+void _smallSportBall(MeshBuilder b,String id,double x,double y,double z,int n,{double s=.22}){
+ final p=MeshBuilder();_sportBall(p,id,n);_place(b,p,id,x,y,z-.64*s,s:s);
+}
+void _sportVerb(MeshBuilder b,String id,double t){
+ final n=id.codeUnitAt(id.length-1)-65,phase=math.sin(t*math.pi*2);
+ _ground(b,id,w:3.0,d:1.6,c:_green);
+ if(n<=2){final speed=[.48,.77,1.0][n];_athlete(b,id,-.73+1.46*t,0,.08+(n==0?0:.12*phase.abs()),stride:speed*phase,arm:phase*speed);return;}
+ if(n==9){_athlete(b,id,0,0,.08+.64*math.sin(t*math.pi),stride:.4*phase,arm:.7*phase);return;}
+ final x=-.68+.18*t;
+ _athlete(b,id,x,0,.08,stride:n==11 ? .74*phase:.24*phase,arm:n==4?-phase:phase);
+ if(n==4||n==7)_athlete(b,id,.82,0,.08,stride:.12,arm:-phase,c:_green);
+ if(n==8){_sportField(b,id,hoop:true);_smallSportBall(b,id,-.26+1.25*t,.13,.86+.67*math.sin(t*math.pi),4);}
+ else if(n==10)_smallSportBall(b,id,x+.38,.19,.22+.67*math.sin(t*math.pi).abs(),4);
+ else if(n==11)_smallSportBall(b,id,-.29+1.43*t,.16,.21+.14*math.sin(t*math.pi),12);
+ else _smallSportBall(b,id,n==4 ? .92-1.17*t:-.35+1.24*t,.15,.77+.42*math.sin(t*math.pi),n==5?18:3,s:n==5 ? .12:.20);
+}
+void _venueStadium(MeshBuilder b,String id,{bool match=false}){
+ _sportField(b,id);
+ for(final y in [-.93,.93])for(var j=0;j<3;j++)b.box(-1.45,y+(y<0?-j*.13:j*.04),.11+j*.18,2.90,.12,.17,_stone,id:id);
+ if(match){_athlete(b,id,-.58,.20,.08,s:.67,arm:.6);_athlete(b,id,.72,-.36,.08,s:.67,c:_red);_smallSportBall(b,id,.24,.11,.28,18,s:.10);}
+}
+void _venueRide(MeshBuilder b,String id,int n){
+ _ground(b,id,w:2.8,d:2.0);
+ if(n==15){for(var i=0;i<28;i++){final x=-1.22+i*.09,q=x+.09,z=.54+.47*math.sin(i*.25),zz=.54+.47*math.sin((i+1)*.25);for(final y in [-.18,.18])_rod(b,id,V3(x,y,z),V3(q,y,zz),.027,_red);if(i%4==0)_rod(b,id,V3(x,0,.08),V3(x,0,z),.025,_stone);}b.box(-.35,-.22,1.02,.48,.44,.19,_gold,id:id);}
+ else{_rod(b,id,const V3(0,0,.08),const V3(0,0,1.21),.05,_stone);for(var i=0;i<12;i++){final a=i*math.pi/6,q=(i+1)*math.pi/6;_rod(b,id,V3(.78*math.cos(a),0,1.21+.78*math.sin(a)),V3(.78*math.cos(q),0,1.21+.78*math.sin(q)),.025,_navy);_rod(b,id,const V3(0,0,1.21),V3(.78*math.cos(a),0,1.21+.78*math.sin(a)),.016,_stone);if(i%2==0)b.box(.78*math.cos(a)-.11,-.10,1.21+.78*math.sin(a)-.18,.22,.20,.18,[_red,_gold,_green][i%3],id:id);}}
+}
+void _venueBooth(MeshBuilder b,String id,int n){
+ _ground(b,id);for(final x in [-.80,.80])for(final y in [-.44,.44])_rod(b,id,V3(x,y,.08),V3(x,y,1.36),.036,_wood);
+ for(var i=0;i<8;i++)b.box(-.87+i*.218,-.51,1.36,.218,1.02,.09,i.isEven?_red:_white,id:id);
+ b.box(-.75,-.35,.08,1.50,.70,.62,_wood,id:id);
+ for(var i=0;i<4;i++){final x=-.56+i*.35;if(n==18){_oval(b,id,x,0,.80,.11,.11,.11,_red);_rod(b,id,V3(x,-.25,.70),V3(x,-.25,1.08),.020,_stone);}else b.box(x-.13,-.10,.70,.26,.25,.30,[_gold,_green,_pink,_navy][i],id:id);}
+}
+void _venueModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:case 2:case 3:_ground(b,id,c:_green);_farmFence(b,id,true);final p=MeshBuilder();_wildStudy(p,id,n==2?142:136);_place(b,p,id,-.36,.25,.08,s:.65);if(n==1)_tree(b,id,.92,-.55,s:.67);if(n==3)_person(b,id,.83,-.45,s:.84,c:_green);break;
+ case 4:case 5:case 6:_ground(b,id,c:_green);for(var i=0;i<5;i++){final x=-.96+i*.48;_botFlower(b,id,[10,11,15,21,26][i],x:x,s:.61);}if(n==5){for(final x in [-1.1,1.1])for(final y in [-.61,.61])_rod(b,id,V3(x,y,.08),V3(x,y,1.20),.026,_stone);_roof(b,id,2.25,1.28,1.20,_glass,h:.30);}if(n==6)_person(b,id,.81,.58,s:.85);break;
+ case 7:_ground(b,id);b.box(-1.3,-.70,.08,2.6,.15,1.52,_wall,id:id);for(var i=0;i<3;i++){final p=MeshBuilder();_craftEasel(p,id,true);_place(b,p,id,-.83+i*.83,.12,.08,s:.49);}break;
+ case 8:_craftEasel(b,id,true);break;
+ case 9:_person(b,id,0,0,z:.25,s:1.15,c:_stone);b.box(-.39,-.34,.08,.78,.68,.18,_stone,id:id);break;
+ case 10:case 11:case 12:_ground(b,id,c:_road);if(n!=11){b.box(-1.18,-.61,.27,2.36,.10,1.35,_white,id:id);if(n==10)for(var j=0;j<2;j++)for(var i=0;i<3;i++)_travelSeat(b,id,-.68+i*.68,-.12+j*.62,.08,s:.62);}else _travelSeat(b,id,0,0,.08,s:1.25);break;
+ case 13:case 15:case 16:case 17:_venueRide(b,id,n==15?15:13);if(n==13||n==16){final p=MeshBuilder();_venueBooth(p,id,n);_place(b,p,id,n==13?-.88:.89,.36,.08,s:.41);}if(n==17){final p=MeshBuilder();_venueRide(p,id,15);_place(b,p,id,.45,.52,.08,s:.44);}break;
+ case 14:_ground(b,id);b.box(-.95,-.38,.08,1.90,.74,1.20,_wood,id:id);b.box(-.77,.37,.63,1.54,.025,.50,_ink,id:id);for(final x in [-.42,.42])_person(b,id,x,.42,z:.54,s:.42,c:_pink);break;
+ case 18:case 19:case 22:case 23:_venueBooth(b,id,n);if(n==19)_person(b,id,.89,.48,s:.78);if(n==22){final p=MeshBuilder();_venueBooth(p,id,23);_place(b,p,id,.92,.33,.08,s:.55);}if(n==23)b.box(-.52,.37,.40,1.04,.02,.17,_gold,id:id);break;
+ case 20:b.cylinder(0,0,.08,.32,.14,_wood,id:id,sides:24);b.cylinder(0,0,.22,.13,.37,_gold,id:id,sides:24);b.vessel(0,0,.59,.39,.46,_gold,_gold,id:id,wall:.055,sides:28);for(final x in [-.42,.42])_officeLoop(b,id,x,0,.83,.15,.14,.033,_gold);break;
+ case 21:_ground(b,id);for(var i=0;i<3;i++){b.box(-1.13+i*.82,-.33,.08,.62,.66,.66,_white,id:id);_oval(b,id,-.82+i*.82,0,.97,.23,.18,.26,[_stone,_gold,_green][i]);}break;
+ case 24:for(var i=0;i<4;i++)b.box(-.70+(i%2)*.70,-.42+(i~/2)*.58,.08,.62,.51,.48,[_wood,_navy,_gold,_green][i],id:id);break;
+ case 25:case 26:_venueStadium(b,id,match:n==25);break;
+ case 27:_person(b,id,0,0,s:1.16,c:_navy);_rod(b,id,const V3(.26,.17,.92),const V3(.41,.17,1.25),.045,_ink);_oval(b,id,.41,.17,1.26,.09,.08,.10,_stone);break;
+ }
+}
+void _teamSport(MeshBuilder b,String id,int n){
+ if(n==1){_travelBoard(b,id);for(var i=0;i<4;i++)b.box(-.62+i*.32,.07,.60,.20,.02,.29,_gold,id:id);return;}
+ if(n<=6){_ground(b,id,c:_green);
+ if(n==3){for(var i=0;i<4;i++)_athlete(b,id,-1.02+i*.68,0,.08,s:.79,c:_navy);}
+ else{_athlete(b,id,0,0,.08,s:1.12,c:n==6?_ink:n==4?_red:_navy,arm:n==4 ? .95:.25);if(n==2)_paper(b,id,.67,.12,.35,w:.45,h:.65,lines:4);if(n==4)b.box(.32,.19,1.18,.55,.04,.31,_gold,id:id);if(n==5)_smallSportBall(b,id,.71,.14,.27,12);if(n==6)_oval(b,id,.09,.16,1.14,.06,.03,.04,_stone);}
+ return;}
+ _sportField(b,id,c:n==13?_glass:n==15?_waterLand:n==7||n==8?_wood:_green,net:n==14,hoop:n==7||n==8);
+ if(n==7)return;
+ if(n==9||n==10){for(final p in [const Offset(-.67,0),const Offset(0,.62),const Offset(.67,0),const Offset(0,-.62)])b.box(p.dx-.08,p.dy-.08,.12,.16,.16,.025,_white,id:id);}
+ if(n==12||n==13||n==15){_sportGoal(b,id,-1.21);_sportGoal(b,id,1.20);}
+ for(var i=0;i<3;i++)_athlete(b,id,-.83+i*.83,(i.isEven?-.34:.38),n==15 ? .03:.08,s:n==15 ? .54:.73,stride:.65,arm:.45,c:i.isEven?_navy:_red);
+ if(n==11){final p=MeshBuilder();_sportModel(p,id,22);_place(b,p,id,.47,.27,.10,s:.25);}
+ else _smallSportBall(b,id,.37,.20,.26,n==8?4:n==9||n==10?18:n==12?12:3,s:n==9 ? .12:n==10 ? .17:.24);
+ if(n==13)_rod(b,id,const V3(.44,.40,.12),const V3(.68,.40,.77),.021,_wood);
+}
+void _individualSport(MeshBuilder b,String id,int n){
+ _sportField(b,id,c:n==2||n==3?_wood:_green,net:n==13||n==14);
+ _athlete(b,id,-.63,0,.08,s:.88,arm:n==15 ? .90:.55,stride:n==8 ? .8:.26);
+ final p=MeshBuilder();
+ switch(n){
+ case 1:_sportModel(p,id,8);_place(b,p,id,.88,0,.18,s:.73);_sportModel(b,id,6);break;
+ case 2:b.box(.13,-.55,.64,1.14,1.10,.09,_wood,id:id);b.box(.20,-.49,.73,1.0,.98,.025,_green,id:id);for(var i=0;i<6;i++)_oval(b,id,.41+(i%3)*.23,-.24+(i~/3)*.30,.80,.065,.065,.065,[_red,_gold,_white][i%3]);break;
+ case 3:for(var i=0;i<6;i++)_oval(b,id,.67+(i%2)*.20,-.35+(i~/2)*.25,.36,.055,.055,.24,_white);_smallSportBall(b,id,-.08,.24,.25,5,s:.22);break;
+ case 4:_recBike(p,id);_place(b,p,id,.48,0,.08,s:.86);break;
+ case 5:_athlete(b,id,.72,0,.08,s:.88,c:_white,arm:-.52);_rod(b,id,const V3(-.27,.19,.87),const V3(.35,.19,1.12),.012,_stone);break;
+ case 6:_sportModel(p,id,27);_place(b,p,id,.55,.32,.92,s:.37);break;
+ case 7:_sportModel(p,id,1);_place(b,p,id,-.16,.17,.08,s:.73);_smallSportBall(b,id,.36,.13,.14,18,s:.08);break;
+ case 8:for(final x in [.10,.81])_rod(b,id,V3(x,0,.08),V3(x,0,.75),.032,_stone);_rod(b,id,const V3(.10,0,.75),const V3(.81,0,.75),.030,_wood);break;
+ case 9:_sportModel(p,id,10);_place(b,p,id,.55,.20,.08,s:.72);break;
+ case 10:case 16:_athlete(b,id,.66,0,.08,s:.88,arm:-.70,stride:.45,c:n==10?_white:_red);if(n==16)b.box(-.79,-.54,.12,1.58,1.08,.05,_navy,id:id);break;
+ case 12:b.box(.04,-.17,.20,1.12,.34,.07,_wood,id:id);for(final x in [.16,1.0])for(final y in [-.14,.14])_vWheel(b,id,x,y,.13,.09);break;
+ case 13:b.box(.15,-.45,.61,1.10,.90,.08,_navy,id:id);_smallSportBall(b,id,.51,.21,.75,3,s:.08);break;
+ case 14:_sportModel(p,id,2);_place(b,p,id,.62,.17,.08,s:.65);break;
+ case 15:_sportModel(p,id,19);_place(b,p,id,.54,0,.79,s:.73);break;
+ case 17:for(var i=0;i<3;i++)_studyLine(b,id,-1.15,-.47+i*.43,1.15,-.47+i*.43,c:_white,z:.14);_athlete(b,id,.63,.32,.08,s:.89,stride:.94,c:_red);break;
+ case 18:_quadStudy(p,id,c:_wood,leg:.66,neck:.35,mane:true);_place(b,p,id,.40,0,.08,s:.73);_athlete(b,id,.40,0,.96,s:.53,c:_red);break;
+ }
+}
+void _winterSport(MeshBuilder b,String id,int n){
+ _ground(b,id,w:3.0,d:2.0,c:n<=6?_white:_waterLand);
+ final p=MeshBuilder();
+ if(n<=3){_sportModel(p,id,n==2?23:24);_place(b,p,id,0,0,.08,s:.91);_athlete(b,id,0,0,.18,s:.95,stride:n==3 ? .58:.25,arm:.57);if(n!=2)for(final x in [-.41,.41])_rod(b,id,V3(x,0,.10),V3(x+.09,0,.98),.020,_stone);if(n==1)_landTerrain(b,id,(x,y)=>.24+.23*(y+1),_white);}
+ else if(n==4||n==5){_athlete(b,id,0,0,.16,s:1.07,stride:n==5 ? .86:.42,arm:n==5 ? .95:.27);for(final x in [-.23,.23])_rod(b,id,V3(x,-.15,.12),V3(x,.18,.12),.022,_stone);}
+ else if(n==6){b.box(-.72,-.35,.25,1.44,.70,.09,_wood,id:id);for(final y in [-.33,.33])_rod(b,id,V3(-.72,y,.12),V3(.72,y,.12),.03,_stone);_athlete(b,id,0,0,.36,s:.67,stride:.15);}
+ else if(n==7||n==9||n==10){_sportModel(p,id,n==7?24:23);_place(b,p,id,0,0,.08,s:.88);_athlete(b,id,0,0,.18,s:.94,arm:.72);if(n==10){_rod(b,id,const V3(0,0,.16),const V3(0,0,1.63),.027,_stone);_animalFin(b,id,[const V3(0,0,1.60),const V3(0,0,.42),const V3(.83,0,.42)],_gold);}if(n==7)_rod(b,id,const V3(.30,.14,.84),const V3(1.28,.22,.82),.012,_white);}
+ else if(n==8)_recBoat(b,id,2);
+ else{_oval(b,id,0,0,.28,.44,.16,.14,_navy);_oval(b,id,.55,0,.30,.17,.15,.14,_skin);for(final q in [-1.0,1.0]){_rod(b,id,V3(-.28,q*.11,.25),V3(-.75,q*.21,.18),.07,_navy);_animalFin(b,id,[V3(-.73,q*.11,.18),V3(-1.12,q*.32,.15),V3(-1.06,q*.04,.15)],_gold);}if(n==12)_rod(b,id,const V3(-.20,0,.41),const V3(.35,0,.41),.11,_silverCity);else _rod(b,id,const V3(.64,.12,.35),const V3(.72,.12,.68),.022,_red);}
+}
+MeshBuilder _sportsVenue(String id,double t){final b=MeshBuilder();if(id.startsWith('t119_'))_sportVerb(b,id,t);else{final n=int.parse(id.split('_').last);if(id.startsWith('t115_'))_venueModel(b,id,n);else if(id.startsWith('t120_'))_teamSport(b,id,n);else if(id.startsWith('t121_'))_individualSport(b,id,n);else _winterSport(b,id,n);}return b;}
+String? sportsVenueStudyNote(String id)=>sportsVenueIds.contains(id)?'Original schematic scene for vocabulary recognition. Sports movements and equipment are simplified, not training or safety instructions.':null;
