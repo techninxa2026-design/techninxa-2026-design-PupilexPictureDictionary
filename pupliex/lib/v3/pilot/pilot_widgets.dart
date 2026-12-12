@@ -149,21 +149,44 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
   final transforms = <String, Matrix4>{};
   int page = 0;
   bool decoded = false;
-  List<SceneRegion> get regions => scene.regions.take(widget.regionLimit ?? scene.regions.length).toList(growable:false);
+  List<SceneRegion> get regions => scene.regions
+      .take(widget.regionLimit ?? scene.regions.length)
+      .toList(growable: false);
+
+  int _validPage(int requested) => widget.pages.isEmpty
+      ? 0
+      : requested.clamp(0, widget.pages.length - 1).toInt();
+
   @override
   void initState() {
     super.initState();
-    page=widget.selectedPage??0;
+    page = _validPage(widget.selectedPage ?? 0);
   }
+
   @override
   void didUpdateWidget(PilotSceneExplorer old) {
     super.didUpdateWidget(old);
-    final next=widget.selectedPage??page;
-    if(next!=page||old.catalog!=widget.catalog) {
-      transforms[old.pages[page].id]=controller.value.clone();
-      page=next;
-      decoded=false;
-      controller.value=transforms[scene.id]?.clone()??Matrix4.identity();
+    final previous = page < old.pages.length ? old.pages[page] : null;
+    final next = _validPage(widget.selectedPage ?? page);
+    final replacement = widget.pages.isEmpty ? null : widget.pages[next];
+    final catalogChanged = old.catalog != widget.catalog;
+    final sceneChanged = previous != replacement;
+    if (catalogChanged) {
+      // Geometry and selections from a previous revision are not reusable.
+      selected.clear();
+      transforms.clear();
+    } else if (sceneChanged && previous != null) {
+      transforms[previous.id] = controller.value.clone();
+    }
+    page = next;
+    if (catalogChanged || sceneChanged) {
+      decoded = false;
+      controller.value = replacement == null
+          ? Matrix4.identity()
+          : transforms[replacement.id]?.clone() ?? Matrix4.identity();
+    }
+    if (old.lowMemory != widget.lowMemory) {
+      decoded = false;
     }
   }
   PilotScene get scene => widget.pages[page];
@@ -191,10 +214,17 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.pages.isEmpty) {
+      return const Center(child: Text('Reviewed scene unavailable.'));
+    }
     final role = widget.lowMemory ? ImageRole.low : ImageRole.normal;
     final variant = asset.variants[role]!;
-    final current = selected[scene.id];
-    final sceneId=scene.id;
+    final previousSelection = selected[scene.id];
+    final current = regions.any((r) => r.senseId == previousSelection)
+        ? previousSelection
+        : null;
+    final activeScene = scene;
+    final activeCatalog = widget.catalog;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -264,15 +294,22 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
                         asset: asset,
                         role: role,
                         onStateChanged:(state) {
-                          if(mounted && scene.id==sceneId && decoded!=(state==PilotImageState.ready)) {
-                            setState(()=>decoded=state==PilotImageState.ready);
+                          if (mounted &&
+                              widget.pages.isNotEmpty &&
+                              scene == activeScene &&
+                              widget.catalog == activeCatalog &&
+                              widget.lowMemory == (role == ImageRole.low) &&
+                              decoded != (state == PilotImageState.ready)) {
+                            setState(() => decoded = state == PilotImageState.ready);
                           }
                         },
                       ),
                       IgnorePointer(
                         child: CustomPaint(
                           painter: _RegionPainter(
-                            regions,
+                            widget.requireDecoded && !decoded
+                                ? const <SceneRegion>[]
+                                : regions,
                             current,
                             Theme.of(context).colorScheme.primary,
                           ),
