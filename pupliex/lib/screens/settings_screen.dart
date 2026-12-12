@@ -252,7 +252,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             onChanged:locale.saving?null:(code) async {
                               if(code==null) return;
                               final saved=await locale.choose(code);
-                              if(!saved&&context.mounted) showSnack(context,'Language preference could not be saved.');
+                              if(!saved&&context.mounted) showSnack(context,uiText(context,'Language preference could not be saved.'));
                             },
                           ),
                         ]),

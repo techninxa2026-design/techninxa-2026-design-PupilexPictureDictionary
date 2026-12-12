@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -305,7 +306,7 @@ class SectionTitle extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+            child: Text(uiText(context,title), style: Theme.of(context).textTheme.titleLarge),
           ),
         ),
         if (action != null && onAction != null)

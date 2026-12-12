@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'package:flutter/material.dart';
 
 import '../core/ui_feedback.dart';
@@ -126,7 +127,7 @@ class PxPill extends StatelessWidget {
           ],
           Flexible(
             child: Text(
-              label,
+              uiText(context,label),
               style: PxText.label.copyWith(color: PxTokens.ink(b)),
             ),
           ),
@@ -155,7 +156,7 @@ class PxChip extends StatelessWidget {
       selected: selected,
       child: FilterChip(
         label: Text(
-          label,
+          uiText(context,label),
           style: PxText.label.copyWith(color: PxTokens.ink(b)),
         ),
         avatar: icon == null
