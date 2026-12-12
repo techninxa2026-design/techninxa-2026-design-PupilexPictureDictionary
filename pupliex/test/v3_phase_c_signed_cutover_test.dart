@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupliex/v3/data/models.dart';
 import 'package:pupliex/v3/data/pack_manifest.dart';
 import 'package:pupliex/v3/transition/reviewed_bindings.dart';
+import 'package:pupliex/v3/transition/reviewed_startup.dart';
 
 // Only this test creates ephemeral test approvals and a signing key. Neither
 // the generated manifest nor the test signing key enters the content bundle.
@@ -123,6 +124,21 @@ void main() {
       Reviewed2DTransition.open(repository:repository??repositoryFixture(),directory:temp,signedManifest:m,
         trustedKeys:trust??keys,appVersion:'0.1.0');
     final transition=await open(signed);
+    final startupManifest=File('${temp.path}/pack_manifest.json');
+    final trust=reviewedBuildTrust('synthetic-test-key',base64Encode(publicKey.bytes));
+    expect(()=>reviewedBuildTrust('',base64Encode(publicKey.bytes)),throwsA(isA<DataViolation>()));
+    expect(()=>reviewedBuildTrust('synthetic-test-key',base64Encode([1,2,3])),throwsA(isA<DataViolation>()));
+    Future<Reviewed2DTransition> startup({Map<String,List<int>>? keyOverride}) =>
+      loadReviewed2D(repository:repositoryFixture(),directory:temp,
+        trustedKeys:keyOverride??trust,appVersion:'0.1.0');
+    await expectLater(startup(),throwsA(isA<DataViolation>()));
+    await startupManifest.writeAsString(jsonEncode(signed.toJson()));
+    final started=await startup();
+    expect(started.sourceIdentity,transition.sourceIdentity);
+    expect(started.wordImage('old-cup')?.id,'pilot-cup');
+    await expectLater(startup(keyOverride:{}),throwsA(isA<DataViolation>()));
+    await startupManifest.writeAsString(jsonEncode({...signed.toJson(),'locale':'es'}));
+    await expectLater(startup(),throwsA(isA<DataViolation>()));
     final corrected=repositoryFixture(cupText:'corrected cup');
     expect(corpusIdentity(corrected),isNot(corpusIdentity(repositoryFixture())));
     await expectLater(open(signed,repository:corrected),throwsA(isA<DataViolation>()));
