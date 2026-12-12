@@ -33,6 +33,8 @@ import '../theme/px_text.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/cover_art.dart';
 import 'word_card.dart';
+import 'guided_lesson_screen.dart';
+import '../widgets/pip_mascot.dart';
 import 'reference_gallery_screen.dart';
 import 'session_screen.dart';
 import 'flashcards_screen.dart';
@@ -325,14 +327,70 @@ class _TopicScreenState extends State<TopicScreen>{
         final w=topic.words[i];return Padding(padding:const EdgeInsets.only(bottom:PxTokens.s8),child:VocabularyRow(word:w,topic:topic,onOpen:()=>_choose(w,cards:true)));
       });
   }
-  Widget _activities(){
-    final approvals=context.read<PictureApprovals>();
-    final visual=topic.words.any((w)=>approvals.ids.contains(w.id));
-    final kinds=PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily);
+  Widget _activities()=>TopicPracticePanel(topic:topic);
+
+}
+/// The same topic-scoped practice menu is used by native and fallback routes.
+/// Keep graded visual launch guards separate from discovery artwork.
+class TopicPracticePanel extends StatelessWidget {
+  final Topic topic;
+  const TopicPracticePanel({super.key,required this.topic});
+  @override Widget build(BuildContext context){
+    final store=context.watch<ProgressStore>();
+    final approved=context.read<PictureApprovals?>()?.ids??const <String>{};
+    final visual=topic.words.any((w)=>approved.contains(w.id)&&hasMeshObject(w));
+    final scene=meshForTopic(topic.id);
+    final sceneReady=scene!=null&&topic.words.any((w)=>approved.contains(w.id)&&scene.visiblePoint(w.id)!=null);
+    final memoryReady=memoryDeck(topic.words,approved,meshOnly:true).isNotEmpty;
+    bool enabled(PracticeKind k)=>topic.words.isNotEmpty&&switch(k){
+      PracticeKind.scene=>sceneReady,
+      PracticeKind.memory=>memoryReady,
+      PracticeKind.picture||PracticeKind.find||PracticeKind.lightning=>visual,
+      PracticeKind.tiles||PracticeKind.typing=>topic.words.any((w)=>w.spellable),
+      _=>true,
+    };
+    final b=Theme.of(context).brightness;
+    final primary=<({String label,IconData icon,PracticeKind? kind,String hint})>[
+      (label:'Learn',icon:Icons.school_rounded,kind:null,hint:'Study words first'),
+      (label:'Quiz',icon:Icons.quiz_rounded,kind:PracticeKind.mixed,hint:'Mixed questions'),
+      (label:'Spell',icon:Icons.abc_rounded,kind:PracticeKind.tiles,hint:'Build the word'),
+      (label:'Scene hunt',icon:Icons.travel_explore_rounded,kind:PracticeKind.scene,hint:'Find the object'),
+      (label:'Memory',icon:Icons.extension_rounded,kind:PracticeKind.memory,hint:'Match six pairs'),
+      (label:'Speak',icon:Icons.mic_none_rounded,kind:PracticeKind.speak,hint:'Say it aloud'),
+    ];
+    void learn(){
+      final words=planGuidedWords(topic,store);
+      if(words.isEmpty)return;
+      Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GuidedLessonScreen(topic:topic,words:words)));
+    }
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Wrap(spacing:8,runSpacing:8,children:[for(final k in kinds)ActionChip(avatar:Icon(k.icon,size:20),label:Text(k.title),
-        onPressed:k.needsPictures&&!visual?null:()=>unawaited(launchPractice(context,k,topic:topic)))]),
-      if(!visual)const Text('Visual games will become available as original artwork is added.',style:TextStyle(fontSize:12))
+      Row(children:[const PipMascot(mood:PipMood.happy,size:40,animate:false),const SizedBox(width:PxTokens.s8),
+        Expanded(child:Text('Choose how to practise this topic',style:PxText.titleM.copyWith(color:PxTokens.ink(b))))]),
+      const SizedBox(height:PxTokens.s12),
+      LayoutBuilder(builder:(context,c){
+        final one=c.maxWidth<300||MediaQuery.textScalerOf(context).scale(15)>23;
+        final width=one?c.maxWidth:(c.maxWidth-PxTokens.s12)/2;
+        return Wrap(spacing:PxTokens.s12,runSpacing:PxTokens.s12,children:[
+          for(final mode in primary)SizedBox(width:width,child:ListTile(
+            key:ValueKey('topic:practice:${mode.label}'),
+            contentPadding:const EdgeInsets.all(PxTokens.s8),
+            tileColor:PxTokens.tonal(b),
+            shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(PxTokens.md)),
+            leading:Icon(mode.icon),
+            title:Text(mode.label,style:PxText.titleM),
+            subtitle:Text(mode.kind!=null&&!enabled(mode.kind!)?'Not available yet':mode.hint,style:PxText.label),
+            enabled:mode.kind==null?topic.words.isNotEmpty:enabled(mode.kind!),
+            onTap:mode.kind==null?(topic.words.isEmpty?null:learn):enabled(mode.kind!)?()=>unawaited(launchPractice(context,mode.kind!,topic:topic)):null,
+          )),
+        ]);
+      }),
+      const SizedBox(height:PxTokens.s16),
+      Text('More activities',style:PxText.titleM),
+      Wrap(spacing:PxTokens.s8,runSpacing:PxTokens.s8,children:[
+        for(final k in PracticeKind.values.where((k)=>k!=PracticeKind.review&&k!=PracticeKind.daily&&!primary.any((m)=>m.kind==k)))
+          ActionChip(avatar:Icon(k.icon,size:20),label:Text(k.title),onPressed:enabled(k)?()=>unawaited(launchPractice(context,k,topic:topic)):null),
+      ]),
+      if(!visual||!sceneReady||!memoryReady)const Text('Some visual games need reviewed 3D artwork or six distinct approved models.',style:PxText.label),
     ]);
   }
 }
