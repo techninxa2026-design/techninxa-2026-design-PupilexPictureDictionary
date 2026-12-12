@@ -2015,3 +2015,113 @@ MeshBuilder _landscapeWork(String id){final b=MeshBuilder(),n=int.parse(id.split
  return b;
 }
 String? landscapeWorkStudyNote(String id)=>landscapeWorkIds.contains(id)?'Original illustrative study scene. Geographic and workplace examples are simplified; energy and environmental examples are not operating or safety instructions.':null;
+
+const farmIds=<String>{'t112_01','t112_02','t112_03','t112_04','t112_05','t112_08','t112_09','t112_010','t112_011','t112_012','t112_015','t112_016','t112_017','t112_018','t112_019','t112_0A','t112_0B','t112_0C','t112_0D'};
+const constructionIds=<String>{'t113_01','t113_02','t113_03','t113_04','t113_05','t113_06','t113_07','t113_08','t113_010','t113_011','t113_012','t113_013','t113_014','t113_015','t113_016','t113_017','t113_019','t113_020','t113_021','t113_022'};
+const fieldWorkIds=<String>{...farmIds,...constructionIds};
+const fieldWorkActionIds=<String>{'t112_0A','t112_0B','t112_0C','t112_0D'};
+bool hasFieldWorkAction(String id)=>fieldWorkActionIds.contains(id);
+List<MeshFace> fieldWorkFaces(String id)=>fieldWorkIds.contains(id)?studyGeometryCache.putIfAbsent(id,()=>List.unmodifiable(_fieldWork(id,.35).faces)):const [];
+List<MeshFace> fieldWorkActionFaces(String id,double t)=>hasFieldWorkAction(id)?List.unmodifiable(_fieldWork(id,t.isFinite?t.clamp(0.0,1.0).toDouble():0.0).faces):const [];
+void _farmCrop(MeshBuilder b,String id,int n,double x,double y,{double s=1}){
+ final h=(n==4?1.13:.72)*s;
+ _rod(b,id,V3(x,y,.08),V3(x,y,.08+h),.021*s,_green);
+ for(var i=0;i<4;i++){final q=i.isEven?-1.0:1.0,z=.17+i*.14*s;_leafShape(b,id,V3(x,y,z),V3(x+q*.23*s,y+.10*s,z+.24*s),.065*s,_green);}
+ if(n==1||n==2){
+ for(var i=0;i<8;i++){final q=i.isEven?-1.0:1.0,z=.08+h-.25*s+i*.04*s;_oval(b,id,x+q*.05*s,y,z,.04*s,.032*s,.065*s,n==1?_wall:_gold);}
+ }else if(n==3){for(var i=0;i<3;i++)_oval(b,id,x+.08*s,y,.36+i*.13*s,.08*s,.045*s,.095*s,_green);}
+ else if(n==4){_oval(b,id,x+.07*s,y,.70*s,.10*s,.095*s,.25*s,_gold);for(var j=0;j<6;j++)_oval(b,id,x+.08*s,y+.09*s,.53*s+j*.06*s,.038*s,.028*s,.038*s,_gold);}
+ else for(var i=0;i<5;i++)_oval(b,id,x+.13*s*math.cos(i*2.4),y+.13*s*math.sin(i*2.4),.08+h-i*.035*s,.075*s,.07*s,.05*s,_purple);
+}
+void _farmRows(MeshBuilder b,String id,int n){
+ _ground(b,id,w:2.7,d:2.0,c:_wood);
+ for(var i=0;i<3;i++)for(var j=0;j<3;j++)_farmCrop(b,id,n,-.81+i*.81,-.59+j*.59,s:.77);
+}
+void _farmTractor(MeshBuilder b,String id,{bool plow=false}){
+ b.box(-.60,-.31,.27,1.20,.62,.30,_green,id:id);
+ b.box(.08,-.31,.57,.58,.62,.37,_green,id:id);
+ for(final y in [-.37,.37]){_vWheel(b,id,-.37,y,.35,.33);_vWheel(b,id,.52,y,.20,.19);}
+ _travelSeat(b,id,-.30,0,.54,s:.48);_rod(b,id,const V3(.14,0,.61),const V3(.14,0,1.09),.035,_ink);
+ b.box(.67,-.28,.62,.035,.56,.20,_stone,id:id);
+ if(plow){_rod(b,id,const V3(-.60,0,.35),const V3(-1.02,0,.26),.045,_stone);for(final y in [-.27,0.0,.27]){_rod(b,id,V3(-.95,y,.35),V3(-1.28,y,.09),.04,_stone);_oval(b,id,-1.29,y,.12,.13,.075,.05,_silverCity);}}
+}
+void _farmFence(MeshBuilder b,String id,bool enclosure){
+ for(var i=0;i<5;i++){final x=-1.05+i*.52;b.box(x-.04,-.045,.08,.08,.09,.62,_wood,id:id);}
+ for(final z in [.25,.53])b.box(-1.08,-.035,z,2.16,.07,.075,_wood,id:id);
+ if(enclosure){for(final x in [-1.05,1.03]){for(var j=1;j<4;j++)b.box(x-.035,.50*j-.04,.08,.07,.08,.62,_wood,id:id);for(final z in [.25,.53])b.box(x-.035,0,z,.07,1.50,.075,_wood,id:id);}}
+}
+void _farmCow(MeshBuilder b,String id){
+ _oval(b,id,0,0,.72,.54,.24,.32,_white);
+ _oval(b,id,.45,0,.88,.20,.19,.21,_white);
+ _oval(b,id,.63,.04,.79,.14,.17,.10,_pink);
+ for(final x in [-.33,.28])for(final y in [-.17,.17])_rod(b,id,V3(x,y,.60),V3(x,y,.09),.07,_white);
+ for(final x in [-.23,.18])_oval(b,id,x,.23,.75,.17,.018,.14,_ink);
+ for(final q in [-1.0,1.0])_rod(b,id,V3(.45,q*.13,1.00),V3(.48,q*.25,1.13),.035,_wood);
+ _rod(b,id,const V3(-.51,0,.83),const V3(-.75,0,.39),.025,_ink);
+}
+void _farmModel(MeshBuilder b,String id,double t){
+ final suffix=id.split('_').last;
+ if(fieldWorkActionIds.contains(id)){
+  _ground(b,id,w:2.8,d:2.0,c:_wood);
+  if(suffix=='0A'||suffix=='0B'){
+   for(var i=0;i<4;i++)_farmCrop(b,id,2,-.94+i*.50,-.31,s:.83);
+   _person(b,id,-.72+1.24*t,.47,s:.78,c:_navy);
+   if(suffix=='0A')_oval(b,id,-.72+1.24*t,.23,.16+.32*(1-t),.045,.04,.035,_gold);
+   else{for(var i=0;i<4;i++)_rod(b,id,V3(.82+i*.055,.52,.10),V3(.62+i*.055,.52,.60-.25*t),.019,_gold);}
+  }else{
+   _farmCow(b,id);_person(b,id,.91,.40,s:.65);
+   if(suffix=='0C'){b.vessel(.45,.47,.08,.19,.27,_silverCity,_white,id:id,wall:.03,sides:24);_oval(b,id,.45,.47,.12+.14*t,.15,.15,.03,_white);}
+   else{b.box(.67,-.45,.08,.54,.39,.24,_wood,id:id);for(var i=0;i<5;i++)_rod(b,id,V3(.73+i*.06,-.37,.34),V3(.56+.37*t,-.15,.45),.015,_gold);}
+  }return;
+ }
+ final n=int.parse(suffix);
+ if(n<=5){_farmRows(b,id,n);return;}
+ switch(n){
+ case 8:case 15:_farmRows(b,id,n==8?2:4);_person(b,id,.93,.66,s:.82,c:n==8?_navy:_wood);break;
+ case 9:case 10:_farmTractor(b,id,plow:n==10);break;
+ case 11:_ground(b,id);b.box(-.86,-.55,.08,1.72,1.10,1.12,_red,id:id);_roof(b,id,1.90,1.28,1.20,_stone);b.box(-.32,.555,.08,.64,.04,.86,_wood,id:id);_rod(b,id,const V3(-.30,.60,.14),const V3(.30,.60,.90),.026,_white);_rod(b,id,const V3(.30,.60,.14),const V3(-.30,.60,.90),.026,_white);break;
+ case 12:_ground(b,id,c:_wood);for(var i=0;i<3;i++)for(var j=0;j<3;j++){final x=-.91+i*.86,y=-.62+j*.57;for(var k=0;k<5;k++){final a=k*2.4;_leafShape(b,id,V3(x,y,.11),V3(x+.20*math.cos(a),y+.20*math.sin(a),.27),.08,_green);}}break;
+ case 16:_ground(b,id);for(var i=0;i<6;i++){final x=-.91+(i%3)*.91,y=-.51+(i~/3)*1.02;_tree(b,id,x,y,s:.58);for(var j=0;j<3;j++)_oval(b,id,x+.14*math.cos(j*2.1),y+.14*math.sin(j*2.1),.63,.052,.052,.052,_red);}break;
+ case 17:_ground(b,id);_farmFence(b,id,true);break;
+ case 18:for(var i=0;i<2;i++){final x=-.52+i*1.04;b.box(x-.42,-.36,.08,.84,.72,.66,_gold,id:id);for(var j=0;j<15;j++)_rod(b,id,V3(x-.37+j*.05,-.37,.11),V3(x-.37+j*.05,-.37,.72),.012,_wood);for(final xx in [-.22,.22])_rod(b,id,V3(x+xx,-.38,.12),V3(x+xx,-.38,.73),.025,_wood);}break;
+ case 19:_farmFence(b,id,false);break;
+ }
+}
+void _constructionLadder(MeshBuilder b,String id,double x,double y,double h){
+ for(final q in [-1.0,1.0])_rod(b,id,V3(x+q*.22,y,.08),V3(x+q*.22,y-.25,h),.038,_stone);
+ for(var j=1;j<7;j++)_rod(b,id,V3(x-.22,y-.25*j/7,.08+(h-.08)*j/7),V3(x+.22,y-.25*j/7,.08+(h-.08)*j/7),.032,_silverCity);
+}
+void _constructionMachine(MeshBuilder b,String id,int n){
+ b.box(-.76,-.36,.19,1.52,.72,.31,_gold,id:id);
+ for(final y in [-.40,.40]){b.box(-.77,y-.10,.08,1.54,.20,.27,_ink,id:id);for(var i=0;i<5;i++)_vWheel(b,id,-.58+i*.29,y,.21,.12);}
+ b.box(-.50,-.29,.50,.53,.58,.60,_navy,id:id);b.box(-.43,.294,.66,.39,.025,.35,_glass,id:id);
+ if(n==6){for(final y in [-.35,.35])_rod(b,id,V3(.40,y,.38),V3(.95,y,.23),.055,_stone);b.box(.94,-.51,.08,.16,1.02,.55,_stone,id:id);}
+ else if(n==8){_rod(b,id,const V3(.25,0,.52),const V3(.66,0,1.38),.095,_gold);_rod(b,id,const V3(.66,0,1.38),const V3(1.02,0,.56),.076,_gold);b.vessel(1.01,0,.24,.28,.32,_stone,_ink,id:id,wall:.075,sides:16);}
+ else{_rod(b,id,const V3(.15,0,.50),const V3(.54,0,1.15),.075,_gold);_rod(b,id,const V3(.54,0,1.15),const V3(1.13,0,1.77),.068,_gold);b.box(.91,-.27,1.77,.48,.54,.08,_stone,id:id);for(final y in [-.27,.24])_rod(b,id,V3(.91,y,2.08),V3(1.39,y,2.08),.030,_stone);for(final x in [.91,1.39])for(final y in [-.27,.24])_rod(b,id,V3(x,y,1.77),V3(x,y,2.08),.025,_stone);}
+}
+void _constructionModel(MeshBuilder b,String id,int n){
+ switch(n){
+ case 1:_person(b,id,0,0,s:1.35,c:_gold);b.vessel(0,0,1.72,.24,.12,_gold,_gold,id:id,wall:.05,sides:24);_oval(b,id,0,0,1.82,.21,.20,.13,_gold);break;
+ case 2:_constructionLadder(b,id,0,0,1.80);break;
+ case 3:for(final z in [.08,1.18])b.box(-.48,-.22,z,.96,.44,.11,_stone,id:id);b.box(-.09,-.22,.19,.18,.44,.99,_stone,id:id);break;
+ case 4:for(final x in [-.68,.68])for(final y in [-.37,.37])_rod(b,id,V3(x,y,.08),V3(x,y,1.82),.035,_stone);for(final z in [.14,.92,1.67])b.box(-.68,-.37,z,1.36,.74,.065,_wood,id:id);for(final y in [-.37,.37]){_rod(b,id,V3(-.68,y,.12),V3(.68,y,1.75),.025,_stone);_rod(b,id,V3(.68,y,.12),V3(-.68,y,1.75),.025,_stone);}break;
+ case 5:case 6:case 8:_constructionMachine(b,id,n);break;
+ case 7:_ground(b,id);for(final x in [-.14,.14])for(final y in [-.14,.14])_rod(b,id,V3(x,y,.08),V3(x,y,2.02),.028,_gold);for(var j=0;j<8;j++)_rod(b,id,V3(-.14,.15,.09+j*.24),V3(.14,.15,.33+j*.24),.023,_gold);_rod(b,id,const V3(-.70,0,2.03),const V3(1.14,0,2.03),.06,_gold);_rod(b,id,const V3(.93,0,2.03),const V3(.93,0,.95),.016,_ink);_oval(b,id,.93,0,.91,.085,.04,.08,_stone);break;
+ case 10:b.box(-.68,-.45,.08,1.36,.90,.52,_stone,id:id);for(var i=0;i<30;i++)_oval(b,id,-.61+(i%6)*.24,-.37+(i~/6)*.18,.61,.034,.031,.018,_ink);break;
+ case 11:for(var j=0;j<4;j++)for(var i=0;i<3;i++)b.box(-.77+i*.49+(j.isOdd ? .16:0),-.27,.08+j*.22,.45,.54,.19,_red,id:id);break;
+ case 12:b.face([const V3(-.56,0,.10),const V3(.56,0,.10),const V3(0,.06,1.08)],_silverCity,id:id);_rod(b,id,const V3(0,.08,.50),const V3(0,.28,.72),.075,_wood);break;
+ case 13:for(var j=0;j<4;j++)for(var i=0;i<7;i++)_oval(b,id,-.61+i*.20,0,.17+j*.24,.18,.37,.14,_pink);break;
+ case 14:b.box(-.62,-.43,.08,1.24,.86,.13,_wall,id:id);for(var i=0;i<40;i++)_oval(b,id,-.57+(i%8)*.16,-.36+(i~/8)*.17,.22,.041,.039,.021,_stone);break;
+ case 15:b.box(-.67,-.05,.08,1.34,.10,1.26,_glass,id:id);for(final x in [-.72,.64])b.box(x,-.09,.08,.08,.18,1.26,_wood,id:id);for(final z in [.08,1.26])b.box(-.72,-.09,z,1.44,.18,.08,_wood,id:id);break;
+ case 16:for(var i=0;i<7;i++)b.box(-.72,-.43,.08+i*.045,1.44,.86,.041,i.isEven?_wood:_gold,id:id);break;
+ case 17:for(var i=0;i<4;i++)b.box(-.82,-.30+i*.18,.08+i*.14,1.64,.23,.12,_wood,id:id);break;
+ case 19:for(var j=0;j<3;j++)for(var i=0;i<4;i++)b.box(-.69+i*.34,-.35+j*.24,.08+j*.09,.31,.32,.065,_stone,id:id);break;
+ case 20:case 21:case 22:
+ _toolHandle(b,id,h:1.20,r:.075);
+ if(n==20)for(final q in [-1.0,1.0])_rod(b,id,const V3(0,0,1.20),V3(q*.65,0,1.05),.070,_stone);
+ if(n==21){b.face([const V3(-.13,0,1.12),const V3(.13,0,1.12),const V3(.34,0,1.51),const V3(0,0,1.66),const V3(-.34,0,1.51)],_silverCity,id:id);}
+ if(n==22)_rod(b,id,const V3(-.45,0,1.20),const V3(.45,0,1.20),.19,_stone);break;
+ }
+}
+MeshBuilder _fieldWork(String id,double t){final b=MeshBuilder();if(id.startsWith('t112_'))_farmModel(b,id,t);else _constructionModel(b,id,int.parse(id.split('_').last));return b;}
+String? fieldWorkStudyNote(String id)=>fieldWorkIds.contains(id)?'Simplified vocabulary model; agricultural and construction scenes do not teach equipment operation or procedures.':null;

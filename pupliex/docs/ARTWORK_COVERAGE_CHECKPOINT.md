@@ -284,3 +284,7 @@ PR59–61 passed both exact-head CI workflows and merged; main 1811/2786. Added 
 ### Geography, Energy, Hotels and Factories (candidate)
 
 69 original source-reconciled terrain, environment and workplace models. Candidate 2160/2786. Exact-head CI and semantic/device review required.
+
+### Farming and Construction (candidate)
+
+39 source-matched original field-work vocabulary models (19/20), including four animated farming contexts. Candidate 2199/2786. CI and semantic/device validation outstanding.
