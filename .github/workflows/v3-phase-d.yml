@@ -31,11 +31,11 @@ jobs:
       - run: flutter gen-l10n
       - name: Format and analyze new multilingual engine
         run: |
-          dart format lib/v3/multilingual test/v3_phase_d_test.dart test/v3_phase_d_speech_test.dart
-          flutter analyze --fatal-infos lib/v3/multilingual test/v3_phase_d_test.dart test/v3_phase_d_speech_test.dart
+          dart format lib/v3/multilingual test/v3_phase_d_test.dart test/v3_phase_d_speech_test.dart test/v3_phase_d_recognition_test.dart test/v3_phase_d_ui_test.dart
+          flutter analyze --fatal-infos lib/v3/multilingual test/v3_phase_d_test.dart test/v3_phase_d_speech_test.dart test/v3_phase_d_recognition_test.dart test/v3_phase_d_ui_test.dart
       - name: Language and course isolation regression
         if: always()
-        run: flutter test test/v3_phase_d_test.dart test/v3_phase_d_speech_test.dart test/v3_phase_a_test.dart --reporter expanded --timeout 120s
+        run: flutter test test/v3_phase_d_test.dart test/v3_phase_d_speech_test.dart test/v3_phase_d_recognition_test.dart test/v3_phase_d_ui_test.dart test/v3_phase_a_test.dart --reporter expanded --timeout 120s
       - name: Full regression
         if: always()
         run: flutter test --reporter expanded --timeout 120s

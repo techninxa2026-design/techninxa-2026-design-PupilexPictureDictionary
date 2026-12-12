@@ -16,3 +16,9 @@ F-01–F-62 remain tracked in V3_PHASE_C.md. Phase D additions affect dictionary
 
 ## Verification
 `flutter pub get`; `flutter gen-l10n`; `flutter analyze`; `flutter test test/v3_phase_d_test.dart test/v3_phase_d_speech_test.dart test/v3_phase_a_test.dart`; full regression; Android debug build. Goldens must be independently reviewed, not overwritten to pass.
+
+## Continuation — whole-app locale and recognition
+- Global persisted UI locale, English/Bengali/Spanish, shared across existing and course routes. Translated 151 UI messages, navigation labels, shared button/filter labels and primary text on 19 app surfaces. Vocabulary answers remain unchanged. Remaining hardcoded and interpolated copy, screen-reader labels and device glyph coverage are not yet audited to 100%.
+- On-device recognition requests the selected target language, handles missing voices/permission denial/timeout/cancellation, discards partial results and records speech under a distinct SQLite skill. Recognized text comparison is not pronunciation evaluation. No recordings stored.
+- Course pack signing trust now uses independent PUPILEX_COURSE_KEY_ID/PUPILEX_COURSE_PUBLIC_KEY build flags so course testing does not force complete 2D pack installation. No signing secrets or synthetic approvals in the app.
+- Added persistence, locale switching, recognizer lifecycle and Unicode course tests. CI includes all four Phase D suites. Native language review, real device microphone/font/RTL validation, signed production starter pack and inherited visual regression remain required.
