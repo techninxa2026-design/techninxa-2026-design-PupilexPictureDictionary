@@ -134,7 +134,10 @@ class UnitTile extends StatelessWidget{
 class IllustratedUnitCard extends StatelessWidget{
   final Unit unit;
   const IllustratedUnitCard({super.key,required this.unit});
-  @override Widget build(BuildContext context)=>SizedBox(height:MediaQuery.textScalerOf(context).scale(15)>23?260:20class _LibraryEntrance extends StatelessWidget {
+  @override Widget build(BuildContext context)=>SizedBox(height:MediaQuery.textScalerOf(context).scale(15)>23?260:200,child:UnitTile(unit:unit));
+}
+
+class _LibraryEntrance extends StatelessWidget {
   final int index;final Widget child;
   const _LibraryEntrance({required this.index,required this.child});
   @override Widget build(BuildContext context)=>StaggeredArrival(index:index,child:child);
