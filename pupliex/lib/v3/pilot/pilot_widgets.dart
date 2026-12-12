@@ -255,14 +255,19 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
             runSpacing: 8,
             children: [
               for (var i = 0; i < widget.pages.length; i++)
-                ChoiceChip(
-                  key: ValueKey('pilot-page:$i'),
-                  label: Text(
-                    widget.catalog.assets[widget.pages[i].assetId]!.label,
-                  ),
+                Semantics(
                   selected: page == i,
-                  onSelected: (_) => _switch(i),
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  child: OutlinedButton(
+                    key: ValueKey('pilot-page:$i'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(48,48),
+                      backgroundColor: page == i
+                          ? Theme.of(context).colorScheme.primaryContainer
+                          : null,
+                    ),
+                    onPressed: () => _switch(i),
+                    child: Text(widget.catalog.assets[widget.pages[i].assetId]!.label),
+                  ),
                 ),
             ],
           ),

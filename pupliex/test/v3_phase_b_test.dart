@@ -258,7 +258,7 @@ void main() {
             expect(find.text('Selected: ${second.label}'), findsOneWidget);
             final focused = zoom().clone();
             final tab = find.widgetWithText(
-              ChoiceChip,
+              OutlinedButton,
               catalog.assets[pages[1].assetId]!.label,
             );
             await t.ensureVisible(tab);
@@ -270,7 +270,7 @@ void main() {
               findsOneWidget,
             );
             final back = find.widgetWithText(
-              ChoiceChip,
+              OutlinedButton,
               catalog.assets[scene.assetId]!.label,
             );
             await t.ensureVisible(back);
