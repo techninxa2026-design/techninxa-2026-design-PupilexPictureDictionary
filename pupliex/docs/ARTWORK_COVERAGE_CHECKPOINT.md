@@ -240,3 +240,7 @@ PR53 and PR54 passed both exact-head workflows and merged. All 40 t060 source in
 ### Health — Emergency, First Aid, Clinics and Exams (stacked candidate)
 
 56 source-reconciled entries across t061–t064 (11 emergency, 18 first aid, 18 clinic, 9 exams). Original equipment/context scenes and 20 animated contextual cues; no dangerous procedural sequences, dosing, diagnostic claims or graphic imagery. Explicit study-only exclusion, notes, registry/cache and four regression tests. Candidate 1511/2786; 22 short of 55%. Exact-head CI, upstream merge and medical semantic/device review remain required. CPR acronym and incomplete source phrases are represented by their unambiguous contextual concepts; source transcription cleanup remains pending.
+
+### Health — Hospital (stacked candidate; 55% milestone)
+
+32 of 33 t065 source entries implemented: original beds, monitors, hospital supplies, clinical role context and other equipment. Source t065_126 is corrupted (“emergency medical te77- 37 (EMT”) and explicitly excluded pending correction. Registry/cache, study-only exclusion, notes and three regression tests. Candidate 1543/2786 (55.38%; 1243 remaining), exceeds 55% requested milestone. Main 1455/2786 after PR55 merge. PR56 and hospital exact-head CI and semantic/device review remain required. No private corpus committed.
