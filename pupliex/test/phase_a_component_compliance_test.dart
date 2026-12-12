@@ -5,6 +5,11 @@ import 'package:pupliex/theme/tokens.dart';
 import 'package:pupliex/widgets/px_button.dart';
 import 'package:pupliex/widgets/px_progress.dart';
 import 'package:pupliex/widgets/px_sheet.dart';
+import 'package:pupliex/screens/dev_gallery.dart';
+import 'package:pupliex/widgets/glass_bar.dart';
+import 'package:pupliex/widgets/px_tile.dart';
+import 'package:pupliex/widgets/pip_mascot.dart';
+import 'package:pupliex/widgets/skeleton.dart';
 
 Widget host(Widget child, {Brightness brightness=Brightness.light,
   bool reduced=false, double scale=1}) => MaterialApp(
@@ -97,4 +102,83 @@ void main(){
     expect(find.text('First'),findsNothing);
     expect(t.takeException(),isNull);
   });
+  testWidgets('all gallery components remain reachable at large text in light and dark',(t)async{
+    t.view.physicalSize=const Size(360,640);
+    t.view.devicePixelRatio=1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await t.pumpWidget(MaterialApp(
+      builder:(context,child)=>MediaQuery(
+        data:MediaQuery.of(context).copyWith(
+          textScaler:TextScaler.linear(2),disableAnimations:true),
+        child:child!,
+      ),
+      home:const DevGallery(),
+    ));
+    await t.pumpAndSettle();
+    for(final brightness in Brightness.values){
+      final scroll=find.byType(Scrollable).first;
+      Future<void> reveal(Finder target)async{
+        await t.scrollUntilVisible(target,180,scrollable:scroll,maxScrolls:80);
+        await t.ensureVisible(target);
+        await t.pumpAndSettle();
+        expect(t.takeException(),isNull);
+      }
+      if(brightness==Brightness.dark){
+        await t.tap(find.byTooltip('Switch light and dark theme'));
+        await t.pumpAndSettle();
+        // Scroll to the beginning of the same gallery after the theme toggle.
+        final state=t.state<ScrollableState>(scroll);
+        state.position.jumpTo(0);
+        await t.pumpAndSettle();
+      }
+      await reveal(find.text('Primary keycap'));
+      await t.tap(find.text('Primary keycap'));
+      await t.pumpAndSettle();
+      expect(find.text('Ready to learn!'),findsOneWidget);
+      expect(Theme.of(t.element(find.text('Ready to learn!'))).brightness,brightness);
+      await t.tap(find.byTooltip('Dismiss notification'));
+      await t.pumpAndSettle();
+      await reveal(find.text('Example chip'));
+      await t.tap(find.text('Example chip'));
+      await t.pumpAndSettle();
+      await reveal(find.byType(PxRing));
+      await reveal(find.text('Pip moods'));
+      await reveal(find.text('sleepy'));
+      expect(find.byType(PipMascot),findsWidgets);
+      await reveal(find.text('Open draggable sheet'));
+      await t.tap(find.text('Open draggable sheet'));
+      await t.pumpAndSettle();
+      expect(find.byType(PxSheet),findsOneWidget);
+      expect(t.takeException(),isNull);
+      Navigator.of(t.element(find.byType(PxSheet))).pop();
+      await t.pumpAndSettle();
+      await reveal(find.text('Show loading skeleton'));
+      final toggle=find.widgetWithText(SwitchListTile,'Show loading skeleton');
+      if(!t.widget<SwitchListTile>(toggle).value){
+        await t.tap(toggle);
+        await t.pumpAndSettle();
+      }
+      await reveal(find.byType(PxSkeleton));
+      await reveal(find.byType(GlassBar));
+      expect(t.takeException(),isNull);
+    }
+    await t.pumpWidget(const SizedBox());
+    await t.pump();
+  });
+
+  testWidgets('chip target is at least 48 dp; glass has solid reduced-motion fallback',(t)async{
+    await t.pumpWidget(host(
+      Column(mainAxisSize:MainAxisSize.min,children:[
+        PxChip(label:'Choose',selected:false,onSelected:(_){}),
+        const GlassBar(child:Text('Preview')),
+      ]),reduced:true,
+    ));
+    await t.pumpAndSettle();
+    final chip=t.getSize(find.byType(PxChip));
+    expect(chip.height,greaterThanOrEqualTo(48));
+    expect(chip.width,greaterThanOrEqualTo(48));
+    expect(find.descendant(of:find.byType(GlassBar),matching:find.byType(BackdropFilter)),findsNothing);
+  });
+
 }
