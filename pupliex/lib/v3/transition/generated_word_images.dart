@@ -14,46 +14,57 @@ import '../../core/repository.dart';
 final class GeneratedWordImages {
   static const directory='assets/generated_words/';
   final AssetBundle bundle;
-  final Map<String, ({String hash,int bytes})> _entries;
+  final Map<String, ({String path,String hash,int bytes})> _entries;
   const GeneratedWordImages._(this.bundle,this._entries);
   static Future<GeneratedWordImages?> load(Repository repo,{AssetBundle? bundle}) async {
-    // Development previews cannot replace independently reviewed release media.
     if(!kDebugMode) return null;
     final source=bundle??rootBundle;
-    try {
-      final manifest=await AssetManifest.loadFromAssetBundle(source);
-      if(!manifest.listAssets().contains('${directory}manifest.json')) return null;
-      final bytes=await source.load('${directory}manifest.json');
-      if(bytes.lengthInBytes>4*1024*1024) throw const FormatException('Manifest too large');
-      final raw=jsonDecode(utf8.decode(bytes.buffer.asUint8List(bytes.offsetInBytes,bytes.lengthInBytes)));
-      if(raw is! Map||raw['schemaVersion']!=1||raw['status']!='development-preview'||raw['entries'] is! List) {
-        throw const FormatException('Invalid generated preview manifest');
+    final assets=(await AssetManifest.loadFromAssetBundle(source)).listAssets().toSet();
+    final entries=<String,({String path,String hash,int bytes})>{};
+    for(final folder in ['${directory}bundled/',directory]) {
+      try {
+        if(!assets.contains('${folder}manifest.json')) continue;
+        final bytes=await source.load('${folder}manifest.json');
+        if(bytes.lengthInBytes>4*1024*1024) throw const FormatException('Manifest too large');
+        final raw=jsonDecode(utf8.decode(bytes.buffer.asUint8List(bytes.offsetInBytes,bytes.lengthInBytes)));
+        if(raw is! Map||raw['schemaVersion']!=1||raw['status']!='development-preview'||raw['entries'] is! List) {
+          throw const FormatException('Invalid generated preview manifest');
+        }
+        final group=<String,({String path,String hash,int bytes})>{};
+        for(final row in raw['entries'] as List) {
+          if(row is! Map) throw const FormatException('Invalid preview entry');
+          final id=row['wordId'];
+          if(id is! String||!RegExp(r'^[A-Za-z0-9_-]{1,100}$').hasMatch(id)||group.containsKey(id)) throw const FormatException('Invalid or duplicate vocabulary ID');
+          final word=repo.word(id);
+          if(word==null) throw const FormatException('Unknown vocabulary ID');
+          final identity=sha256.convert(utf8.encode(jsonEncode([word.id,word.text,word.kind,word.topicId,word.page]))).toString();
+          if(row.containsKey('identitySha256')) {
+            if(row['identitySha256']!=identity) throw const FormatException('Vocabulary identity mismatch');
+          } else if(word.text!=row['text']||word.kind!=row['kind']||word.topicId!=row['topicId']||word.page!=row['page']) {
+            throw const FormatException('Vocabulary identity mismatch');
+          }
+          final hash=row['sha256'],length=row['bytes'],file=row['file'];
+          if((file!='$id.webp'&&file!='$id.png')||hash is! String||!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)||length is! int||length<=0||length>2*1024*1024||!assets.contains('$folder$file')) throw const FormatException('Invalid image mapping');
+          group[id]=(path:'$folder$file',hash:hash,bytes:length);
+        }
+        entries.addAll(group);
+      } catch(error) {
+        debugPrint('Generated image preview rejected: ${error.runtimeType}');
       }
-      final entries=<String,({String hash,int bytes})>{};
-      for(final row in raw['entries'] as List) {
-        if(row is! Map) throw const FormatException('Invalid preview entry');
-        final id=row['wordId'];
-        if(id is! String||!RegExp(r'^[A-Za-z0-9_-]{1,100}$').hasMatch(id)||entries.containsKey(id)) throw const FormatException('Invalid or duplicate vocabulary ID');
-        final word=repo.word(id);
-        if(word==null||word.text!=row['text']||word.kind!=row['kind']||word.topicId!=row['topicId']||word.page!=row['page']) throw const FormatException('Vocabulary identity mismatch');
-        final hash=row['sha256'],length=row['bytes'];
-        if(row['file']!='$id.webp'||hash is! String||!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)||length is! int||length<=0||length>2*1024*1024||!manifest.listAssets().contains('$directory$id.webp')) throw const FormatException('Invalid image mapping');
-        entries[id]=(hash:hash,bytes:length);
-      }
-      return GeneratedWordImages._(source,Map.unmodifiable(entries));
-    } catch(error) {
-      debugPrint('Generated image preview rejected: ${error.runtimeType}');
-      return null;
     }
+    return entries.isEmpty?null:GeneratedWordImages._(source,Map.unmodifiable(entries));
   }
   bool contains(String id)=>_entries.containsKey(id);
   Future<Uint8List> read(String id) async {
     final entry=_entries[id];
     if(entry==null) throw const FormatException('Unmapped image');
-    final data=await bundle.load('$directory$id.webp');
+    final data=await bundle.load(entry.path);
     final bytes=data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes);
     if(bytes.length!=entry.bytes||sha256.convert(bytes).toString()!=entry.hash) throw const FormatException('Image integrity mismatch');
-    if(bytes.length<12||ascii.decode(bytes.sublist(0,4),allowInvalid:true)!='RIFF'||ascii.decode(bytes.sublist(8,12),allowInvalid:true)!='WEBP') throw const FormatException('Expected WebP raster');
+    final webp=bytes.length>=12&&ascii.decode(bytes.sublist(0,4),allowInvalid:true)=='RIFF'&&ascii.decode(bytes.sublist(8,12),allowInvalid:true)=='WEBP';
+    const pngMagic=[137,80,78,71,13,10,26,10];
+    final png=bytes.length>=8&&listEquals(bytes.sublist(0,8),pngMagic);
+    if(!(entry.path.endsWith('.webp')&&webp||entry.path.endsWith('.png')&&png)) throw const FormatException('Expected raster image');
     return bytes;
   }
 }

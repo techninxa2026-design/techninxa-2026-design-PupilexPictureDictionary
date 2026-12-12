@@ -38,6 +38,7 @@ flutter:
   assets:
     - assets/data/
     - assets/generated_words/
+    - assets/generated_words/bundled/
     - assets/fonts/OFL-Nunito.txt
   fonts:
     - family: Nunito
