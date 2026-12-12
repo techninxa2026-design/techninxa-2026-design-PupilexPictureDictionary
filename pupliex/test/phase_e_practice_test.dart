@@ -127,7 +127,9 @@ void main(){
     await setup();phone(t);final repo=makeRepo(),fake=FakeRecognition(false);
     await t.pumpWidget(host(repo,SpeakScreen(words:[repo.word('w0')!],recognition:fake),scale:2));
     await t.pumpAndSettle();await tap(t,find.byTooltip('Start microphone'));
-    expect(find.text('Listen and repeat'),findsOneWidget);
+    final fallback=find.text('Listen and repeat');
+    if(fallback.evaluate().isEmpty)await t.scrollUntilVisible(fallback,180,scrollable:find.byType(Scrollable).first);
+    expect(fallback,findsOneWidget);
     await tap(t,find.text('I repeated it'));
     expect(store.xp,0);expect(store.boxOf('w0'),0);
     final result=t.widget<ResultScreen>(find.byType(ResultScreen)).summary;
