@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/repository.dart';
+import 'v3/data/foundation.dart';
 import 'theme/app_theme.dart';
 import 'theme/tokens.dart';
 import 'core/progress_store.dart';
@@ -122,6 +123,10 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => MultiProvider(
     providers: [
+      Provider<V3Foundation>(
+        create: (_) => V3Foundation(),
+        dispose: (_, foundation) => unawaited(foundation.close()),
+      ),
       Provider<Repository>.value(value: widget.repo),
       ChangeNotifierProvider<ProgressStore>.value(value: widget.progress),
       Provider<Speaker>.value(value: widget.speaker),
