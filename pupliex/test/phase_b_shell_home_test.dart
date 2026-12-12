@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:pupliex/core/audio.dart';
+import 'package:pupliex/core/progress_store.dart';
+import 'package:pupliex/core/repository.dart';
+import 'package:pupliex/screens/home_screen.dart';
+import 'package:pupliex/screens/splash_screen.dart';
+import 'package:pupliex/screens/topic_screen.dart';
+import 'package:pupliex/theme/app_theme.dart';
+import 'phase3_engine_test.dart' show makeRepo;
+
+void main(){
+  testWidgets('splash finishes within 1200ms and skips movement when reduced',(t)async{
+    Widget host(bool reduced)=>MaterialApp(
+      builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:reduced),child:child!),
+      home:const SplashGate(child:Scaffold(body:Text('Ready'))),
+    );
+    await t.pumpWidget(host(false));
+    expect(find.text('pupilex'),findsOneWidget);
+    await t.pump(const Duration(milliseconds:1000));
+    await t.pump(const Duration(milliseconds:200));
+    expect(find.text('Ready'),findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(host(true));
+    expect(find.text('Ready'),findsOneWidget);
+    expect(find.text('pupilex'),findsNothing);
+  });
+
+  for(final brightness in Brightness.values){
+    for(final scale in [1.0,2.0]){
+      testWidgets('home practice layout: ${brightness.name} text scale $scale',(t)async{
+        t.view.physicalSize=const Size(412,915);
+        t.view.devicePixelRatio=1;
+        addTearDown(t.view.resetPhysicalSize);
+        addTearDown(t.view.resetDevicePixelRatio);
+        SharedPreferences.setMockInitialValues({});
+        final store=await ProgressStore.load(),repo=makeRepo();
+        store.completeOnboarding(name:'Student',avatar:'🦊',goal:60);
+        store.updateSettings(haptics:false,autoSpeak:false);
+        await t.pumpWidget(MultiProvider(providers:[
+          Provider<Repository>.value(value:repo),
+          ChangeNotifierProvider<ProgressStore>.value(value:store),
+          Provider<Speaker>.value(value:Speaker(store)),
+          Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
+        ],child:MaterialApp(theme:pupilexTheme(brightness),
+          builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(
+            textScaler:TextScaler.linear(scale),disableAnimations:true),child:child!),
+          home:Scaffold(body:HomeScreen(onLibrary:(){})),
+        )));
+        await t.pumpAndSettle();
+        final target=find.byKey(ValueKey(scale==1?'home-practice-bento':'home-practice-stacked'));
+        await t.scrollUntilVisible(target,180,scrollable:find.byType(Scrollable).first);
+        await t.pumpAndSettle();
+        expect(target,findsOneWidget);
+        expect(find.text('Review vocabulary'),findsOneWidget);
+        expect(find.text('Daily challenge'),findsOneWidget);
+        expect(store.dailyGoal,60);
+        expect(store.xp,0);
+        expect(t.takeException(),isNull);
+        await t.pumpWidget(const SizedBox());
+        await store.flush();store.dispose();
+      });
+    }
+  }
+}
