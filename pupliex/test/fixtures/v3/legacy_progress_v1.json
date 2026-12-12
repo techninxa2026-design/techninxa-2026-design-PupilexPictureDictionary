@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "onboarded": true,
+    "name": "Fixture learner",
+    "avatar": "🦊",
+    "goal": 60,
+    "rate": 0.24,
+    "speechRateVersion": 2,
+    "pitch": 1.2,
+    "theme": 2,
+    "haptics": false,
+    "auto": false,
+    "sounds": false
+  },
+  "stats": {
+    "xp": 410,
+    "streak": 2,
+    "best": 7,
+    "last": "2026-12-11",
+    "sessions": 8,
+    "perfect": 2,
+    "speak": 3,
+    "goalDays": [
+      "2026-12-10",
+      "2026-12-11"
+    ],
+    "modeCorrect": {
+      "listenPick": 3,
+      "spell": 2
+    },
+    "memoryWins": 1,
+    "lightningWins": 1,
+    "lastTopic": "fixture-topic",
+    "byDay": {
+      "2026-12-10": 100,
+      "2026-12-11": 310
+    },
+    "badges": [
+      "first_steps",
+      "on_fire"
+    ],
+    "opened": [
+      "fixture-topic"
+    ]
+  },
+  "words": {
+    "fixture-known": {
+      "b": 4,
+      "c": 6,
+      "w": 1,
+      "s": 8,
+      "d": 1798228800000,
+      "l": 1796985600000,
+      "st": 1
+    },
+    "fixture-weak": {
+      "b": 0,
+      "c": 0,
+      "w": 2,
+      "s": 3,
+      "d": 1796986200000,
+      "l": 1796985600000,
+      "st": 0
+    },
+    "fixture-unmapped": {
+      "b": 2,
+      "c": 2,
+      "w": 0,
+      "s": 2,
+      "d": 1797244800000,
+      "l": 1796985600000,
+      "st": 1
+    }
+  }
+}

@@ -1,0 +1,1140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pupilex:v3:exchange:1",
+  "title": "Pupilex V3 exchange contract, version 1",
+  "description": "Phase 0 design contract only; structural validation alone never authorizes content, signatures, or migration.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "concepts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/concept"
+      }
+    },
+    "senses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sense"
+      }
+    },
+    "lexemes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lexeme"
+      }
+    },
+    "rights": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rights"
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/media"
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scene"
+      }
+    },
+    "courses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/course"
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lesson"
+      }
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pack"
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/profile"
+      }
+    },
+    "progress": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/progress"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "migrations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/migration"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "concepts",
+    "senses",
+    "lexemes",
+    "rights",
+    "media",
+    "scenes",
+    "courses",
+    "lessons",
+    "packs",
+    "profiles",
+    "progress",
+    "events",
+    "migrations"
+  ],
+  "$defs": {
+    "concept": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "conceptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "semanticType": {
+          "enum": [
+            "noun",
+            "action",
+            "abstract",
+            "phrase",
+            "reference"
+          ]
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "legacyWordIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "conceptId",
+        "categoryId",
+        "semanticType",
+        "difficulty",
+        "legacyWordIds"
+      ]
+    },
+    "sense": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "senseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "conceptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legacyWordIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "uniqueItems": true
+        },
+        "rightsId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "reviewStatus": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "senseId",
+        "conceptId",
+        "meaning",
+        "legacyWordIds",
+        "rightsId",
+        "reviewStatus"
+      ]
+    },
+    "lexeme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lexemeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "senseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "locale": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+        },
+        "headword": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acceptedVariants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "partOfSpeech": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gender": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plural": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ipa": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transliteration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rightsId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "reviewStatus": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "lexemeId",
+        "senseId",
+        "locale",
+        "headword",
+        "acceptedVariants",
+        "partOfSpeech",
+        "examples",
+        "rightsId",
+        "reviewStatus"
+      ]
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rightsId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "creator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceUrl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "licenseVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modificationsAllowed": {
+          "type": "boolean"
+        },
+        "commercialUse": {
+          "type": "boolean"
+        },
+        "redistribution": {
+          "type": "boolean"
+        },
+        "modelRelease": {
+          "enum": [
+            "notApplicable",
+            "verified",
+            "missing"
+          ]
+        },
+        "propertyRelease": {
+          "enum": [
+            "notApplicable",
+            "verified",
+            "missing"
+          ]
+        },
+        "evidenceRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewStatus": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "reviewerId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewedAt": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "rightsId",
+        "creator",
+        "sourceUrl",
+        "license",
+        "licenseVersion",
+        "attribution",
+        "modificationsAllowed",
+        "commercialUse",
+        "redistribution",
+        "modelRelease",
+        "propertyRelease",
+        "evidenceRef",
+        "reviewStatus",
+        "reviewerId",
+        "reviewedAt"
+      ]
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "path",
+        "sha256",
+        "bytes"
+      ]
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "senseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "type": {
+          "enum": [
+            "photo",
+            "illustration",
+            "sequence",
+            "scene",
+            "audio"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variant"
+          },
+          "minItems": 1
+        },
+        "rightsId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "altTextKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "locale": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "acquired": {
+          "type": "boolean"
+        },
+        "mapped": {
+          "type": "boolean"
+        },
+        "visualReview": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "rightsReview": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "gradedReview": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "gradedCapabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "uniqueItems": true
+        },
+        "reviewerId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewedAt": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "assetId",
+        "senseId",
+        "type",
+        "revision",
+        "variants",
+        "rightsId",
+        "altTextKey",
+        "locale",
+        "acquired",
+        "mapped",
+        "visualReview",
+        "rightsReview",
+        "gradedReview",
+        "gradedCapabilities",
+        "reviewerId",
+        "reviewedAt"
+      ]
+    },
+    "hotspot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "senseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3
+        },
+        "overlapRule": {
+          "enum": [
+            "reject",
+            "explicitPriority"
+          ]
+        },
+        "accessibleLabelKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "senseId",
+        "order",
+        "polygon",
+        "overlapRule",
+        "accessibleLabelKey"
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sceneId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "assetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "imageRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pageIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hotspots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hotspot"
+          }
+        }
+      },
+      "required": [
+        "sceneId",
+        "assetId",
+        "imageRevision",
+        "pageIndex",
+        "hotspots"
+      ]
+    },
+    "course": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "courseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "sourceLocale": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+        },
+        "targetLocale": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+        },
+        "packVersions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "packId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "packId",
+              "version"
+            ]
+          },
+          "minItems": 1
+        },
+        "lessonIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "uniqueItems": true
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "uniqueItems": true
+        },
+        "reviewStatus": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "courseId",
+        "sourceLocale",
+        "targetLocale",
+        "packVersions",
+        "lessonIds",
+        "capabilities",
+        "reviewStatus"
+      ]
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lessonId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "courseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "orderedSenseIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "uniqueItems": true
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "lessonId",
+        "courseId",
+        "orderedSenseIds",
+        "objectives",
+        "prerequisites",
+        "capabilities"
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "courseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "senseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "skill": {
+          "enum": [
+            "legacyComposite",
+            "recognition",
+            "listening",
+            "production",
+            "speech",
+            "scene"
+          ]
+        },
+        "seen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "correct": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wrong": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "masteryBox": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "dueAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastAt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "profileId",
+        "courseId",
+        "senseId",
+        "skill",
+        "seen",
+        "correct",
+        "wrong",
+        "masteryBox",
+        "dueAt",
+        "lastAt"
+      ]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "profileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "courseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "senseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "skill": {
+          "enum": [
+            "legacyComposite",
+            "recognition",
+            "listening",
+            "production",
+            "speech",
+            "scene"
+          ]
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "response": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "correctness": {
+          "enum": [
+            "correct",
+            "incorrect",
+            "ungraded"
+          ]
+        },
+        "firstAttempt": {
+          "type": "boolean"
+        },
+        "timestamp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dueAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "earnedXp": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "eventId",
+        "profileId",
+        "courseId",
+        "senseId",
+        "skill",
+        "sessionId",
+        "response",
+        "correctness",
+        "firstAttempt",
+        "timestamp",
+        "dueAt",
+        "earnedXp"
+      ]
+    },
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "packId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compatibility": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locale": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ]
+          },
+          "minItems": 1
+        },
+        "licenseRightsIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "minimumAppVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "packId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "packId",
+              "version"
+            ]
+          }
+        },
+        "signature": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "algorithm": {
+              "const": "Ed25519"
+            },
+            "keyId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "algorithm",
+            "keyId",
+            "value"
+          ]
+        }
+      },
+      "required": [
+        "packId",
+        "version",
+        "compatibility",
+        "locale",
+        "bytes",
+        "files",
+        "licenseRightsIds",
+        "minimumAppVersion",
+        "dependencies",
+        "signature"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "uiLocale": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+        },
+        "settings": {
+          "type": "object"
+        },
+        "legacyRewards": {
+          "type": "object"
+        },
+        "activityDays": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "goalDays": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "profileId",
+        "uiLocale",
+        "settings",
+        "legacyRewards",
+        "activityDays",
+        "goalDays"
+      ]
+    },
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceKey": {
+          "const": "pupilex.v1.state"
+        },
+        "sourceSchemaVersion": {
+          "const": 1
+        },
+        "sourceSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "legacyCourseId": {
+          "const": "legacy-en"
+        },
+        "backupRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "importedAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmappedLegacyWordIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "uniqueItems": true
+        },
+        "status": {
+          "enum": [
+            "prepared",
+            "committed",
+            "rolledBack"
+          ]
+        }
+      },
+      "required": [
+        "sourceKey",
+        "sourceSchemaVersion",
+        "sourceSha256",
+        "legacyCourseId",
+        "backupRef",
+        "importedAt",
+        "unmappedLegacyWordIds",
+        "status"
+      ]
+    }
+  }
+}

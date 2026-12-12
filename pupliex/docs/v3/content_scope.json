@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "status": "proposed-not-approved",
+  "uiLocales": [
+    "en"
+  ],
+  "proposedCourses": [
+    {
+      "sourceLocale": "en",
+      "targetLocale": "bn"
+    },
+    {
+      "sourceLocale": "en",
+      "targetLocale": "es"
+    },
+    {
+      "sourceLocale": "bn",
+      "targetLocale": "en"
+    }
+  ],
+  "historicalScope": {
+    "units": 12,
+    "topics": 128,
+    "legacyEntries": 2786,
+    "sourcePages": 168,
+    "verified": false
+  },
+  "pilot": {
+    "concepts": 100,
+    "scenes": 5
+  },
+  "approvedReleaseSenseCount": null,
+  "approvedCourseIds": [],
+  "approvedRightsRecords": [],
+  "ownerApproval": null,
+  "reviewedCorpusAvailable": false,
+  "policy": "Independent rights-cleared taxonomy and original or verified permissively licensed 2D media; no unlicensed Oxford artwork or extracted definitions; no machine-only translations approved."
+}
