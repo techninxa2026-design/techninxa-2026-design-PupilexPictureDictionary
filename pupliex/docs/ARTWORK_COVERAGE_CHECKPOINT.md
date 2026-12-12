@@ -224,3 +224,7 @@ PR50 merged at 5ca12c6a1623f8f80ce76029f38e767a1c4067f3. Added all 53 t056 body 
 ### Health — Personal Hygiene (stacked candidate)
 
 Based on PR51 head 95f633967992cfda2a1164bad55e3afa63087131. All 40 t057 source inventory entries, 37 original objects and three animated contextual actions. Hygiene tools, package illustrations, makeup, dental and hair vocabulary. Registry, cache, action controls, study-only grading exclusion and four targeted regression tests integrated. Candidate 1379/2786; 1407 unmapped, 14 short of 50% milestone. Require exact-head CI and upstream merge. Semantic/device review remains outstanding; no source artwork or private corpus committed.
+
+### Health — Symptoms and Injuries (stacked candidate)
+
+Based on PR52 head 2e72f1cb7463a89f44ccbe7799572e6fc4dbcbf8. All 21 t058 source IDs represented by original non-graphic 3D vocabulary examples: 16 symptom/injury illustrations and five animated actions. Added contextual non-diagnostic notes, shared geometry cache, registry, action controls and study-only grading exclusion. Four targeted tests. Candidate 1400/2786 (1386 remaining); exceeds 50% intermediate milestone by seven. Exact-head CI, upstream merges and semantic/device validation pending. Next illnesses and health care.
