@@ -27,6 +27,8 @@ void main(){
     final engine=SessionBuilder(repo,store,nativeArt:true,meshArt:true,approvedPictures:approvals.ids,audioAvailable:false);
     final q=engine.make(QType.sceneHunt,repo.word('t001_06')!)!;
     final answers=<bool>[];
+    t.view.physicalSize=const Size(412,915);t.view.devicePixelRatio=1;
+    addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
     await t.pumpWidget(Provider<Speaker>.value(value:TestSpeaker(store),child:MaterialApp(
       theme:pupilexTheme(Brightness.dark),
       builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),
@@ -34,9 +36,14 @@ void main(){
         builder:engine,onUnavailable:()=>fail('unexpected skip'),attemptKey:1))),
     )));
     await t.pumpAndSettle();
-    final rect=t.getRect(find.byType(InteractiveViewer));
+    final surface=find.byKey(const ValueKey('scene:mesh-target'));
+    await t.ensureVisible(surface);await t.pumpAndSettle();
+    final rect=t.getRect(surface);
     final point=meshForTopic('t001')!.visiblePoint('t001_07')!;
-    await t.tapAt(Offset(rect.left+point.dx/MeshWorld.canvasSize.width*rect.width,rect.top+point.dy/MeshWorld.canvasSize.height*rect.height));
+    expect(meshForTopic('t001')!.pick(point),'t001_07');
+    final tap=Offset(rect.left+point.dx/MeshWorld.canvasSize.width*rect.width,rect.top+point.dy/MeshWorld.canvasSize.height*rect.height);
+    expect((Offset.zero&const Size(412,915)).contains(tap),isTrue);
+    await t.tapAt(tap);
     await t.pumpAndSettle();
     expect(answers,[false]);
     expect(find.byKey(const ValueKey('scene:wrong-tap')),findsOneWidget);
