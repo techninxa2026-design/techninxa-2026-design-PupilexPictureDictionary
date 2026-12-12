@@ -40,7 +40,7 @@ class HomeScreen extends StatelessWidget{
     final now=asOf??DateTime.now(),featured=recommendedWorld(repo,p),today=wordOfDay(repo,now);
     final last=repo.topicOrNull(p.lastTopicId);
     final resume=last!=null&&last.words.isNotEmpty?last:featured;
-    final due=p.dueWords(repo).length,b=Theme.of(context).brightness,ink=PxTokens.ink(b);
+    final due=p.dueWords(repo,limit:repo.wordCount).length,b=Theme.of(context).brightness,ink=PxTokens.ink(b);
     final surface=PxTokens.surface(b);
     return ColoredBox(color:surface,child:Center(child:ConstrainedBox(
       constraints:const BoxConstraints(maxWidth:PxTokens.column),
