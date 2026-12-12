@@ -33,7 +33,7 @@ List<MatchTile> memoryDeck(
   Iterable<Word> words,
   Set<String> approved, {
   Random? random,
-  bool meshOnly = false,
+
   Reviewed2DTransition? reviewed2D,
 }) {
   final rng = random ?? Random();
@@ -62,12 +62,12 @@ List<MatchTile> memoryDeck(
 class MemoryMatchScreen extends StatefulWidget {
   final List<Word> words;
   final Set<String> approved;
-  final bool meshOnly;
+
   const MemoryMatchScreen({
     super.key,
     required this.words,
     required this.approved,
-    this.meshOnly = false,
+
   });
   @override
   State<MemoryMatchScreen> createState() => _MemoryMatchScreenState();
@@ -98,7 +98,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
     watch
       ..stop()
       ..reset();
-    deck = memoryDeck(widget.words, widget.approved, meshOnly: widget.meshOnly, reviewed2D:context.read<Reviewed2DTransition?>());
+    deck = memoryDeck(widget.words, widget.approved, reviewed2D:context.read<Reviewed2DTransition?>());
     matched.clear();
     loaded.clear();
     first = null;
@@ -393,7 +393,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
                               word: t.word,
                               aspect: .8,
                               radius: 14,
-                              meshOnly: widget.meshOnly,
+
                               onReady: (ok) => _decoded(i, ok, generation),
                             )
                           else

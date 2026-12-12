@@ -71,7 +71,7 @@ class PictureCrop extends StatelessWidget {
   final Topic topic;
   final Word word;
   final double zoom, aspect, radius;
-  final bool ring, meshOnly;
+  final bool ring;
   final ValueChanged<bool>? onReady;
   const PictureCrop({
     super.key,
@@ -81,7 +81,7 @@ class PictureCrop extends StatelessWidget {
     this.aspect = 1,
     this.radius = PxTokens.md,
     this.ring = false,
-    this.meshOnly = false,
+
     this.onReady,
   });
   @override

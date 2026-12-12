@@ -200,7 +200,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
           PracticeKind.memory => memoryDeck(
             reviewed,
             approvals.ids,
-            meshOnly: true,
+
             reviewed2D:transition,
           ).isEmpty,
           PracticeKind.scene => transition == null || !repo.allWords.any((w) => transition.sceneEligible(w.id, w.topicId, w.page)),

@@ -173,7 +173,7 @@ Future<void> launchPractice(
         return;
       }
       if (kind == PracticeKind.memory &&
-          memoryDeck(pool, approvals.ids, meshOnly: true, reviewed2D:reviewed).isEmpty) {
+          memoryDeck(pool, approvals.ids, reviewed2D:reviewed).isEmpty) {
         showSnack(
           context,
           'Memory match needs six distinct approved illustrations.',
@@ -184,12 +184,12 @@ Future<void> launchPractice(
         PracticeKind.flashcards => FlashcardsScreen(
           words: pool,
           approved: approvals.ids,
-          meshOnly: true,
+
         ),
         PracticeKind.memory => MemoryMatchScreen(
           words: pool,
           approved: approvals.ids,
-          meshOnly: true,
+
         ),
         _ => SpeakScreen(words: pool),
       };
@@ -249,7 +249,7 @@ void openTopic(BuildContext context, Topic topic, {Word? word}) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) =>
-          TopicScreen(topic: topic, initialWord: word, meshOnly: true),
+          TopicScreen(topic: topic, initialWord: word),
     ),
   );
 }
@@ -284,12 +284,12 @@ Matrix4 sceneFocusTransform(
 class TopicScreen extends StatefulWidget {
   final Topic topic;
   final Word? initialWord;
-  final bool meshOnly;
+
   const TopicScreen({
     super.key,
     required this.topic,
     this.initialWord,
-    this.meshOnly = false,
+
   });
   @override
   State<TopicScreen> createState() => _TopicScreenState();
@@ -753,7 +753,7 @@ class TopicPracticePanel extends StatelessWidget {
     final memoryReady = memoryDeck(
       topic.words,
       approved,
-      meshOnly: true,
+
       reviewed2D:reviewed,
     ).isNotEmpty;
     bool enabled(PracticeKind k) =>

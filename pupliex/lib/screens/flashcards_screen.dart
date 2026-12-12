@@ -39,12 +39,12 @@ List<Word> distinctPracticeWords(
 class FlashcardsScreen extends StatefulWidget {
   final List<Word> words;
   final Set<String> approved;
-  final bool meshOnly;
+
   const FlashcardsScreen({
     super.key,
     required this.words,
     required this.approved,
-    this.meshOnly = false,
+
   });
   @override
   State<FlashcardsScreen> createState() => _FlashcardsScreenState();
@@ -435,7 +435,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                                 word: w,
                                                 aspect: 1.5,
                                                 ring: true,
-                                                meshOnly: widget.meshOnly,
+
                                                 onReady: (ok) {
                                                   if (mounted &&
                                                       round == generation &&

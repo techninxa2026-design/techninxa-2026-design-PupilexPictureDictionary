@@ -48,7 +48,7 @@ class SessionBuilder {
   final ProgressStore store;
   final Random rnd;
   final Set<String> approvedPictures;
-  final bool audioAvailable, nativeArt, meshArt;
+  final bool audioAvailable;
   final Reviewed2DTransition? reviewed2D;
   SessionBuilder(
     this.repo,
@@ -56,8 +56,8 @@ class SessionBuilder {
     Random? rnd,
     Set<String> approvedPictures = const {},
     this.audioAvailable = true,
-    this.nativeArt = false,
-    this.meshArt = false,
+
+
     this.reviewed2D,
   }) : rnd = rnd ?? Random(),
        approvedPictures = Set.unmodifiable(approvedPictures);

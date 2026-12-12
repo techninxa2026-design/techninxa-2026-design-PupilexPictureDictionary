@@ -904,7 +904,7 @@ class _DailyWord extends StatelessWidget {
             word: word,
             aspect: 16 / 9,
             ring: true,
-            meshOnly: true,
+
           ),
         ),
         const SizedBox(height: PxTokens.s8),
