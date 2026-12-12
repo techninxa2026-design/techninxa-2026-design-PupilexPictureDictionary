@@ -30,7 +30,9 @@ void main(){
      expect(signatures.add(_signature(faces)),isTrue,reason:id);
    }
    expect(recordMeshFaces('t002_0B'),isEmpty);
-   expect(hasMeshObject(_word('t002_0B')),isFalse);
+   expect(hasMeshObject(_word('t002_0B')),isTrue);
+   expect(objectFaces(_word('t002_0B')),isNotEmpty);
+   expect(hasMeshObject(_word('t002_unknown')),isFalse);
    expect(contrastMeshFaces('t008_unknown'),isEmpty);
  });
  test('Five writing, spelling and shopping action demonstrations change geometry',(){
