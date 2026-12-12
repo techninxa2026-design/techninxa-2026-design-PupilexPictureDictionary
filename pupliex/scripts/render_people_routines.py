@@ -502,7 +502,9 @@ def plan():
         page=int(i>=13);add("t019",str(page)+chr(65+i),k,lambda a,k=k:routine(a,k),"phrase" if i in (6,7,8) else "action",page)
     assert len(rows)==111 and len(set(r[0] for r in rows))==111
     for t,expected in EXPECTED.items():
-        assert digest([(i,h) for i,h,_ in rows if i.startswith(t+"_")])==expected,f"Corpus identity mismatch {t}"
+        actual=digest([(i,h) for i,h,_ in rows if i.startswith(t+"_")])
+        print(f"{t}: expected {expected}, calculated {actual}",flush=True)
+        assert actual==expected,f"Corpus identity mismatch {t}: {actual}"
     return rows
 def main():
     rows=plan()
