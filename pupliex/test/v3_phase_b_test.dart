@@ -226,6 +226,7 @@ void main() {
                       catalog: catalog,
                       pages: pages,
                       lowMemory: true,
+                      focusOnSelect: true,
                     ),
                   ),
                 ),
@@ -245,6 +246,8 @@ void main() {
             );
             await t.pump();
             expect(find.text('Selected: ${r.label}'), findsOneWidget);
+            Matrix4 zoom() => t.widget<InteractiveViewer>(find.byType(InteractiveViewer)).transformationController!.value;
+            expect(zoom().getMaxScaleOnAxis(), greaterThan(1));
             final second = scene.regions[1];
             final list = find.byKey(ValueKey('pilot-object:${second.senseId}'));
             await t.ensureVisible(list);
@@ -253,6 +256,7 @@ void main() {
             await t.tap(list);
             await t.pump();
             expect(find.text('Selected: ${second.label}'), findsOneWidget);
+            final focused = zoom().clone();
             final tab = find.widgetWithText(
               ChoiceChip,
               catalog.assets[pages[1].assetId]!.label,
@@ -274,6 +278,7 @@ void main() {
             await t.tap(back);
             await t.pump();
             expect(find.text('Selected: ${second.label}'), findsOneWidget);
+            expect(zoom().storage, orderedEquals(focused.storage));
             expect(t.takeException(), isNull);
             await t.pumpWidget(const SizedBox());
             await t.pump();
