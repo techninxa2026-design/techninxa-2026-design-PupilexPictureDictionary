@@ -116,7 +116,7 @@ void main(){
       home:const DevGallery(),
     ));
     await t.pumpAndSettle();
-    for(final brightness in Brightness.values){
+    for(final brightness in [Brightness.light,Brightness.dark]){
       final scroll=find.byType(Scrollable).first;
       Future<void> reveal(Finder target)async{
         await t.scrollUntilVisible(target,180,scrollable:scroll,maxScrolls:80);
