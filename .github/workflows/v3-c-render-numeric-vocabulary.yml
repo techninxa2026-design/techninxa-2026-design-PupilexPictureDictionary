@@ -1,0 +1,40 @@
+name: Generate 103 educational raster illustrations
+on:
+  push:
+    branches: [development/v3-phase-c-generated-images]
+    paths:
+      - 'pupliex/scripts/render_numeric_vocabulary.py'
+      - '.github/workflows/v3-c-render-numeric-vocabulary.yml'
+permissions:
+  contents: write
+concurrency:
+  group: pupilex-educational-raster-batch
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development/v3-phase-c-generated-images
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Render original 2D images
+        run: python pupliex/scripts/render_numeric_vocabulary.py
+      - name: Verify the entire raster inventory
+        run: python pupliex/scripts/check_generated_rasters.py
+      - name: Commit verified images to the existing draft PR branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f pupliex/assets/generated_words/bundled/
+          if git diff --cached --quiet; then
+            echo "No new images required."
+            exit 0
+          fi
+          git commit -m "assets(v3 C): generate and validate 103 original educational raster illustrations"
+          git push origin HEAD:development/v3-phase-c-generated-images
