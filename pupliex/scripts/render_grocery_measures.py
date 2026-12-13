@@ -2,7 +2,7 @@
 from render_food_ingredients import *
 from render_household_rooms import utensil
 from render_time_calendar_money_shopping import clock,price_tag,bill,receipt
-from render_household_objects import basket,cabinet
+from render_household_objects import basket,cabinet,SILVER
 def can(a,x,y,w,h,c=BLUE,label="",symbol=None):
     rect(a,x,y+6,w,h-6,c,GRAY,5)
     ellipse(a,x+w/2,y+6,w/2,9,"#d2d8d8",GRAY)
