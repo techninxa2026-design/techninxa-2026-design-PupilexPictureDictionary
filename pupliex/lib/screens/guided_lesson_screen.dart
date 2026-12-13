@@ -1,3 +1,4 @@
+import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
 
@@ -155,7 +156,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
     final reviewed=context.watch<Reviewed2DTransition?>();
     final theme = Theme.of(context),
         scheme = theme.colorScheme,
-        illustrated = reviewed?.wordImage(word.id) != null;
+        illustrated = reviewed?.wordImage(word.id) != null || context.watch<GeneratedWordImages?>()?.contains(word.id)==true;
     final last = index == widget.words.length - 1;
     final reduce = reduceMotion(context);
     return Scaffold(

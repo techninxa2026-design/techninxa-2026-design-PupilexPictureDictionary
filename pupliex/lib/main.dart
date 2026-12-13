@@ -1,3 +1,4 @@
+import 'v3/transition/generated_word_images.dart';
 import 'l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:io';
@@ -62,6 +63,7 @@ Future<void> main() async {
         speaker: speaker,
         approvals: approvals,
         reviewed2D: reviewed,
+        generatedImages: await GeneratedWordImages.load(repo),
         initialUiLocale: await UiLocaleController.load(),
       ),
     );
@@ -131,6 +133,7 @@ class Pupilex extends StatefulWidget {
   final Speaker speaker;
   final PictureApprovals approvals;
   final Reviewed2DTransition? reviewed2D;
+  final GeneratedWordImages? generatedImages;
   final String initialUiLocale;
   const Pupilex({
     super.key,
@@ -139,6 +142,7 @@ class Pupilex extends StatefulWidget {
     required this.speaker,
     this.approvals = const PictureApprovals.empty(),
     this.reviewed2D,
+    this.generatedImages,
     this.initialUiLocale='en',
   });
   @override
@@ -183,6 +187,7 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
       ),
       Provider<Repository>.value(value: widget.repo),
       Provider<Reviewed2DTransition?>.value(value: widget.reviewed2D),
+      Provider<GeneratedWordImages?>.value(value:widget.generatedImages),
       ChangeNotifierProvider<ProgressStore>.value(value: widget.progress),
       Provider<Speaker>.value(value: widget.speaker),
       Provider<PictureApprovals>.value(value: widget.approvals),

@@ -1,3 +1,4 @@
+import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -118,11 +119,12 @@ class PictureCrop extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (context.mounted) onReady?.call(false);
     });
+    final generated=context.watch<GeneratedWordImages?>();
     return AspectRatio(
       aspectRatio: aspect,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: const Center(child: UiText('Picture unavailable', textAlign: TextAlign.center)),
+        child: generated?.contains(word.id)==true ? GeneratedWordImage(catalog:generated!,word:word) : const Center(child: UiText('Picture unavailable', textAlign: TextAlign.center)),
       ),
     );
   }
@@ -142,6 +144,7 @@ class WordThumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final reviewed = context.watch<Reviewed2DTransition?>();
     final asset = reviewed?.wordImage(word.id);
+    final generated=context.watch<GeneratedWordImages?>();
     return ExcludeSemantics(
     child: SizedBox.square(
       dimension: size,
@@ -151,7 +154,7 @@ class WordThumb extends StatelessWidget {
           color: const Color(0xfff7f2e8),
           child: asset != null
               ? Center(child: PilotImage(catalog: reviewed!.catalog, asset: asset, role: ImageRole.thumb, answerFree: true))
-              : const Tooltip(message: 'Audio and text only', child: Icon(Icons.volume_up_outlined)),
+              : generated?.contains(word.id)==true ? GeneratedWordImage(catalog:generated!,word:word) : const Tooltip(message: 'Audio and text only', child: Icon(Icons.volume_up_outlined)),
         ),
       ),
     ),

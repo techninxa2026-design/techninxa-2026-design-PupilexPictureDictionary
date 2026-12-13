@@ -1,3 +1,4 @@
+import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
 
@@ -405,7 +406,7 @@ class _TopicScreenState extends State<TopicScreen> {
     final reviewed = context.watch<Reviewed2DTransition?>();
     final p = context.watch<ProgressStore>(),
         stats = p.topicStats(topic),
-        count = topic.words.where((w) => reviewed?.wordImage(w.id) != null).length;
+        count = topic.words.where((w) => reviewed?.wordImage(w.id) != null || context.watch<GeneratedWordImages?>()?.contains(w.id)==true).length;
     final b = Theme.of(context).brightness,
         ink = PxTokens.ink(b),
         surface = PxTokens.surface(b);
@@ -677,7 +678,7 @@ class _TopicScreenState extends State<TopicScreen> {
             ),
           ],
         ),
-        if (reviewed!=null) ...[
+        if (reviewed!=null || context.watch<GeneratedWordImages?>()?.contains(w.id)==true) ...[
           PictureCrop(topic:topic,word:w,aspect:1.4),
           const SizedBox(height:10),
         ] else
@@ -953,7 +954,7 @@ class VocabularyRow extends StatelessWidget {
                         ),
                       ),
                     Text(
-                      '${word.kind} · ${context.watch<Reviewed2DTransition?>()?.wordImage(word.id) != null ? '2D picture' : 'Audio and text'}',
+                      '${word.kind} · ${context.watch<Reviewed2DTransition?>()?.wordImage(word.id) != null ? '2D picture' : context.watch<GeneratedWordImages?>()?.contains(word.id)==true ? 'Generated 2D preview' : 'Audio and text'}',
                       style: PxText.label.copyWith(
                         color: PxTokens.secondary(b),
                       ),

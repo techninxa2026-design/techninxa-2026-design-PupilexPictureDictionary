@@ -1,0 +1,94 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
+
+import '../../core/models.dart';
+import '../../core/repository.dart';
+
+/// Owner-local AI-generated raster previews. Never treated as signed or
+/// editorially approved media; never used to qualify a graded exercise.
+final class GeneratedWordImages {
+  static const directory='assets/generated_words/';
+  final AssetBundle bundle;
+  final Map<String, ({String path,String hash,int bytes})> _entries;
+  const GeneratedWordImages._(this.bundle,this._entries);
+  static Future<GeneratedWordImages?> load(Repository repo,{AssetBundle? bundle}) async {
+    if(!kDebugMode) return null;
+    final source=bundle??rootBundle;
+    final assets=(await AssetManifest.loadFromAssetBundle(source)).listAssets().toSet();
+    final entries=<String,({String path,String hash,int bytes})>{};
+    for(final folder in ['${directory}bundled/',directory]) {
+      try {
+        if(!assets.contains('${folder}manifest.json')) continue;
+        final bytes=await source.load('${folder}manifest.json');
+        if(bytes.lengthInBytes>4*1024*1024) throw const FormatException('Manifest too large');
+        final raw=jsonDecode(utf8.decode(bytes.buffer.asUint8List(bytes.offsetInBytes,bytes.lengthInBytes)));
+        if(raw is! Map||raw['schemaVersion']!=1||raw['status']!='development-preview'||raw['entries'] is! List) {
+          throw const FormatException('Invalid generated preview manifest');
+        }
+        final group=<String,({String path,String hash,int bytes})>{};
+        for(final row in raw['entries'] as List) {
+          if(row is! Map) throw const FormatException('Invalid preview entry');
+          final id=row['wordId'];
+          if(id is! String||!RegExp(r'^[A-Za-z0-9_-]{1,100}$').hasMatch(id)||group.containsKey(id)) throw const FormatException('Invalid or duplicate vocabulary ID');
+          final word=repo.word(id);
+          if(word==null) throw const FormatException('Unknown vocabulary ID');
+          final identity=sha256.convert(utf8.encode(jsonEncode([word.id,word.text,word.kind,word.topicId,word.page]))).toString();
+          if(row.containsKey('identitySha256')) {
+            if(row['identitySha256']!=identity) throw const FormatException('Vocabulary identity mismatch');
+          } else if(word.text!=row['text']||word.kind!=row['kind']||word.topicId!=row['topicId']||word.page!=row['page']) {
+            throw const FormatException('Vocabulary identity mismatch');
+          }
+          final hash=row['sha256'],length=row['bytes'],file=row['file'];
+          if((file!='$id.webp'&&file!='$id.png')||hash is! String||!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)||length is! int||length<=0||length>2*1024*1024||!assets.contains('$folder$file')) throw const FormatException('Invalid image mapping');
+          group[id]=(path:'$folder$file',hash:hash,bytes:length);
+        }
+        entries.addAll(group);
+      } catch(error) {
+        debugPrint('Generated image preview rejected: ${error.runtimeType}');
+      }
+    }
+    return entries.isEmpty?null:GeneratedWordImages._(source,Map.unmodifiable(entries));
+  }
+  bool contains(String id)=>_entries.containsKey(id);
+  Future<Uint8List> read(String id) async {
+    final entry=_entries[id];
+    if(entry==null) throw const FormatException('Unmapped image');
+    final data=await bundle.load(entry.path);
+    final bytes=data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes);
+    if(bytes.length!=entry.bytes||sha256.convert(bytes).toString()!=entry.hash) throw const FormatException('Image integrity mismatch');
+    final webp=bytes.length>=12&&ascii.decode(bytes.sublist(0,4),allowInvalid:true)=='RIFF'&&ascii.decode(bytes.sublist(8,12),allowInvalid:true)=='WEBP';
+    const pngMagic=[137,80,78,71,13,10,26,10];
+    final png=bytes.length>=8&&listEquals(bytes.sublist(0,8),pngMagic);
+    if(!(entry.path.endsWith('.webp')&&webp||entry.path.endsWith('.png')&&png)) throw const FormatException('Expected raster image');
+    return bytes;
+  }
+}
+class GeneratedWordImage extends StatefulWidget {
+  final GeneratedWordImages catalog;
+  final Word word;
+  const GeneratedWordImage({super.key,required this.catalog,required this.word});
+  @override
+  State<GeneratedWordImage> createState()=>_GeneratedWordImageState();
+}
+class _GeneratedWordImageState extends State<GeneratedWordImage> {
+  late Future<Uint8List> image=widget.catalog.read(widget.word.id);
+  @override
+  void didUpdateWidget(covariant GeneratedWordImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if(oldWidget.catalog!=widget.catalog||oldWidget.word.id!=widget.word.id) image=widget.catalog.read(widget.word.id);
+  }
+  @override
+  Widget build(BuildContext context)=>FutureBuilder<Uint8List>(
+    future:image,
+    builder:(context,snapshot) {
+      if(snapshot.hasError) return const Center(child:Icon(Icons.broken_image_outlined,semanticLabel:'Generated picture unavailable'));
+      if(!snapshot.hasData) return const Center(child:SizedBox.square(dimension:20,child:CircularProgressIndicator(strokeWidth:2)));
+      return Image.memory(snapshot.data!,fit:BoxFit.contain,excludeFromSemantics:true,errorBuilder:(_,error,stack)=>const Center(child:Icon(Icons.broken_image_outlined)));
+    },
+  );
+}

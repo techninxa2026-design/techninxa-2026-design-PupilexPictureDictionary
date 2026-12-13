@@ -1,0 +1,3 @@
+# Phase C generated image replacement
+
+Main at 3a7ab58 contains no legacy renderer directories. A fresh remediation branch connects locally generated WebP previews to word detail, thumbnails, home, guided lesson, speaking, and topic covers. The corrected private corpus was counted independently: 3,347 unique IDs, 128 topics, 168 pages. Batch 001 contains nine original classroom illustrations and a local manifest; no full corpus or signing key was committed. Missing previews remain explicit; visual grades and release remain gated by approved signed media. Full image generation, page scenes, flashcard/quiz parity, independent review, and CI are incomplete. Do not claim full replacement or merge until verified.
