@@ -10429,6 +10429,116 @@
       "height": 320,
       "reviewStatus": "pending",
       "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+    },
+    {
+      "wordId": "t037_017",
+      "identitySha256": "3bf8bf8051a0cabaf63df0d4af28779ea08408f8855f22ed3e653ff6d660474d",
+      "file": "t037_017.png",
+      "sha256": "cff5a0dbf9be2ef94daec3bef02fc498d6b93a6bfc9ec7f2874dab42a34bada0",
+      "bytes": 19870,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+    },
+    {
+      "wordId": "t037_027",
+      "identitySha256": "a25816529d2a16a8cb463afa854cccca0305256a6d14efbe95368832c0277fe7",
+      "file": "t037_027.png",
+      "sha256": "74e8cd2b7d9d08ac3ff37b813f8977f4bd20684f38805e58b34326b3830ce1ec",
+      "bytes": 22653,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+    },
+    {
+      "wordId": "t038_01",
+      "identitySha256": "fcc985c28006cec31e9b3597ca9a680a936f1c7b78326417b8b5903632cdf581",
+      "file": "t038_01.png",
+      "sha256": "0ebf15b31abe33b4abad097a5f183239c1992af1dc0d8de98701f70e47b510e5",
+      "bytes": 24310,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+    },
+    {
+      "wordId": "t038_02",
+      "identitySha256": "cd7acc3fc97054f23322b076443663247b7a003e7015a76625d39ca4d7359a28",
+      "file": "t038_02.png",
+      "sha256": "bde13779491b25be1822a31d744197a1add79a00225fcd90c81d76c6b5646b28",
+      "bytes": 33562,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+    },
+    {
+      "wordId": "t038_03",
+      "identitySha256": "77f27d3accc5410e8b3c8d7769e3d870f5c6b48d3db6c352b43df103f38f2b4e",
+      "file": "t038_03.png",
+      "sha256": "efa267d05f0ec36cc200864c9ddd8c5490c6d8591e490584d440ac197691ec92",
+      "bytes": 15646,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+    },
+    {
+      "wordId": "t038_04",
+      "identitySha256": "456628b8cb09081e1c1300b54f567a28c0d1c599e095269b1b688c1f4d198cb1",
+      "file": "t038_04.png",
+      "sha256": "4c40e5f59aa3a6cb6cf40b00753a5d6b6c28923a142b40f52c8755d04ede0ef6",
+      "bytes": 13755,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+    },
+    {
+      "wordId": "t038_05",
+      "identitySha256": "eb9c9e1e21dbe61871192027607e60ee6683327c1576fc73b83e680f79b87e6c",
+      "file": "t038_05.png",
+      "sha256": "a49630df0dee585986c0967072ed2ae025e986731fcdad6fcb845bca63e7d465",
+      "bytes": 19832,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+    },
+    {
+      "wordId": "t038_06",
+      "identitySha256": "e5dee7f88e33e93088745c9746e5a52e0d488c520e956e6f9386c0369541efe7",
+      "file": "t038_06.png",
+      "sha256": "aca35294e7157c344a56c2fe884d476fffc3148c402c7acf12116c5e8944db7a",
+      "bytes": 19253,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+    },
+    {
+      "wordId": "t038_07",
+      "identitySha256": "b2720cb952eacc19de5836ec332e539aa6c52dd10656d1c0375501f3709c6e30",
+      "file": "t038_07.png",
+      "sha256": "5844f9d7deee4c007e0df1699c89c4d1b8eed853ec21f1fda537248e10bcaba8",
+      "bytes": 20662,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+    },
+    {
+      "wordId": "t038_08",
+      "identitySha256": "d7d30396859fa3932a15eb8a90af0fa7f1711113f4fbe07e24655b6b3a9dfd28",
+      "file": "t038_08.png",
+      "sha256": "ad646c28acbcdf69f13eb0d949ed77c4dfb7dcc76e21d944f62d7cf0be793fd2",
+      "bytes": 17691,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
     }
   ]
 }
