@@ -450,7 +450,9 @@ def yard(a,k):
     elif k=="compost":
         poly(a,[(45,234),(78,183),(108,193),(148,130),(199,161),(226,155),(277,234)],BROWN)
         for i in range(18):a.ellipse(70+(i*47)%190,177+(i*23)%52,12,5,[GREEN,GOLD,ORANGE,WOOD][i%4],BROWN,1)
-    elif k in ("rake","clippers","shovel","trowel","shears","mower"):tool(a,k)
+    elif k in ("rake","clippers","shovel","trowel","shears","mower"):
+        if k=="shears":tool(a,k,160,90,.83)
+        else:tool(a,k)
     elif k=="wheelbarrow":
         poly(a,[(53,112),(226,112),(202,193),(85,193)],TEAL)
         line(a,199,181,270,97,GRAY,7);line(a,88,185,51,244,GRAY,7);circle(a,99,228,28,DARK);circle(a,99,228,12,GRAY)
