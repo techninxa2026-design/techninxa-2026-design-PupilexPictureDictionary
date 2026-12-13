@@ -179,6 +179,7 @@ def clothing3(a,k):
         else:top(a,160,158,1.13,TEAL if k=="tank top" else WHITE if k=="undershirt" else PINK,"none" if k!="undershirt" else "short","round","plain")
     elif k in ("bike shorts","boxer shorts","briefs","women's briefs","athletic supporter/jockstrap","(bikini) panties","girdle"):
         if k=="bike shorts":pants(a,160,146,1.1,DARK,.6,.7)
+        elif k=="women's briefs":underpants(a,160,165,1.4,CREAM,"brief");rect(a,80,77,160,39,CREAM,BROWN,3);line(a,84,115,236,115,BROWN,2)
         elif k=="girdle":underpants(a,160,173,1.36,CREAM,"boxer");rect(a,94,82,132,41,CREAM,BROWN)
         else:underpants(a,160,153,1.4,BLUE if k=="boxer shorts" else PINK if k=="women's briefs" else WHITE if k=="briefs" else PINK if k=="(bikini) panties" else GRAY,"boxer" if k=="boxer shorts" else "jock" if "jockstrap" in k else "bikini" if "panties" in k else "brief")
     elif k in ("pajamas","long underwear","blanket sleeper"):
