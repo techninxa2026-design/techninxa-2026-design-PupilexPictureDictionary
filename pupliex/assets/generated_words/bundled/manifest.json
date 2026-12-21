@@ -24962,6 +24962,127 @@
       "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
     },
     {
+      "wordId": "t087_010",
+      "identitySha256": "ae320aadd06bbbc9049488d451a789edf253333bc4d464f55b07353301f7b0df",
+      "file": "t087_010.png",
+      "sha256": "c907ffa74a21d4c90aaf3ec38dd45cf7fdbebd64ac80b8c16a9ed8680b6137ac",
+      "bytes": 146849,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t087_06",
+      "identitySha256": "311388e6073f57f8469da281ad3687fd193cff1bd3caf6aed473b8170c086e12",
+      "file": "t087_06.png",
+      "sha256": "391d01d57ce6690ef0c2a25f3ca85e10cac61441177aadd0c37f0c112406662c",
+      "bytes": 169895,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t087_07",
+      "identitySha256": "5c72f853aafb7d082a3007b1a6df0208be2d0683d14f3fc111aaf0b42663e3ff",
+      "file": "t087_07.png",
+      "sha256": "68f0e28e4898ef26d39861e54c7026c11f3fb5a37002c3cbcc54fb19d3276772",
+      "bytes": 160461,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t087_08",
+      "identitySha256": "c74657a78740169d317ce1f90262277ef81b8727e8ec41b1eed00d5b0eb7330b",
+      "file": "t087_08.png",
+      "sha256": "264f5d2067e4aa2c1946fd5875b9e2a666ac639b76b2ae43eaf9e9fddd67b36f",
+      "bytes": 148568,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t087_09",
+      "identitySha256": "499fe9e9b542442dc21eafec1cd6bfb01765b1b100e330afdffce1aacef2fadd",
+      "file": "t087_09.png",
+      "sha256": "1c2f0fa282b2e30a7410c854248ed6947fa35b927911fa05b7ee91b761c15919",
+      "bytes": 140405,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t087_0A",
+      "identitySha256": "19dc96972c3ee0a12142aa5e125415246170b4d751bc487773effa7d329117c8",
+      "file": "t087_0A.png",
+      "sha256": "ffaa191d079479116527d26ac5481ee904543573e733af9f2c3d3e626fb937e9",
+      "bytes": 172799,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t087_0B",
+      "identitySha256": "ada5d3227e4782f3e1e12d35163477934849d6724dbdc33a200666a1418ed65a",
+      "file": "t087_0B.png",
+      "sha256": "39e9cec47867d132ab164056aa3133f4cc79439b5ab5d16d227f346c2946967b",
+      "bytes": 177303,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t087_0C",
+      "identitySha256": "d116539d6fca2476133e89db157b03c6db24be767dd750a736610cce962cb773",
+      "file": "t087_0C.png",
+      "sha256": "3670bfcdc61947c887a21fc99f547d58376215aff56969f0dbf21df61fccf510",
+      "bytes": 153903,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t087_0D",
+      "identitySha256": "b352690662fb3635dc89d6a281eef561db127baacdb9c7fc7d3811576a9584a8",
+      "file": "t087_0D.png",
+      "sha256": "5a09eb322734d5f1860a00885d180086d2cad0b135ed855e4ab74f10c11cdfb4",
+      "bytes": 138314,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t087_0E",
+      "identitySha256": "2f178b727a8b806cac56c17c371052e8372391ced7b6e341cdc5eb42f015f8b0",
+      "file": "t087_0E.png",
+      "sha256": "5cc164720cb356a5bfae7ee0f9cc1cb427d2957e194173a92298e41ef4457b5c",
+      "bytes": 156705,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t087_0G",
+      "identitySha256": "640b0bf4282110fc0b8368eba57cffdec7dd6250c21f3e2ea18313508da16989",
+      "file": "t087_0G.png",
+      "sha256": "a8af04a85683b77da6264729ed617132b9e8c03e0666f6e538252d4bf46cb500",
+      "bytes": 155614,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
       "wordId": "t088_01",
       "identitySha256": "7c2bd3fb66d3d0c3a6e465da7f3d9fc92946427875429bfad7a3f8e9824637da",
       "file": "t088_01.png",
@@ -28383,6 +28504,17 @@
       "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
     },
     {
+      "wordId": "t101_014",
+      "identitySha256": "6424582ee833936067f12155f7f12b41edacdf3973553b7ed7050fcc05f1001b",
+      "file": "t101_014.png",
+      "sha256": "438147599153738f87086dc2378890af180b7ea3f6506ce623fd1189d203684a",
+      "bytes": 173015,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
       "wordId": "t101_015",
       "identitySha256": "565214c5af57234848471386010e69de5d3b412df690fe3ff3123c2fce1aaa39",
       "file": "t101_015.png",
@@ -30357,6 +30489,17 @@
       "file": "t107_0G.png",
       "sha256": "fa7090f46129062fccae8f3773646f4cb66451961bfc932dbdff0685637fe7d5",
       "bytes": 70351,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t107_0H",
+      "identitySha256": "0d47ec68a8f645665f44babd0f953c89d3a28c9f93c9a20d6bded326730f0cd8",
+      "file": "t107_0H.png",
+      "sha256": "f07a968d15d1bea9b38043623f848a822006a99bedac3237170c5823c376c681",
+      "bytes": 160733,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
@@ -32590,6 +32733,17 @@
       "file": "t114_119.png",
       "sha256": "212904b2da81598a4feae38bb2825e37b0ffc8adf087971cee6706d9275db612",
       "bytes": 89999,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t114_120",
+      "identitySha256": "6e2d5e71559ffba413193c8a85dfce3dd29bea06cec0100c31ab0cbba7a91672",
+      "file": "t114_120.png",
+      "sha256": "4453b7d593cabf450b8882886a9dd9bd56fec9660089e49687452666eb4de2ba",
+      "bytes": 137036,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
@@ -35335,6 +35489,116 @@
       "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
     },
     {
+      "wordId": "t126_016",
+      "identitySha256": "99b726a864e06dbfd112748eaf9fe75ab659d850cf9152bee9e6b2a802189727",
+      "file": "t126_016.png",
+      "sha256": "af99f39134bf9f1f7a41bc5c5e444e3fa834652e54772b83dff37ee5c2e2a5b1",
+      "bytes": 153417,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t126_122",
+      "identitySha256": "383d2dd79db1973a5f07d7437f0e74fb77fd590d01a66cdc10d3592dbdb21aba",
+      "file": "t126_122.png",
+      "sha256": "76905f34578b7c91dfd271f7c41f192a529df2fcb916c8b72f3b1e70d7f642f6",
+      "bytes": 151547,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t126_126",
+      "identitySha256": "7e8ee67e43fbfa25d674322050fc28f28f38a8f33dc2c0b56459fdf51a30a273",
+      "file": "t126_126.png",
+      "sha256": "a43c91a6cc73c366f620d0670d831184791ac5dddeb1f1cd1634e6865eb8a50f",
+      "bytes": 147996,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t126_127",
+      "identitySha256": "48f5617788d70118967d4c014cfc62741922cdbba34623c935b5393497d82301",
+      "file": "t126_127.png",
+      "sha256": "744e4827ec29a145c25f7caf1cdea843f8f3aa6cf3ba734c71d5645cf13f2ecc",
+      "bytes": 147955,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t126_128",
+      "identitySha256": "673c29abac9db9cee005238dd06a238ad02d3d0e6a88ec8325bb918f8062ac16",
+      "file": "t126_128.png",
+      "sha256": "d4e67ac88dd7ee7203145507fcb93d6e5fa4db2dbfd315566e6f6c9df11aaa69",
+      "bytes": 165842,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t126_129",
+      "identitySha256": "9f0c22fda1a1dfe03e3c0f138766adae337b084387a578f508f51325f3109db1",
+      "file": "t126_129.png",
+      "sha256": "829cb36f65590ad40462b31712afe581e0b579f618b8e01556b62be83e3e7d6d",
+      "bytes": 151833,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t126_130",
+      "identitySha256": "0373030326e29da687ed653b1f621f459917362a2c7caef5dd682d025e72c6a6",
+      "file": "t126_130.png",
+      "sha256": "77c10544502d8f2798dab221364b982fc21875ca6cd6d5db4a2f6dd4a58666e8",
+      "bytes": 168980,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t127_01",
+      "identitySha256": "b9f9b53ba1841e7e1645fb2309db5d3326f94d81fa7033b32f376db02b4bf3a5",
+      "file": "t127_01.png",
+      "sha256": "17e44d4d6b22f3adc4ce826f41c4c5c6b1a2ac1fd063a81ff3f60d09a40df80f",
+      "bytes": 176479,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t127_010",
+      "identitySha256": "1b5d32dd53cf1a2f36e9a4ccf82ac4cae9f95e455e228ba34f1cacc96b9c795d",
+      "file": "t127_010.png",
+      "sha256": "3182d361ed131463dc1f73f277b0c4e10f7174c2fab8cae0a734b545bc4cd1df",
+      "bytes": 187502,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t127_011",
+      "identitySha256": "297c940d06782e74f0d91a5d6f4b6f666592aaeee4bec978fd8d61a95e49bc71",
+      "file": "t127_011.png",
+      "sha256": "51612105327e48fc86d28369b1bf606778ad098f3417b5110dee5173ed6f82ad",
+      "bytes": 133224,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
       "wordId": "t127_013",
       "identitySha256": "1b6802655ea62f27893b6404a7259735079ee4a7909a04f68d67cf11aae59784",
       "file": "t127_013.png",
@@ -35412,11 +35676,55 @@
       "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
     },
     {
+      "wordId": "t127_02",
+      "identitySha256": "e9285ce77d08ab75f03589a55335ea025dce914cc50584a538d99335d62239bf",
+      "file": "t127_02.png",
+      "sha256": "e62169eb2d7a3733b2447c199be7ccdfdc5705fae07bf2a9c79a1b52ee9e40ec",
+      "bytes": 209190,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
       "wordId": "t127_020",
       "identitySha256": "0c569e04028ce5567be19d8f351c097c4d28dd51492e3ae5fc5b0907ed7518ef",
       "file": "t127_020.png",
       "sha256": "4bfc61815124689b88c792bdaaffb2e6d1c5e7e7c051dd62f208230fb3e4c185",
       "bytes": 145334,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t127_03",
+      "identitySha256": "066e031c06eb8090216744b804f8b09a52b989e1e95692bef0d6772615d14616",
+      "file": "t127_03.png",
+      "sha256": "3d2996fa546dd9af915f15e7f52f48409ca54b721f13ddb8ea657b462d383db9",
+      "bytes": 101947,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t127_04",
+      "identitySha256": "953abcb07799c441990013f8366c59a56cbc448e5aaf974e457aca7a4ae8230d",
+      "file": "t127_04.png",
+      "sha256": "7f18631975255435c8a6c735dd5baec1c1095b7781dfbbcd3be0211b16de64a3",
+      "bytes": 174167,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t127_05",
+      "identitySha256": "17448992433256db9269732cbbe53b33e249736663f58d570aaa03de525d1600",
+      "file": "t127_05.png",
+      "sha256": "77b2d421206b38c54a1f43a6710266db946b9ffbca7fc5c44040adec83dbf2cf",
+      "bytes": 124709,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
@@ -35443,6 +35751,28 @@
       "height": 320,
       "reviewStatus": "pending",
       "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t127_08",
+      "identitySha256": "3d573475e2c075170ae7e7ce0ce512f9286fda545a48beb2ed4ce6cb6c35c52a",
+      "file": "t127_08.png",
+      "sha256": "ce67f978c26c09dd7ab13814b69799b6d9ee5d138807ae5fd8eed8cbc76f2333",
+      "bytes": 209199,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+    },
+    {
+      "wordId": "t127_09",
+      "identitySha256": "4fc9663bb725310c42e4bb71296d117ceac4dfdd37d01268b786c7f6d696c753",
+      "file": "t127_09.png",
+      "sha256": "ac5015f91c2e2d259aaa6f061abdc125c0208b3d76e56daa4e478cb8140e3165",
+      "bytes": 10464,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original educational raster of the United States flag rendered with 13 alternating stripes and 50 stars; pending full editorial review"
     },
     {
       "wordId": "t128_0A",
