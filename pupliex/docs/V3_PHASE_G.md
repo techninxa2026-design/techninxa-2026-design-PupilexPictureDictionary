@@ -206,3 +206,42 @@ atomic activation plus full-scale index tests passed CI on the preceding
 engineering head 2011b62. The artwork revision head requires its own exact
 CI verification. No production content pack or APK is authorized by
 these technical passes.
+
+## Parallel Phase I engineering
+
+The independent course route can now start when the legacy corpus is absent
+and a course trust root is actually pinned in the build. It neither loads
+unreviewed legacy media nor invents learning content. With normal authorized
+legacy resources the regular dictionary path remains unchanged. Explicit
+`PUPILEX_COURSE_ONLY=true` is available for an independently approved
+course-only distribution; it is not approval to drop legacy product features.
+Fresh launch with no trusted key remains ungraded and does not offer import.
+
+`scripts/v3_phase_i_release_gate.py` reports exact public structural blockers
+without creating a release. The Gradle release task independently rejects
+missing rights/scope/course clearance, preview asset declarations (the
+development bundle is roughly 261 MiB), stale UI baseline hashes or missing
+private owner receipt. It stays separate from the existing keystore guard.
+CI verifies the guard with its task only, never building an APK. The
+Python structural gate supports `--require-ready` to exit nonzero if blocked.
+Four synthetic safeguards check a complete fixture, preview exclusion, stale
+scope/device evidence and changed golden/legacy files.
+
+For a future owner-approved release, use an isolated release staging checkout
+(no source-controlled preview PNGs embedded in the distributable pubspec),
+independently verify actual signed catalog and media transports, and pin
+their owner public key in the app build. The private local
+`android/release_approval.json` must record status owner-approved-for-release,
+ownerReviewer, contentScopeSha256, pubspecSha256, visualApprovalSha256,
+signedCatalogManifestSha256, independentReviewEvidence, engineeringCommit,
+exactHeadCiEvidence, deviceChecks (named checks with pass status and
+evidence), and approvedLegacyAssets (exact file SHA-256 for any retained
+legacy file). It is ignored by Git. This guard checks structural consistency;
+a claimed receipt is not a substitute for actual independent review, real
+signed packs, CI verification or device testing. No receipt was created.
+
+Real device gates remain: fresh install; offline pack import and learning;
+English, Bengali and Spanish TTS; denied microphone permission; TalkBack and
+large text; rotation; process death and resume; upgrade progress preservation;
+startup/frame/memory profiling. The complete approved content distribution
+and release size acceptance are not yet established. No APK was built.

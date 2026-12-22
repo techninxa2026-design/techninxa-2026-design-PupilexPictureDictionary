@@ -6,6 +6,8 @@ on:
     paths:
       - 'pupliex/scripts/v3_phase_g_*.py'
       - 'pupliex/scripts/test_v3_phase_g_*.py'
+      - 'pupliex/scripts/v3_phase_i_release_gate.py'
+      - 'pupliex/scripts/test_v3_phase_i_release_gate.py'
       - 'pupliex/assets/generated_words/bundled/**'
       - 'pupliex/content/v3_pilot/**'
       - 'pupliex/docs/v3/content_scope.json'
@@ -32,8 +34,13 @@ jobs:
           test ! -e assets/data/approved_pictures.json
           test ! -e content/v3_private_review
           test ! -e android/key.properties
+          test ! -e android/release_approval.json
       - name: Synthetic review safeguards
         run: python -m unittest discover -s scripts -p 'test_v3_phase_g_*.py' -v
+      - name: Validate release preflight safeguards
+        run: python -m unittest discover -s scripts -p test_v3_phase_i_release_gate.py -v
+      - name: Report release readiness without building
+        run: python scripts/v3_phase_i_release_gate.py
       - name: Audit public candidate integrity without private vocabulary
         run: python scripts/v3_phase_g_review.py inventory
   visual-candidates:
@@ -59,3 +66,36 @@ jobs:
           path: pupliex/visual_tests/goldens/*.png
           if-no-files-found: error
           retention-days: 7
+
+  release-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - run: flutter pub get
+      - name: Verify release guard refuses unapproved checkout (no APK)
+        run: |
+          test ! -e android/release_approval.json
+          printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")" "$ANDROID_HOME" > android/local.properties
+          set +e
+          (cd android && gradle --no-daemon :app:verifyReleaseContent) > /tmp/pupilex-release-guard.log 2>&1
+          code=$?
+          set -e
+          tail -60 /tmp/pupilex-release-guard.log
+          test "$code" -ne 0
+          grep -F 'Pupilex release blocked:' /tmp/pupilex-release-guard.log
