@@ -1,3 +1,4 @@
+import '../../l10n/ui_text.dart';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -84,7 +85,7 @@ class _PilotImageState extends State<PilotImage> {
           if (snapshot.hasError || !snapshot.hasData) {
             _report(PilotImageState.unavailable);
             return const Center(
-              child: Text(
+              child: UiText(
                 'Picture unavailable — skip without penalty',
                 textAlign: TextAlign.center,
               ),
@@ -104,7 +105,7 @@ class _PilotImageState extends State<PilotImage> {
               errorBuilder: (context, error, stack) {
                 _report(PilotImageState.unavailable);
                 return const Center(
-                  child: Text(
+                  child: UiText(
                     'Picture unavailable — skip without penalty',
                     textAlign: TextAlign.center,
                   ),
@@ -234,7 +235,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
   @override
   Widget build(BuildContext context) {
     if (widget.pages.isEmpty) {
-      return const Center(child: Text('Reviewed scene unavailable.'));
+      return const Center(child: UiText('Reviewed scene unavailable.'));
     }
     final role = widget.lowMemory ? ImageRole.low : ImageRole.normal;
     final variant = asset.variants[role]!;
@@ -362,7 +363,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
           key: const ValueKey('pilot-selection'),
         ),
         const SizedBox(height: 8),
-        if(regions.isNotEmpty) Text('Objects', style: Theme.of(context).textTheme.titleMedium),
+        if(regions.isNotEmpty) UiText('Objects', style: Theme.of(context).textTheme.titleMedium),
         for (final region in regions)
           Semantics(
             selected: current == region.senseId,

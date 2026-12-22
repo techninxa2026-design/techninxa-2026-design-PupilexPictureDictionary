@@ -420,7 +420,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
               ],
             ),
             const SizedBox(height: PxTokens.s12),
-            const Text(
+            const UiText(
               'Say the displayed English word. The check compares recognized text, not pronunciation quality.',
             ),
             const SizedBox(height: PxTokens.s12),
@@ -522,14 +522,14 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
                   Padding(
                     padding: const EdgeInsets.only(top: PxTokens.s12),
                     child: Text(
-                      'Recognized: $transcript',
+                      uiArgs(context,'Recognized: {a}',[transcript]),
                       textAlign: TextAlign.center,
                     ),
                   ),
                 if (notice.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
-                    child: Text(notice, textAlign: TextAlign.center),
+                    child: UiText(notice, textAlign: TextAlign.center),
                   ),
               ],
             ),
@@ -540,7 +540,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               Text(
-                'Similarity: ${(similarity! * 100).round()}%',
+                uiArgs(context,'Similarity: {a}%',[ (similarity!*100).round()]),
                 style: PxText.titleM,
               ),
               Row(
@@ -626,7 +626,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
             ],
             if (finishing) const Center(child: CircularProgressIndicator()),
             const SizedBox(height: PxTokens.s12),
-            const Text(
+            const UiText(
               'Microphone access and installed offline English recognition are required. No recording is stored by Pupilex.',
               style: TextStyle(fontSize: 12),
             ),
@@ -680,7 +680,7 @@ class _TranscriptComparison extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Target: $expected', style: PxText.bodyM),
+        Text(uiArgs(context,'Target: {a}',[expected]), style: PxText.bodyM),
         const SizedBox(height: PxTokens.s8),
         const UiText('Heard:', style: PxText.label),
         Wrap(

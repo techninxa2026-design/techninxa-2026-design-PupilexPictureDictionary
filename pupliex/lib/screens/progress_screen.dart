@@ -135,7 +135,7 @@ class ProgressScreen extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    UiText(
                                       p.levelTitle,
                                       style: PxText.titleL.copyWith(
                                         color: Colors.white,
@@ -148,7 +148,7 @@ class ProgressScreen extends StatelessWidget {
                                         const Duration(milliseconds: 800),
                                       ),
                                       builder: (context, n, _) => Text(
-                                        '$n XP · ${p.xpForNext - p.xp} to next level',
+                                        uiArgs(context,'{a} XP · {b} to next level',[n,p.xpForNext-p.xp]),
                                         style: PxText.bodyM.copyWith(
                                           color: Colors.white,
                                         ),
@@ -156,7 +156,7 @@ class ProgressScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(height: PxTokens.s8),
                                     Text(
-                                      '${p.streak} day streak · best ${p.bestStreak}',
+                                      uiArgs(context,'{a} day streak · best {b}',[p.streak,p.bestStreak]),
                                       style: PxText.label.copyWith(
                                         color: Colors.white,
                                       ),
@@ -235,7 +235,7 @@ class ProgressScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: PxTokens.s12),
                     Text(
-                      '${p.wordsSeen} of ${repo.wordCount} entries explored · ${p.dueWords(repo, limit: repo.wordCount).length} due for review',
+                      uiArgs(context,'{a} of {b} entries explored · {c} due for review',[p.wordsSeen,repo.wordCount,p.dueWords(repo,limit:repo.wordCount).length]),
                       style: PxText.bodyM.copyWith(
                         color: PxTokens.secondary(b),
                       ),
@@ -370,7 +370,7 @@ class ProgressScreen extends StatelessWidget {
                       style: PxText.titleL.copyWith(color: ink),
                     ),
                     Text(
-                      '${badgeDefs.where((a) => p.badges.contains(a.id)).length} / ${badgeDefs.length} unlocked',
+                      uiArgs(context,'{a} / {b} unlocked',[badgeDefs.where((a)=>p.badges.contains(a.id)).length,badgeDefs.length]),
                       style: PxText.bodyM.copyWith(
                         color: PxTokens.secondary(b),
                       ),
@@ -400,12 +400,12 @@ class ProgressScreen extends StatelessWidget {
                                       unlocked: p.badges.contains(a.id),
                                     ),
                                     const SizedBox(height: 6),
-                                    Text(
+                                    UiText(
                                       a.title,
                                       textAlign: TextAlign.center,
                                       style: PxText.label.copyWith(color: ink),
                                     ),
-                                    Text(
+                                    UiText(
                                       a.desc,
                                       textAlign: TextAlign.center,
                                       style: PxText.label.copyWith(
@@ -436,7 +436,7 @@ class ProgressScreen extends StatelessWidget {
                         ),
                       if (allWeak.length > weak.length)
                         PxButton(
-                          label: 'View all ${allWeak.length} weak words',
+                          label: uiArgs(context,'View all {a} weak words',[allWeak.length]),
                           variant: PxButtonVariant.tonal,
                           onTap: () => Navigator.push(
                             context,
@@ -477,14 +477,14 @@ class ProgressScreen extends StatelessWidget {
                         ),
                       if (saved.length > 20) ...[
                         Text(
-                          'Showing 20 of ${saved.length} saved words.',
+                          uiArgs(context,'Showing 20 of {a} saved words.',[saved.length]),
                           style: PxText.bodyM.copyWith(
                             color: PxTokens.secondary(b),
                           ),
                         ),
                         const SizedBox(height: PxTokens.s8),
                         PxButton(
-                          label: 'View all ${saved.length} saved words',
+                          label: uiArgs(context,'View all {a} saved words',[saved.length]),
                           variant: PxButtonVariant.tonal,
                           icon: Icons.star_outline_rounded,
                           onTap: () => Navigator.push(

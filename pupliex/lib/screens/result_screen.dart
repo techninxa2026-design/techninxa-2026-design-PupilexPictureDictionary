@@ -160,7 +160,7 @@ class _ResultScreenState extends State<ResultScreen>
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: Text(
+        title: UiText(
           s.memoryMoves != null ? 'Memory match results' : 'Session results',
         ),
       ),
@@ -179,7 +179,7 @@ class _ResultScreenState extends State<ResultScreen>
                   ),
                 ),
                 Semantics(
-                  label: '${s.stars} out of 3 stars',
+                  label: uiArgs(context,'{a} out of 3 stars',[s.stars]),
                   child: ExcludeSemantics(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -218,13 +218,13 @@ class _ResultScreenState extends State<ResultScreen>
                   ),
                 ),
                 const SizedBox(height: PxTokens.s20),
-                Text(
+                UiText(
                   heading,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineLarge,
                 ),
                 const SizedBox(height: PxTokens.s8),
-                Text(
+                UiText(
                   s.attempted == 0
                       ? 'Try a mode with available learning resources.'
                       : s.memoryMoves != null
@@ -289,7 +289,7 @@ class _ResultScreenState extends State<ResultScreen>
                         ),
                         const SizedBox(height: PxTokens.s4),
                         Text(
-                          'Level ${s.levelAfter}',
+                          uiArgs(context,'Level {a}',[s.levelAfter]),
                           style: PxText.bodyM.copyWith(color: Colors.white),
                         ),
                       ],
@@ -316,7 +316,7 @@ class _ResultScreenState extends State<ResultScreen>
                           const SizedBox(width: PxTokens.s8),
                           Expanded(
                             child: Text(
-                              'Level up! Level ${s.levelAfter}',
+                              uiArgs(context,'Level up! Level {a}',[s.levelAfter]),
                               style: PxText.titleM,
                             ),
                           ),
@@ -334,30 +334,30 @@ class _ResultScreenState extends State<ResultScreen>
                     if (s.memoryMoves != null)
                       StatPill(
                         icon: Icons.touch_app_rounded,
-                        text: '${s.memoryMoves} moves',
+                        text: uiArgs(context,'{a} moves',[s.memoryMoves]),
                         color: PX.accent,
                       ),
                     if (s.memoryMoves == null)
                       StatPill(
                         icon: Icons.track_changes_rounded,
-                        text: '${(s.accuracy * 100).round()}% accuracy',
+                        text: uiArgs(context,'{a}% accuracy',[(s.accuracy*100).round()]),
                         color: PX.accent,
                       ),
                     StatPill(
                       icon: Icons.check_circle_outline_rounded,
                       text: s.memoryMoves != null
                           ? '6 pairs matched'
-                          : '${s.correct}/${s.attempted} correct',
+                          : uiArgs(context,'{a}/{b} correct',[s.correct,s.attempted]),
                       color: PX.good,
                     ),
                     StatPill(
                       icon: Icons.menu_book_rounded,
-                      text: '${s.attempted} words practised',
+                      text: uiArgs(context,'{a} words practised',[s.attempted]),
                       color: PX.accent,
                     ),
                     StatPill(
                       icon: Icons.local_fire_department_rounded,
-                      text: '${s.bestCombo} best combo',
+                      text: uiArgs(context,'{a} best combo',[s.bestCombo]),
                       color: PX.coral,
                     ),
                     StatPill(
@@ -413,8 +413,8 @@ class _ResultScreenState extends State<ResultScreen>
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(b.title, style: PxText.titleM),
-                                    Text(b.desc),
+                                    UiText(b.title, style: PxText.titleM),
+                                    UiText(b.desc),
                                   ],
                                 ),
                               ),
@@ -427,7 +427,7 @@ class _ResultScreenState extends State<ResultScreen>
                 if (s.saveFailed)
                   const Padding(
                     padding: EdgeInsets.only(top: PxTokens.s12),
-                    child: Text(
+                    child: UiText(
                       'Progress could not be confirmed saved. Check device storage.',
                     ),
                   ),
@@ -468,7 +468,7 @@ class _ResultScreenState extends State<ResultScreen>
     padding: const EdgeInsets.symmetric(vertical: 5),
     child: Row(
       children: [
-        Expanded(child: Text(label)),
+        Expanded(child: UiText(label)),
         Text('$value', style: const TextStyle(fontWeight: FontWeight.w800)),
       ],
     ),

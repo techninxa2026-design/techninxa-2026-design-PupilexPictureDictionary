@@ -66,12 +66,12 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
               ),
               sliver: SliverList.list(
                 children: [
-                  Text(kind.title, style: PxText.titleL),
+                  UiText(kind.title, style: PxText.titleL),
                   const SizedBox(height: PxTokens.s8),
                   ListTile(
                     leading: const Icon(Icons.auto_awesome_rounded),
                     title: const UiText('My words (smart mix)'),
-                    subtitle: Text('${mine.length} explored or saved words'),
+                    subtitle: Text(uiArgs(context,'{a} explored or saved words',[mine.length])),
                     enabled: mine.isNotEmpty,
                     onTap: mine.isEmpty
                         ? null
@@ -80,7 +80,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   ListTile(
                     leading: const Icon(Icons.star_rounded),
                     title: const UiText('Starred'),
-                    subtitle: Text('${starred.length} saved words'),
+                    subtitle: Text(uiArgs(context,'{a} saved words',[starred.length])),
                     enabled: starred.isNotEmpty,
                     onTap: starred.isEmpty
                         ? null
@@ -89,7 +89,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   ListTile(
                     leading: const Icon(Icons.refresh_rounded),
                     title: const UiText('Weak words'),
-                    subtitle: Text('${weak.length} words to revisit'),
+                    subtitle: Text(uiArgs(context,'{a} words to revisit',[weak.length])),
                     enabled: weak.isNotEmpty,
                     onTap: weak.isEmpty
                         ? null
@@ -126,7 +126,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                       ),
                     ),
                     title: Text(t.title),
-                    subtitle: Text('${t.words.length} words'),
+                    subtitle: Text(uiArgs(context,'{a} words',[t.words.length])),
                     onTap: () => Navigator.pop(sheet, t.id),
                   );
                 },
@@ -250,9 +250,9 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
               ),
             ),
             const SizedBox(height: PxTokens.s8),
-            Text(k.title, style: PxText.titleM.copyWith(color: ink)),
+            UiText(k.title, style: PxText.titleM.copyWith(color: ink)),
             const SizedBox(height: PxTokens.s4),
-            Text(
+            UiText(
               locked ? 'Requires original illustrations' : _description(k),
               style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
             ),
@@ -522,7 +522,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                 const SizedBox(height: PxTokens.s12),
               ],
               const SizedBox(height: PxTokens.s16),
-              const Text(
+              const UiText(
                 'Microphone practice requires an installed offline English speech recognizer.',
                 style: TextStyle(fontSize: 12),
               ),

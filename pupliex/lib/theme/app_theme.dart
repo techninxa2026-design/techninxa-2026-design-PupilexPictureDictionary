@@ -44,7 +44,7 @@ ThemeData pupilexTheme(Brightness b) {
     brightness: b,
     colorScheme: scheme,
     fontFamily: 'Nunito',
-    fontFamilyFallback: const ['Roboto'],
+    fontFamilyFallback: const ['Noto Sans Bengali', 'Roboto'],
     textTheme: PxText.theme(ink, secondary),
     scaffoldBackgroundColor: PxTokens.background(b),
     materialTapTargetSize: MaterialTapTargetSize.padded,

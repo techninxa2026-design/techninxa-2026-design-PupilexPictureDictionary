@@ -97,7 +97,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               PipMascot(size: 72, mood: PipMood.encourage, animate: false),
-              Text(
+              UiText(
                 'This permanently clears local XP, mastery, saved words, streaks and achievements. Your profile and preferences remain.',
               ),
             ],
@@ -159,7 +159,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         Semantics(
                           label:
-                              'Current avatar: ${avatars[p.avatar] ?? p.avatar}',
+                              uiArgs(context,'Current avatar: {a}',[avatars[p.avatar]??p.avatar]),
                           child: ExcludeSemantics(
                             child: Text(
                               p.avatar,
@@ -285,7 +285,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const UiText('Learning sound effects'),
-                        subtitle: const Text(
+                        subtitle: const UiText(
                           'Gentle taps and answer sounds. Android touch sounds are controlled by your device.',
                         ),
                         value: p.soundEffects,
@@ -323,7 +323,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onChanged: (v) => setState(() => rate = v),
                         onChangeEnd: (v) => p.updateSettings(rate: v),
                       ),
-                      Text('Voice pitch: ${pitch.toStringAsFixed(2)}'),
+                      Text(uiArgs(context,'Voice pitch: {a}',[pitch.toStringAsFixed(2)])),
                       Slider(
                         semanticFormatterCallback: (v) =>
                             'Voice pitch ${v.toStringAsFixed(2)}',
@@ -383,9 +383,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               builder: (_) => const PilotPreviewScreen(),
                             ),
                           ),
-                          child: const Text('Review local 2D pilot'),
+                          child: const UiText('Review local 2D pilot'),
                         ),
-                      const Text(
+                      const UiText(
                         'Vocabulary resources and learning progress are stored locally. Android supplies speech recognition and text-to-speech.',
                       ),
                       const SizedBox(height: PxTokens.s12),
@@ -437,7 +437,7 @@ class _SettingsGroup extends StatelessWidget {
                   Expanded(
                     child: Semantics(
                       header: true,
-                      child: Text(
+                      child: UiText(
                         title,
                         style: PxText.titleM.copyWith(color: PxTokens.ink(b)),
                       ),

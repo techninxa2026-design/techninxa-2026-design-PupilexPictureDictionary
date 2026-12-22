@@ -6,9 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/ui_locale.dart';
+import '../../l10n/ui_text.dart';
 
 import '../../core/audio.dart';
-import '../../screens/speak_screen.dart' show DeviceSpeechRecognition;
+import '../../screens/speak_screen.dart' show DeviceSpeechRecognition, SpeechRecognition;
 import 'course_recognition.dart';
 import '../../core/progress_store.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -84,10 +85,12 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
             if(snapshot.connectionState!=ConnectionState.done) {
               return const Center(child:CircularProgressIndicator());
             }
-            if(snapshot.hasError) return Column(children:[
+            if(snapshot.hasError) {
+              return Column(children:[
               Text(l.courseUnavailable),
               TextButton(onPressed:()=>setState(()=>_load=_open()),child:Text(l.retry)),
-            ]);
+              ]);
+            }
             final data=snapshot.data;
             final engine=data?.engine, db=data?.database;
             if(engine==null||db==null||engine.courses.isEmpty) return Text(l.noCourses);
@@ -161,17 +164,20 @@ class LexemeText extends StatelessWidget {
 
 class CourseWordScreen extends StatefulWidget {
   final MultilingualEngine engine;
-  final V3Database database;
+  final V3Repository database;
   final Course course;
   final CourseWord word;
-  const CourseWordScreen({super.key,required this.engine,required this.database,required this.course,required this.word});
+  final SpeechRecognition? recognition;
+  final CourseSpeech? speechService;
+  const CourseWordScreen({super.key,required this.engine,required this.database,required this.course,required this.word,this.recognition,this.speechService});
   @override
   State<CourseWordScreen> createState()=>_CourseWordScreenState();
 }
 class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBindingObserver {
   final answer=TextEditingController();
   late final CourseSpeech speech;
-  late final recognition=CourseRecognition(DeviceSpeechRecognition());
+  late final recognition=CourseRecognition(widget.recognition ?? DeviceSpeechRecognition());
+  int _recognitionTicket=0;
   bool listening=false;
   bool speechAnswer=false;
   final session='course-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1<<30)}';
@@ -183,11 +189,12 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    speech=CourseSpeech(TtsLocaleVoice(context.read<ProgressStore>()));
+    speech=widget.speechService ?? CourseSpeech(TtsLocaleVoice(context.read<ProgressStore>()));
   }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if(state!=AppLifecycleState.resumed) {
+      ++_recognitionTicket;
       unawaited(speech.stop());
       unawaited(recognition.cancel());
       if(mounted) setState(()=>listening=false);
@@ -196,6 +203,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    ++_recognitionTicket;
     unawaited(speech.stop());
     unawaited(recognition.cancel());
     answer.dispose();
@@ -224,19 +232,30 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   }
   Future<void> _recognize() async {
     if(listening||busy||revealed||pendingAnswer!=null) return;
+    final ticket=++_recognitionTicket;
     setState(()=>listening=true);
     await speech.stop();
-    if(!mounted||!listening) return;
+    if(!mounted||!listening||ticket!=_recognitionTicket) return;
     final heard=await recognition.recognize(widget.word.target.locale);
-    if(!mounted||!listening) return;
-    setState(()=>listening=false);
+    if(!mounted||!listening||ticket!=_recognitionTicket) return;
+    setState((){
+      listening=false;
+      if(heard!=null) {
+        answer.text=heard;
+        speechAnswer=true;
+      }
+    });
     if(heard==null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).recognitionUnavailable)));
-      return;
     }
-    answer.text=heard;
-    speechAnswer=true;
-    await _check();
+    // The learner sees the transcript before submitting. A cancellation or
+    // unconfirmed recognition never changes the course's progress.
+  }
+
+  Future<void> _cancelRecognition() async {
+    final ticket=++_recognitionTicket;
+    await recognition.cancel();
+    if(mounted&&ticket==_recognitionTicket) setState(()=>listening=false);
   }
 
   @override
@@ -263,12 +282,13 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
           TextField(controller:answer,enabled:!busy&&!listening&&pendingAnswer==null,
             textDirection:localeIsRtl(word.target.locale)?TextDirection.rtl:TextDirection.ltr,
             decoration:InputDecoration(labelText:l.answer),
-            onChanged:(_)=>speechAnswer=false,
+            onChanged:(_)=>setState(()=>speechAnswer=false),
             onSubmitted:(_)=>_check(),
           ),
           FilledButton(onPressed:busy||listening?null:_check,child:Text(l.checkAnswer)),
           Text(l.recognitionNote),
-          OutlinedButton.icon(onPressed:busy||pendingAnswer!=null?null:listening?() async {await recognition.cancel();if(mounted) setState(()=>listening=false);}:_recognize,icon:Icon(listening?Icons.stop:Icons.mic),label:Text(listening?l.stopListening:l.startMicrophone)),
+          if(speechAnswer) const UiText('Review the recognized text, then check your answer.'),
+          OutlinedButton.icon(onPressed:busy||pendingAnswer!=null?null:listening?_cancelRecognition:_recognize,icon:Icon(listening?Icons.stop:Icons.mic),label:Text(listening?l.stopListening:l.startMicrophone)),
           TextButton(onPressed:busy||listening||pendingAnswer!=null?null:()=>setState(()=>revealed=true),child:Text(l.showAnswer)),
         ],
         if(outcome!=null) Text(outcome==Outcome.correct?l.correctAnswer:l.wrongAnswer),

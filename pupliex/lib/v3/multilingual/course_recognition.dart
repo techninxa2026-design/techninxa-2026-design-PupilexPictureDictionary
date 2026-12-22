@@ -3,47 +3,105 @@ import 'dart:async';
 import '../../screens/speak_screen.dart' show SpeechRecognition;
 import 'language_rules.dart';
 
-/// A microphone attempt returns recognized text only, not a pronunciation
-/// score. Partial, absent, timed-out and cancelled results never earn credit.
+final class _RecognitionAttempt {
+  final result = Completer<String?>();
+  Future<void>? cleanup;
+
+  void complete(String? value) {
+    if (!result.isCompleted) result.complete(value);
+  }
+}
+
+/// Recognition returns final text, never a pronunciation score. Cancellation
+/// races every platform wait; late callbacks from an old attempt are ignored.
 final class CourseRecognition {
   final SpeechRecognition device;
   final Duration timeout;
-  CourseRecognition(this.device,{this.timeout=const Duration(seconds:12)});
-  int _generation=0;
-  Completer<String?>? _pending;
+  final Duration initializationTimeout;
+  CourseRecognition(
+    this.device, {
+    this.timeout = const Duration(seconds: 12),
+    this.initializationTimeout = const Duration(seconds: 15),
+  });
+
+  _RecognitionAttempt? _active;
+
+  Future<T?> _untilDone<T>(
+    Future<T> operation,
+    _RecognitionAttempt attempt,
+    Duration limit,
+  ) =>
+      Future.any<T?>([
+        operation,
+        attempt.result.future.then<T?>((_) => null),
+      ]).timeout(limit);
+
+  bool _isCurrent(_RecognitionAttempt attempt) =>
+      identical(_active, attempt) && !attempt.result.isCompleted;
+
+  Future<void> _stop(_RecognitionAttempt attempt) =>
+      attempt.cleanup ??= () async {
+        try {
+          await device.cancel().timeout(const Duration(seconds: 3));
+        } catch (_) {
+          // Platform failure must not prevent text-based learning.
+        } finally {
+          if (identical(_active, attempt)) _active = null;
+        }
+      }();
 
   Future<String?> recognize(String locale) async {
-    if(_pending!=null) return null;
-    final ticket=++_generation;
-    final pending=Completer<String?>();
-    _pending=pending;
-    void finish(String? text) {
-      if(ticket==_generation&&!pending.isCompleted) pending.complete(text);
-    }
+    if (_active != null) return null;
+    final attempt = _RecognitionAttempt();
+    _active = attempt;
     try {
-      final ok=await device.initialize((_)=>finish(null)).timeout(const Duration(seconds:15));
-      if(!ok||ticket!=_generation||pending.isCompleted) return null;
-      final selected=matchingVoiceLocale(locale,await device.locales().timeout(const Duration(seconds:5)));
-      if(selected==null||ticket!=_generation||pending.isCompleted) return null;
-      await device.listen(selected,onLevel:(_){},onResult:(text,finalResult){
-        if(finalResult) finish(answerKey(text).isEmpty?null:text);
-      }).timeout(timeout);
-      return await pending.future.timeout(timeout,onTimeout:()=>null);
+      final ok = await _untilDone(
+        device.initialize((_) {
+          if (_isCurrent(attempt)) attempt.complete(null);
+        }),
+        attempt,
+        initializationTimeout,
+      );
+      if (ok != true || !_isCurrent(attempt)) return null;
+      final locales = await _untilDone(
+        device.locales(),
+        attempt,
+        const Duration(seconds: 5),
+      );
+      if (locales == null || !_isCurrent(attempt)) return null;
+      final selected = matchingVoiceLocale(locale, locales);
+      if (selected == null) return null;
+      // Start and final result share one bounded recognition window.
+      final listen = device.listen(
+        selected,
+        onLevel: (_) {},
+        onResult: (text, finalResult) {
+          if (finalResult && _isCurrent(attempt)) {
+            attempt.complete(answerKey(text).isEmpty ? null : text);
+          }
+        },
+      );
+      final elapsed = Stopwatch()..start();
+      await _untilDone(listen.then((_) => true), attempt, timeout);
+      final remaining = timeout - elapsed.elapsed;
+      if (attempt.result.isCompleted) return await attempt.result.future;
+      if (remaining <= Duration.zero) return null;
+      return await attempt.result.future.timeout(
+        remaining,
+        onTimeout: () => null,
+      );
     } catch (_) {
       return null;
     } finally {
-      if(ticket==_generation) {
-        ++_generation;
-        try { await device.cancel().timeout(const Duration(seconds:3)); } catch (_) {}
-      }
-      if(identical(_pending,pending)) _pending=null;
+      attempt.complete(null);
+      await _stop(attempt);
     }
   }
 
   Future<void> cancel() async {
-    ++_generation;
-    final pending=_pending;
-    if(pending!=null&&!pending.isCompleted) pending.complete(null);
-    try { await device.cancel().timeout(const Duration(seconds:3)); } catch (_) {}
+    final attempt = _active;
+    if (attempt == null) return;
+    attempt.complete(null);
+    await _stop(attempt);
   }
 }

@@ -1,3 +1,4 @@
+import '../../l10n/ui_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../pilot/pilot_catalog.dart';
@@ -41,7 +42,7 @@ class _UnavailableCueState extends State<_UnavailableCue> {
     });
   }
   @override
-  Widget build(BuildContext context)=>const Center(child:Text('Picture unavailable — skip without penalty',textAlign:TextAlign.center));
+  Widget build(BuildContext context)=>const Center(child:UiText('Picture unavailable — skip without penalty',textAlign:TextAlign.center));
 }
 
 /// A visual scene question uses only registered 2D polygons and grades once.
@@ -114,10 +115,10 @@ class _ReviewedSceneQuestionState extends State<ReviewedSceneQuestion> {
     final target = scene?.regions.where((r)=>r.senseId==targetSense).firstOrNull;
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       if(!_eligible||asset==null||variant==null)
-        const Text('Reviewed scene unavailable. Skip without penalty.',textAlign:TextAlign.center)
+        const UiText('Reviewed scene unavailable. Skip without penalty.',textAlign:TextAlign.center)
       else ...[
         Row(children:[
-          const Expanded(child:Text('Tap the matching object. Pinch to zoom.')),
+          const Expanded(child:UiText('Tap the matching object. Pinch to zoom.')),
           IconButton(tooltip:'Reset scene zoom',onPressed:()=>_transform.value=Matrix4.identity(),icon:const Icon(Icons.zoom_out_map)),
         ]),
         LayoutBuilder(builder:(context,constraints){
@@ -159,7 +160,7 @@ class _ReviewedSceneQuestionState extends State<ReviewedSceneQuestion> {
       const SizedBox(height:8),
       OutlinedButton(onPressed:_resolved||!widget.enabled?null:_skip,
         style:OutlinedButton.styleFrom(minimumSize:const Size(48,48)),
-        child:const Text('Skip without penalty')),
+        child:const UiText('Skip without penalty')),
     ]);
   }
 }

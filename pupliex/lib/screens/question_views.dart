@@ -179,7 +179,7 @@ class SpeakerButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final sp = context.read<Speaker>();
     return IconButton.filled(
-      tooltip: 'Play pronunciation',
+      tooltip: uiText(context,'Play pronunciation'),
       style: IconButton.styleFrom(
         backgroundColor: color,
         foregroundColor: Colors.white,
@@ -407,7 +407,7 @@ class _QuestionViewState extends State<QuestionView> {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton.filled(
-          tooltip: 'Play pronunciation',
+          tooltip: uiText(context,'Play pronunciation'),
           style: IconButton.styleFrom(minimumSize: Size.square(big ? 76 : 48)),
           onPressed: active ? () => unawaited(_speak()) : null,
           icon: Icon(Icons.volume_up_rounded, size: big ? 38 : 24),
@@ -495,7 +495,7 @@ class _QuestionViewState extends State<QuestionView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          q.type.title.toUpperCase(),
+          uiText(context,q.type.title).toUpperCase(),
           style: TextStyle(
             color: context.subtle,
             fontSize: 12,
@@ -504,7 +504,7 @@ class _QuestionViewState extends State<QuestionView> {
           ),
         ),
         const SizedBox(height: 6),
-        Text(switch (q.type) {
+        UiText(switch (q.type) {
           QType.pictureQuiz => 'What can you see?',
           QType.wordToPicture => 'Find the matching picture',
           QType.listenPick => 'What did you hear?',
@@ -615,7 +615,7 @@ class _QuestionViewState extends State<QuestionView> {
               final o = q.options[i];
               return OptionTile(
                 key: ValueKey('option:${o.id}'),
-                semanticLabel: 'Picture option ${i + 1}',
+                semanticLabel: uiArgs(context,'Picture option {a}',[i+1]),
                 state: _option(o.id, o.id == q.word.id),
                 correctionPulse: result == false && o.id == q.word.id,
                 padding: const EdgeInsets.all(6),
@@ -906,7 +906,7 @@ class _QuestionViewState extends State<QuestionView> {
       _picture(q.word, ring: true),
       const SizedBox(height: PxTokens.s16),
       Text(
-        'This is “${q.shown!.text}”',
+        uiArgs(context,'This is “{a}”',[q.shown!.text]),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.headlineMedium,
       ),

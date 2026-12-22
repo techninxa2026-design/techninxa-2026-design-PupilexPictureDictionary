@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 abstract final class PxText {
   static const display = TextStyle(
     fontFamily: 'Nunito',
-    fontFamilyFallback: ['Roboto'],
+    fontFamilyFallback: ['Noto Sans Bengali', 'Roboto'],
     fontSize: 34,
     height: 40 / 34,
     fontWeight: FontWeight.w900,
@@ -13,7 +13,7 @@ abstract final class PxText {
   );
   static const titleL = TextStyle(
     fontFamily: 'Nunito',
-    fontFamilyFallback: ['Roboto'],
+    fontFamilyFallback: ['Noto Sans Bengali', 'Roboto'],
     fontSize: 24,
     height: 30 / 24,
     fontWeight: FontWeight.w800,
@@ -21,7 +21,7 @@ abstract final class PxText {
   );
   static const titleM = TextStyle(
     fontFamily: 'Nunito',
-    fontFamilyFallback: ['Roboto'],
+    fontFamilyFallback: ['Noto Sans Bengali', 'Roboto'],
     fontSize: 20,
     height: 26 / 20,
     fontWeight: FontWeight.w800,
@@ -29,7 +29,7 @@ abstract final class PxText {
   );
   static const bodyL = TextStyle(
     fontFamily: 'Nunito',
-    fontFamilyFallback: ['Roboto'],
+    fontFamilyFallback: ['Noto Sans Bengali', 'Roboto'],
     fontSize: 17,
     height: 24 / 17,
     fontWeight: FontWeight.w600,
@@ -37,7 +37,7 @@ abstract final class PxText {
   );
   static const bodyM = TextStyle(
     fontFamily: 'Nunito',
-    fontFamilyFallback: ['Roboto'],
+    fontFamilyFallback: ['Noto Sans Bengali', 'Roboto'],
     fontSize: 15,
     height: 22 / 15,
     fontWeight: FontWeight.w500,
@@ -45,7 +45,7 @@ abstract final class PxText {
   );
   static const label = TextStyle(
     fontFamily: 'Nunito',
-    fontFamilyFallback: ['Roboto'],
+    fontFamilyFallback: ['Noto Sans Bengali', 'Roboto'],
     fontSize: 13,
     height: 18 / 13,
     fontWeight: FontWeight.w700,
@@ -54,7 +54,7 @@ abstract final class PxText {
   );
   static const numeral = TextStyle(
     fontFamily: 'Nunito',
-    fontFamilyFallback: ['Roboto'],
+    fontFamilyFallback: ['Noto Sans Bengali', 'Roboto'],
     fontSize: 48,
     height: 52 / 48,
     fontWeight: FontWeight.w900,

@@ -291,7 +291,7 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
                       if (voiceUnavailable)
                         Padding(
                           padding: const EdgeInsets.only(top: 10),
-                          child: Text(
+                          child: UiText(
                             'English voice unavailable. You can continue reading or retry the audio.',
                             textAlign: TextAlign.center,
                             style: TextStyle(color: context.subtle),

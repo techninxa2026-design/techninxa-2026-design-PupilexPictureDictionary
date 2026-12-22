@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -123,7 +124,7 @@ abstract final class PxToast {
     }
 
     final banner = _ToastBanner(
-      message: message,
+      message: uiText(context,message),
       icon: icon,
       onDismiss: dismiss,
       onDispose: () {
@@ -213,7 +214,7 @@ class _ToastBannerState extends State<_ToastBanner> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Dismiss notification',
+                        tooltip: uiText(context,'Dismiss notification'),
                         onPressed: widget.onDismiss,
                         icon: const Icon(Icons.close_rounded),
                       ),

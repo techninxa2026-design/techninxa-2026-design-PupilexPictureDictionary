@@ -1,5 +1,7 @@
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
+import '../l10n/ui_locale.dart';
+import '../widgets/interface_language_picker.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -111,7 +113,7 @@ class HomeScreen extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Semantics(
-                                    label: 'Your avatar',
+                                    label: uiText(context,'Your avatar'),
                                     child: Container(
                                       width: 44,
                                       height: 44,
@@ -133,15 +135,17 @@ class HomeScreen extends StatelessWidget {
                                   Expanded(
                                     child: Text(
                                       p.name.isEmpty
-                                          ? 'Hi, Explorer'
-                                          : 'Hi, ${p.name}',
+                                          ? uiText(context,'Hi, Explorer')
+                                          : uiArgs(context,'Hi, {a}',[p.name]),
                                       style: PxText.titleM.copyWith(
                                         color: Colors.white,
                                       ),
                                     ),
                                   ),
+                                  if (context.watch<UiLocaleController?>() != null)
+                                    const InterfaceLanguagePicker(color: Colors.white),
                                   IconButton(
-                                    tooltip: 'Settings',
+                                    tooltip: uiText(context,'Settings'),
                                     onPressed: () => Navigator.push(
                                       context,
                                       MaterialPageRoute<void>(
@@ -225,7 +229,7 @@ class HomeScreen extends StatelessWidget {
                                 _HeaderPill(
                                   child: _HeaderStat(
                                     icon: Icons.flag_rounded,
-                                    label: '${p.streak} goal streak',
+                                    label: uiArgs(context,'{a} goal streak',[p.streak]),
                                   ),
                                 ),
                                 _HeaderPill(
@@ -237,7 +241,7 @@ class HomeScreen extends StatelessWidget {
                                 _HeaderPill(
                                   child: _HeaderStat(
                                     icon: Icons.star_rounded,
-                                    label: 'Level ${p.level} · ${p.levelTitle}',
+                                    label: uiArgs(context,'Level {a} · {b}',[p.level,uiText(context,p.levelTitle)]),
                                   ),
                                 ),
                               ],
@@ -319,7 +323,7 @@ class HomeScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        '${p.topicStats(featured).mastered} of ${featured.words.length} mastered',
+                                        uiArgs(context,'{a} of {b} mastered',[p.topicStats(featured).mastered,featured.words.length]),
                                         style: PxText.bodyM.copyWith(
                                           color: PxTokens.secondary(b),
                                         ),
@@ -333,7 +337,7 @@ class HomeScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(width: PxTokens.s16),
                                 IconButton.filledTonal(
-                                  tooltip: 'Open lesson',
+                                  tooltip: uiText(context,'Open lesson'),
                                   onPressed: () =>
                                       openGuidedLesson(context, featured),
                                   icon: const Icon(
@@ -490,7 +494,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: PxTokens.s12),
                     PxButton(
-                      label: 'All learning worlds',
+                      label: uiText(context,'All learning worlds'),
                       variant: PxButtonVariant.tonal,
                       icon: Icons.grid_view_rounded,
                       onTap: onLibrary,
@@ -536,7 +540,7 @@ class _HeaderStat extends StatelessWidget {
       Icon(icon, size: 18, color: PxTokens.sun),
       const SizedBox(width: 6),
       Flexible(
-        child: Text(label, style: PxText.label.copyWith(color: Colors.white)),
+        child: UiText(label, style: PxText.label.copyWith(color: Colors.white)),
       ),
     ],
   );
@@ -602,7 +606,7 @@ class _StreakStatState extends State<_StreakStat>
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '${widget.streak} day activity streak',
+    label: uiArgs(context,'{a} day activity streak',[widget.streak]),
     child: ExcludeSemantics(
       child: AnimatedBuilder(
         animation: motion,
@@ -627,7 +631,7 @@ class _StreakStatState extends State<_StreakStat>
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  '$count day activity streak',
+                  uiArgs(context,'{a} day activity streak',[count]),
                   style: PxText.label.copyWith(color: Colors.white),
                 ),
               ),
@@ -719,7 +723,7 @@ class _GoalHero extends StatelessWidget {
                                 color: Colors.white,
                               ),
                             ),
-                            Text(
+                            UiText(
                               p.goalReached ? 'Goal reached!' : 'Keep going',
                               style: PxText.bodyM.copyWith(color: Colors.white),
                             ),
@@ -846,9 +850,9 @@ class _ActivityTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: PxTokens.s12),
-            Text(title, style: PxText.titleM.copyWith(color: ink)),
+            UiText(title, style: PxText.titleM.copyWith(color: ink)),
             const SizedBox(height: PxTokens.s4),
-            Text(
+            UiText(
               subtitle,
               style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
             ),
@@ -937,7 +941,7 @@ class _DailyWord extends StatelessWidget {
               ),
             ),
             IconButton.filled(
-              tooltip: 'Hear word of the day',
+              tooltip: uiText(context,'Hear word of the day'),
               icon: const Icon(Icons.volume_up_rounded),
               onPressed: () async {
                 final speaker = context.read<Speaker>();
@@ -949,7 +953,7 @@ class _DailyWord extends StatelessWidget {
               },
             ),
             IconButton(
-              tooltip: p.isStarred(word.id) ? 'Remove saved word' : 'Save word',
+              tooltip: uiText(context,p.isStarred(word.id) ? 'Remove saved word' : 'Save word'),
               icon: Icon(
                 p.isStarred(word.id)
                     ? Icons.star_rounded

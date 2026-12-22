@@ -71,16 +71,21 @@ Future<void> main() async {
     // the first frame on a slow or missing platform voice.
     unawaited(speaker.init());
   } catch (_) {
-    runApp(const ResourceSetup());
+    final locale = await UiLocaleController.load().catchError((_) => 'en');
+    runApp(ResourceSetup(initialLocale: locale));
   }
 }
 
 class ResourceSetup extends StatelessWidget {
-  const ResourceSetup({super.key});
+  final String initialLocale;
+  const ResourceSetup({super.key, this.initialLocale = 'en'});
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     title: 'Pupilex',
+    locale: Locale(initialLocale),
+    localizationsDelegates: pupilexLocalizationDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     theme: pupilexTheme(Brightness.light),
     home: Scaffold(
       body: SafeArea(
@@ -110,11 +115,11 @@ class ResourceSetup extends StatelessWidget {
                           builder: (_) => const PilotPreviewScreen(),
                         ),
                       ),
-                      child: const Text('Review local 2D pilot'),
+                      child: const UiText('Review local 2D pilot'),
                     ),
                   ),
                 const SizedBox(height: 12),
-                const Text(
+                const UiText(
                   'The authorized local vocabulary dataset or required reviewed image pack could not be loaded. Verify the installed content and restart.',
                   textAlign: TextAlign.center,
                 ),

@@ -255,7 +255,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
                   ),
                   const SizedBox(height: PxTokens.s12),
                   if (failed)
-                    const Text(
+                    const UiText(
                       'An illustration failed to load. Leave this round and check the resource pack.',
                     )
                   else if (!ready)

@@ -179,5 +179,721 @@
   "ui148": "Clear search",
   "ui149": "Search words, topics or units",
   "ui150": "Your name (optional)",
-  "ui151": "Language preference could not be saved."
+  "ui151": "Language preference could not be saved.",
+  "ui152": "Your avatar",
+  "ui153": "Hi, Explorer",
+  "ui154": "YOUR CURRENT TOPIC",
+  "ui155": "YOUR NEXT LESSON",
+  "ui156": "You’re caught up!",
+  "ui157": "Words due",
+  "ui158": "Questions",
+  "ui159": "All learning worlds",
+  "ui160": "Goal reached!",
+  "ui161": "Keep going",
+  "ui162": "Hear word of the day",
+  "ui163": "English voice unavailable.",
+  "ui164": "Remove saved word",
+  "ui165": "Save word",
+  "ui166": "Casual",
+  "ui167": "About 3 min",
+  "ui168": "Regular",
+  "ui169": "About 6 min",
+  "ui170": "Serious",
+  "ui171": "About 10 min",
+  "ui172": "Intense",
+  "ui173": "About 15 min",
+  "ui174": "Profile could not be confirmed saved.",
+  "ui175": "Previous onboarding page",
+  "ui176": "See it. Hear it. Own it.",
+  "ui177": "Make it yours",
+  "ui178": "Set your daily goal",
+  "ui179": "Mixed practice",
+  "ui180": "Picture quiz",
+  "ui181": "Find the picture",
+  "ui182": "Listen & pick",
+  "ui183": "Letter tiles",
+  "ui184": "Type it",
+  "ui185": "No words available in this topic.",
+  "ui186": "Memory match needs six distinct approved illustrations.",
+  "ui187": "No words are due for review right now.",
+  "ui188": "No eligible reviewed 2D pictures for this activity yet.",
+  "ui189": "No eligible questions. Try a different activity or check the English voice settings.",
+  "ui190": "English voice unavailable. Check Android voice settings.",
+  "ui191": "Supplementary reference gallery",
+  "ui192": "Vocabulary page",
+  "ui193": "Pictures",
+  "ui194": "Picture gallery",
+  "ui195": "Development previews. Tap a picture to explore its word.",
+  "ui196": "All illustrated vocabulary",
+  "ui197": "Reference topic",
+  "ui198": "No extracted vocabulary is available for this topic.",
+  "ui199": "Next word",
+  "ui200": "No extracted words are available.",
+  "ui201": "Study words first",
+  "ui202": "Mixed questions",
+  "ui203": "Build the word",
+  "ui204": "Find the object",
+  "ui205": "Match six pairs",
+  "ui206": "Say it aloud",
+  "ui207": "Not available yet",
+  "ui208": "Some visual games need reviewed 2D artwork or six distinct approved pictures.",
+  "ui209": "Generated 2D preview",
+  "ui210": "Audio and text",
+  "ui211": "Audio and text only",
+  "ui212": "Settings saved.",
+  "ui213": "Settings could not be confirmed saved.",
+  "ui214": "This permanently clears local XP, mastery, saved words, streaks and achievements. Your profile and preferences remain.",
+  "ui215": "Learning progress reset.",
+  "ui216": "Reset could not be confirmed saved.",
+  "ui217": "Gentle taps and answer sounds. Android touch sounds are controlled by your device.",
+  "ui218": "Clear and steady",
+  "ui219": "Faster",
+  "ui220": "Review local 2D pilot",
+  "ui221": "Vocabulary resources and learning progress are stored locally. Android supplies speech recognition and text-to-speech.",
+  "ui222": "Your recorded answers and earned XP are kept. This session will end.",
+  "ui223": "Close practice",
+  "ui224": "Mistake review",
+  "ui225": "Choose a different topic or enable the required learning resources.",
+  "ui226": "Recovered!",
+  "ui227": "Nice!",
+  "ui228": "Not quite",
+  "ui229": "Correct answer",
+  "ui230": "Incorrect answer",
+  "ui231": "Not selected",
+  "ui232": "Play pronunciation",
+  "ui233": "English voice unavailable. Check your Android voice settings.",
+  "ui234": "Question unavailable",
+  "ui235": "This item does not have the required learning resource.",
+  "ui236": "What can you see?",
+  "ui237": "Find the matching picture",
+  "ui238": "What did you hear?",
+  "ui239": "Write the word",
+  "ui240": "Explore the scene",
+  "ui241": "Is this correct?",
+  "ui242": "True",
+  "ui243": "False",
+  "ui244": "All six pairs matched!",
+  "ui245": "No graded answers yet",
+  "ui246": "Amazing work!",
+  "ui247": "Time is up!",
+  "ui248": "Great practice!",
+  "ui249": "Memory match results",
+  "ui250": "Session results",
+  "ui251": "Try a mode with available learning resources.",
+  "ui252": "You matched every picture with its word.",
+  "ui253": "You remembered every word on your first try.",
+  "ui254": "Every attempt helps build your vocabulary.",
+  "ui255": "First-attempt mistakes",
+  "ui256": "Words recovered on retry",
+  "ui257": "Resource skips (ungraded)",
+  "ui258": "Unanswered questions",
+  "ui259": "New achievements",
+  "ui260": "Progress could not be confirmed saved. Check device storage.",
+  "ui261": "Play again",
+  "ui262": "Practice again",
+  "ui263": "On-device English recognition is unavailable or no speech was detected. Try again or use listen and repeat.",
+  "ui264": "English unavailable",
+  "ui265": "Nothing recognized. Try again or skip.",
+  "ui266": "Say the displayed English word. The check compares recognized text, not pronunciation quality.",
+  "ui267": "Preparing microphone…",
+  "ui268": "Listening on device…",
+  "ui269": "Tap the microphone",
+  "ui270": "Text match accepted",
+  "ui271": "Text match below 80%",
+  "ui272": "Use self-check without the microphone.",
+  "ui273": "Microphone access and installed offline English recognition are required. No recording is stored by Pupilex.",
+  "ui274": "Recall, reveal, self-rate",
+  "ui275": "Match six picture-word pairs",
+  "ui276": "Say a word into the microphone",
+  "ui277": "A variety of eligible exercises",
+  "ui278": "Revisit words due today",
+  "ui279": "Your personalized daily session",
+  "ui280": "Identify an illustrated object",
+  "ui281": "Choose the matching picture",
+  "ui282": "Hear and choose the word",
+  "ui283": "Arrange scrambled letters",
+  "ui284": "Type from a cue",
+  "ui285": "Find an object in a scene",
+  "ui286": "Requires original illustrations",
+  "ui287": "Choose your activity",
+  "ui288": "More challenges",
+  "ui289": "More practice options",
+  "ui290": "Native illustration configuration is invalid. Visual grading is disabled.",
+  "ui291": "Visual games require reviewed artwork. Listening and spelling are available with an English voice.",
+  "ui292": "Microphone practice requires an installed offline English speech recognizer.",
+  "ui293": "English voice unavailable. Reveal the card to study it.",
+  "ui294": "Did you remember it?",
+  "ui295": "Recall the word, then reveal",
+  "ui296": "Hide answer",
+  "ui297": "Reveal answer",
+  "ui298": "Slow pronunciation",
+  "ui299": "Tap to hide",
+  "ui300": "Tap to reveal",
+  "ui301": "Self-study: no recall cue was available before revealing. No grade or XP will be recorded.",
+  "ui302": "There are no vocabulary entries in this world.",
+  "ui303": "Listen and say the word aloud.",
+  "ui304": "Listen and read. Original word art is not available yet.",
+  "ui305": "English voice unavailable. You can continue reading or retry the audio.",
+  "ui306": "Practice these words",
+  "ui307": "Learned",
+  "ui308": "Met",
+  "ui309": "Mastered",
+  "ui310": "Save",
+  "ui311": "Already familiar",
+  "ui312": "I know it",
+  "ui313": "Self-assessment starts the review schedule; no XP is awarded.",
+  "ui314": "Explore by topic",
+  "ui315": "Units",
+  "ui316": "Saved collection",
+  "ui317": "Vocabulary matches",
+  "ui318": "No saved matches",
+  "ui319": "No matches",
+  "ui320": "Save words in the library or change your search.",
+  "ui321": "Try a different word or topic.",
+  "ui322": "Switch to list",
+  "ui323": "Switch to learning path",
+  "ui324": "Your learning path",
+  "ui325": "Average word mastery",
+  "ui326": "Explore in topic",
+  "ui327": "Saved vocabulary",
+  "ui328": "Search dictionary",
+  "ui329": "Find a word",
+  "ui330": "What would you like to learn?",
+  "ui331": "No matching words",
+  "ui332": "Type a word to search the dictionary.",
+  "ui333": "Try another spelling or search term.",
+  "ui334": "Moves",
+  "ui335": "Time",
+  "ui336": "Pairs",
+  "ui337": "An illustration failed to load. Leave this round and check the resource pack.",
+  "ui338": "Revealed picture",
+  "ui339": "Previous reference page",
+  "ui340": "Next reference page",
+  "ui341": "Picture unavailable — skip without penalty",
+  "ui342": "Reviewed scene unavailable. Skip without penalty.",
+  "ui343": "Tap the matching object. Pinch to zoom.",
+  "ui344": "Reset scene zoom",
+  "ui345": "Correct location",
+  "ui346": "Your selection",
+  "ui347": "Objects",
+  "ui348": "Select an object on the scene or in the list.",
+  "ui349": "Reference image — no vocabulary hotspots.",
+  "ui350": "Generated picture unavailable",
+  "ui351": "Loading illustration",
+  "ui352": "Dismiss notification",
+  "ui353": "Listen and choose",
+  "ui354": "Choose the picture",
+  "ui355": "Spell the word",
+  "ui356": "Type the word",
+  "ui357": "True or false",
+  "ui358": "First steps",
+  "ui359": "Seedling",
+  "ui360": "Explorer",
+  "ui361": "Picture option",
+  "ui400": "Review the recognized text, then check your answer.",
+  "ui401": "What is this?",
+  "ui402": "Find it in the scene",
+  "ui403": "True or false?",
+  "ui404": "True/false lightning",
+  "ui405": "Level",
+  "ui406": "Word Hunter",
+  "ui407": "Chatterbox",
+  "ui408": "Storyteller",
+  "ui409": "Wordsmith",
+  "ui410": "Scholar",
+  "ui411": "Linguist",
+  "ui412": "Maestro",
+  "ui413": "Legend",
+  "ui414": "First Steps",
+  "ui415": "Bookworm",
+  "ui416": "Eagle Eye",
+  "ui417": "Good Listener",
+  "ui418": "Spelling Bee",
+  "ui419": "Confident Voice",
+  "ui420": "Memory Master",
+  "ui421": "Lightning Fast",
+  "ui422": "On Fire",
+  "ui423": "Unstoppable",
+  "ui424": "Perfectionist",
+  "ui425": "Vocabulary Legend",
+  "ui426": "Finish your first session",
+  "ui427": "Practice 50 distinct words",
+  "ui428": "Practice words in 10 topics",
+  "ui429": "Answer 50 picture questions",
+  "ui430": "Answer 50 listening questions",
+  "ui431": "Answer 50 spelling questions",
+  "ui432": "Pass 25 spoken-word checks",
+  "ui433": "Win 10 matching games",
+  "ui434": "Complete a perfect timed challenge",
+  "ui435": "Reach a 7-day goal streak",
+  "ui436": "Reach a 30-day goal streak",
+  "ui437": "Complete 10 perfect sessions",
+  "ui438": "Master 1,000 entries",
+  "ui439": "unlocked",
+  "ui440": "locked",
+  "ui441": "Word",
+  "ui442": "Action",
+  "ui443": "Phrase",
+  "ui444": "word",
+  "ui445": "action",
+  "ui446": "phrase",
+  "ui447": "2D picture",
+  "ui449": "Continue learning",
+  "format1": "Hi, {a}",
+  "@format1": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format2": "{a} goal streak",
+  "@format2": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format3": "Level {a} · {b}",
+  "@format3": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format4": "{a} of {b} mastered",
+  "@format4": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format5": "{a} day activity streak",
+  "@format5": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format6": "{a} of {b} topics mastered",
+  "@format6": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format7": "{a} worlds · {b} words",
+  "@format7": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format8": "{a} words",
+  "@format8": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format9": "Vocabulary page {a}",
+  "@format9": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format10": "{a}/{b} explored · {c} illustrated",
+  "@format10": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "c": {
+        "type": "String"
+      }
+    }
+  },
+  "format11": "Word {a} of {b}",
+  "@format11": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format12": "Page {a} of {b}",
+  "@format12": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format13": "Avatar {a}",
+  "@format13": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format14": "{a} XP · {b}",
+  "@format14": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format15": "{a} explored or saved words",
+  "@format15": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format16": "{a} saved words",
+  "@format16": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format17": "{a} words to revisit",
+  "@format17": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format18": "Picture option {a}",
+  "@format18": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format19": "This is “{a}”",
+  "@format19": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format20": "{a} correct in a row",
+  "@format20": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format21": "{a} out of 3 stars",
+  "@format21": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format22": "Level {a}",
+  "@format22": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format23": "Level up! Level {a}",
+  "@format23": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format24": "{a} moves",
+  "@format24": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format25": "{a}% accuracy",
+  "@format25": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format26": "{a}/{b} correct",
+  "@format26": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format27": "{a} words practised",
+  "@format27": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format28": "{a} best combo",
+  "@format28": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format29": "Recognized: {a}",
+  "@format29": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format30": "Similarity: {a}%",
+  "@format30": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format31": "Target: {a}",
+  "@format31": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format32": "{a} XP · {b} to next level",
+  "@format32": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format33": "{a} day streak · best {b}",
+  "@format33": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format34": "{a} of {b} entries explored · {c} due for review",
+  "@format34": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "c": {
+        "type": "String"
+      }
+    }
+  },
+  "format35": "{a} / {b} unlocked",
+  "@format35": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format36": "View all {a} weak words",
+  "@format36": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format37": "Showing 20 of {a} saved words.",
+  "@format37": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format38": "View all {a} saved words",
+  "@format38": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format39": "{a} · Memory box {b}/5",
+  "@format39": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format40": "Current avatar: {a}",
+  "@format40": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format41": "Voice pitch: {a}",
+  "@format41": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format42": "{a}, {b} percent progress",
+  "@format42": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "format43": "Mastery box {a} of 5",
+  "@format43": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format44": "Selected: {a}",
+  "@format44": {
+    "description": "UI message with values supplied by the app; learning text is not translated.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "format45": "Correct answer: {a}",
+  "@format45": {
+    "description": "Reveals the correct vocabulary answer without translating it.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceSetupDetails": "The authorized local vocabulary dataset or required reviewed image pack could not be loaded. Verify the installed content and restart."
 }
