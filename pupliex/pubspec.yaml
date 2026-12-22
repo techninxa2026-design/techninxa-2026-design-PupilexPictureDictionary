@@ -40,7 +40,14 @@ flutter:
     - assets/generated_words/
     - assets/generated_words/bundled/
     - assets/fonts/OFL-Nunito.txt
+    - assets/fonts/OFL-NotoSansBengali.txt
   fonts:
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito-Variable.ttf
+    - family: Noto Sans Bengali
+      fonts:
+        - asset: assets/fonts/NotoSansBengali-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansBengali-Bold.ttf
+          weight: 700

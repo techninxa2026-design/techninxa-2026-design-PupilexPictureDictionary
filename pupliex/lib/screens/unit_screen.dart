@@ -111,7 +111,7 @@ class _UnitScreenState extends State<UnitScreen> {
                                     ),
                                     const SizedBox(height: PxTokens.s8),
                                     Text(
-                                      '$done of ${topics.length} topics mastered',
+                                      uiArgs(context,'{a} of {b} topics mastered',[done,topics.length]),
                                       style: PxText.bodyM.copyWith(color: fg),
                                     ),
                                   ],
@@ -217,7 +217,7 @@ class _PathTopic extends StatelessWidget {
                   .floor();
     final node = Semantics(
       button: true,
-      label: '${topic.title}, ${(fraction * 100).round()} percent progress',
+      label: uiArgs(context,'{a}, {b} percent progress',[topic.title,(fraction*100).round()]),
       child: InkWell(
         key: ValueKey('path:${topic.id}'),
         customBorder: const CircleBorder(),

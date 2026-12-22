@@ -280,7 +280,7 @@ class StatPill extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Flexible(
-          child: Text(
+          child: UiText(
             text,
             style: TextStyle(
               color: context.textColor,
@@ -310,7 +310,7 @@ class SectionTitle extends StatelessWidget {
           ),
         ),
         if (action != null && onAction != null)
-          TextButton(onPressed: onAction, child: Text(action!)),
+          TextButton(onPressed: onAction, child: UiText(action!)),
       ],
     ),
   );
@@ -480,13 +480,13 @@ class EmptyState extends StatelessWidget {
       children: [
         Text(emoji, style: const TextStyle(fontSize: 48)),
         const SizedBox(height: 12),
-        Text(
+        UiText(
           title,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 8),
-        Text(
+        UiText(
           message,
           textAlign: TextAlign.center,
           style: TextStyle(color: context.subtle),
@@ -500,6 +500,6 @@ void showSnack(BuildContext context, String msg) {
   ScaffoldMessenger.maybeOf(context)
     ?..hideCurrentSnackBar()
     ..showSnackBar(
-      SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
+      SnackBar(content: UiText(msg), behavior: SnackBarBehavior.floating),
     );
 }

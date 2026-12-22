@@ -254,7 +254,7 @@ class _SessionScreenState extends State<SessionScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               PipMascot(mood: PipMood.encourage, size: 72, animate: false),
-              Text(
+              UiText(
                 'Your recorded answers and earned XP are kept. This session will end.',
               ),
             ],
@@ -316,7 +316,7 @@ class _SessionScreenState extends State<SessionScreen>
                     child: Row(
                       children: [
                         IconButton(
-                          tooltip: 'Close practice',
+                          tooltip: uiText(context,'Close practice'),
                           style: IconButton.styleFrom(
                             minimumSize: const Size(48, 48),
                           ),
@@ -361,7 +361,7 @@ class _SessionScreenState extends State<SessionScreen>
                               child: child,
                             ),
                             child: Semantics(
-                              label: '${run.combo} correct in a row',
+                              label: uiArgs(context,'{a} correct in a row',[run.combo]),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -604,7 +604,7 @@ class _FeedbackPanel extends StatelessWidget {
                 Expanded(
                   child: Semantics(
                     liveRegion: true,
-                    child: Text(
+                    child: UiText(
                       correct ? (retry ? 'Recovered!' : 'Nice!') : 'Not quite',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
@@ -621,7 +621,7 @@ class _FeedbackPanel extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    correct ? word : 'Correct answer: $word',
+                    correct ? word : uiArgs(context,'Correct answer: {a}',[word]),
                     style: PxText.titleM.copyWith(color: PxTokens.ink(b)),
                   ),
                 ),

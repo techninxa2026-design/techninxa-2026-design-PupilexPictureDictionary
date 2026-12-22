@@ -106,7 +106,7 @@ class _ReferenceGalleryState extends State<ReferenceGalleryScreen> {
                     child: Row(
                       children: [
                         IconButton(
-                          tooltip: 'Previous reference page',
+                          tooltip: uiText(context,'Previous reference page'),
                           onPressed: page == 0
                               ? null
                               : () => setState(() => page--),
@@ -116,14 +116,14 @@ class _ReferenceGalleryState extends State<ReferenceGalleryScreen> {
                           child: Semantics(
                             liveRegion: true,
                             child: Text(
-                              'Page ${page + 1} of ${pages.length}',
+                              uiArgs(context,'Page {a} of {b}',[page+1,pages.length]),
                               textAlign: TextAlign.center,
                               style: PxText.bodyM,
                             ),
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Next reference page',
+                          tooltip: uiText(context,'Next reference page'),
                           onPressed: page + 1 == pages.length
                               ? null
                               : () => setState(() => page++),

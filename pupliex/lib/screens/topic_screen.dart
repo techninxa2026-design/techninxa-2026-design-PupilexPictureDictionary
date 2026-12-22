@@ -418,19 +418,19 @@ class _TopicScreenState extends State<TopicScreen> {
         actions: [
           if (topic.words.isNotEmpty && hasSupplementaryGallery(topic))
             IconButton(
-              tooltip: 'Supplementary reference gallery',
+              tooltip: uiText(context,'Supplementary reference gallery'),
               icon: const Icon(Icons.collections_bookmark_outlined),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReferenceGalleryScreen(topic: topic))),
             ),
           if (topic.pages.length > 1)
             PopupMenuButton<int>(
-              tooltip: 'Vocabulary page',
+              tooltip: uiText(context,'Vocabulary page'),
               onSelected: _switchPage,
               itemBuilder: (_) => [
                 for (var i = 0; i < topic.pages.length; i++)
                   PopupMenuItem(
                     value: i,
-                    child: Text('Vocabulary page ${i + 1}'),
+                    child: Text(uiArgs(context,'Vocabulary page {a}',[i+1])),
                   ),
               ],
               child: SizedBox(
@@ -460,7 +460,7 @@ class _TopicScreenState extends State<TopicScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          '${stats.seen}/${stats.total} explored · $count illustrated',
+                          uiArgs(context,'{a}/{b} explored · {c} illustrated',[stats.seen,stats.total,count]),
                           style: PxText.bodyM.copyWith(color: Colors.white),
                         ),
                         const SizedBox(height: 10),
@@ -502,7 +502,7 @@ class _TopicScreenState extends State<TopicScreen> {
                         child: TextButton.icon(
                           onPressed: () => _setTab(entry.$1),
                           icon: Icon(entry.$3),
-                          label: Text(entry.$2),
+                          label: UiText(entry.$2),
                           style: TextButton.styleFrom(
                             foregroundColor: tab == entry.$1
                                 ? Colors.white
@@ -602,7 +602,7 @@ class _TopicScreenState extends State<TopicScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Picture gallery', style: theme.textTheme.titleLarge),
+                UiText('Picture gallery', style: theme.textTheme.titleLarge),
                 const SizedBox(height: 4),
                 const UiText('Development previews. Tap a picture to explore its word.'),
               ],
@@ -743,7 +743,7 @@ class _TopicScreenState extends State<TopicScreen> {
         Row(
           children: [
             IconButton(
-              tooltip: 'Previous word',
+              tooltip: uiText(context,'Previous word'),
               onPressed: index > 0
                   ? () => _choose(topic.words[index - 1])
                   : null,
@@ -751,12 +751,12 @@ class _TopicScreenState extends State<TopicScreen> {
             ),
             Expanded(
               child: Text(
-                'Word ${index + 1} of ${topic.words.length}',
+                uiArgs(context,'Word {a} of {b}',[index+1,topic.words.length]),
                 textAlign: TextAlign.center,
               ),
             ),
             IconButton(
-              tooltip: 'Next word',
+              tooltip: uiText(context,'Next word'),
               onPressed: index + 1 < topic.words.length
                   ? () => _choose(topic.words[index + 1])
                   : null,
@@ -944,8 +944,8 @@ class TopicPracticePanel extends StatelessWidget {
                         borderRadius: BorderRadius.circular(PxTokens.md),
                       ),
                       leading: Icon(mode.icon),
-                      title: Text(mode.label, style: PxText.titleM),
-                      subtitle: Text(
+                      title: UiText(mode.label, style: PxText.titleM),
+                      subtitle: UiText(
                         mode.kind != null && !enabled(mode.kind!)
                             ? 'Not available yet'
                             : mode.hint,
@@ -981,7 +981,7 @@ class TopicPracticePanel extends StatelessWidget {
             ))
               ActionChip(
                 avatar: Icon(k.icon, size: 20),
-                label: Text(k.title),
+                label: UiText(k.title),
                 onPressed: enabled(k)
                     ? () => unawaited(launchPractice(context, k, topic: topic))
                     : null,
@@ -989,7 +989,7 @@ class TopicPracticePanel extends StatelessWidget {
           ],
         ),
         if (!visual || !sceneReady || !memoryReady)
-          const Text(
+          const UiText(
             'Some visual games need reviewed 2D artwork or six distinct approved pictures.',
             style: PxText.label,
           ),
@@ -1051,9 +1051,9 @@ class VocabularyRow extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: p.isStarred(word.id)
+                tooltip: uiText(context,p.isStarred(word.id)
                     ? 'Remove saved word'
-                    : 'Save word',
+                    : 'Save word'),
                 icon: Icon(
                   p.isStarred(word.id)
                       ? Icons.star_rounded

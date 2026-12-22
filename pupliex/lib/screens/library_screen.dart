@@ -117,7 +117,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             ),
                             const SizedBox(height: PxTokens.s4),
                             Text(
-                              '${repo.units.length} worlds · ${repo.allWords.length} words',
+                              uiArgs(context,'{a} worlds · {b} words',[repo.units.length,repo.allWords.length]),
                               style: PxText.bodyM.copyWith(color: Colors.white),
                             ),
                             const SizedBox(height: PxTokens.s16),
@@ -499,7 +499,7 @@ class UnitTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                '$completed of ${topics.length} topics mastered',
+                uiArgs(context,'{a} of {b} topics mastered',[completed,topics.length]),
                 style: PxText.label.copyWith(color: PxTokens.secondary(b)),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

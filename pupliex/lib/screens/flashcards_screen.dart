@@ -571,7 +571,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                   onTap: busy ? null : () => unawaited(_rate(true)),
                 ),
               ] else ...[
-                const Text(
+                const UiText(
                   'Self-study: no recall cue was available before revealing. No grade or XP will be recorded.',
                 ),
                 const SizedBox(height: PxTokens.s8),

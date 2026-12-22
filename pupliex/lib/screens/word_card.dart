@@ -1,3 +1,4 @@
+import '../l10n/ui_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -41,7 +42,7 @@ class WordCard extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              '${word.kind} · Memory box $box/5',
+              uiArgs(context,'{a} · Memory box {b}/5',[uiText(context,word.kind),box]),
               style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
             ),
             MasteryPips(box: box),
@@ -90,7 +91,7 @@ class WordCard extends StatelessWidget {
                 },
         ),
         const SizedBox(height: PxTokens.s8),
-        Text(
+        UiText(
           'Self-assessment starts the review schedule; no XP is awarded.',
           style: PxText.label.copyWith(color: PxTokens.secondary(b)),
         ),

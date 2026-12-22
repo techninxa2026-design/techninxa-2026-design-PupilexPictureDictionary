@@ -1,4 +1,5 @@
 import '../l10n/ui_text.dart';
+import '../widgets/interface_language_picker.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -124,7 +125,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: [
                         if (page > 0)
                           IconButton(
-                            tooltip: 'Previous onboarding page',
+                            tooltip: uiText(context,'Previous onboarding page'),
                             onPressed: saving ? null : () => move(page - 1),
                             icon: const Icon(Icons.arrow_back_rounded),
                           )
@@ -132,7 +133,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           const SizedBox(width: 48),
                         Expanded(
                           child: Semantics(
-                            label: 'Page ${page + 1} of 3',
+                            label: uiArgs(context,'Page {a} of {b}',[page+1,3]),
                             child: ExcludeSemantics(
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -162,7 +163,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 48),
+                        const InterfaceLanguagePicker(),
                       ],
                     ),
                   ),
@@ -207,7 +208,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: PxTokens.s12),
-                                Text(
+                                UiText(
                                   [
                                     'See it. Hear it. Own it.',
                                     'Make it yours',
@@ -235,7 +236,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     textCapitalization:
                                         TextCapitalization.words,
                                     decoration: InputDecoration(
-                                      labelText: 'Your name (optional)',
+                                      labelText: uiText(context,'Your name (optional)'),
                                       prefixIcon: const Icon(
                                         Icons.person_outline,
                                       ),
@@ -277,7 +278,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                               child: Semantics(
                                                 button: true,
                                                 selected: avatar == a,
-                                                label: 'Avatar $a',
+                                                label: uiArgs(context,'Avatar {a}',[a]),
                                                 child: InkWell(
                                                   borderRadius:
                                                       BorderRadius.circular(40),
@@ -407,7 +408,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                                           CrossAxisAlignment
                                                               .start,
                                                       children: [
-                                                        Text(
+                                                        UiText(
                                                           g.$1,
                                                           style: PxText.titleM
                                                               .copyWith(
@@ -415,7 +416,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                                               ),
                                                         ),
                                                         Text(
-                                                          '${g.$2} XP · ${g.$3}',
+                                                          uiArgs(context,'{a} XP · {b}',[g.$2,uiText(context,g.$3)]),
                                                           style: PxText.bodyM
                                                               .copyWith(
                                                                 color:
