@@ -102,6 +102,7 @@ class ProgressStore extends ChangeNotifier {
   static const _intervalsMin = [10, 1440, 4320, 10080, 20160, 43200];
   final DateTime Function() _clock;
   final Set<String> goalDays = {};
+  final Set<String> activityDays = {};
   final Map<String, int> modeCorrect = {};
   int memoryWins = 0, lightningWins = 0;
   final SharedPreferences _prefs;
@@ -176,6 +177,7 @@ class ProgressStore extends ChangeNotifier {
     xpByDay.addAll(Map<String, int>.from((s['byDay'] ?? {}) as Map));
     badges.addAll(List<String>.from((s['badges'] ?? []) as List));
     goalDays.addAll(List<String>.from((s['goalDays'] ?? []) as List));
+    activityDays.addAll(List<String>.from((s['activityDays'] ?? []) as List));
     modeCorrect.addAll(Map<String, int>.from((s['modeCorrect'] ?? {}) as Map));
     memoryWins = (s['memoryWins'] ?? 0) as int;
     lightningWins = (s['lightningWins'] ?? 0) as int;
@@ -188,6 +190,16 @@ class ProgressStore extends ChangeNotifier {
     ((j['words'] ?? <String, dynamic>{}) as Map<String, dynamic>).forEach(
       (k, v) => _wp[k] = WordProgress.fromJson(v as Map<String, dynamic>),
     );
+    // Preserve known historical activity without inventing missed dates.
+    activityDays.addAll(goalDays);
+    activityDays.addAll(xpByDay.entries.where((e)=>e.value>0).map((e)=>e.key));
+    if(!s.containsKey('activityDays')) {
+      for(final word in _wp.values) {
+        if (word.seen > 0 && word.lastAt > 0 && word.lastAt <= 8640000000000000) {
+          activityDays.add(dayKey(DateTime.fromMillisecondsSinceEpoch(word.lastAt)));
+        }
+      }
+    }
   }
 
   Map<String, dynamic> _toJson() => {
@@ -214,6 +226,7 @@ class ProgressStore extends ChangeNotifier {
       'perfect': perfectSessions,
       'speak': speakPass,
       'goalDays': goalDays.toList(),
+      'activityDays': activityDays.toList(),
       'modeCorrect': modeCorrect,
       'memoryWins': memoryWins,
       'lightningWins': lightningWins,
@@ -224,6 +237,14 @@ class ProgressStore extends ChangeNotifier {
     },
     'words': _wp.map((k, v) => MapEntry(k, v.toJson())),
   };
+  /// A detached local snapshot of English dictionary data, including settings.
+  /// Exporting never changes learning progress. No cloud transfer or import.
+  String exportLocalData() => const JsonEncoder.withIndent('  ').convert({
+    'format': 'pupilex-english-local-data',
+    'exportedAt': _clock().toUtc().toIso8601String(),
+    'data': _toJson(),
+  });
+
   void _changed() {
     final snapshot = jsonEncode(_toJson());
     _pending = _pending.then((_) async {
@@ -292,6 +313,7 @@ class ProgressStore extends ChangeNotifier {
     badges.clear();
     topicsOpened.clear();
     goalDays.clear();
+    activityDays.clear();
     modeCorrect.clear();
     memoryWins = 0;
     lightningWins = 0;
@@ -312,19 +334,29 @@ class ProgressStore extends ChangeNotifier {
     _changed();
   }
 
+  bool isActivityDay(String key) => activityDays.contains(key) ||
+      goalDays.contains(key) || (xpByDay[key] ?? 0)>0;
+
   void markSeen(Word w) {
+    final now=_clock();
+    final newDay=activityDays.add(dayKey(now));
     final p = _wp.putIfAbsent(w.id, WordProgress.new);
     if (p.seen == 0) {
       p.seen = 1;
-      p.lastAt = _clock().millisecondsSinceEpoch;
+      p.lastAt = now.millisecondsSinceEpoch;
       p.dueAt = p.lastAt + _intervalsMin[0] * 60000;
+      _changed();
+    } else if(newDay) {
+      // Revisiting a known word is activity, not another SRS success.
       _changed();
     }
   }
 
   void recordAnswer(Word w, bool correct, {String? mode, int earnedXp = 0}) {
     final p = _wp.putIfAbsent(w.id, WordProgress.new);
-    final now = _clock().millisecondsSinceEpoch;
+    final timestamp = _clock();
+    final now = timestamp.millisecondsSinceEpoch;
+    activityDays.add(dayKey(timestamp));
     p.seen++;
     p.lastAt = now;
     if (correct) {
@@ -428,6 +460,7 @@ class ProgressStore extends ChangeNotifier {
   void _applyXp(int amount) {
     if (amount <= 0) return;
     final today = dayKey(_clock());
+    activityDays.add(today);
     xp += amount;
     xpByDay[today] = (xpByDay[today] ?? 0) + amount;
     if (xpByDay[today]! >= dailyGoal) {
@@ -518,3 +551,4 @@ class ProgressStore extends ChangeNotifier {
     return unlocked;
   }
 }
+

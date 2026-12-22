@@ -35,6 +35,22 @@ Json approvedFixture() {
     return raw;
 }
 
+// Independent synthetic prompt identities and explicitly approved skills.
+Json approvedDirectFixture() {
+  final raw = approvedFixture();
+  for (final group in ['courses', 'lessons']) {
+    for (final row in records(raw, group)) {
+      row['capabilities'] = ['recognition', 'production', 'speech'];
+    }
+  }
+  for (final row in records(raw, 'lexemes')) {
+    if (row['locale'] == 'en') {
+      row['headword'] = row['senseId'] == 'bank-finance' ? 'financial bank' : 'river bank';
+    }
+  }
+  return raw;
+}
+
 void main() {
   test('Spanish accents normalize canonically but are never dropped for scoring',(){
     expect(answerKey('  ÁRBOL  '),answerKey('árbol'));
@@ -76,6 +92,25 @@ void main() {
     expect(e.grade('en-es','bank-river','banco'),Outcome.incorrect);
   });
 
+  test('Direct recall fails closed for ambiguous or unsupported prompts', () {
+    final raw = approvedFixture();
+    for (final group in ['courses','lessons']) {
+      for (final row in records(raw,group)) {
+        row['capabilities'] = ['recognition','production'];
+      }
+    }
+    final engine = MultilingualEngine.fromCatalog(Catalog.parse(raw),
+      verifiedActivePacks:{'fixture-pack@1.0.0'});
+    expect(engine.directRecallAvailable('en-bn','bank-finance',Skill.production),isFalse);
+    expect(engine.directRecallAvailable('en-es','bank-river',Skill.production),isFalse);
+    expect(engine.directRecallAvailable('bn-en','bank-finance',Skill.production),isTrue);
+    expect(engine.directRecallAvailable('bn-en','bank-finance',Skill.speech),isFalse);
+    final unique = MultilingualEngine.fromCatalog(Catalog.parse(approvedDirectFixture()),
+      verifiedActivePacks:{'fixture-pack@1.0.0'});
+    expect(unique.directRecallAvailable('en-es','bank-finance',Skill.production),isTrue);
+    expect(unique.directRecallAvailable('en-es','bank-finance',Skill.speech),isTrue);
+  });
+
   test('Signed active packs load real catalog and isolate production across three directions', () async {
     sqfliteFfiInit();
     final dir=await Directory.systemTemp.createTemp('phase-d-');
@@ -97,7 +132,7 @@ void main() {
       final payload=utf8.encode('test-only content');
       final pack=await signed('fixture-pack','content.json',payload);
       await installer.install(pack,Stream.value(PackEntry('content.json',Stream.value(payload))));
-      final raw=approvedFixture();
+      final raw=approvedDirectFixture();
       raw['packs']=[pack.toJson()];
       final bytes=utf8.encode(jsonEncode(raw));
       final catalog=await signed('catalog','catalog.json',bytes,deps:[{'packId':'fixture-pack','version':'1.0.0'}]);
@@ -115,7 +150,7 @@ void main() {
       expect(await answer('en-bn','ব্যাংক'),isFalse);
       expect(await database.progress('test-local','bn-en','bank-finance',Skill.production),isNull);
       expect(await database.progress('test-local','en-es','bank-finance',Skill.production),isNull);
-      expect(await answer('bn-en','bank'),isTrue);
+      expect(await answer('bn-en','financial bank'),isTrue);
       expect(await answer('en-es','bank'),isTrue);
       expect((await database.progress('test-local','en-es','bank-finance',Skill.production))!['wrong'],1);
       expect((await database.progress('test-local','en-bn','bank-finance',Skill.production))!['correct'],1);
@@ -159,3 +194,4 @@ void main() {
     }
   });
 }
+

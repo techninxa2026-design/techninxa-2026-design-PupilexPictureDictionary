@@ -74,3 +74,7 @@ app.*.map.json
 # Owner-local generated image previews; never commit private corpus mappings.
 /assets/generated_words/*.webp
 /assets/generated_words/manifest.json
+
+
+# Local owner release approval (never commit)
+/android/release_approval.json

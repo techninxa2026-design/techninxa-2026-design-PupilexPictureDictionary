@@ -121,13 +121,63 @@ final class V3Database implements V3Repository {
     db.query('progress', where: 'profile_id=? AND course_id=?',
       whereArgs: [profile, course]);
 
+  /// Read-only, single-transaction local report. Raw answers, content
+  /// lexemes, rights records, signing keys and profile metadata are excluded.
+  /// This is an activity report, not a restorative database backup.
+  Future<Json> exportCourseProgress(String profile, String course) =>
+    db.transaction((tx) async {
+      requireData(course != legacyCourse,'Select a multilingual course');
+      final known = await tx.query('courses',where:'id=?',whereArgs:[course]);
+      requireData(known.isNotEmpty,'Unknown course');
+      final profileRows=await tx.query('profiles',columns:['id'],where:'id=?',whereArgs:[profile]);
+      requireData(profileRows.isNotEmpty,'Unknown profile');
+      Future<List<Json>> scoped(String table,{List<String>? columns,String? orderBy}) =>
+        tx.query(table,columns:columns,where:'profile_id=? AND course_id=?',
+          whereArgs:[profile,course],orderBy:orderBy);
+      final events=await scoped('events',
+        columns:['sense_id','skill','first_attempt','timestamp','earned_xp','due_at','payload'],
+        orderBy:'timestamp,id');
+      return {
+        'format':'pupilex-course-progress-report',
+        'schemaVersion':1,
+        'courseId':course,
+        'sourceLocale':known.single['source_locale'],
+        'targetLocale':known.single['target_locale'],
+        'exportedAt':DateTime.now().toUtc().toIso8601String(),
+        'progress':await scoped('progress',columns:['sense_id','skill','seen','correct','wrong','box','due_at','last_at'],orderBy:'sense_id,skill'),
+        'events': [
+          for(final event in events) {
+            for(final entry in event.entries)
+              if(entry.key!='payload') entry.key:entry.value,
+            'outcome':jsonMap(jsonDecode(event['payload'] as String))['correctness'],
+          },
+        ],
+        'saved':await scoped('saved',columns:['sense_id','saved_at'],orderBy:'sense_id'),
+        'exposure':await scoped('guided_exposure',columns:['sense_id'],orderBy:'sense_id'),
+      };
+    });
+
+  /// Reset only this profile's selected multilingual course. Shared activity,
+  /// profile preferences, English dictionary history and installed packs remain.
+  Future<void> resetCourseProgress(String profile, String course) =>
+    db.transaction((tx) async {
+      requireData(course != legacyCourse,'Select a multilingual course');
+      requireData((await tx.query('courses',columns:['id'],where:'id=?',
+        whereArgs:[course])).isNotEmpty,'Unknown course');
+      requireData((await tx.query('profiles',columns:['id'],where:'id=?',
+        whereArgs:[profile])).isNotEmpty,'Unknown profile');
+      for (final table in ['guided_sessions','guided_exposure','saved','events','progress']) {
+        await tx.delete(table,where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
+      }
+    });
+
   /// A checkpoint and its optional event/exposure commit as one transaction.
   /// A stale UI or another open route cannot replay an answer or replace a
   /// newer checkpoint. The caller reloads the saved state on conflict.
   Future<bool> writeGuidedCheckpoint({
     required String profile, required String course, required String session,
     required int? expectedRevision, required Json payload,
-    LearningEvent? event, String? exposure,
+    LearningEvent? event, String? exposure, int? exposureAt,
     TransactionHook? beforeCommit,
   }) => db.transaction((tx) async {
     final rows = await tx.query('guided_sessions',
@@ -147,9 +197,14 @@ final class V3Database implements V3Repository {
     }
     if (exposure != null) {
       await _assertCourseSense(tx, course, exposure);
+      final timestamp=exposureAt??event?.timestamp;
+      requireData(timestamp!=null&&timestamp>=0,'Missing exposure activity timestamp');
       await tx.insert('guided_exposure', {'profile_id': profile,
         'course_id': course, 'sense_id': exposure},
         conflictAlgorithm: ConflictAlgorithm.ignore);
+      final day=DateTime.fromMillisecondsSinceEpoch(timestamp!).toIso8601String().substring(0,10);
+      await tx.insert('activity',{'profile_id':profile,'day':day},
+        conflictAlgorithm:ConflictAlgorithm.ignore);
     }
     await tx.insert('guided_sessions', {'profile_id': profile,
       'course_id': course, 'session_id': session,
@@ -184,9 +239,13 @@ final class V3Database implements V3Repository {
 
   @override
   Future<void> importCatalog(Catalog input) async {
+    await db.transaction((tx) => importCatalogInto(tx, input));
+  }
+
+  /// Caller owns the transaction, including any pack activation pointer.
+  Future<void> importCatalogInto(DatabaseExecutor tx, Catalog input) async {
     // Revalidate a detached snapshot at the persistence boundary.
     final c = Catalog.parse(jsonMap(jsonDecode(jsonEncode(input.source))));
-    await db.transaction((tx) async {
       for (final row in records(c.source, 'rights')) {
         await _immutable(tx, 'rights', {
           'id': row['rightsId'],
@@ -289,7 +348,6 @@ final class V3Database implements V3Repository {
           }, conflictAlgorithm: ConflictAlgorithm.ignore);
         }
       }
-    });
   }
 
   Future<void> createProfile(
@@ -371,6 +429,47 @@ final class V3Database implements V3Repository {
     requireData(rows.isNotEmpty, 'Sense not in course');
   }
 
+  // Catalog storage is permitted for pending review, but new multilingual
+  // learning events require an approved course and explicitly supported
+  // per-lesson sense/skill. Legacy migration inserts historical rows directly.
+  Future<void> _assertEventEligibility(DatabaseExecutor tx, LearningEvent e) async {
+    requireData(e.courseId != legacyCourse && e.skill != Skill.legacyComposite,
+      'Legacy progress is migration-only');
+    final courses = await tx.query('courses', where: 'id=?', whereArgs: [e.courseId]);
+    requireData(courses.length == 1, 'Unknown learning course');
+    final course = Course.fromJson(jsonMap(jsonDecode(courses.single['payload'] as String)));
+    requireData(course.reviewStatus == 'approved' &&
+      course.capabilities.contains(e.skill.name), 'Course skill is not approved');
+    Future<bool> rightsApproved(Object? id) async {
+      final row = await tx.query('rights', where: 'id=?', whereArgs: [id]);
+      return row.length == 1 &&
+        jsonMap(jsonDecode(row.single['payload'] as String))['reviewStatus'] == 'approved';
+    }
+    final senses = await tx.query('senses', where: 'id=?', whereArgs: [e.senseId]);
+    requireData(senses.length == 1 &&
+      jsonMap(jsonDecode(senses.single['payload'] as String))['reviewStatus'] == 'approved' &&
+      await rightsApproved(senses.single['rights_id']), 'Sense is not approved');
+    for (final locale in [course.sourceLocale, course.targetLocale]) {
+      final lexemes = await tx.query('lexemes', where: 'sense_id=? AND locale=?',
+        whereArgs: [e.senseId, locale]);
+      var approved = 0;
+      for (final lexeme in lexemes) {
+        if (jsonMap(jsonDecode(lexeme['payload'] as String))['reviewStatus'] == 'approved' &&
+          await rightsApproved(lexeme['rights_id'])) {
+          approved++;
+        }
+      }
+      requireData(approved == 1, 'Missing or ambiguous approved lexeme');
+    }
+    final lessons = await tx.query('lessons', where: 'course_id=?', whereArgs: [e.courseId]);
+    requireData(lessons.any((row) {
+      final lesson = jsonMap(jsonDecode(row['payload'] as String));
+      return course.lessonIds.contains(lesson['lessonId']) &&
+        stringList(lesson['orderedSenseIds'], 'lesson senses').contains(e.senseId) &&
+        stringList(lesson['capabilities'], 'lesson skills').contains(e.skill.name);
+    }), 'Sense skill is not approved');
+  }
+
   @override
   Future<bool> recordEvent(LearningEvent e) => db.transaction((tx) => _recordEvent(tx, e));
 
@@ -385,6 +484,8 @@ final class V3Database implements V3Repository {
       return false;
     }
     await _assertCourseSense(tx, e.courseId, e.senseId);
+    await _assertEventEligibility(tx, e);
+    requireData(e.earnedXp <= 10,'Course event reward exceeds first-attempt limit');
     final ids = [e.profileId, e.courseId, e.senseId, e.skill.name];
     final old = await tx.query('progress', where: _key, whereArgs: ids);
     final p = old.isEmpty ? <String, Object?>{} : old.single;
@@ -663,3 +764,5 @@ final class V3Database implements V3Repository {
     orderBy: 'word_id',
   );
 }
+
+

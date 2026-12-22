@@ -1,0 +1,273 @@
+# V3 Phase G — Complete content (development checkpoint)
+
+Base: Phase F PR #96 exact head `912063bf7c0e0b1fc9492ac3f0d1601524df076c`. Phase G is a stacked, isolated development branch. Phase F's dedicated development and Android checks passed; its strict visual regression is still failing after the UI change. No golden, runtime, grading, signing, or release rules are changed here.
+
+## Verified starting inventory (2026-12-22)
+
+| Category | Candidate inventory | Editorial/release status |
+|---|---:|---|
+| Corrected owner-local vocabulary entries | 3,347 | Independent release sense scope not yet determined |
+| Bundled original development-preview images | 3,347/3,347 | 0 editorially or rights approved |
+| Local topic pages requiring contextual coverage | 168 (including 2 reference-only pages) | 0 bound approved contextual pages |
+| Existing independent pilot scenes | 5 | Unbound candidates; not replacements for 168 pages |
+| Pilot sense drafts | 100 | No automatic correspondence to legacy vocabulary IDs |
+| Pilot lexemes (en/bn/es) | 100 each, 300 total | Pending native/editorial and rights review |
+| Owner-approved initial course pairs | en→bn, en→es, bn→en | 0 approved signed production course IDs |
+
+The owner-local review compared the full private source ID and identity-digest sets, checked every raster's exact bytes, SHA-256, unique digest, matching PNG/WebP format, dimensions and decoding. The corrected inventory has 12 units and 128 topics. The private source itself is neither redistributed nor treated as the approved release denominator. The independent sense-mapping/rights decision is unresolved. No source labels, book coordinates, sign-off, private review artifacts or pack signing keys are committed.
+
+## Review tools
+
+- `scripts/v3_phase_g_review.py inventory` checks tracked preview media and candidate-only pilot records without the private source. Used in the dedicated GitHub workflow.
+- `init` creates a private JSON queue with revision fingerprints and a CSV reviewer ledger including every word, page, pilot lexeme and expected course; no omitted/rejected rows. Each word has the exact source identity and image digest; pages require independently bound original context/galleries; pilot lexemes remain separate from source entries.
+- `check` reconstructs the current inventory and rejects missing, duplicate, stale or modified review rows. A recorded revision decision needs explicit reviewer ID, evidence and notes. Missing scene/course candidates cannot be recorded as reviewed. Candidate review is not pack approval and never changes runtime eligibility.
+- `scripts/v3_phase_g_ocr.py` optionally uses local Tesseract English OCR to identify possible literal answer text in candidate pictures for prioritized human review. Text detection is neither semantic proof nor an automatic rejection/approval. No OCR text is shared in GitHub.
+- Eleven synthetic tests cover complete queue scope, empty reference pages, changed corpus/image identity, path safety, preview approval rejection, stale/missing/duplicate entries, reviewer evidence, missing scene/course bindings and OCR false-positive reduction.
+
+From `pupliex/` on a development checkout with Python 3.12 and Pillow:
+
+```sh
+python -m pip install Pillow==11.3.0
+python -m unittest discover -s scripts -p test_v3_phase_g_review.py -v
+python scripts/v3_phase_g_review.py inventory
+python scripts/v3_phase_g_review.py init --source /path/to/authorized/pupilex.json --output content/v3_private_review/phase-g
+python scripts/v3_phase_g_review.py check --source /path/to/authorized/pupilex.json --output content/v3_private_review/phase-g
+# Optional, after installing Tesseract and English-language OCR data:
+python scripts/v3_phase_g_ocr.py --source /path/to/authorized/pupilex.json --output content/v3_private_review/phase-g/ocr.json --jobs 4
+```
+
+For review, use the queue `kind/id` to see source context and candidate path, then record decisions in the associated ledger. Allowed decisions are `pending`, `needs_revision`, and `reviewed_candidate`; the latter is a candidate-review record, not cryptographic or release approval. Record which checklist items were inspected and the evidence. Preserve the existing ledger before any source or candidate revision; start a new queue for changed hashes. Do not upload private ledgers or datasets to Actions, issues or PRs. A tool validation pass means the records are well-formed, not that any reviewer actually performed the claimed review.
+
+## Remaining Phase G acceptance
+
+- Owner/rights reviewer determines and records the independent release scope; every retained sense and item has traceable, rights-cleared provenance (or a visible excluded/rejected reason in the audit).
+- Review and, when necessary, regenerate each candidate image for exact meaning, clarity, inclusiveness, accessibility, answer leakage, and appropriate graded eligibility. Re-review any changed hash.
+- Create original contextual coverage for all validated page objectives, including both reference-only pages; verify each hotspot and image revision, with text/audio alternatives. Five pilot scenes do not satisfy this gate.
+- Complete independent multilingual content and native review for all approved senses, not just the 100-sense pilot. Preserve source/target distinctions, inflections, regional variations, examples and supported skills.
+- Compile and independently validate signed owner-approved content/media/course packs and dependencies. No private signing key on GitHub. Review actual app output; exact-head tests and prior failing screenshot gates remain required.
+- No APK publication, release, automatic approval, or merge into main. Maintain all 62 original F-IDs and current approved-content gating; no runtime path is modified by this checkpoint. Phases H/I remain dependent on actual Phase G acceptance.
+
+## Verification
+
+Local synthetic suite: 11/11 passing. Exact private-corpus audit: all 3,347 mapped raster identities, hashes and decode checks passed. Private queue: 3,347 words, 168 pages, 300 pilot lexemes and 3 course scopes; all initial decisions were pending. After exact visual inspection, six word images were marked needs-revision for graded-picture use, leaving 3,341 pending word-image decisions. Teaching-only use may still be appropriate. No content was approved. The complete local Tesseract 5.5.0 scan covered 3,347/3,347 images without OCR errors: 52 potential literal-answer matches, 1,960 other text detections, and 1,335 no-text detections. Six of the 52 flagged candidates were visually inspected and confirmed to contain their answer text. The remaining 46 require direct inspection, as do all other images; the OCR scan does not establish image quality or rights. Only aggregate findings are tracked. New dedicated CI verifies public candidate integrity and synthetic safeguards. Its result must be checked at the exact pushed head; no completion or release claim is made.
+
+## Owner-local detached pack tooling
+
+`scripts/v3_phase_g_pack.py` implements the runtime's `v3-exchange-1`
+manifest format. It prepares a stable sorted inventory, refuses unsafe paths,
+links, case conflicts, key-like files, oversized payloads and invalid versions,
+then computes the exact canonical unsigned manifest digest. Before signing,
+the operator must independently validate catalog semantics, dependencies,
+accessibility, coverage, editorial and rights clearance; the tool does not
+perform these human judgments. An approval receipt is a private record, not
+proof of those judgments. Signing requires the exact manifest digest in the
+receipt, matching rights IDs, explicit reviewer/evidence fields, an explicit
+owner confirmation, and the locally held Ed25519 key matching the separately
+pinned trusted public key. The verification command rehashes every payload
+file, checks the signature and enforces the minimum app version. The manifest
+and receipt must remain outside the payload directory; output files are never
+overwritten. Files must remain unchanged throughout approval, signing and
+transport. No production key is created or supplied by this repository.
+
+Prepare a **reviewed-candidate** payload on the owner's machine; the header
+JSON contains exactly packId, version, locale, minimumAppVersion,
+licenseRightsIds (array), dependencies (array of packId/version records).
+
+```sh
+python -m pip install cryptography==45.0.7
+python scripts/v3_phase_g_pack.py prepare --payload /private/payload --config /private/header.json --output /private/unsigned.json
+# Independent review of the exact payload and unsigned manifest follows.
+# Approval receipt fields: status (owner-approved-for-release), manifestSha256,
+# editorialReviewer, rightsReviewer, editorialEvidence, rightsEvidence,
+# licenseRightsIds (exact matching array). Do not create a receipt before review.
+python scripts/v3_phase_g_pack.py sign --payload /private/payload --manifest /private/unsigned.json --approval /private/approved.json --key-id OWNER_KEY_ID --public-key-base64 OWNER_PINNED_PUBLIC_KEY --private-key /private/owner-ed25519.pem --confirm-owner-reviewed --output /private/signed.json
+python scripts/v3_phase_g_pack.py verify --payload /private/payload --manifest /private/signed.json --key-id OWNER_KEY_ID --public-key-base64 OWNER_PINNED_PUBLIC_KEY --app-version 0.1.0
+```
+
+No actual approval or signature of real content is claimed. Runtime catalog
+validation, pack installation/activation and release gate verification remain
+mandatory. Nine new Python tests and a synthetic Dart interop fixture cover
+the detached pack format; the fixture has no production trust or private key.
+
+## Inherited visual regression remediation
+
+The Phase F Settings screenshot shows missing avatar glyphs in the deterministic
+capture environment. Profile, onboarding, home and earned badge artwork now
+uses local PNG bitmaps extracted without pixel changes from Noto Color Emoji
+2.051 (SIL OFL 1.1; attribution and license bundled and registered in the app).
+Stored avatar IDs and earned badge records are unchanged. Unknown avatar IDs
+use a deterministic icon. The 25 expected assets have a Flutter decode test.
+New capture review and strict regression checks are still required; old
+goldens have not been replaced or waived.
+
+
+## Updated private triage checkpoint
+
+All 52 OCR flags were directly visually inspected: all 52 have literal answer
+text or an accepted variant visible. They require revision or an explicitly
+different assessment modality before graded-picture use. The other 3,295
+word pictures remain pending independent editorial review. The private ledger
+was validated against the exact corpus and image fingerprints; all 168 pages,
+300 pilot lexemes and three course scopes remain pending. This is not content
+approval. The candidate workflow now also captures the 30 review-only UI
+screenshots at the exact head; the strict baseline gate remains separate.
+
+### Private review desk
+
+The new owner-local review desk uses the same revision-bound queue and ledger
+validator. It serves only loopback on the owner's own computer, with a random
+session token, no external requests, no analytics, no public server, and no
+approval decision. Review individual word images against their exact SHA-256;
+filter by content kind, decision or search, record reviewer/evidence/notes and
+export a complete new CSV. Missing scenes/courses cannot be marked reviewed.
+Export before quitting; unexported edits exist only in process memory. Keep
+the original ledger and checkpoint; validate the new export before adopting it.
+Do not expose or tunnel the local server.
+
+```sh
+python scripts/v3_phase_g_review_desk.py --source /private/pupilex.json --output /private/phase-g
+# Open the printed loopback URL on the same computer.
+# Save the exported ledger as a new version, keeping the original.
+# Run the Phase G check on the chosen new review directory before use.
+```
+
+Four synthetic tests cover authorization, exact-image validation, complete
+exports, and blocked release approval/stale or unavailable candidates.
+
+## Approved screenshot baseline update
+
+The product owner explicitly approved the 12 replacement strict screenshot
+baselines on 2026-12-22. The capture artifact and the strict actual-image
+artifact were SHA-256 verified and all 12 images compared pixel-for-pixel
+before commit. The approval record `docs/v3/phase_g_visual_approval.json`
+binds the exact files and evidence. This is UI approval only.
+
+## Offline signed-course import
+
+The Language courses screen now imports uncompressed PXPK1 (.pxpack)
+transports through the file picker when a build-pinned course key exists.
+The binary format is an eight-byte magic, four-byte big-endian manifest
+size, UTF-8 signed manifest, then exact file bytes in manifest order.
+No ZIP, untrusted filenames, embedded keys or network access. Manifest and
+payload are bounded, every hash is verified, and trailing bytes fail
+before activation. The import can be cancelled. Media pack upgrades must use
+new pack IDs so an already installed catalog is not broken; the catalog
+uses reserved ID `pupilex-course-catalog` and a single `catalog.json` payload.
+Its reviewed courses, approved signing rights, exact active dependencies and
+immutable records are validated before atomic database activation. Previously
+owner-installed catalog directories remain supported. A pending catalog cannot
+activate.
+
+After genuinely reviewed manifest signing, the owner can produce the
+transport with:
+
+```sh
+python scripts/v3_phase_g_pack.py bundle --payload /private/payload --manifest /private/signed.json --key-id OWNER_KEY_ID --public-key-base64 OWNER_PINNED_PUBLIC_KEY --app-version 0.1.0 --output /private/content.pxpack
+```
+
+Import dependency/media transports first and the reserved catalog transport
+last; no production key or content is supplied here. Synthetic transport
+tests exercise malformed magic, truncation, extra bytes, cancellation,
+tampering, missing dependencies, immutable catalog conflicts and stable
+progress, with no real content approvals. Physical Android file-picker
+testing remains required.
+
+## Parallel Phase H engineering (not Phase H acceptance)
+
+Catalog validation now indexes lexeme locale membership per sense instead of
+repeatedly traversing every lexeme for every lesson objective. Multilingual
+search normalizes reviewed forms once, normalizes a query once per language,
+and stops after the requested result page. The vocabulary screen retains
+already-loaded pages; direct sense lookup uses a map. Search aliases and
+accent-insensitive discovery still cannot award an accent-insensitive grade.
+A full-scale 3,347-sense synthetic fixture (not the private corpus) tests
+ordered pagination, language-specific matching, and exact production grading.
+No frame-rate, startup or physical-device performance claim is made.
+
+## Revised artwork and alternate assessment proposals
+
+Of the 52 previously confirmed literal-answer flags, 18 received original
+label-free replacements: twelve independently generated contextual pictures
+and six exact-pattern calendar diagrams. All eighteen revised 320×320 raster
+files were personally visually inspected by the assistant and OCR rescanned:
+no literal source answer matcher was triggered on the new bytes. The
+remaining 34 literal-answer flags are retained as pending editorial revision
+with a private proposal for teaching/context, sequence, text or listening
+assessment where image-only grading is inappropriate. This is not approval
+of the suggested modality or content. The same 3,347 IDs and identity hashes
+remain intact; 18 image hashes were revised and their previous decisions
+archived privately. New review totals: 3,313 word candidates pending, 34
+requiring revision/alternative assessment; 168 page, 300 pilot lexeme and
+three course reviews still pending. No private text, bindings, OCR text or
+review evidence is published here. No candidate gains graded eligibility.
+
+Owner-approved strict UI baselines, complete offline pack transport and
+atomic activation plus full-scale index tests passed CI on the preceding
+engineering head 2011b62. The artwork revision head requires its own exact
+CI verification. No production content pack or APK is authorized by
+these technical passes.
+
+## Parallel Phase I engineering
+
+The independent course route can now start when the legacy corpus is absent
+and a course trust root is actually pinned in the build. It neither loads
+unreviewed legacy media nor invents learning content. With normal authorized
+legacy resources the regular dictionary path remains unchanged. Explicit
+`PUPILEX_COURSE_ONLY=true` is available for an independently approved
+course-only distribution; it is not approval to drop legacy product features.
+Fresh launch with no trusted key remains ungraded and does not offer import.
+
+`scripts/v3_phase_i_release_gate.py` reports exact public structural blockers
+without creating a release. The Gradle release task independently rejects
+missing rights/scope/course clearance, preview asset declarations (the
+development bundle is roughly 261 MiB), stale UI baseline hashes or missing
+private owner receipt. It stays separate from the existing keystore guard.
+CI verifies the guard with its task only, never building an APK. The
+Python structural gate supports `--require-ready` to exit nonzero if blocked.
+Four synthetic safeguards check a complete fixture, preview exclusion, stale
+scope/device evidence and changed golden/legacy files.
+
+For a future owner-approved release, use an isolated release staging checkout
+(no source-controlled preview PNGs embedded in the distributable pubspec),
+independently verify actual signed catalog and media transports, and pin
+their owner public key in the app build. The private local
+`android/release_approval.json` must record status owner-approved-for-release,
+ownerReviewer, contentScopeSha256, pubspecSha256, visualApprovalSha256,
+signedCatalogManifestSha256, independentReviewEvidence, engineeringCommit,
+exactHeadCiEvidence, deviceChecks (named checks with pass status and
+evidence), and approvedLegacyAssets (exact file SHA-256 for any retained
+legacy file). It is ignored by Git. This guard checks structural consistency;
+a claimed receipt is not a substitute for actual independent review, real
+signed packs, CI verification or device testing. No receipt was created.
+
+Real device gates remain: fresh install; offline pack import and learning;
+English, Bengali and Spanish TTS; denied microphone permission; TalkBack and
+large text; rotation; process death and resume; upgrade progress preservation;
+startup/frame/memory profiling. The complete approved content distribution
+and release size acceptance are not yet established. No APK was built.
+
+A separate headless-browser CI job exercises the private review desk on
+synthetic data: exact image rendering, descriptive review fields, filtering,
+unbound-page review prevention and complete CSV export. The actual private
+corpus is never uploaded for this test. Browser and Gradle configuration
+checks are separate from physical-device and content approval gates.
+
+
+## 2026-12-22 additional preview-art revisions and scene authoring
+Nine additional previously flagged items received newly generated, independently composed candidate thumbnails. Cropped original artwork was inspected visually and OCR rescanned at the exact encoded revision. No literal target variant was detected in the nine replacements (one no-text detection, eight other OCR detections); OCR is fallible and this does not approve a cue, a semantic mapping, provenance rights, or accessibility. The full local inventory verified all 3,347 raster identities, hashes, dimensions and decoding. In total 27 of the original 52 flagged candidates have revised images; 25 remain flagged for revision or alternative modality (including the 12 month names). The private queue now contains 3,322 pending word candidates and 25 needs-revision decisions, 168 pending pages, 300 pending pilot lexemes and three pending courses. Prior decisions and exact revisions are archived privately. No licensed source, private OCR text, or ledger is committed.
+
+The private review desk supports local original-master selection, visual/keyboard polygon drafting and JSON export, registration with exact source/scene revision and geometry checks, archival migration of review decisions, and scene preview. See `docs/V3_PRIVATE_SCENE_AUTHORING.md`. Candidate artwork still requires independent editorial, rights and device acceptance. Engineering head `0acfcc04c0426cfc84c1e512e5a67de404e65a92` passed all four exact-head workflows (Android 51064559970, visual 51064559918, raster 51064559925, content 51064559860). This art-only follow-up requires its own exact-head CI. No release or merge authorization.
+
+
+### Final non-month OCR-flag candidate replacement pass
+13 additional independently generated, context-specific candidate thumbnails were visually examined and exact encoded images OCR re-scanned. All 13 had no literal target/accepted-variant matches (one no-text detection, 12 other OCR detections). All 3,347 mapped images passed full local ID, hash, size, dimensions and decoding checks. **40 of the original 52 literal-answer flags now have revised candidates; the remaining 12 are month names**, with private proposals for sequence and listening/text recall instead of ambiguous picture-only grading. Current owner-local queue: 3,335 pending word candidates, 12 needs-revision/alternative-modality decisions, 168 pending context pages, 300 pending pilot lexemes, three pending course scopes. All candidate content is unapproved; exact cue meaning, accessibility, rights, real scene coverage, native-language lexemes, signed pack and physical device tests remain required. Previous decisions, source and OCR text stay private. Prior artwork head `f496e7b2ab3c872a8766edde1408dad6d8e0d67f` passed 4/4 exact-head workflows: Android 51065591714, visual 51065591426, raster 51065592000, content 51065592222. No release artifact or main merge. This new artwork revision needs its own CI.
+
+
+## Private study-board and pilot learning drafts (2026-12-22)
+
+- Compiled **166 review-only study boards** covering 3,347 exact word-to-tile regions, plus two original reference-gallery candidates for the history-only pages. This means 168/168 pages have a private candidate, not 168 approved contextual scenes. Study boards are an independently reordered thumbnail layout, not replacement contextual artwork.
+- Each board binds the exact component image SHA-256 and word fingerprint, with scale-safe geometry. A changed component invalidates its binding. Review desk clearly marks study boards and rejects their contextual candidate approval. The two history galleries require source objective, historical accuracy and rights review.
+- Prepared 300 original example sentence drafts (100 English, 100 Bengali, 100 Spanish), three independent pilot curriculum proposals, 30 lessons total. All remain pending native/editorial/rights review. Each curriculum pins the lexeme and media revisions; none is signed or eligible for grading. The 100-concept pilot does not imply full-scope language coverage.
+- Added a separate independent Gregorian month sequence proposal for all 12 month names in three languages, with text/listening/sequence review suggestions and picture-only grading explicitly disabled. These are not added to the 100-concept course or accepted for grading; preserve the 12 existing needs-revision decisions.
+- The protected owner-local checkpoint contains every page draft, component revision, updated ledger, prior decision archive and original reference masters. No private page data or candidate images are committed. Review against the owner's licensed source remains necessary.
+- Remaining work: author actual original contextual artwork for all 166 word pages, confirm history gallery objectives, independent semantic/rights/native reviews, signed production scope and packs, and physical Android QA/release approval. No merge, signing, APK/AAB publication or release authorization is implied.

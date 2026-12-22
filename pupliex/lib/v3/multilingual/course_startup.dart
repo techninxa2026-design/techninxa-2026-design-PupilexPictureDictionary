@@ -8,9 +8,27 @@ import 'course_engine.dart';
 
 /// Owner-installed signed catalog, separate from the content packs referenced
 /// inside it. No embedded trust root, automatic approval or remote fallback.
+const courseCatalogPackId = 'pupilex-course-catalog';
+
 Future<MultilingualEngine> loadMultilingualCatalog({
   required Directory directory,
   required PackInstaller installer,
+  PackManifest? manifest,
+}) async {
+  final checked = await validateMultilingualCatalog(
+    directory: directory, installer: installer, suppliedManifest: manifest,
+  );
+  if (checked.engine.courses.isNotEmpty) {
+    await installer.database.importCatalog(checked.catalog);
+  }
+  return checked.engine;
+}
+
+/// Read and validate exact signed catalog bytes without mutating local state.
+Future<({Catalog catalog, MultilingualEngine engine})> validateMultilingualCatalog({
+  required Directory directory,
+  required PackInstaller installer,
+  PackManifest? suppliedManifest,
 }) async {
   requireData(installer.trustedKeys.isNotEmpty, 'No trusted course signing key');
   requireData(await FileSystemEntity.type(directory.path,followLinks:false)
@@ -24,7 +42,7 @@ Future<MultilingualEngine> loadMultilingualCatalog({
     requireData(bytes.length==size,'Course file changed while reading');
     return bytes;
   }
-  final manifest=PackManifest.parse(jsonMap(jsonDecode(utf8.decode(await read('pack_manifest.json',8*1024*1024)))));
+  final manifest=suppliedManifest ?? PackManifest.parse(jsonMap(jsonDecode(utf8.decode(await read('pack_manifest.json',8*1024*1024)))));
   await manifest.verify(installer.trustedKeys,installer.appVersion);
   requireData(manifest.files.length==1&&manifest.files.single.path=='catalog.json','Unexpected catalog manifest layout');
   final spec=manifest.files.single;
@@ -82,7 +100,6 @@ Future<MultilingualEngine> loadMultilingualCatalog({
     pictures[course.id]=available;
   }
   final engine=MultilingualEngine.fromCatalog(catalog,verifiedActivePacks:active,verifiedPictures:pictures);
-  // No profile or progress mutation until the signed and reviewed content is valid.
-  if(engine.courses.isNotEmpty) await installer.database.importCatalog(catalog);
-  return engine;
+  return (catalog: catalog, engine: engine);
 }
+

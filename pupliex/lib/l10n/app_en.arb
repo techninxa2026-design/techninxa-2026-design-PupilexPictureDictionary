@@ -966,5 +966,36 @@
         "type": "int"
       }
     }
-  }
+  },
+  "directRecallUnavailable": "Direct recall is unavailable for this word. Study the word or use an eligible guided exercise.",
+  "courseProgress": "Course progress",
+  "courseExposed": "Words studied or attempted",
+  "courseSavedWords": "Saved words",
+  "courseDue": "Review due",
+  "courseBlockedDue": "Due but currently unavailable",
+  "courseRecognition": "Recognition",
+  "courseListening": "Listening",
+  "courseProduction": "Typing / recall",
+  "courseSpeech": "Speech transcript recall",
+  "courseScene": "Scene identification",
+  "courseSkillUnavailable": "No eligible exercises currently available.",
+  "courseRecalled": "Recalled at least once",
+  "courseAttempted": "Attempted",
+  "courseExportDescription": "Save a local learning-history report. It excludes answers and private content; it cannot restore an app backup.",
+  "courseExport": "Export learning history",
+  "courseExportDone": "Learning history saved.",
+  "courseExportFailed": "Learning history could not be saved.",
+  "courseSaveWord": "Save word",
+  "courseRemoveSaved": "Remove saved word",
+  "courseNoMatches": "No matching words.",
+  "legacyExport": "Export English dictionary data",
+  "legacyExportDescription": "Save a local copy of your English dictionary profile, preferences and learning history. This file may contain your name; it is not an in-app restore file.",
+  "legacyReset": "Reset English dictionary progress",
+  "legacyResetDescription": "Permanently clear English dictionary XP, mastery, saved words, streaks and achievements. Your profile, settings and language courses remain.",
+  "courseReset": "Reset this course",
+  "courseResetDescription": "Permanently clear this course’s learning history, saved words, XP and unfinished lesson. Other courses, shared activity days and settings remain. Export your report first if needed.",
+  "courseResetDone": "Course progress reset.",
+  "courseResetFailed": "Course progress could not be reset.",
+  "legacyResetConfirm": "Reset English dictionary progress?",
+  "courseResetConfirm": "Reset this course?"
 }

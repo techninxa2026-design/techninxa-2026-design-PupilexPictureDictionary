@@ -1,4 +1,6 @@
 import java.util.Properties
+import java.security.MessageDigest
+import groovy.json.JsonSlurper
 
 plugins {
     id("com.android.application")
@@ -61,8 +63,83 @@ val verifyReleaseSigning = tasks.register("verifyReleaseSigning") {
         }
     }
 }
+// Release assets and owner approval are independent of Android signing.
+val verifyReleaseContent = tasks.register("verifyReleaseContent") {
+    doLast {
+        val projectRoot = rootProject.projectDir.parentFile
+        val scopeFile = projectRoot.resolve("docs/v3/content_scope.json")
+        val pubspecFile = projectRoot.resolve("pubspec.yaml")
+        val visualFile = projectRoot.resolve("docs/v3/phase_g_visual_approval.json")
+        val receiptFile = rootProject.file("release_approval.json")
+        fun hash(file: java.io.File): String =
+            MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+        fun record(file: java.io.File): Map<*, *> =
+            JsonSlurper().parse(file) as? Map<*, *> ?: error("Invalid release evidence")
+        check(scopeFile.isFile && pubspecFile.isFile && visualFile.isFile) {
+            "Pupilex release blocked: reviewed scope or visual evidence missing."
+        }
+        val scope = record(scopeFile)
+        check(scope["rightsStatus"] == "approved" && scope["reviewedCorpusAvailable"] == true &&
+            (scope["approvedReleaseSenseCount"] as? Number)?.toInt()?.let { it > 0 } == true &&
+            (scope["approvedCourseIds"] as? List<*>)?.toSet()?.size == 3 &&
+            (scope["approvedRightsRecords"] as? List<*>)?.isNotEmpty() == true) {
+            "Pupilex release blocked: independent content, course and rights review incomplete."
+        }
+        check(pubspecFile.readLines().none { Regex("^\\s*-\\s*assets/generated_words(?:/|$)").containsMatchIn(it) }) {
+            "Pupilex release blocked: development-preview raster assets are still declared."
+        }
+        check(receiptFile.isFile) {
+            "Pupilex release blocked: local owner release approval missing."
+        }
+        val receipt = record(receiptFile)
+        check(receipt["status"] == "owner-approved-for-release" &&
+            (receipt["ownerReviewer"] as? String)?.isNotBlank() == true &&
+            receipt["contentScopeSha256"] == hash(scopeFile) &&
+            receipt["pubspecSha256"] == hash(pubspecFile) &&
+            receipt["visualApprovalSha256"] == hash(visualFile) &&
+            (receipt["signedCatalogManifestSha256"] as? String)?.matches(Regex("[0-9a-f]{64}")) == true &&
+            (receipt["independentReviewEvidence"] as? String)?.isNotBlank() == true &&
+            (receipt["engineeringCommit"] as? String)?.matches(Regex("[0-9a-f]{40}")) == true &&
+            (receipt["exactHeadCiEvidence"] as? String)?.isNotBlank() == true) {
+            "Pupilex release blocked: exact scope, assets or signed catalog approval missing."
+        }
+        val ui = record(visualFile)
+        val expected = listOf("light", "dark").flatMap { theme ->
+            listOf("home", "topic", "correct", "wrong", "result", "progress").map { screen ->
+                "pupliex/visual_tests/goldens/${theme}_${screen}.png"
+            }
+        }.toSet()
+        val files = ui["files"] as? List<*> ?: emptyList<Any>()
+        check(files.size == 12 && files.mapNotNull { (it as? Map<*, *>)?.get("path") as? String }.toSet() == expected &&
+            files.all {
+                val item = it as Map<*, *>
+                val path = (item["path"] as String).removePrefix("pupliex/")
+                val file = projectRoot.resolve(path)
+                file.isFile && item["sha256"] == hash(file)
+            }) {
+            "Pupilex release blocked: approved screenshot bytes changed."
+        }
+        val deviceChecks = receipt["deviceChecks"] as? Map<*, *> ?: emptyMap<Any, Any>()
+        val requiredDeviceChecks = listOf("fresh-install", "offline-course-import", "offline-learning",
+            "tts-en", "tts-bn", "tts-es", "speech-permission-denied", "talkback", "large-text",
+            "rotation", "process-death-resume", "upgrade-keeps-progress", "startup-frame-memory-profile")
+        check(requiredDeviceChecks.all { name ->
+            val evidence = deviceChecks[name] as? Map<*, *>
+            evidence?.get("status") == "pass" && (evidence?.get("evidence") as? String)?.isNotBlank() == true
+        }) {
+            "Pupilex release blocked: real-device evidence incomplete."
+        }
+        val legacyAssets = receipt["approvedLegacyAssets"] as? Map<*, *> ?: emptyMap<Any, Any>()
+        for (name in listOf("pupilex.json", "approved_pictures.json")) {
+            val file = projectRoot.resolve("assets/data/$name")
+            check(!file.exists() || legacyAssets[name] == hash(file)) {
+                "Pupilex release blocked: unauthorized legacy asset."
+            }
+        }
+    }
+}
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
-    dependsOn(verifyReleaseSigning)
+    dependsOn(verifyReleaseSigning, verifyReleaseContent)
 }
 
 kotlin {
@@ -74,3 +151,4 @@ kotlin {
 flutter {
     source = "../.."
 }
+

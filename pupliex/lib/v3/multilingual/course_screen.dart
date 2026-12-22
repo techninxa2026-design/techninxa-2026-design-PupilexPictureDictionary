@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/ui_locale.dart';
@@ -21,8 +22,11 @@ import '../data/models.dart';
 import '../data/packs.dart';
 import '../transition/reviewed_startup.dart';
 import 'course_engine.dart';
+import 'course_progress_screen.dart';
 import 'course_speech.dart';
 import 'course_startup.dart';
+import 'course_import.dart';
+import '../data/pack_transport.dart';
 import 'language_rules.dart';
 import 'tts_locale_voice.dart';
 
@@ -48,29 +52,112 @@ class LanguageCoursesScreen extends StatefulWidget {
 
 class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
   late Future<({MultilingualEngine? engine,V3Database? database})> _load;
+  static const _keyId = String.fromEnvironment('PUPILEX_COURSE_KEY_ID');
+  static const _key = String.fromEnvironment('PUPILEX_COURSE_PUBLIC_KEY');
+  static const _appVersion = String.fromEnvironment(
+    'PUPILEX_APP_VERSION', defaultValue: '0.1.0');
+  bool _importing = false, _cancelImport = false;
+  int _importedBytes = 0, _totalBytes = 0;
+  bool get _hasTrust => _keyId.isNotEmpty && _key.isNotEmpty;
+
   @override
   void initState() {
     super.initState();
     _load = _open();
   }
+  @override
+  void dispose() {
+    _cancelImport = true;
+    super.dispose();
+  }
+
+  Future<PackInstaller> _installer() async {
+    final foundation = context.read<V3Foundation>();
+    final trust = reviewedBuildTrust(_keyId, _key);
+    final support = await getApplicationSupportDirectory();
+    final db = await foundation.database;
+    return PackInstaller(database: db,
+      root: Directory('${support.path}${Platform.pathSeparator}v3_packs'),
+      trustedKeys: trust, appVersion: _appVersion);
+  }
+
   Future<({MultilingualEngine? engine,V3Database? database})> _open() async {
-    const keyId=String.fromEnvironment('PUPILEX_COURSE_KEY_ID');
-    const key=String.fromEnvironment('PUPILEX_COURSE_PUBLIC_KEY');
-    if(keyId.isEmpty&&key.isEmpty) return (engine:null,database:null);
-    final foundation=context.read<V3Foundation>();
-    final trust=reviewedBuildTrust(keyId,key);
-    final support=await getApplicationSupportDirectory();
-    final db=await foundation.database;
-    final directory=Directory('${support.path}${Platform.pathSeparator}reviewed_courses');
-    if(!await directory.exists()) return (engine:null,database:null);
-    final engine=await loadMultilingualCatalog(directory:directory,installer:PackInstaller(
-      database:db,root:Directory('${support.path}${Platform.pathSeparator}v3_packs'),
-      trustedKeys:trust,appVersion:const String.fromEnvironment('PUPILEX_APP_VERSION',defaultValue:'0.1.0'),
-    ));
+    if (_keyId.isEmpty && _key.isEmpty) return (engine:null,database:null);
+    final installer = await _installer();
+    final db = installer.database;
+    final support = await getApplicationSupportDirectory();
+    final installedVersion = await installer.activeVersion(courseCatalogPackId);
+    final MultilingualEngine engine;
+    if (installedVersion != null) {
+      final manifest = await installer.verifyActive(courseCatalogPackId, installedVersion);
+      engine = await loadMultilingualCatalog(
+        directory: Directory('${installer.root.path}${Platform.pathSeparator}${manifest.id}@${manifest.version}'),
+        installer: installer, manifest: manifest);
+    } else {
+      // Maintain compatibility with the earlier owner-installed directory.
+      final directory = Directory('${support.path}${Platform.pathSeparator}reviewed_courses');
+      if (!await directory.exists()) return (engine:null,database:null);
+      engine = await loadMultilingualCatalog(directory:directory, installer:installer);
+    }
     if(engine.courses.isNotEmpty && (await db.db.query('profiles',where:'id=?',whereArgs:[_profileId])).isEmpty) {
       await db.createProfile(_profileId);
     }
     return (engine:engine,database:db);
+  }
+
+  String _importText(String key) {
+    final lang = Localizations.localeOf(context).languageCode;
+    const strings = {
+      'import': ['Import signed course pack', 'স্বাক্ষরিত কোর্স প্যাক আমদানি', 'Importar paquete de curso firmado'],
+      'instructions': ['Import approved media packs first, then the signed course catalog (.pxpack). No internet is required.', 'প্রথমে অনুমোদিত মিডিয়া প্যাক, তারপর স্বাক্ষরিত কোর্স ক্যাটালগ (.pxpack) আমদানি করুন। ইন্টারনেটের প্রয়োজন নেই।', 'Importa primero los paquetes multimedia aprobados y después el catálogo firmado (.pxpack). No se necesita internet.'],
+      'unconfigured': ['This build has no trusted course signing key.', 'এই বিল্ডে বিশ্বস্ত কোর্স স্বাক্ষর কী নেই।', 'Esta versión no tiene una clave de firma de cursos de confianza.'],
+      'running': ['Verifying and installing…','যাচাই ও ইনস্টল করা হচ্ছে…','Verificando e instalando…'],
+      'cancel': ['Cancel import','আমদানি বাতিল করুন','Cancelar importación'],
+      'done': ['Signed pack installed.','স্বাক্ষরিত প্যাক ইনস্টল হয়েছে।','Paquete firmado instalado.'],
+      'failed': ['Pack not installed. Check the signature, pack format, dependencies and available storage.', 'প্যাক ইনস্টল হয়নি। স্বাক্ষর, প্যাকের ফরম্যাট, নির্ভরতা ও খালি স্টোরেজ পরীক্ষা করুন।', 'Paquete no instalado. Comprueba la firma, el formato, las dependencias y el espacio disponible.'],
+      'cancelled': ['Import cancelled.','আমদানি বাতিল হয়েছে।','Importación cancelada.'],
+    };
+    return strings[key]![lang == 'bn' ? 1 : lang == 'es' ? 2 : 0];
+  }
+
+  Future<void> _import() async {
+    if (_importing || !_hasTrust) return;
+    setState(() {
+      _importing = true;
+      _cancelImport = false;
+      _importedBytes = 0;
+      _totalBytes = 0;
+    });
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        allowMultiple: false, withData: false, withReadStream: true,
+        type: FileType.any,
+      );
+      if (!mounted || _cancelImport || result == null) return;
+      final file = result.files.single;
+      requireData(file.size > 12 && file.size <= PackManifest.maxBytes + maxPackManifestBytes + 12,
+        'Pack file size out of bounds');
+      final stream = file.readStream ?? (file.path == null ? null : File(file.path!).openRead());
+      requireData(stream != null, 'Selected file is unreadable');
+      final installer = await _installer();
+      await importCoursePack(installer, stream!,
+        cancelled: () => !mounted || _cancelImport,
+        onProgress: (done, total) {
+          if (mounted && (done == total || done - _importedBytes >= 256 * 1024 || _totalBytes == 0)) {
+            setState(() { _importedBytes = done; _totalBytes = total; });
+          }
+        });
+      if (!mounted) return;
+      setState(() => _load = _open());
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_importText('done'))));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(_importText(_cancelImport ? 'cancelled' : 'failed'))));
+      }
+    } finally {
+      if (mounted) setState(() => _importing = false);
+    }
   }
   @override
   Widget build(BuildContext context) {
@@ -82,6 +169,24 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
           DropdownButton<String>(isExpanded:true,value:locale.locale.languageCode,
             items:[for(final lang in ['en','bn','es']) DropdownMenuItem(value:lang,child:Text(languageName(lang)))],
             onChanged:locale.saving?null:(value) async {if(value!=null) await locale.choose(value);}),
+          const SizedBox(height:16),
+          if (_hasTrust) ...[
+            Text(_importText('instructions')),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const ValueKey('import-signed-course-pack'),
+              onPressed: _importing ? null : _import,
+              icon: const Icon(Icons.file_download_outlined),
+              label: Text(_importText('import')),
+            ),
+            if (_importing) ...[
+              const SizedBox(height: 8),
+              Text(_importText('running'), semanticsLabel: _importText('running')),
+              LinearProgressIndicator(value: _totalBytes == 0 ? null : _importedBytes / _totalBytes),
+              TextButton(onPressed: _cancelImport ? null : () => setState(() => _cancelImport = true),
+                child: Text(_importText('cancel'))),
+            ],
+          ] else Text(_importText('unconfigured')),
           const SizedBox(height:16),
           FutureBuilder(future:_load,builder:(context,snapshot){
             if(snapshot.connectionState!=ConnectionState.done) {
@@ -122,17 +227,43 @@ class CourseVocabularyScreen extends StatefulWidget {
 }
 class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
   String query='';
-  int limit=50;
+  final words=<CourseWord>[];
+  bool hasMore=false, savedOnly=false, loadingSaved=false;
+  Set<String> savedIds={};
+  @override
+  void initState() {
+    super.initState();
+    _loadNext();
+  }
+  Future<void> _setSavedOnly(bool value) async {
+    if(loadingSaved) return;
+    setState(()=>loadingSaved=true);
+    try {
+      final ids=value ? (await widget.database.savedSenses(_profileId,widget.course.id)).toSet() : <String>{};
+      if(mounted) {
+        setState((){
+          savedOnly=value;
+          savedIds=ids;
+          words.clear();
+          _loadNext();
+        });
+      }
+    } catch (_) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
+    } finally {
+      if(mounted) setState(()=>loadingSaved=false);
+    }
+  }
+  void _loadNext() {
+    // One lookahead row determines whether another page exists. Existing
+    // pages are retained rather than searched again on each rebuild.
+    final page=widget.engine.search(widget.course.id,query,limit:51,offset:words.length,senseIds:savedOnly?savedIds:null);
+    hasMore=page.length>50;
+    words.addAll(page.take(50));
+  }
   @override
   Widget build(BuildContext context) {
     final l=AppLocalizations.of(context);
-    final words=<CourseWord>[];
-    for(var offset=0;offset<limit;offset+=50) {
-      final page=widget.engine.search(widget.course.id,query,limit:50,offset:offset);
-      words.addAll(page);
-      if(page.length<50) break;
-    }
-    final hasMore=words.length==limit&&widget.engine.search(widget.course.id,query,limit:1,offset:limit).isNotEmpty;
     return Scaffold(appBar:AppBar(title:Text('${languageName(widget.course.sourceLocale)} → ${languageName(widget.course.targetLocale)}')),
       body:SafeArea(child:Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(16,16,16,0),
@@ -142,18 +273,32 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
               builder:(_)=>GuidedPathScreen(learning:GuidedLearning(
                 database:widget.database,engine:widget.engine,profileId:_profileId,courseId:widget.course.id)))),
             icon:const Icon(Icons.school),label:Text(l.guidedPath)))),
+        Padding(padding:const EdgeInsets.fromLTRB(16,8,16,0),child:Wrap(
+          spacing:8,runSpacing:8,children:[
+            OutlinedButton.icon(
+              key:const ValueKey('course-progress'),
+              onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+                builder:(_)=>CourseProgressScreen(database:widget.database,engine:widget.engine,
+                  profileId:_profileId,courseId:widget.course.id))),
+              icon:const Icon(Icons.insights),label:Text(l.courseProgress)),
+            FilterChip(label:Text(l.courseSavedWords),selected:savedOnly,
+              onSelected:loadingSaved?null:_setSavedOnly),
+          ])),
         Padding(padding:const EdgeInsets.all(16),child:TextField(
           decoration:InputDecoration(labelText:l.searchWords,prefixIcon:const Icon(Icons.search)),
-          onChanged:(value)=>setState((){query=value;limit=50;}),
+          onChanged:(value)=>setState((){query=value;words.clear();_loadNext();}),
         )),
-        Expanded(child:ListView.builder(itemCount:words.length+(hasMore?1:0),itemBuilder:(context,i){
-          if(i==words.length) return TextButton(onPressed:()=>setState(()=>limit+=50),child:Text(l.nextWords));
+        Expanded(child:words.isEmpty?Center(child:Text(l.courseNoMatches)):ListView.builder(itemCount:words.length+(hasMore?1:0),itemBuilder:(context,i){
+          if(i==words.length) return TextButton(onPressed:()=>setState(_loadNext),child:Text(l.nextWords));
           final word=words[i];
           return ListTile(
             title:LexemeText(word.target),
             subtitle:LexemeText(word.source),
-            onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
-              CourseWordScreen(engine:widget.engine,database:widget.database,course:widget.course,word:word))),
+            onTap:() async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                CourseWordScreen(engine:widget.engine,database:widget.database,course:widget.course,word:word)));
+              if(mounted&&savedOnly) await _setSavedOnly(true);
+            },
           );
         })),
       ])));
@@ -191,6 +336,40 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   bool speechAnswer=false;
   final session='course-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1<<30)}';
   bool busy=false,revealed=false,practice=false,rewarded=true;
+  bool savingWord=false, savedLoadFailed=false;
+  bool? savedWord;
+  Future<void> _loadSavedWord() async {
+    try {
+      final ids=await widget.database.savedSenses(_profileId,widget.course.id);
+      if(mounted) {
+        setState((){
+          savedWord=ids.contains(widget.word.senseId);
+          savedLoadFailed=false;
+        });
+      }
+    } catch (_) {
+      if(mounted) setState(()=>savedLoadFailed=true);
+    }
+  }
+  Future<void> _toggleSavedWord() async {
+    if(savingWord||savedWord==null) return;
+    final next=!savedWord!;
+    setState(()=>savingWord=true);
+    try {
+      await widget.database.saveSense(_profileId,widget.course.id,widget.word.senseId,next,
+        timestamp:DateTime.now().millisecondsSinceEpoch);
+      if(mounted) setState(()=>savedWord=next);
+    } catch (_) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
+    } finally {
+      if(mounted) setState(()=>savingWord=false);
+    }
+  }
+  bool get canType => widget.engine.directRecallAvailable(
+    widget.course.id, widget.word.senseId, Skill.production);
+  bool get canSpeak => widget.engine.directRecallAvailable(
+    widget.course.id, widget.word.senseId, Skill.speech);
+  bool get canSubmit => speechAnswer ? canSpeak : canType;
   Outcome? outcome;
   String? pendingAnswer;
   int? pendingTime;
@@ -199,6 +378,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     speech=widget.speechService ?? CourseSpeech(TtsLocaleVoice(context.read<ProgressStore>()));
+    unawaited(_loadSavedWord());
   }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -223,7 +403,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     if(!ok&&mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).voiceUnavailable)));
   }
   Future<void> _check() async {
-    if(busy||listening||revealed||outcome!=null||answerKey(answer.text).isEmpty) return;
+    if(!canSubmit||busy||listening||revealed||outcome!=null||answerKey(answer.text).isEmpty) return;
     pendingAnswer??=answer.text;
     pendingTime??=DateTime.now().millisecondsSinceEpoch;
     setState(()=>busy=true);
@@ -240,7 +420,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     }
   }
   Future<void> _recognize() async {
-    if(listening||busy||revealed||pendingAnswer!=null) return;
+    if(!canSpeak||listening||busy||revealed||pendingAnswer!=null) return;
     final ticket=++_recognitionTicket;
     setState(()=>listening=true);
     await speech.stop();
@@ -271,8 +451,13 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   Widget build(BuildContext context) {
     final l=AppLocalizations.of(context);
     final word=widget.word;
+    final picture=widget.engine.pictures[widget.course.id]?[word.senseId];
     return Scaffold(appBar:AppBar(title:Text(l.practice)),body:SafeArea(child:ListView(
       padding:const EdgeInsets.all(20),children:[
+        if ((!practice || revealed) && picture != null)
+          VerifiedCoursePicture(
+            key: ValueKey(picture.sha256), picture: picture, onReady: (_) {},
+          ),
         LexemeText(word.source),
         Wrap(children:[TextButton.icon(onPressed:listening?null:()=>_speak(word.source),icon:const Icon(Icons.volume_up),label:Text(l.listen))]),
         if(!practice||revealed) ...[
@@ -286,18 +471,27 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
             TextButton(onPressed:()=>_speak(word.target,slow:true),child:Text(l.slow)),
           ]),
         ],
-        if(!practice) FilledButton(onPressed:()=>setState(()=>practice=true),child:Text(l.practice)),
+        if(!practice) ...[
+          if(savedLoadFailed) TextButton(onPressed:_loadSavedWord,child:Text(l.retry))
+          else OutlinedButton.icon(key:const ValueKey('save-course-word'),
+            onPressed:savingWord||savedWord==null?null:_toggleSavedWord,
+            icon:Icon(savedWord==true?Icons.bookmark:Icons.bookmark_border),
+            label:Text(savedWord==true?l.courseRemoveSaved:l.courseSaveWord)),
+        ],
+        if(!practice && (canType || canSpeak))
+          FilledButton(onPressed:()=>setState(()=>practice=true),child:Text(l.practice)),
+        if(!practice && !canType && !canSpeak) Text(l.directRecallUnavailable),
         if(practice&&!revealed) ...[
-          TextField(controller:answer,enabled:!busy&&!listening&&pendingAnswer==null,
+          TextField(controller:answer,readOnly:!canType,enabled:!busy&&!listening&&pendingAnswer==null,
             textDirection:localeIsRtl(word.target.locale)?TextDirection.rtl:TextDirection.ltr,
             decoration:InputDecoration(labelText:l.answer),
             onChanged:(_)=>setState(()=>speechAnswer=false),
             onSubmitted:(_)=>_check(),
           ),
-          FilledButton(onPressed:busy||listening?null:_check,child:Text(l.checkAnswer)),
-          Text(l.recognitionNote),
+          FilledButton(onPressed:busy||listening||!canSubmit?null:_check,child:Text(l.checkAnswer)),
+          if(canSpeak) Text(l.recognitionNote),
           if(speechAnswer) const UiText('Review the recognized text, then check your answer.'),
-          OutlinedButton.icon(onPressed:busy||pendingAnswer!=null?null:listening?_cancelRecognition:_recognize,icon:Icon(listening?Icons.stop:Icons.mic),label:Text(listening?l.stopListening:l.startMicrophone)),
+          if(canSpeak) OutlinedButton.icon(onPressed:busy||pendingAnswer!=null?null:listening?_cancelRecognition:_recognize,icon:Icon(listening?Icons.stop:Icons.mic),label:Text(listening?l.stopListening:l.startMicrophone)),
           TextButton(onPressed:busy||listening||pendingAnswer!=null?null:()=>setState(()=>revealed=true),child:Text(l.showAnswer)),
         ],
         if(outcome!=null) Text(outcome==Outcome.correct?l.correctAnswer:l.wrongAnswer),
@@ -306,3 +500,5 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     )));
   }
 }
+
+

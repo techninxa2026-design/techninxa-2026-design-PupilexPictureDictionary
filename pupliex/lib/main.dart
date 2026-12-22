@@ -4,7 +4,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'v3/pilot/pilot_preview.dart';
 import 'l10n/generated/app_localizations.dart';
@@ -15,6 +16,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'core/repository.dart';
 import 'v3/data/foundation.dart';
+import 'v3/multilingual/course_screen.dart';
 import 'v3/transition/reviewed_bindings.dart';
 import 'v3/transition/reviewed_startup.dart';
 import 'theme/app_theme.dart';
@@ -28,6 +30,35 @@ import 'screens/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      const ['Noto Color Emoji'],
+      await rootBundle.loadString('assets/ui_emoji/OFL-NotoEmoji.txt'),
+    );
+  });
+  const courseOnly = bool.fromEnvironment('PUPILEX_COURSE_ONLY');
+  const courseKeyId = String.fromEnvironment('PUPILEX_COURSE_KEY_ID');
+  const courseKey = String.fromEnvironment('PUPILEX_COURSE_PUBLIC_KEY');
+  Future<bool> startCourseOnly() async {
+    try {
+      // Never permit an untrusted course-only launch as a way around validation.
+      reviewedBuildTrust(courseKeyId, courseKey);
+      final progress = await ProgressStore.load();
+      final speaker = Speaker(progress);
+      final locale = await UiLocaleController.load().catchError((_) => 'en');
+      runApp(CourseOnlyRoot(progress: progress, speaker: speaker, initialUiLocale: locale));
+      unawaited(speaker.init());
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  if (courseOnly) {
+    if (await startCourseOnly()) return;
+    final locale = await UiLocaleController.load().catchError((_) => 'en');
+    runApp(ResourceSetup(initialLocale: locale));
+    return;
+  }
   try {
     // Independent local reads can run together; keep resource validation before mounting.
     final (repo, progress) = await (
@@ -71,9 +102,71 @@ Future<void> main() async {
     // the first frame on a slow or missing platform voice.
     unawaited(speaker.init());
   } catch (_) {
+    // A missing legacy resource must not prevent authorized independent
+    // signed course installation. No legacy picture or lesson is inferred.
+    if (courseKeyId.isNotEmpty && courseKey.isNotEmpty && await startCourseOnly()) return;
     final locale = await UiLocaleController.load().catchError((_) => 'en');
     runApp(ResourceSetup(initialLocale: locale));
   }
+}
+
+/// Signed courses are usable without a legacy vocabulary file. The regular
+/// dictionary path remains unchanged when its authorized resources exist.
+class CourseOnlyRoot extends StatefulWidget {
+  final ProgressStore progress;
+  final Speaker speaker;
+  final String initialUiLocale;
+  const CourseOnlyRoot({
+    super.key, required this.progress, required this.speaker,
+    this.initialUiLocale = 'en',
+  });
+  @override
+  State<CourseOnlyRoot> createState() => _CourseOnlyRootState();
+}
+
+class _CourseOnlyRootState extends State<CourseOnlyRoot> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      unawaited(widget.progress.flush());
+      unawaited(widget.speaker.stop());
+    }
+  }
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(widget.speaker.stop());
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) => MultiProvider(
+    providers: [
+      ChangeNotifierProvider<UiLocaleController>(create: (_) => UiLocaleController(widget.initialUiLocale)),
+      Provider<V3Foundation>(create: (_) => V3Foundation(),
+        dispose: (_, foundation) => unawaited(foundation.close())),
+      ChangeNotifierProvider<ProgressStore>.value(value: widget.progress),
+      Provider<Speaker>.value(value: widget.speaker),
+    ],
+    child: Selector<ProgressStore, ThemeMode>(
+      selector: (_, p) => p.themeMode,
+      builder: (context, theme, _) => MaterialApp(
+        title: 'Pupilex – Picture Dictionary',
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: pupilexLocalizationDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: context.watch<UiLocaleController>().locale,
+        theme: pupilexTheme(Brightness.light),
+        darkTheme: pupilexTheme(Brightness.dark),
+        themeMode: theme,
+        home: const LanguageCoursesScreen(),
+      ),
+    ),
+  );
 }
 
 class ResourceSetup extends StatelessWidget {
@@ -215,3 +308,5 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
     ),
   );
 }
+
+

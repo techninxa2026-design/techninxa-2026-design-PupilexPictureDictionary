@@ -232,7 +232,8 @@ final class GuidedLearning {
       cursor:index,stage:index==old.tasks.length?GuidedStage.complete:stage,
       feedback:feedback,xp:old.xp+xp,correct:old.correct+correct,skipped:old.skipped+skipped);
     await database.writeGuidedCheckpoint(profile:profileId,course:courseId,session:old.id,
-      expectedRevision:old.revision,payload:state.toJson(),event:event,exposure:exposure);
+      expectedRevision:old.revision,payload:state.toJson(),event:event,exposure:exposure,
+      exposureAt:exposure==null?null:clock());
     return (await load())!;
   }
 
@@ -280,3 +281,4 @@ final class GuidedLearning {
       feedback:outcome,xp:xp,correct:first&&correct?1:0,event:event);
   }
 }
+

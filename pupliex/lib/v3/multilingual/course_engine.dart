@@ -31,6 +31,62 @@ final class MultilingualEngine {
   final Map<String,List<CourseWord>> _words;
   final Map<String, Map<String, CoursePicture>> pictures;
   final Map<String,List<CourseLesson>> lessons;
+  // Normalization of approved lexeme forms is a one-time cost, not a
+  // repeated cost per keystroke or page. Separate search and grade semantics.
+  late final Map<String, List<({CourseWord word, List<String> source, List<String> target})>> _searchIndex = {
+    for (final entry in _words.entries)
+      entry.key: List.unmodifiable(entry.value.map((word) => (
+        word: word, source: _forms(word.source), target: _forms(word.target),
+      ))),
+  };
+  late final Map<String, Map<String, CourseWord>> _senseIndex = {
+    for (final entry in _words.entries)
+      entry.key: {for (final word in entry.value) word.senseId: word},
+  };
+
+  // A text-only prompt must identify exactly one reviewed sense. Search
+  // normalization is deliberately not used for assessment eligibility.
+  late final Map<String, Set<String>> _ambiguousSource = {
+    for (final entry in _words.entries)
+      entry.key: _ambiguous(entry.value),
+  };
+
+  static Set<String> _sourceAnswers(CourseWord word) => {
+    for (final form in [word.source.headword, ...word.source.variants])
+      answerKey(form),
+  };
+
+  static Set<String> _ambiguous(List<CourseWord> words) {
+    final counts = <String, int>{};
+    for (final word in words) {
+      for (final form in _sourceAnswers(word)) {
+        counts[form] = (counts[form] ?? 0) + 1;
+      }
+    }
+    return {
+      for (final word in words)
+        if (_sourceAnswers(word).any((form) => counts[form]! > 1))
+          word.senseId,
+    };
+  }
+
+  /// Direct word practice has only a text source prompt. Ambiguous senses
+  /// remain available for study and reviewed contextual guided exercises.
+  bool directRecallAvailable(String courseId, String senseId, Skill skill) {
+    final item = word(courseId, senseId);
+    return (skill == Skill.production || skill == Skill.speech) &&
+        item.capabilities.contains(skill.name) &&
+        !_ambiguousSource[courseId]!.contains(senseId);
+  }
+
+  static List<String> _forms(Lexeme word) => List.unmodifiable({
+    for (final value in [
+      word.headword, ...word.variants,
+      if (word.plural != null) word.plural!,
+      if (word.transliteration != null) word.transliteration!,
+    ]) searchKey(value, word.locale),
+  });
+
   MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons);
 
   factory MultilingualEngine.fromCatalog(Catalog catalog, {
@@ -95,18 +151,34 @@ final class MultilingualEngine {
     return _words[courseId]!;
   }
 
-  List<CourseWord> search(String courseId,String query,{int limit=50,int offset=0}) {
+  List<CourseWord> search(String courseId,String query,{int limit=50,int offset=0,Set<String>? senseIds}) {
     requireData(limit>0&&limit<=200&&offset>=0,'Invalid pagination');
-    final hits=words(courseId).where((w)=>[w.source,w.target].any((l){
-      final q=searchKey(query,l.locale);
-      return [l.headword,...l.variants,if(l.plural!=null) l.plural!,if(l.transliteration!=null) l.transliteration!]
-          .any((v)=>searchKey(v,l.locale).contains(q));
-    }));
-    return List.unmodifiable(hits.skip(offset).take(limit));
+    requireData(courses.containsKey(courseId), 'Course is not available');
+    final course = courses[courseId]!;
+    final sourceQuery = searchKey(query, course.sourceLocale);
+    final targetQuery = searchKey(query, course.targetLocale);
+    // Empty search does not allocate or normalize the entire course.
+    if (sourceQuery.isEmpty && targetQuery.isEmpty) {
+      return List.unmodifiable(words(courseId).where((word)=>senseIds==null||senseIds.contains(word.senseId)).skip(offset).take(limit));
+    }
+    final found = <CourseWord>[];
+    var skipped = 0;
+    for (final row in _searchIndex[courseId]!) {
+      if (senseIds != null && !senseIds.contains(row.word.senseId)) continue;
+      if (!row.source.any((v) => v.contains(sourceQuery)) &&
+          !row.target.any((v) => v.contains(targetQuery))) {
+        continue;
+      }
+      if (skipped < offset) { skipped++; continue; }
+      found.add(row.word);
+      if (found.length == limit) break;
+    }
+    return List.unmodifiable(found);
   }
 
   CourseWord word(String courseId,String senseId) {
-    final hit=words(courseId).where((w)=>w.senseId==senseId).firstOrNull;
+    requireData(courses.containsKey(courseId), 'Course is not available');
+    final hit=_senseIndex[courseId]![senseId];
     requireData(hit!=null,'Sense not in available course');
     return hit!;
   }
@@ -125,7 +197,8 @@ final class MultilingualEngine {
     required int timestamp,required bool firstAttempt,
     Skill skill=Skill.production,
   }) {
-    requireData(skill==Skill.production||skill==Skill.speech,'Unsupported recall skill');
+    requireData(directRecallAvailable(courseId, senseId, skill),
+      'Text-only recall is not approved or is ambiguous');
     final outcome=grade(courseId,senseId,answer);
     return repository.recordEvent(LearningEvent(
       id:eventId,profileId:profileId,courseId:courseId,senseId:senseId,
@@ -135,3 +208,5 @@ final class MultilingualEngine {
     ));
   }
 }
+
+
