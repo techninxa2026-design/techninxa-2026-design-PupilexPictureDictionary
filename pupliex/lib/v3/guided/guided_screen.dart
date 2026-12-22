@@ -56,8 +56,10 @@ class _GuidedPathScreenState extends State<GuidedPathScreen> {
     final lessons=learning.engine.lessons[learning.courseId]??const <CourseLesson>[];
     return Scaffold(appBar:AppBar(title:Text(l.guidedPath)),body:SafeArea(
       child:FutureBuilder(future:overview,builder:(context,snapshot) {
-        if(snapshot.hasError) return Center(child:TextButton(
-          onPressed:()=>setState(()=>overview=_overview()),child:Text(l.retry)));
+        if(snapshot.hasError) {
+          return Center(child:TextButton(
+            onPressed:()=>setState(()=>overview=_overview()),child:Text(l.retry)));
+        }
         if(!snapshot.hasData) return const Center(child:CircularProgressIndicator());
         final data=snapshot.data!;
         return ListView(padding:const EdgeInsets.all(20),children:[

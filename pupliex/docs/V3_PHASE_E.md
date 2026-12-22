@@ -19,7 +19,7 @@ Development base: Phase D PR #94, a9eea3c31e1fd7f7427fcb70234ee4730d86cc15. Phas
 | Stable migration and isolation | v2 onUpgrade; v1 database replay, cross-course tests; legacy import unchanged |
 | Context phrases, target audio | GuidedLearningScreen; approved examples and CourseSpeech; physical-device audio pending |
 | Approved course, real-device and complete UI acceptance | BLOCKED by inherited review/install/device requirements |
-| CI | Initial commit 58e8e0a passed Android checks (191 tests passed, 1 skipped; 2 informational lint findings) and all 12 existing visual goldens, runs 50962991994 and 50962991979. Lint fixes and further path/cue tests require exact-head rerun; read PR #95 checks before stating pass. APK intentionally not built during development. |
+| CI | Initial commit 58e8e0a passed Android checks (191 tests passed, 1 skipped; 2 informational lint findings) and all 12 existing visual goldens, runs 50962991994 and 50962991979. Second head 4550fe6: Android run 50963484385 passed 194 tests, one skipped, one informational curly-brace lint; visual run 50963484373 passed 12/12. Final brace-only source cleanup requires exact-head rerun; read PR #95 checks before stating pass. APK intentionally not built during development. |
 
 Affected legacy feature IDs (traceability, not new release acceptance): F-14/F-15/F-17 (review/daily/resume), F-36 and F-40–F-55 (practice/review/correction, new separate guided path), F-60–F-63 (feedback/result/rewards, existing session flows intact), F-110/F-111/F-112/F-115 (offline resume/audio/accessible alternative). See Phase 0 and C matrices for exact inherited routes. No F-ID removals.
 
