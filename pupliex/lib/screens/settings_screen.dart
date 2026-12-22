@@ -1,3 +1,4 @@
+import '../widgets/ui_emoji.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
 
@@ -32,20 +33,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController name;
   late final Speaker speaker;
   late double rate, pitch;
-  static const avatars = {
-    '🦊': 'Fox',
-    '🐼': 'Panda',
-    '🐱': 'Cat',
-    '🐸': 'Frog',
-    '🐯': 'Tiger',
-    '🦉': 'Owl',
-    '🐶': 'Dog',
-    '🐨': 'Koala',
-    '🐰': 'Rabbit',
-    '🐧': 'Penguin',
-    '🦁': 'Lion',
-    '🐻': 'Bear',
-  };
+  static const avatars = UiEmoji.avatarLabels;
   bool saving = false, resetting = false;
   @override
   void initState() {
@@ -162,11 +150,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           label:
                               uiArgs(context,'Current avatar: {a}',[avatars[p.avatar]??p.avatar]),
                           child: ExcludeSemantics(
-                            child: Text(
-                              p.avatar,
-                              style: const TextStyle(fontSize: 40),
-                              textScaler: TextScaler.noScaling,
-                            ),
+                            child: UiEmoji(p.avatar, size: 40),
                           ),
                         ),
                         const SizedBox(width: 14),
@@ -219,13 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               label: '${a.value} avatar',
                               selected: p.avatar == a.key,
                               child: ChoiceChip(
-                                label: ExcludeSemantics(
-                                  child: Text(
-                                    a.key,
-                                    style: const TextStyle(fontSize: 24),
-                                    textScaler: TextScaler.noScaling,
-                                  ),
-                                ),
+                                label: UiEmoji(a.key, size: 24),
                                 selected: p.avatar == a.key,
                                 materialTapTargetSize:
                                     MaterialTapTargetSize.padded,
@@ -455,3 +433,4 @@ class _SettingsGroup extends StatelessWidget {
     );
   }
 }
+

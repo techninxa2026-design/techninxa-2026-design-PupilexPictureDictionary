@@ -1,3 +1,4 @@
+import '../widgets/ui_emoji.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -635,11 +636,7 @@ class _AchievementMedallion extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 if (unlocked)
-                  Text(
-                    emoji,
-                    style: const TextStyle(fontSize: 30),
-                    textScaler: TextScaler.noScaling,
-                  )
+                  UiEmoji(emoji, size: 30)
                 else
                   Icon(
                     Icons.lock_outline_rounded,
@@ -681,3 +678,4 @@ class _AchievementMedallion extends StatelessWidget {
     );
   }
 }
+

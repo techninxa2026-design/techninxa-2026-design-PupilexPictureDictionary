@@ -50,3 +50,52 @@ For review, use the queue `kind/id` to see source context and candidate path, th
 ## Verification
 
 Local synthetic suite: 11/11 passing. Exact private-corpus audit: all 3,347 mapped raster identities, hashes and decode checks passed. Private queue: 3,347 words, 168 pages, 300 pilot lexemes and 3 course scopes; all initial decisions were pending. After exact visual inspection, six word images were marked needs-revision for graded-picture use, leaving 3,341 pending word-image decisions. Teaching-only use may still be appropriate. No content was approved. The complete local Tesseract 5.5.0 scan covered 3,347/3,347 images without OCR errors: 52 potential literal-answer matches, 1,960 other text detections, and 1,335 no-text detections. Six of the 52 flagged candidates were visually inspected and confirmed to contain their answer text. The remaining 46 require direct inspection, as do all other images; the OCR scan does not establish image quality or rights. Only aggregate findings are tracked. New dedicated CI verifies public candidate integrity and synthetic safeguards. Its result must be checked at the exact pushed head; no completion or release claim is made.
+
+## Owner-local detached pack tooling
+
+`scripts/v3_phase_g_pack.py` implements the runtime's `v3-exchange-1`
+manifest format. It prepares a stable sorted inventory, refuses unsafe paths,
+links, case conflicts, key-like files, oversized payloads and invalid versions,
+then computes the exact canonical unsigned manifest digest. Before signing,
+the operator must independently validate catalog semantics, dependencies,
+accessibility, coverage, editorial and rights clearance; the tool does not
+perform these human judgments. An approval receipt is a private record, not
+proof of those judgments. Signing requires the exact manifest digest in the
+receipt, matching rights IDs, explicit reviewer/evidence fields, an explicit
+owner confirmation, and the locally held Ed25519 key matching the separately
+pinned trusted public key. The verification command rehashes every payload
+file, checks the signature and enforces the minimum app version. The manifest
+and receipt must remain outside the payload directory; output files are never
+overwritten. Files must remain unchanged throughout approval, signing and
+transport. No production key is created or supplied by this repository.
+
+Prepare a **reviewed-candidate** payload on the owner's machine; the header
+JSON contains exactly packId, version, locale, minimumAppVersion,
+licenseRightsIds (array), dependencies (array of packId/version records).
+
+```sh
+python -m pip install cryptography==45.0.7
+python scripts/v3_phase_g_pack.py prepare --payload /private/payload --config /private/header.json --output /private/unsigned.json
+# Independent review of the exact payload and unsigned manifest follows.
+# Approval receipt fields: status (owner-approved-for-release), manifestSha256,
+# editorialReviewer, rightsReviewer, editorialEvidence, rightsEvidence,
+# licenseRightsIds (exact matching array). Do not create a receipt before review.
+python scripts/v3_phase_g_pack.py sign --payload /private/payload --manifest /private/unsigned.json --approval /private/approved.json --key-id OWNER_KEY_ID --public-key-base64 OWNER_PINNED_PUBLIC_KEY --private-key /private/owner-ed25519.pem --confirm-owner-reviewed --output /private/signed.json
+python scripts/v3_phase_g_pack.py verify --payload /private/payload --manifest /private/signed.json --key-id OWNER_KEY_ID --public-key-base64 OWNER_PINNED_PUBLIC_KEY --app-version 0.1.0
+```
+
+No actual approval or signature of real content is claimed. Runtime catalog
+validation, pack installation/activation and release gate verification remain
+mandatory. Nine new Python tests and a synthetic Dart interop fixture cover
+the detached pack format; the fixture has no production trust or private key.
+
+## Inherited visual regression remediation
+
+The Phase F Settings screenshot shows missing avatar glyphs in the deterministic
+capture environment. Profile, onboarding, home and earned badge artwork now
+uses local PNG bitmaps extracted without pixel changes from Noto Color Emoji
+2.051 (SIL OFL 1.1; attribution and license bundled and registered in the app).
+Stored avatar IDs and earned badge records are unchanged. Unknown avatar IDs
+use a deterministic icon. The 25 expected assets have a Flutter decode test.
+New capture review and strict regression checks are still required; old
+goldens have not been replaced or waived.

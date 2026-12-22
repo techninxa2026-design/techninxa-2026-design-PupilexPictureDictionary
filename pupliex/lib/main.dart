@@ -4,7 +4,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'v3/pilot/pilot_preview.dart';
 import 'l10n/generated/app_localizations.dart';
@@ -28,6 +29,12 @@ import 'screens/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      const ['Noto Color Emoji'],
+      await rootBundle.loadString('assets/ui_emoji/OFL-NotoEmoji.txt'),
+    );
+  });
   try {
     // Independent local reads can run together; keep resource validation before mounting.
     final (repo, progress) = await (
@@ -215,3 +222,4 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
     ),
   );
 }
+

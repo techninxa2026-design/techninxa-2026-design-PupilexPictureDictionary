@@ -5,7 +5,7 @@ on:
   pull_request:
     paths:
       - 'pupliex/scripts/v3_phase_g_*.py'
-      - 'pupliex/scripts/test_v3_phase_g_review.py'
+      - 'pupliex/scripts/test_v3_phase_g_*.py'
       - 'pupliex/assets/generated_words/bundled/**'
       - 'pupliex/content/v3_pilot/**'
       - 'pupliex/docs/v3/content_scope.json'
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install Pillow==11.3.0
+      - run: python -m pip install Pillow==11.3.0 cryptography==45.0.7
       - name: Verify private content stays out of source control
         run: |
           test ! -e assets/data/pupilex.json
@@ -33,6 +33,6 @@ jobs:
           test ! -e content/v3_private_review
           test ! -e android/key.properties
       - name: Synthetic review safeguards
-        run: python -m unittest discover -s scripts -p test_v3_phase_g_review.py -v
+        run: python -m unittest discover -s scripts -p 'test_v3_phase_g_*.py' -v
       - name: Audit public candidate integrity without private vocabulary
         run: python scripts/v3_phase_g_review.py inventory

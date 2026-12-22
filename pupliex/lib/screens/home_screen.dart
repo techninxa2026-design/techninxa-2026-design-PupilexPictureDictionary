@@ -1,3 +1,4 @@
+import '../widgets/ui_emoji.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../v3/data/foundation.dart';
 import '../v3/multilingual/course_screen.dart';
@@ -126,11 +127,7 @@ class HomeScreen extends StatelessWidget {
                                         ),
                                         shape: BoxShape.circle,
                                       ),
-                                      child: Text(
-                                        p.avatar,
-                                        style: const TextStyle(fontSize: 24),
-                                        textScaler: TextScaler.noScaling,
-                                      ),
+                                      child: UiEmoji(p.avatar, size: 24),
                                     ),
                                   ),
                                   const SizedBox(width: PxTokens.s12),
@@ -970,3 +967,4 @@ class _UnitCard extends StatelessWidget {
     );
   }
 }
+

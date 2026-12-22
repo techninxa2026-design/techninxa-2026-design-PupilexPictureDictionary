@@ -1,3 +1,4 @@
+import '../widgets/ui_emoji.dart';
 import '../l10n/ui_text.dart';
 import '../widgets/interface_language_picker.dart';
 import 'dart:async';
@@ -278,7 +279,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                               child: Semantics(
                                                 button: true,
                                                 selected: avatar == a,
-                                                label: uiArgs(context,'Avatar {a}',[a]),
+                                                label: uiArgs(context,'Avatar {a}',[UiEmoji.avatarLabels[a] ?? a]),
                                                 child: InkWell(
                                                   borderRadius:
                                                       BorderRadius.circular(40),
@@ -336,15 +337,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                                                 : 1,
                                                           ),
                                                         ),
-                                                        child: Text(
-                                                          a,
-                                                          style:
-                                                              const TextStyle(
-                                                                fontSize: 30,
-                                                              ),
-                                                          textScaler: TextScaler
-                                                              .noScaling,
-                                                        ),
+                                                        child: UiEmoji(a, size: 30),
                                                       ),
                                                     ),
                                                   ),
@@ -527,3 +520,4 @@ class _WelcomeScene extends StatelessWidget {
     );
   }
 }
+
