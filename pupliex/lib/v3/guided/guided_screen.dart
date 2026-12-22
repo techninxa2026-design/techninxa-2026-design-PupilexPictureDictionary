@@ -1,0 +1,257 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/progress_store.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../l10n/ui_text.dart';
+import '../data/models.dart';
+import '../multilingual/course_engine.dart';
+import '../multilingual/course_speech.dart';
+import '../multilingual/language_rules.dart';
+import '../multilingual/tts_locale_voice.dart';
+import 'guided_learning.dart';
+
+class GuidedLearningScreen extends StatefulWidget {
+  final GuidedLearning learning;
+  final CourseSpeech? speechService;
+  const GuidedLearningScreen({super.key,required this.learning,this.speechService});
+
+  @override
+  State<GuidedLearningScreen> createState()=>_GuidedLearningScreenState();
+}
+
+class _GuidedLearningScreenState extends State<GuidedLearningScreen> with WidgetsBindingObserver {
+  final answer=TextEditingController();
+  late final CourseSpeech speech;
+  GuidedSession? session;
+  bool busy=true, failed=false, cueReady=false, playing=false;
+  int cueTicket=0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    speech=widget.speechService??CourseSpeech(TtsLocaleVoice(context.read<ProgressStore>()));
+    unawaited(_load());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if(state!=AppLifecycleState.resumed) {
+      cueTicket++;
+      unawaited(speech.stop());
+      if(mounted) setState(()=>playing=false);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    cueTicket++;
+    unawaited(speech.stop());
+    answer.dispose();
+    super.dispose();
+  }
+
+  void _apply(GuidedSession? state) {
+    cueTicket++;
+    unawaited(speech.stop());
+    answer.clear();
+    setState(() {session=state;busy=false;failed=false;cueReady=false;playing=false;});
+  }
+
+  Future<void> _load({bool next=false}) async {
+    setState(()=>busy=true);
+    try {
+      final state=await widget.learning.start(next:next);
+      if(mounted) _apply(state);
+    } catch (_) {
+      if(mounted) setState(() {busy=false;failed=true;});
+    }
+  }
+
+  Future<void> _change(Future<GuidedSession> Function() update) async {
+    if(busy) return;
+    setState(()=>busy=true);
+    try {
+      final state=await update();
+      if(mounted) _apply(state);
+    } catch (_) {
+      if(mounted) {
+        setState(()=>busy=false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
+      }
+    }
+  }
+
+  Future<void> _say(Lexeme l,{String? text,bool listeningCue=false,bool slow=false}) async {
+    if(playing||busy) return;
+    final ticket=++cueTicket;
+    setState(()=>playing=true);
+    final ok=await speech.say(text??l.headword,l.locale,slow:slow);
+    if(!mounted||ticket!=cueTicket) return;
+    setState(() {playing=false;if(listeningCue) cueReady=ok;});
+    if(!ok) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).voiceUnavailable)));
+  }
+
+  Widget _word(Lexeme l,{bool large=false,String? text})=>Text(text??l.headword,
+    textDirection:localeIsRtl(l.locale)?TextDirection.rtl:TextDirection.ltr,
+    locale:Locale(l.locale.split('-').first),
+    style:TextStyle(fontSize:large?30:20,fontFamilyFallback:const ['Noto Sans Bengali','Noto Sans Arabic','sans-serif'],
+      fontWeight:large?FontWeight.bold:FontWeight.normal));
+
+  Widget _picture(CoursePicture picture,GuidedSession s,{required bool graded}) {
+    return _VerifiedPicture(
+      key:ValueKey((s.id,s.cursor,s.stage,picture.sha256)),picture:picture,
+      onReady:(ready) {
+        if(graded&&mounted&&session?.id==s.id&&session?.cursor==s.cursor&&session?.stage==s.stage&&cueReady!=ready) {
+          setState(()=>cueReady=ready);
+        }
+      });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l=AppLocalizations.of(context);
+    final s=session;
+    final List<Widget> children;
+    if(failed) {
+      children=[Text(l.courseUnavailable),FilledButton(onPressed:busy?null:()=>_load(),child:Text(l.retry))];
+    } else if(s==null) {
+      children=busy?[const Center(child:CircularProgressIndicator())]:[
+        Text(l.guidedNoTasks),TextButton(onPressed:()=>_load(next:true),child:Text(l.retry))];
+    } else if(s.complete) {
+      children=[
+        Icon(Icons.check_circle_outline,size:56,color:Theme.of(context).colorScheme.primary),
+        Text(l.guidedComplete,style:Theme.of(context).textTheme.headlineSmall),
+        Text(l.guidedResult(s.correct,s.questions,s.skipped,s.xp)),
+        FilledButton(onPressed:busy?null:()=>_load(next:true),child:Text(l.guidedNextLesson)),
+        TextButton(onPressed:busy?null:()=>Navigator.of(context).pop(),child:Text(l.guidedBack)),
+      ];
+    } else {
+      final task=s.current;
+      final word=widget.learning.engine.word(widget.learning.courseId,task.senseId);
+      final picture=widget.learning.engine.pictures[widget.learning.courseId]?[word.senseId];
+      final feedback=s.stage==GuidedStage.feedback||s.stage==GuidedStage.retryFeedback;
+      final teach=task.kind==GuidedKind.teach;
+      final listening=task.kind==GuidedKind.listening;
+      final canAnswer=!busy&&!playing&&(!(task.picture||listening)||cueReady);
+      final disabled=busy||playing;
+      final showTarget=teach||feedback;
+      children=[
+        LinearProgressIndicator(value:s.cursor/s.tasks.length),
+        Text(l.guidedPosition(s.cursor+1,s.tasks.length)),
+        if(teach) Text(l.guidedTeach,style:Theme.of(context).textTheme.titleMedium),
+        if(s.stage==GuidedStage.retry) Text(l.guidedRetry),
+        if(!showTarget) Text(switch(task.kind) {
+          GuidedKind.recognition=>l.guidedRecognition,
+          GuidedKind.listening=>l.guidedListening,
+          GuidedKind.production=>l.guidedProduction,
+          GuidedKind.teach=>l.guidedTeach,
+        },style:Theme.of(context).textTheme.titleMedium),
+        if((teach||feedback||task.picture)&&picture!=null) _picture(picture,s,graded:task.picture&&!showTarget),
+        if(teach&&picture==null) Text(l.guidedTextOnly),
+        if(task.picture&&!showTarget&&picture==null) const UiText('Reviewed picture unavailable.'),
+        if(showTarget||(!listening&&!task.picture)) _word(word.source),
+        if(showTarget) ...[
+          _word(word.target,large:true),
+          Wrap(spacing:8,children:[
+            OutlinedButton.icon(onPressed:disabled?null:()=>_say(word.target),icon:const Icon(Icons.volume_up),label:Text(l.listen)),
+            TextButton(onPressed:disabled?null:()=>_say(word.target,slow:true),child:Text(l.slow)),
+          ]),
+          if(word.target.examples.isNotEmpty) ...[
+            Text(l.contextExamples,style:Theme.of(context).textTheme.titleMedium),
+            for(final example in word.target.examples.take(2))
+              ListTile(contentPadding:EdgeInsets.zero,title:_word(word.target,text:example),
+                trailing:IconButton(tooltip:l.listen,onPressed:disabled?null:()=>_say(word.target,text:example),icon:const Icon(Icons.volume_up))),
+          ],
+        ],
+        if(feedback) ...[
+          Text(s.feedback==Outcome.correct?l.correctAnswer:l.wrongAnswer,
+            style:Theme.of(context).textTheme.titleLarge),
+          if(s.stage==GuidedStage.feedback&&s.feedback==Outcome.incorrect) Text(l.guidedRetry),
+          FilledButton(key:const ValueKey('guided-advance'),onPressed:disabled?null:()=>_change(()=>widget.learning.advance(s)),
+            child:Text(s.stage==GuidedStage.feedback&&s.feedback==Outcome.incorrect?l.retry:uiText(context,'Next'))),
+        ] else if(teach)
+          FilledButton(key:const ValueKey('guided-advance'),onPressed:disabled?null:()=>_change(()=>widget.learning.advance(s)),child:const UiText('Next'))
+        else ...[
+          if(listening) OutlinedButton.icon(key:const ValueKey('guided-listen'),
+            onPressed:disabled?null:()=>_say(word.target,listeningCue:true),
+            icon:const Icon(Icons.volume_up),label:Text(l.listen)),
+          if(task.choice)
+            for(final option in task.options)
+              OutlinedButton(key:ValueKey('guided-option:$option'),onPressed:canAnswer?()=>_change(()=>widget.learning.answer(s,option,cueReady:cueReady)):null,
+                style:OutlinedButton.styleFrom(minimumSize:const Size(48,52)),
+                child:_word(listening?widget.learning.engine.word(widget.learning.courseId,option).source:
+                  widget.learning.engine.word(widget.learning.courseId,option).target))
+          else ...[
+            TextField(key:const ValueKey('guided-answer'),controller:answer,enabled:!busy,
+              textDirection:localeIsRtl(word.target.locale)?TextDirection.rtl:TextDirection.ltr,
+              decoration:InputDecoration(labelText:l.answer),onChanged:(_)=>setState((){})),
+            FilledButton(onPressed:canAnswer&&answerKey(answer.text).isNotEmpty&&answer.value.composing.isCollapsed?
+              ()=>_change(()=>widget.learning.answer(s,answer.text)):null,child:Text(l.checkAnswer)),
+          ],
+          TextButton(onPressed:disabled?null:()=>_change(()=>widget.learning.skip(s)),child:const UiText('Skip without penalty')),
+        ],
+        if(busy||playing) const Center(child:CircularProgressIndicator()),
+      ];
+    }
+    return Scaffold(appBar:AppBar(title:Text(l.guidedTitle)),body:SafeArea(child:ListView(
+      padding:const EdgeInsets.all(20),
+      children:[for(final child in children) Padding(padding:const EdgeInsets.only(bottom:12),child:child)],
+    )));
+  }
+}
+
+/// Read bytes from the verified offline pack and recheck the exact digest.
+/// A failed decode never activates a graded picture task. No semantic answer
+/// text is attached to the picture.
+class _VerifiedPicture extends StatefulWidget {
+  final CoursePicture picture;
+  final ValueChanged<bool> onReady;
+  const _VerifiedPicture({super.key,required this.picture,required this.onReady});
+  @override
+  State<_VerifiedPicture> createState()=>_VerifiedPictureState();
+}
+class _VerifiedPictureState extends State<_VerifiedPicture> {
+  late final Future<Uint8List> bytes=_read();
+  bool? last;
+  Future<Uint8List> _read() async {
+    final file=File(widget.picture.path);
+    requireData(widget.picture.bytes>0&&widget.picture.bytes<=4*1024*1024&&
+      await FileSystemEntity.type(file.path,followLinks:false)==FileSystemEntityType.file&&
+      await file.length()==widget.picture.bytes,'Missing reviewed picture');
+    final raw=await file.readAsBytes();
+    requireData(raw.length==widget.picture.bytes&&sha256.convert(raw).toString()==widget.picture.sha256,'Picture digest mismatch');
+    return raw;
+  }
+  void _report(bool ready) {
+    if(last==ready) return;
+    last=ready;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if(mounted) widget.onReady(ready);
+    });
+  }
+  @override
+  Widget build(BuildContext context)=>FutureBuilder(future:bytes,builder:(context,snapshot) {
+    if(snapshot.hasError) {
+      _report(false);
+      return const UiText('Reviewed picture unavailable.');
+    }
+    if(!snapshot.hasData) return const Center(child:CircularProgressIndicator());
+    return Image.memory(snapshot.data!,height:220,fit:BoxFit.contain,excludeFromSemantics:true,
+      frameBuilder:(context,child,frame,sync) {
+        if(frame!=null||sync) _report(true);
+        return child;
+      },
+      errorBuilder:(context,error,stack) {
+        _report(false);
+        return const UiText('Reviewed picture unavailable.');
+      });
+  });
+}

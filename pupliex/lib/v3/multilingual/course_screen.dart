@@ -14,6 +14,8 @@ import 'course_recognition.dart';
 import '../../core/progress_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../data/database.dart';
+import '../guided/guided_learning.dart';
+import '../guided/guided_screen.dart';
 import '../data/foundation.dart';
 import '../data/models.dart';
 import '../data/packs.dart';
@@ -133,6 +135,13 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
     final hasMore=words.length==limit&&widget.engine.search(widget.course.id,query,limit:1,offset:limit).isNotEmpty;
     return Scaffold(appBar:AppBar(title:Text('${languageName(widget.course.sourceLocale)} → ${languageName(widget.course.targetLocale)}')),
       body:SafeArea(child:Column(children:[
+        Padding(padding:const EdgeInsets.fromLTRB(16,16,16,0),
+          child: SizedBox(width:double.infinity,child:FilledButton.icon(
+            key:const ValueKey('open-guided-learning'),
+            onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+              builder:(_)=>GuidedLearningScreen(learning:GuidedLearning(
+                database:widget.database,engine:widget.engine,profileId:_profileId,courseId:widget.course.id)))),
+            icon:const Icon(Icons.school),label:Text(l.guidedTitle)))),
         Padding(padding:const EdgeInsets.all(16),child:TextField(
           decoration:InputDecoration(labelText:l.searchWords,prefixIcon:const Icon(Icons.search)),
           onChanged:(value)=>setState((){query=value;limit=50;}),
@@ -181,7 +190,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   bool listening=false;
   bool speechAnswer=false;
   final session='course-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1<<30)}';
-  bool busy=false,revealed=false,practice=false;
+  bool busy=false,revealed=false,practice=false,rewarded=true;
   Outcome? outcome;
   String? pendingAnswer;
   int? pendingTime;
@@ -220,10 +229,10 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     setState(()=>busy=true);
     try {
       final result=widget.engine.grade(widget.course.id,widget.word.senseId,pendingAnswer!);
-      await widget.engine.recordProduction(widget.database,profileId:_profileId,
+      final recorded=await widget.engine.recordProduction(widget.database,profileId:_profileId,
         courseId:widget.course.id,senseId:widget.word.senseId,eventId:'$session-answer',
         sessionId:session,answer:pendingAnswer!,timestamp:pendingTime!,firstAttempt:true,skill:speechAnswer?Skill.speech:Skill.production);
-      if(mounted) setState((){outcome=result;revealed=true;});
+      if(mounted) setState((){outcome=result;revealed=true;rewarded=recorded;});
     } catch (_) {
       if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
     } finally {
@@ -292,6 +301,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
           TextButton(onPressed:busy||listening||pendingAnswer!=null?null:()=>setState(()=>revealed=true),child:Text(l.showAnswer)),
         ],
         if(outcome!=null) Text(outcome==Outcome.correct?l.correctAnswer:l.wrongAnswer),
+        if(outcome!=null&&!rewarded) const UiText('Self-check only: no automatic grade or XP.'),
       ],
     )));
   }

@@ -1,0 +1,262 @@
+import 'dart:convert';
+import 'dart:math';
+
+import '../data/database.dart';
+import '../data/models.dart';
+import '../multilingual/course_engine.dart';
+import '../multilingual/language_rules.dart';
+
+enum GuidedKind { teach, recognition, listening, production }
+enum GuidedStage { prompt, feedback, retry, retryFeedback, complete }
+
+final class GuidedTask {
+  final String senseId;
+  final GuidedKind kind;
+  final List<String> options;
+  final bool picture;
+
+  GuidedTask(this.senseId, this.kind, {List<String> options = const [], this.picture = false})
+      : options = List.unmodifiable(options);
+
+  Skill get skill => Skill.values.byName(kind.name);
+  bool get choice => kind == GuidedKind.recognition || kind == GuidedKind.listening;
+  Json toJson() => {'sense': senseId, 'kind': kind.name, 'options': options, 'picture': picture};
+  factory GuidedTask.fromJson(Json j) => GuidedTask(
+    stableId(j['sense']), GuidedKind.values.byName(requiredText(j['kind'],'kind')),
+    options: stringList(j['options'],'options'), picture: j['picture'] == true,
+  );
+}
+
+Set<String> _answers(Lexeme l) => [l.headword,...l.variants].map(answerKey).toSet();
+bool _overlap(Lexeme a, Lexeme b) => _answers(a).intersection(_answers(b)).isNotEmpty;
+
+/// Select a short deterministic mixture of due reviews, weak due reviews,
+/// newly introduced words and next-skill practice. Never drill a not-yet-due
+/// skill for additional mastery or XP. Curriculum order breaks ties.
+final class GuidedPlanner {
+  final MultilingualEngine engine;
+  final String courseId;
+  GuidedPlanner(this.engine, this.courseId);
+
+  List<CourseWord> get words => engine.words(courseId);
+  bool _unique(CourseWord word, bool target) => !words.any((w) =>
+    w.senseId != word.senseId && _overlap(target ? w.target : w.source,
+        target ? word.target : word.source));
+
+  GuidedTask? exercise(CourseWord word, GuidedKind kind, Random rng) {
+    if (!word.capabilities.contains(kind.name) || kind == GuidedKind.teach) return null;
+    final picture = kind == GuidedKind.recognition &&
+        engine.pictures[courseId]?.containsKey(word.senseId) == true;
+    if (kind == GuidedKind.listening ? !_unique(word,true) : !picture && !_unique(word,false)) return null;
+    if (kind == GuidedKind.production) return GuidedTask(word.senseId, kind);
+    final target = kind == GuidedKind.recognition;
+    Lexeme label(CourseWord w) => target ? w.target : w.source;
+    final candidates = words.where((w) => w.senseId != word.senseId).toList()..shuffle(rng);
+    final picks = <CourseWord>[word];
+    for (final w in candidates) {
+      if (picks.any((p) => _overlap(label(p), label(w)))) continue;
+      picks.add(w);
+      if (picks.length == 4) break;
+    }
+    if (picks.length < 2) return null;
+    return GuidedTask(word.senseId, kind,
+      options: picks.map((w) => w.senseId).toList()..shuffle(rng), picture: picture);
+  }
+
+  List<GuidedTask> plan({required List<Json> progress, required Set<String> exposures,
+    required int now, required int seed}) {
+    final rng = Random(seed);
+    final rows = {for (final p in progress) (p['sense_id'], p['skill']): p};
+    final rank = {for (var i=0;i<words.length;i++) words[i].senseId:i};
+    final due = <({GuidedTask task,int at,bool weak})>[];
+    final fresh = <GuidedTask>[], next = <GuidedTask>[], teachOnly = <GuidedTask>[];
+    for (final word in words) {
+      final seen = exposures.contains(word.senseId) || progress.any((p) => p['sense_id']==word.senseId);
+      final kinds = [GuidedKind.recognition, GuidedKind.listening, GuidedKind.production];
+      final available = <GuidedTask>[];
+      for(final kind in kinds) {
+        final task = exercise(word,kind,rng);
+        if(task != null) available.add(task);
+      }
+      if (!seen) {
+        if(available.isEmpty) {
+          teachOnly.add(GuidedTask(word.senseId,GuidedKind.teach));
+        } else {
+          fresh.add(available.first);
+        }
+        continue;
+      }
+      for (final task in available) {
+        final p = rows[(word.senseId,task.kind.name)];
+        if (p != null && (p['due_at'] as int) <= now) {
+          due.add((task:task,at:p['due_at'] as int,
+            weak:(p['wrong'] as int)>0 && (p['box'] as int)<=1));
+        }
+      }
+      // Advance to an untested skill only after successful recall on the
+      // preceding eligible skill (or after exposure if no skill tried yet).
+      for (final task in available) {
+        final p=rows[(word.senseId,task.kind.name)];
+        if (p == null) {
+          next.add(task);
+          break;
+        }
+        if ((p['correct'] as int)==0 || (p['box'] as int)==0) break;
+      }
+    }
+    due.sort((a,b) {
+      var c=a.at.compareTo(b.at);
+      if(c==0) c=rank[a.task.senseId]!.compareTo(rank[b.task.senseId]!);
+      if(c==0) c=a.task.kind.index.compareTo(b.task.kind.index);
+      return c;
+    });
+    final selected=<GuidedTask>[], used=<String>{};
+    void take(Iterable<GuidedTask> source,int count) {
+      var remaining=count;
+      for(final task in source) {
+        if(remaining==0) break;
+        if(used.add(task.senseId)) {
+          selected.add(task);
+          remaining--;
+        }
+      }
+    }
+    take(due.where((x)=>x.weak).map((x)=>x.task),2);
+    take(due.map((x)=>x.task),3);
+    take(next,2);
+    final newTasks=<GuidedTask>[];
+    final newLimit=selected.isEmpty ? 5 : 3;
+    for(final task in fresh) {
+      if(newTasks.length==newLimit) break;
+      if(used.add(task.senseId)) newTasks.add(task);
+    }
+    final instruction = [
+      for(final task in newTasks) GuidedTask(task.senseId,GuidedKind.teach),
+      ...teachOnly.take(newLimit-newTasks.length),
+    ];
+    return List.unmodifiable([...instruction,...selected,...newTasks]);
+  }
+}
+
+final class GuidedSession {
+  final String id;
+  final int revision, cursor, xp, correct, skipped;
+  final List<GuidedTask> tasks;
+  final GuidedStage stage;
+  final Outcome? feedback;
+
+  GuidedSession({required this.id,required this.revision,required List<GuidedTask> tasks,
+    this.cursor=0,this.stage=GuidedStage.prompt,this.feedback,this.xp=0,this.correct=0,this.skipped=0})
+    : tasks=List.unmodifiable(tasks) {
+    requireData(tasks.isNotEmpty && cursor>=0 && cursor<=tasks.length &&
+      (stage==GuidedStage.complete)==(cursor==tasks.length),
+      'Invalid guided cursor');
+  }
+
+  GuidedTask get current => tasks[cursor];
+  bool get complete => stage==GuidedStage.complete;
+  int get questions => tasks.where((t)=>t.kind!=GuidedKind.teach).length;
+  Json toJson()=> {'version':1,'tasks':tasks.map((t)=>t.toJson()).toList(),
+    'cursor':cursor,'stage':stage.name,'feedback':feedback?.name,
+    'xp':xp,'correct':correct,'skipped':skipped};
+  factory GuidedSession.fromRow(Json row) {
+    final j=jsonMap(jsonDecode(row['payload'] as String));
+    requireData(j['version']==1,'Unsupported guided checkpoint');
+    return GuidedSession(id:stableId(row['session_id']),revision:nonnegative(row['revision'],'revision'),
+      tasks:records(j,'tasks').map(GuidedTask.fromJson).toList(),
+      cursor:nonnegative(j['cursor'],'cursor'),stage:GuidedStage.values.byName(j['stage'] as String),
+      feedback:j['feedback']==null?null:Outcome.values.byName(j['feedback'] as String),
+      xp:nonnegative(j['xp'],'xp'),correct:nonnegative(j['correct'],'correct'),skipped:nonnegative(j['skipped'],'skipped'));
+  }
+}
+
+/// All UI changes use compare-and-swap checkpoints. No mutable XP counters
+/// outside the atomic event transaction, and no learning event for exposure,
+/// skip, revealing feedback or a missing cue.
+final class GuidedLearning {
+  final V3Database database;
+  final MultilingualEngine engine;
+  final String profileId,courseId;
+  final int Function() clock;
+  final Random random;
+  GuidedLearning({required this.database,required this.engine,required this.profileId,required this.courseId,
+    int Function()? clock,Random? random})
+    : clock=clock??(()=>DateTime.now().millisecondsSinceEpoch),random=random??Random.secure();
+
+  Future<GuidedSession?> load() async {
+    final row=await database.guidedCheckpoint(profileId,courseId);
+    return row==null?null:GuidedSession.fromRow(row);
+  }
+
+  Future<GuidedSession?> start({bool next=false}) async {
+    final current=await load();
+    if(current!=null&&(!current.complete||!next)) return current;
+    final tasks=GuidedPlanner(engine,courseId).plan(
+      progress:await database.courseProgress(profileId,courseId),
+      exposures:await database.guidedExposures(profileId,courseId),
+      now:clock(),seed:random.nextInt(1<<31));
+    if(tasks.isEmpty) return null;
+    final id='guided-${clock()}-${random.nextInt(1<<31)}-${random.nextInt(1<<31)}';
+    final session=GuidedSession(id:id,revision:(current?.revision??-1)+1,tasks:tasks);
+    await database.writeGuidedCheckpoint(profile:profileId,course:courseId,session:id,
+      expectedRevision:current?.revision,payload:session.toJson());
+    return load();
+  }
+
+  Future<GuidedSession> _write(GuidedSession old, {
+    required GuidedStage stage,int? cursor,Outcome? feedback,
+    int xp=0,int correct=0,int skipped=0,LearningEvent? event,String? exposure,
+  }) async {
+    final index=cursor??old.cursor;
+    final state=GuidedSession(id:old.id,revision:old.revision+1,tasks:old.tasks,
+      cursor:index,stage:index==old.tasks.length?GuidedStage.complete:stage,
+      feedback:feedback,xp:old.xp+xp,correct:old.correct+correct,skipped:old.skipped+skipped);
+    await database.writeGuidedCheckpoint(profile:profileId,course:courseId,session:old.id,
+      expectedRevision:old.revision,payload:state.toJson(),event:event,exposure:exposure);
+    return (await load())!;
+  }
+
+  Future<GuidedSession> advance(GuidedSession s) {
+    requireData(!s.complete,'Lesson is complete');
+    if(s.current.kind==GuidedKind.teach && s.stage==GuidedStage.prompt) {
+      return _write(s,stage:GuidedStage.prompt,cursor:s.cursor+1,exposure:s.current.senseId);
+    }
+    requireData(s.stage==GuidedStage.feedback||s.stage==GuidedStage.retryFeedback,'Answer not checked');
+    if(s.stage==GuidedStage.feedback&&s.feedback==Outcome.incorrect) {
+      return _write(s,stage:GuidedStage.retry);
+    }
+    return _write(s,stage:GuidedStage.prompt,cursor:s.cursor+1);
+  }
+
+  Future<GuidedSession> skip(GuidedSession s) {
+    requireData(!s.complete&&s.current.kind!=GuidedKind.teach&&
+      (s.stage==GuidedStage.prompt||s.stage==GuidedStage.retry),'Cannot skip exposure or feedback');
+    return _write(s,stage:GuidedStage.prompt,cursor:s.cursor+1,
+      skipped:s.stage==GuidedStage.prompt&&s.current.kind!=GuidedKind.teach?1:0);
+  }
+
+  Future<GuidedSession> answer(GuidedSession s,String response,{bool cueReady=false}) async {
+    requireData(!s.complete&&(s.stage==GuidedStage.prompt||s.stage==GuidedStage.retry),'Not awaiting answer');
+    final task=s.current;
+    requireData(task.kind!=GuidedKind.teach,'Exposure cannot be graded');
+    requireData(!task.picture&&task.kind!=GuidedKind.listening||cueReady,'Required cue unavailable');
+    final word=engine.word(courseId,task.senseId);
+    requireData(word.capabilities.contains(task.kind.name),'Exercise no longer approved');
+    final bool correct;
+    if(task.choice) {
+      requireData(task.options.contains(response),'Not an offered answer');
+      correct=response==task.senseId;
+    } else {
+      requireData(answerKey(response).isNotEmpty,'Empty answer');
+      correct=acceptsLexeme(word.target,response);
+    }
+    final first=s.stage==GuidedStage.prompt;
+    final outcome=correct?Outcome.correct:Outcome.incorrect;
+    final xp=first&&correct?10:0;
+    final event=LearningEvent(id:'${s.id}-${s.cursor}-${first?1:2}',profileId:profileId,
+      courseId:courseId,senseId:task.senseId,sessionId:s.id,skill:task.skill,outcome:outcome,
+      firstAttempt:first,timestamp:clock(),earnedXp:xp);
+    return _write(s,stage:first?GuidedStage.feedback:GuidedStage.retryFeedback,
+      feedback:outcome,xp:xp,correct:first&&correct?1:0,event:event);
+  }
+}

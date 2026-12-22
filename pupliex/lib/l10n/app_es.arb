@@ -484,5 +484,18 @@
   "format43": "Caja de dominio {a} de 5",
   "format44": "Seleccionado: {a}",
   "format45": "Respuesta correcta: {a}",
-  "resourceSetupDetails": "No se pudo cargar el vocabulario local autorizado o el paquete de imágenes revisadas. Verifica el contenido instalado y reinicia."
+  "resourceSetupDetails": "No se pudo cargar el vocabulario local autorizado o el paquete de imágenes revisadas. Verifica el contenido instalado y reinicia.",
+  "guidedTitle": "Aprendizaje guiado",
+  "guidedTeach": "Conoce una palabra nueva",
+  "guidedRecognition": "Elige la palabra del idioma meta.",
+  "guidedListening": "Escucha y elige su significado.",
+  "guidedProduction": "Recuerda y escribe la palabra del idioma meta.",
+  "guidedRetry": "Inténtalo una vez más. Este intento no da XP ni cambia el dominio.",
+  "guidedTextOnly": "No hay una imagen revisada instalada. Estudia las palabras.",
+  "guidedComplete": "Lección terminada",
+  "guidedNextLesson": "Siguiente lección",
+  "guidedBack": "Volver al curso",
+  "guidedNoTasks": "No hay palabras nuevas ni repasos pendientes ahora. Vuelve para tu próximo repaso.",
+  "guidedPosition": "Paso {current} de {total}",
+  "guidedResult": "Aciertos iniciales: {correct}/{questions} · Omitidos: {skipped} · XP del curso: {xp}"
 }

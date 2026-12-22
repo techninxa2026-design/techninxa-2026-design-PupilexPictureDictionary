@@ -895,5 +895,44 @@
       }
     }
   },
-  "resourceSetupDetails": "The authorized local vocabulary dataset or required reviewed image pack could not be loaded. Verify the installed content and restart."
+  "resourceSetupDetails": "The authorized local vocabulary dataset or required reviewed image pack could not be loaded. Verify the installed content and restart.",
+  "guidedTitle": "Guided learning",
+  "guidedTeach": "Meet a new word",
+  "guidedRecognition": "Choose the target word.",
+  "guidedListening": "Listen, then choose what it means.",
+  "guidedProduction": "Recall and type the target word.",
+  "guidedRetry": "One more try. This retry does not earn XP or change mastery.",
+  "guidedTextOnly": "No reviewed picture is installed. Study the words instead.",
+  "guidedComplete": "Lesson complete",
+  "guidedNextLesson": "Next lesson",
+  "guidedBack": "Back to course",
+  "guidedNoTasks": "No eligible new words or due reviews right now. Come back for your next review.",
+  "guidedPosition": "Step {current} of {total}",
+  "guidedResult": "First-try correct: {correct}/{questions} · Skipped: {skipped} · Course XP: {xp}",
+  "@guidedPosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@guidedResult": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "questions": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "xp": {
+        "type": "int"
+      }
+    }
+  }
 }
