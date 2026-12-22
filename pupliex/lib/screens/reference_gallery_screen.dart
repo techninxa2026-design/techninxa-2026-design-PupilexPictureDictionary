@@ -1,5 +1,5 @@
 import '../l10n/ui_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../v3/transition/reviewed_bindings.dart';
 import '../widgets/picture_crop.dart';
@@ -21,7 +21,7 @@ class ReferencePage {
   const ReferencePage(this.title, this.figures);
 }
 
-final _referencePages = <String, List<ReferencePage>>{
+const _referencePages = <String, List<ReferencePage>>{
   't086': [
     ReferencePage('Foundations', [
       ReferenceFigure(

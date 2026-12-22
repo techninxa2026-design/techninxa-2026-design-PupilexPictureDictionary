@@ -261,6 +261,10 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
                     key: ValueKey('pilot-page:$i'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(48,48),
+                      foregroundColor: page == i
+                          ? Theme.of(context).colorScheme.onPrimaryContainer
+                          : Theme.of(context).colorScheme.onSurface,
+                      side: BorderSide(color: Theme.of(context).colorScheme.outline),
                       backgroundColor: page == i
                           ? Theme.of(context).colorScheme.primaryContainer
                           : null,

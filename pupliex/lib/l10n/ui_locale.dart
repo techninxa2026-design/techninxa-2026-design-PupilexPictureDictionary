@@ -1,5 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'generated/app_localizations.dart';
+
+/// Match the standalone Material widget package used by the app.
+const pupilexLocalizationDelegates = <LocalizationsDelegate<dynamic>>[
+  AppLocalizations.delegate,
+  ...GlobalMaterialLocalizations.delegates,
+];
 
 class UiLocaleController extends ChangeNotifier {
   static const preferenceKey='pupilex.v3.uiLocale';

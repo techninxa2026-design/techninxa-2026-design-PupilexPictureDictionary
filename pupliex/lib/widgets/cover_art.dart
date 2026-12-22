@@ -1,6 +1,7 @@
+import '../v3/transition/generated_word_images.dart';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../v3/transition/reviewed_bindings.dart';
 import 'picture_crop.dart';
@@ -50,6 +51,9 @@ class TopicCover extends StatelessWidget {
     if (context.watch<Reviewed2DTransition?>() != null) {
       return ScenePreview(topic:topic);
     }
+    final generated=context.watch<GeneratedWordImages?>();
+    final sample=topic.words.where((w)=>generated?.contains(w.id)==true).firstOrNull;
+    if(sample!=null) return GeneratedWordImage(catalog:generated!,word:sample);
     final motifs = topicMotifs(topic.title);
     if (motifs != null) {
       return ArtReveal(

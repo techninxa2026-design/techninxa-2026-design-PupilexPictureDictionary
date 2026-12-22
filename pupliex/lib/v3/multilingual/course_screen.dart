@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/ui_locale.dart';
@@ -81,7 +81,9 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
             onChanged:locale.saving?null:(value) async {if(value!=null) await locale.choose(value);}),
           const SizedBox(height:16),
           FutureBuilder(future:_load,builder:(context,snapshot){
-            if(snapshot.connectionState!=ConnectionState.done) return const Center(child:CircularProgressIndicator());
+            if(snapshot.connectionState!=ConnectionState.done) {
+              return const Center(child:CircularProgressIndicator());
+            }
             if(snapshot.hasError) return Column(children:[
               Text(l.courseUnavailable),
               TextButton(onPressed:()=>setState(()=>_load=_open()),child:Text(l.retry)),

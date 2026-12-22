@@ -9,7 +9,7 @@ import 'package:provider/provider.dart';
 import '../theme/motion_prefs.dart';
 import '../widgets/px_progress.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/progress_store.dart';
 import '../core/theme.dart';

@@ -1,7 +1,7 @@
 import '../l10n/ui_text.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import '../v3/pilot/pilot_preview.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Exactly seven named typography roles from section 6.2.
 /// Bundled Nunito; Roboto/system fallback covers unsupported glyphs.

@@ -1,8 +1,9 @@
+import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
@@ -431,7 +432,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
             const SizedBox(height: PxTokens.s16),
             Column(
               children: [
-                if (context.watch<Reviewed2DTransition?>() != null)
+                if (context.watch<Reviewed2DTransition?>() != null || context.watch<GeneratedWordImages?>()?.contains(word.id)==true)
                   PictureCrop(topic:repo.topicOfWord(word),word:word,aspect:1.6),
                 Text(
                   word.display,

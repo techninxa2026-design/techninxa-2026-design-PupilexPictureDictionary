@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/core/models.dart';
 import 'package:pupliex/screens/reference_gallery_screen.dart';

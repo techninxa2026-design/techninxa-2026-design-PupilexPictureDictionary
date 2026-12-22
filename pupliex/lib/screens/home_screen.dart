@@ -1,8 +1,9 @@
+import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -925,7 +926,7 @@ class _DailyWord extends StatelessWidget {
                       ),
                       Text(
                         topic.title +
-                            ((context.watch<Reviewed2DTransition?>()?.wordImage(word.id) != null) ? '' : ' · Audio and text'),
+                            ((context.watch<Reviewed2DTransition?>()?.wordImage(word.id) != null || context.watch<GeneratedWordImages?>()?.contains(word.id)==true) ? '' : ' · Audio and text'),
                         style: PxText.bodyM.copyWith(
                           color: PxTokens.secondary(b),
                         ),
