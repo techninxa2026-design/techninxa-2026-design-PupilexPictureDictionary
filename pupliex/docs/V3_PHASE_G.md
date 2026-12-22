@@ -111,3 +111,25 @@ was validated against the exact corpus and image fingerprints; all 168 pages,
 300 pilot lexemes and three course scopes remain pending. This is not content
 approval. The candidate workflow now also captures the 30 review-only UI
 screenshots at the exact head; the strict baseline gate remains separate.
+
+### Private review desk
+
+The new owner-local review desk uses the same revision-bound queue and ledger
+validator. It serves only loopback on the owner's own computer, with a random
+session token, no external requests, no analytics, no public server, and no
+approval decision. Review individual word images against their exact SHA-256;
+filter by content kind, decision or search, record reviewer/evidence/notes and
+export a complete new CSV. Missing scenes/courses cannot be marked reviewed.
+Export before quitting; unexported edits exist only in process memory. Keep
+the original ledger and checkpoint; validate the new export before adopting it.
+Do not expose or tunnel the local server.
+
+```sh
+python scripts/v3_phase_g_review_desk.py --source /private/pupilex.json --output /private/phase-g
+# Open the printed loopback URL on the same computer.
+# Save the exported ledger as a new version, keeping the original.
+# Run the Phase G check on the chosen new review directory before use.
+```
+
+Four synthetic tests cover authorization, exact-image validation, complete
+exports, and blocked release approval/stale or unavailable candidates.
