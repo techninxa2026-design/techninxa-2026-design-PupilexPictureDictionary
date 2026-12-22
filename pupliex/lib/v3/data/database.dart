@@ -184,9 +184,13 @@ final class V3Database implements V3Repository {
 
   @override
   Future<void> importCatalog(Catalog input) async {
+    await db.transaction((tx) => importCatalogInto(tx, input));
+  }
+
+  /// Caller owns the transaction, including any pack activation pointer.
+  Future<void> importCatalogInto(DatabaseExecutor tx, Catalog input) async {
     // Revalidate a detached snapshot at the persistence boundary.
     final c = Catalog.parse(jsonMap(jsonDecode(jsonEncode(input.source))));
-    await db.transaction((tx) async {
       for (final row in records(c.source, 'rights')) {
         await _immutable(tx, 'rights', {
           'id': row['rightsId'],
@@ -289,7 +293,6 @@ final class V3Database implements V3Repository {
           }, conflictAlgorithm: ConflictAlgorithm.ignore);
         }
       }
-    });
   }
 
   Future<void> createProfile(
@@ -663,3 +666,4 @@ final class V3Database implements V3Repository {
     orderBy: 'word_id',
   );
 }
+

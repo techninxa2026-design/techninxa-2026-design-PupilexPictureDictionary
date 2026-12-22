@@ -133,3 +133,41 @@ python scripts/v3_phase_g_review_desk.py --source /private/pupilex.json --output
 
 Four synthetic tests cover authorization, exact-image validation, complete
 exports, and blocked release approval/stale or unavailable candidates.
+
+## Approved screenshot baseline update
+
+The product owner explicitly approved the 12 replacement strict screenshot
+baselines on 2026-12-22. The capture artifact and the strict actual-image
+artifact were SHA-256 verified and all 12 images compared pixel-for-pixel
+before commit. The approval record `docs/v3/phase_g_visual_approval.json`
+binds the exact files and evidence. This is UI approval only.
+
+## Offline signed-course import
+
+The Language courses screen now imports uncompressed PXPK1 (.pxpack)
+transports through the file picker when a build-pinned course key exists.
+The binary format is an eight-byte magic, four-byte big-endian manifest
+size, UTF-8 signed manifest, then exact file bytes in manifest order.
+No ZIP, untrusted filenames, embedded keys or network access. Manifest and
+payload are bounded, every hash is verified, and trailing bytes fail
+before activation. The import can be cancelled. Media pack upgrades must use
+new pack IDs so an already installed catalog is not broken; the catalog
+uses reserved ID `pupilex-course-catalog` and a single `catalog.json` payload.
+Its reviewed courses, approved signing rights, exact active dependencies and
+immutable records are validated before atomic database activation. Previously
+owner-installed catalog directories remain supported. A pending catalog cannot
+activate.
+
+After genuinely reviewed manifest signing, the owner can produce the
+transport with:
+
+```sh
+python scripts/v3_phase_g_pack.py bundle --payload /private/payload --manifest /private/signed.json --key-id OWNER_KEY_ID --public-key-base64 OWNER_PINNED_PUBLIC_KEY --app-version 0.1.0 --output /private/content.pxpack
+```
+
+Import dependency/media transports first and the reserved catalog transport
+last; no production key or content is supplied here. Synthetic transport
+tests exercise malformed magic, truncation, extra bytes, cancellation,
+tampering, missing dependencies, immutable catalog conflicts and stable
+progress, with no real content approvals. Physical Android file-picker
+testing remains required.

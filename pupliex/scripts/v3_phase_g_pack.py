@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import struct
 import sys
 
 from cryptography.exceptions import InvalidSignature
@@ -229,10 +230,46 @@ def write_new(root, path, obj):
         f.write(canonical(obj) + b"\n")
 
 
+def bundle(root, signed, key_id, public, app_version, output):
+    """Create a bounded, uncompressed PXPK1 stream from exact signed bytes."""
+    outside(root, output)
+    unsigned = verify(root, signed, key_id, public, app_version)
+    manifest = canonical(signed)
+    require(0 < len(manifest) <= 8 * 1024 * 1024, "manifest size out of bounds")
+    output = Path(output)
+    created = False
+    try:
+        with output.open("xb") as dest:
+            created = True
+            dest.write(b"PXPK1\r\n\0")
+            dest.write(struct.pack(">I", len(manifest)))
+            dest.write(manifest)
+            for spec in unsigned["files"]:
+                p = Path(root) / spec["path"]
+                require(p.is_file() and not p.is_symlink(), "invalid payload file")
+                digest = hashlib.sha256()
+                count = 0
+                with p.open("rb") as src:
+                    for chunk in iter(lambda: src.read(65536), b""):
+                        count += len(chunk)
+                        require(count <= spec["bytes"], "file changed while bundling")
+                        digest.update(chunk)
+                        dest.write(chunk)
+                require(count == spec["bytes"] and digest.hexdigest() == spec["sha256"],
+                        "file changed while bundling")
+            dest.flush()
+            os.fsync(dest.fileno())
+    except BaseException:
+        if created:
+            output.unlink(missing_ok=True)
+        raise
+    return unsigned
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     subs = cli.add_subparsers(dest="command", required=True)
-    for name in ("prepare", "sign", "verify"):
+    for name in ("prepare", "sign", "verify", "bundle"):
         p = subs.add_parser(name)
         p.add_argument("--payload", required=True, type=Path)
         if name == "prepare":
@@ -247,7 +284,7 @@ def main():
             p.add_argument("--approval", required=True, type=Path)
             p.add_argument("--private-key", required=True, type=Path)
             p.add_argument("--confirm-owner-reviewed", action="store_true", required=True)
-        if name == "verify":
+        if name in ("verify", "bundle"):
             p.add_argument("--app-version", required=True)
     a = cli.parse_args()
     try:
@@ -265,8 +302,11 @@ def main():
             write_new(a.payload, a.output, result)
         else:
             outside(a.payload, a.manifest)
-            result = verify(a.payload, load(a.manifest), a.key_id,
-                base64.b64decode(a.public_key_base64, validate=True), a.app_version)
+            signed = load(a.manifest)
+            public = base64.b64decode(a.public_key_base64, validate=True)
+            result = (bundle(a.payload, signed, a.key_id, public, a.app_version, a.output)
+                      if a.command == "bundle" else
+                      verify(a.payload, signed, a.key_id, public, a.app_version))
         unsigned = {k: v for k, v in result.items() if k != "signature"}
         print(json.dumps({"manifestSha256": sha(canonical(unsigned)), "files": len(unsigned["files"]),
             "bytes": unsigned["bytes"], "operation": a.command}))

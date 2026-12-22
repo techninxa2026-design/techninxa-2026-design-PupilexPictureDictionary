@@ -1,5 +1,6 @@
 import base64
 import json
+import struct
 from pathlib import Path
 import tempfile
 import unittest
@@ -7,7 +8,7 @@ import unittest
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from v3_phase_g_pack import (
-    canonical, load, prepare, raw_public, sha, sign, verify, write_new,
+    bundle, canonical, load, prepare, raw_public, sha, sign, verify, write_new,
 )
 
 
@@ -103,3 +104,22 @@ class PackTests(unittest.TestCase):
         signed["licenseRightsIds"] = ["substituted"]
         with self.assertRaises(InvalidSignature):
             verify(self.root, signed, "test-key", self.public, "0.1.0")
+
+
+    def test_transport_exact_format_no_overwrite(self):
+        signed = self.signed()
+        p = self.root.parent / "signed.pxpack"
+        bundle(self.root, signed, "test-key", self.public, "0.1.0", p)
+        raw = p.read_bytes()
+        self.assertEqual(raw[:8], b"PXPK1\r\n\0")
+        n = struct.unpack(">I", raw[8:12])[0]
+        self.assertEqual(json.loads(raw[12:12+n]), signed)
+        self.assertEqual(raw[12+n:], (self.root / "catalog.json").read_bytes())
+        with self.assertRaises(FileExistsError):
+            bundle(self.root, signed, "test-key", self.public, "0.1.0", p)
+        self.assertEqual(p.read_bytes(), raw)
+        (self.root / "catalog.json").write_bytes(b"changed")
+        bad = self.root.parent / "bad.pxpack"
+        with self.assertRaises(ValueError):
+            bundle(self.root, signed, "test-key", self.public, "0.1.0", bad)
+        self.assertFalse(bad.exists())

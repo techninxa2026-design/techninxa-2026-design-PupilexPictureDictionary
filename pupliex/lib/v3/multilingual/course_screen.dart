@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/ui_locale.dart';
@@ -23,6 +24,8 @@ import '../transition/reviewed_startup.dart';
 import 'course_engine.dart';
 import 'course_speech.dart';
 import 'course_startup.dart';
+import 'course_import.dart';
+import '../data/pack_transport.dart';
 import 'language_rules.dart';
 import 'tts_locale_voice.dart';
 
@@ -48,29 +51,112 @@ class LanguageCoursesScreen extends StatefulWidget {
 
 class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
   late Future<({MultilingualEngine? engine,V3Database? database})> _load;
+  static const _keyId = String.fromEnvironment('PUPILEX_COURSE_KEY_ID');
+  static const _key = String.fromEnvironment('PUPILEX_COURSE_PUBLIC_KEY');
+  static const _appVersion = String.fromEnvironment(
+    'PUPILEX_APP_VERSION', defaultValue: '0.1.0');
+  bool _importing = false, _cancelImport = false;
+  int _importedBytes = 0, _totalBytes = 0;
+  bool get _hasTrust => _keyId.isNotEmpty && _key.isNotEmpty;
+
   @override
   void initState() {
     super.initState();
     _load = _open();
   }
+  @override
+  void dispose() {
+    _cancelImport = true;
+    super.dispose();
+  }
+
+  Future<PackInstaller> _installer() async {
+    final foundation = context.read<V3Foundation>();
+    final trust = reviewedBuildTrust(_keyId, _key);
+    final support = await getApplicationSupportDirectory();
+    final db = await foundation.database;
+    return PackInstaller(database: db,
+      root: Directory('${support.path}${Platform.pathSeparator}v3_packs'),
+      trustedKeys: trust, appVersion: _appVersion);
+  }
+
   Future<({MultilingualEngine? engine,V3Database? database})> _open() async {
-    const keyId=String.fromEnvironment('PUPILEX_COURSE_KEY_ID');
-    const key=String.fromEnvironment('PUPILEX_COURSE_PUBLIC_KEY');
-    if(keyId.isEmpty&&key.isEmpty) return (engine:null,database:null);
-    final foundation=context.read<V3Foundation>();
-    final trust=reviewedBuildTrust(keyId,key);
-    final support=await getApplicationSupportDirectory();
-    final db=await foundation.database;
-    final directory=Directory('${support.path}${Platform.pathSeparator}reviewed_courses');
-    if(!await directory.exists()) return (engine:null,database:null);
-    final engine=await loadMultilingualCatalog(directory:directory,installer:PackInstaller(
-      database:db,root:Directory('${support.path}${Platform.pathSeparator}v3_packs'),
-      trustedKeys:trust,appVersion:const String.fromEnvironment('PUPILEX_APP_VERSION',defaultValue:'0.1.0'),
-    ));
+    if (_keyId.isEmpty && _key.isEmpty) return (engine:null,database:null);
+    final installer = await _installer();
+    final db = installer.database;
+    final support = await getApplicationSupportDirectory();
+    final installedVersion = await installer.activeVersion(courseCatalogPackId);
+    final MultilingualEngine engine;
+    if (installedVersion != null) {
+      final manifest = await installer.verifyActive(courseCatalogPackId, installedVersion);
+      engine = await loadMultilingualCatalog(
+        directory: Directory('${installer.root.path}${Platform.pathSeparator}${manifest.id}@${manifest.version}'),
+        installer: installer, manifest: manifest);
+    } else {
+      // Maintain compatibility with the earlier owner-installed directory.
+      final directory = Directory('${support.path}${Platform.pathSeparator}reviewed_courses');
+      if (!await directory.exists()) return (engine:null,database:null);
+      engine = await loadMultilingualCatalog(directory:directory, installer:installer);
+    }
     if(engine.courses.isNotEmpty && (await db.db.query('profiles',where:'id=?',whereArgs:[_profileId])).isEmpty) {
       await db.createProfile(_profileId);
     }
     return (engine:engine,database:db);
+  }
+
+  String _importText(String key) {
+    final lang = Localizations.localeOf(context).languageCode;
+    const strings = {
+      'import': ['Import signed course pack', 'স্বাক্ষরিত কোর্স প্যাক আমদানি', 'Importar paquete de curso firmado'],
+      'instructions': ['Import approved media packs first, then the signed course catalog (.pxpack). No internet is required.', 'প্রথমে অনুমোদিত মিডিয়া প্যাক, তারপর স্বাক্ষরিত কোর্স ক্যাটালগ (.pxpack) আমদানি করুন। ইন্টারনেটের প্রয়োজন নেই।', 'Importa primero los paquetes multimedia aprobados y después el catálogo firmado (.pxpack). No se necesita internet.'],
+      'unconfigured': ['This build has no trusted course signing key.', 'এই বিল্ডে বিশ্বস্ত কোর্স স্বাক্ষর কী নেই।', 'Esta versión no tiene una clave de firma de cursos de confianza.'],
+      'running': ['Verifying and installing…','যাচাই ও ইনস্টল করা হচ্ছে…','Verificando e instalando…'],
+      'cancel': ['Cancel import','আমদানি বাতিল করুন','Cancelar importación'],
+      'done': ['Signed pack installed.','স্বাক্ষরিত প্যাক ইনস্টল হয়েছে।','Paquete firmado instalado.'],
+      'failed': ['Pack not installed. Check the signature, pack format, dependencies and available storage.', 'প্যাক ইনস্টল হয়নি। স্বাক্ষর, প্যাকের ফরম্যাট, নির্ভরতা ও খালি স্টোরেজ পরীক্ষা করুন।', 'Paquete no instalado. Comprueba la firma, el formato, las dependencias y el espacio disponible.'],
+      'cancelled': ['Import cancelled.','আমদানি বাতিল হয়েছে।','Importación cancelada.'],
+    };
+    return strings[key]![lang == 'bn' ? 1 : lang == 'es' ? 2 : 0];
+  }
+
+  Future<void> _import() async {
+    if (_importing || !_hasTrust) return;
+    setState(() {
+      _importing = true;
+      _cancelImport = false;
+      _importedBytes = 0;
+      _totalBytes = 0;
+    });
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        allowMultiple: false, withData: false, withReadStream: true,
+        type: FileType.any,
+      );
+      if (!mounted || _cancelImport || result == null) return;
+      final file = result.files.single;
+      requireData(file.size > 12 && file.size <= PackManifest.maxBytes + maxPackManifestBytes + 12,
+        'Pack file size out of bounds');
+      final stream = file.readStream ?? (file.path == null ? null : File(file.path!).openRead());
+      requireData(stream != null, 'Selected file is unreadable');
+      final installer = await _installer();
+      await importCoursePack(installer, stream!,
+        cancelled: () => !mounted || _cancelImport,
+        onProgress: (done, total) {
+          if (mounted && (done == total || done - _importedBytes >= 256 * 1024 || _totalBytes == 0)) {
+            setState(() { _importedBytes = done; _totalBytes = total; });
+          }
+        });
+      if (!mounted) return;
+      setState(() => _load = _open());
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_importText('done'))));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(_importText(_cancelImport ? 'cancelled' : 'failed'))));
+      }
+    } finally {
+      if (mounted) setState(() => _importing = false);
+    }
   }
   @override
   Widget build(BuildContext context) {
@@ -82,6 +168,24 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
           DropdownButton<String>(isExpanded:true,value:locale.locale.languageCode,
             items:[for(final lang in ['en','bn','es']) DropdownMenuItem(value:lang,child:Text(languageName(lang)))],
             onChanged:locale.saving?null:(value) async {if(value!=null) await locale.choose(value);}),
+          const SizedBox(height:16),
+          if (_hasTrust) ...[
+            Text(_importText('instructions')),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const ValueKey('import-signed-course-pack'),
+              onPressed: _importing ? null : _import,
+              icon: const Icon(Icons.file_download_outlined),
+              label: Text(_importText('import')),
+            ),
+            if (_importing) ...[
+              const SizedBox(height: 8),
+              Text(_importText('running'), semanticsLabel: _importText('running')),
+              LinearProgressIndicator(value: _totalBytes == 0 ? null : _importedBytes / _totalBytes),
+              TextButton(onPressed: _cancelImport ? null : () => setState(() => _cancelImport = true),
+                child: Text(_importText('cancel'))),
+            ],
+          ] else Text(_importText('unconfigured')),
           const SizedBox(height:16),
           FutureBuilder(future:_load,builder:(context,snapshot){
             if(snapshot.connectionState!=ConnectionState.done) {
@@ -306,3 +410,4 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     )));
   }
 }
+
