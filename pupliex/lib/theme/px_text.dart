@@ -38,16 +38,16 @@ abstract final class PxText {
   static const bodyM = TextStyle(
     fontFamily: 'Nunito',
     fontFamilyFallback: ['Noto Sans Bengali', 'Roboto'],
-    fontSize: 15,
-    height: 22 / 15,
+    fontSize: 16,
+    height: 23 / 16,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation('wght', 500)],
   );
   static const label = TextStyle(
     fontFamily: 'Nunito',
     fontFamilyFallback: ['Noto Sans Bengali', 'Roboto'],
-    fontSize: 13,
-    height: 18 / 13,
+    fontSize: 14,
+    height: 20 / 14,
     fontWeight: FontWeight.w700,
     fontVariations: [FontVariation('wght', 700)],
     letterSpacing: .2,

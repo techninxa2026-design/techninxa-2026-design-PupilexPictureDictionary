@@ -47,7 +47,7 @@ class _PxButtonState extends State<PxButton> {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final color = enabled
         ? (filled
-              ? widget.color ?? PxTokens.indigo
+              ? widget.color ?? PxTokens.accent(b)
               : tonal
               ? PxTokens.tonal(b)
               : Colors.transparent)

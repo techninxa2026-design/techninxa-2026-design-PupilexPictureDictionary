@@ -143,6 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: const UiText('Settings'),
         backgroundColor: PxTokens.indigo,
         foregroundColor: Colors.white,
+        titleTextStyle: PxText.titleM.copyWith(color: Colors.white),
       ),
       body: SafeArea(
         top: false,
@@ -422,7 +423,7 @@ class _SettingsGroup extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: PxTokens.s16),
       child: Material(
         key: ValueKey('settings:group:$title'),
-        color: PxTokens.tonal(b),
+        color: PxTokens.surface(b),
         borderRadius: BorderRadius.circular(PxTokens.md),
         clipBehavior: Clip.antiAlias,
         child: Padding(

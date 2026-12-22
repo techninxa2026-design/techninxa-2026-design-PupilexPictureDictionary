@@ -111,7 +111,30 @@ void main() {
     await cleanup();
   }
 
+  testWidgets('Tablet rail keeps all destinations and learning available', (t) async {
+    t.view.physicalSize = const Size(1024, 768);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await setup();
+    await mount(t);
+    expect(find.byKey(const ValueKey('adaptive-navigation-rail')), findsOneWidget);
+    expect(find.byType(BottomAppBar), findsNothing);
+    for (final label in ['Home', 'Library', 'Practice', 'Progress']) {
+      expect(find.byKey(ValueKey('nav:$label')), findsOneWidget);
+    }
+    await t.tap(find.byKey(const ValueKey('nav:Library')));
+    await t.pumpAndSettle();
+    expect(find.byType(LibraryScreen), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await unmount(t);
+  });
+
   testWidgets('Four tabs and visual approval notice', (t) async {
+    t.view.physicalSize = const Size(412, 915);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
     await setup();
     await mount(t);
     for (final label in ['Home', 'Library', 'Practice', 'Progress']) {

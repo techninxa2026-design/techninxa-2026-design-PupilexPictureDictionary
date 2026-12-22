@@ -4,7 +4,7 @@ import '../widgets/motion.dart';
 import 'tokens.dart';
 import 'px_text.dart';
 
-/// New theme, deliberately isolated until the shell is migrated in phase B.
+/// Shared V3 ocean theme, used by the legacy dictionary and signed courses.
 ThemeData pupilexTheme(Brightness b) {
   final ink = PxTokens.ink(b),
       surface = PxTokens.surface(b),
@@ -12,14 +12,14 @@ ThemeData pupilexTheme(Brightness b) {
       secondary = PxTokens.secondary(b);
   final scheme = ColorScheme.fromSeed(seedColor: PxTokens.indigo, brightness: b)
       .copyWith(
-        primary: PxTokens.indigo,
-        onPrimary: Colors.white,
+        primary: PxTokens.accent(b),
+        onPrimary: PxTokens.onAccent(b),
         secondary: PxTokens.mint,
         onSecondary: PxTokens.inkLight,
         tertiary: PxTokens.sun,
         onTertiary: PxTokens.inkLight,
-        error: PxTokens.wrong,
-        onError: PxTokens.inkLight,
+        error: b == Brightness.dark ? const Color(0xffffa8b1) : const Color(0xffb52e45),
+        onError: b == Brightness.dark ? PxTokens.deepOcean : Colors.white,
         surface: surface,
         onSurface: ink,
         onSurfaceVariant: secondary,
@@ -29,7 +29,7 @@ ThemeData pupilexTheme(Brightness b) {
         outline: PxTokens.outline(b),
         outlineVariant: PxTokens.outline(b),
         primaryContainer: Color.alphaBlend(
-          PxTokens.indigo.withValues(alpha: .16),
+          PxTokens.accent(b).withValues(alpha: .16),
           surface,
         ),
         onPrimaryContainer: ink,
@@ -64,13 +64,15 @@ ThemeData pupilexTheme(Brightness b) {
       backgroundColor: PxTokens.background(b),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      titleTextStyle: PxText.titleL.copyWith(color: ink),
+      foregroundColor: ink,
+      titleTextStyle: PxText.titleM.copyWith(color: ink),
+      centerTitle: false,
     ),
     cardTheme: CardThemeData(
-      color: tonal,
+      color: surface,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: shape,
+      shape: shape.copyWith(side: BorderSide(color: PxTokens.outline(b))),
     ),
     dividerTheme: DividerThemeData(color: PxTokens.outline(b)),
     bottomSheetTheme: BottomSheetThemeData(
@@ -109,9 +111,14 @@ ThemeData pupilexTheme(Brightness b) {
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
-      fillColor: tonal,
+      fillColor: surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(PxTokens.md),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(PxTokens.md),
+        borderSide: BorderSide(color: PxTokens.accent(b), width: 2),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(PxTokens.md),
@@ -119,18 +126,18 @@ ThemeData pupilexTheme(Brightness b) {
       ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: PxTokens.indigo,
+      color: PxTokens.accent(b),
       linearTrackColor: tonal,
     ),
     navigationBarTheme: NavigationBarThemeData(
       height: PxTokens.navHeight,
       backgroundColor: surface,
-      indicatorColor: PxTokens.indigo,
+      indicatorColor: PxTokens.accent(b),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           size: 26,
           color: states.contains(WidgetState.selected)
-              ? Colors.white
+              ? PxTokens.onAccent(b)
               : secondary,
         ),
       ),

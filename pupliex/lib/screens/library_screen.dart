@@ -7,6 +7,7 @@ import '../core/progress_store.dart';
 import '../core/repository.dart';
 import '../theme/tokens.dart';
 import '../widgets/motion.dart';
+import '../widgets/cover_art.dart';
 import '../theme/px_text.dart';
 import '../widgets/px_progress.dart';
 import '../widgets/px_tile.dart';
@@ -121,59 +122,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
                               style: PxText.bodyM.copyWith(color: Colors.white),
                             ),
                             const SizedBox(height: PxTokens.s16),
-                            TextField(
-                              controller: search,
-                              onChanged: (v) => setState(() => query = v),
-                              style: PxText.bodyM.copyWith(
-                                color: PxTokens.inkLight,
-                              ),
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: Colors.white,
-                                hintText: 'Search words, topics or units',
-                                hintStyle: PxText.bodyM.copyWith(
-                                  color: PxTokens.secondaryLight,
-                                ),
-                                prefixIcon: const Icon(
-                                  Icons.search_rounded,
-                                  color: PxTokens.indigo,
-                                ),
-                                suffixIcon: query.isEmpty
-                                    ? null
-                                    : IconButton(
-                                        tooltip: 'Clear search',
-                                        onPressed: () {
-                                          search.clear();
-                                          setState(() => query = '');
-                                        },
-                                        icon: const Icon(
-                                          Icons.close,
-                                          color: PxTokens.inkLight,
-                                        ),
-                                      ),
-                                border: OutlineInputBorder(
-                                  borderSide: BorderSide.none,
-                                  borderRadius: BorderRadius.circular(
-                                    PxTokens.lg,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide.none,
-                                  borderRadius: BorderRadius.circular(
-                                    PxTokens.lg,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: PxTokens.mint,
-                                    width: 2,
-                                  ),
-                                  borderRadius: BorderRadius.circular(
-                                    PxTokens.lg,
-                                  ),
-                                ),
-                              ),
-                            ),
                             const SizedBox(height: PxTokens.s8),
                             Hero(
                               tag: 'library-search-pill',
@@ -246,6 +194,84 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ),
                 ),
               ),
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _PinnedSearch(
+                  height: large ? 84 : 68,
+                  child: TextField(
+                              controller: search,
+                              onChanged: (v) => setState(() => query = v),
+                              style: PxText.bodyM.copyWith(
+                                color: PxTokens.inkLight,
+                              ),
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: Colors.white,
+                                hintText: 'Search words, topics or units',
+                                hintStyle: PxText.bodyM.copyWith(
+                                  color: PxTokens.secondaryLight,
+                                ),
+                                prefixIcon: const Icon(
+                                  Icons.search_rounded,
+                                  color: PxTokens.indigo,
+                                ),
+                                suffixIcon: query.isEmpty
+                                    ? null
+                                    : IconButton(
+                                        tooltip: 'Clear search',
+                                        onPressed: () {
+                                          search.clear();
+                                          setState(() => query = '');
+                                        },
+                                        icon: const Icon(
+                                          Icons.close,
+                                          color: PxTokens.inkLight,
+                                        ),
+                                      ),
+                                border: OutlineInputBorder(
+                                  borderSide: BorderSide.none,
+                                  borderRadius: BorderRadius.circular(
+                                    PxTokens.lg,
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide.none,
+                                  borderRadius: BorderRadius.circular(
+                                    PxTokens.lg,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: PxTokens.mint,
+                                    width: 2,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    PxTokens.lg,
+                                  ),
+                                ),
+                              ),
+                            ),
+                ),
+              ),
+              if (q.isEmpty && !savedOnly && repo.topicOrNull(p.lastTopicId) != null)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                    child: Material(
+                      borderRadius: BorderRadius.circular(PxTokens.md),
+                      color: PxTokens.surface(Theme.of(context).brightness),
+                      child: ListTile(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(PxTokens.md)),
+                      leading: const Icon(Icons.history),
+                      title: const UiText('Continue exploring'),
+                      subtitle: Text(repo.topicOrNull(p.lastTopicId)!.title),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.push(context, MaterialPageRoute<void>(
+                        builder: (_) => TopicScreen(topic: repo.topicOrNull(p.lastTopicId)!))),
+                      ),
+                    ),
+                  ),
+                ),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -304,8 +330,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       childCount: matchingUnits.length,
                     ),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: large ? 1 : 2,
-                      mainAxisExtent: large ? 260 : 200,
+                      crossAxisCount: large ? 1 : (MediaQuery.sizeOf(context).width >= 900 ? 3 : 2),
+                      mainAxisExtent: large ? 320 : 240,
                       crossAxisSpacing: 16,
                       mainAxisSpacing: 16,
                     ),
@@ -407,6 +433,29 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 }
 
+class _PinnedSearch extends SliverPersistentHeaderDelegate {
+  final double height;
+  final Widget child;
+  const _PinnedSearch({required this.height, required this.child});
+  @override
+  double get minExtent => height;
+  @override
+  double get maxExtent => height;
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
+      Material(
+        elevation: overlapsContent ? 2 : 0,
+        color: PxTokens.background(Theme.of(context).brightness),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+          child: Center(child: child),
+        ),
+      );
+  @override
+  bool shouldRebuild(covariant _PinnedSearch oldDelegate) =>
+      oldDelegate.height != height || oldDelegate.child != child;
+}
+
 /// Open editorial layout: a single illustrated color surface per unit, with
 /// the title and actual learning progress outside the artwork.
 class UnitTile extends StatelessWidget {
@@ -455,13 +504,17 @@ class UnitTile extends StatelessWidget {
                   ),
                   child: Stack(
                     children: [
-                      Center(
-                        child: Text(
-                          unit.emoji,
+                      if (topics.isNotEmpty)
+                        Positioned.fill(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(PxTokens.lg),
+                            child: TopicCover(topic: topics.first),
+                          ),
+                        )
+                      else
+                        Center(child: Text(unit.emoji,
                           style: const TextStyle(fontSize: 54),
-                          textScaler: TextScaler.noScaling,
-                        ),
-                      ),
+                          textScaler: TextScaler.noScaling)),
                       Positioned(
                         right: 10,
                         top: 10,

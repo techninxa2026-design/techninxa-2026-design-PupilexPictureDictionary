@@ -1,0 +1,54 @@
+name: V3 Phase F UI development
+on:
+  push:
+    branches: [development/v3-phase-f-product-ui]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v3-f-ui-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y libsqlite3-dev
+      - run: flutter pub get
+      - name: Analyze app and tests
+        run: flutter analyze --no-fatal-infos
+      - name: Full regression
+        if: always()
+        run: flutter test --reporter expanded --timeout 120s
+  candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Render review-only captures (never commit or approve)
+        run: flutter test --update-goldens --dart-define=PUPILEX_PHASE_F_CANDIDATES=true visual_tests/redesign_golden_test.dart --reporter expanded
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pupilex-phase-f-review-candidates
+          path: pupliex/visual_tests/goldens/*.png
+          if-no-files-found: error
+          retention-days: 7

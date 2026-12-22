@@ -3,25 +3,27 @@ import 'package:flutter/physics.dart';
 
 import 'motion_prefs.dart';
 
-/// Section 6: the canonical presentation tokens.
+/// V3 ocean-blue design tokens. Legacy indigo names remain source-compatible.
 abstract final class PxTokens {
-  static const indigo = Color(0xff4c4ce0), indigoDeep = Color(0xff2e2ea8);
+  static const ocean = Color(0xff087c9d), deepOcean = Color(0xff12334a);
+  static const oceanOnDark = Color(0xff76d5eb);
+  static const indigo = ocean, indigoDeep = deepOcean;
   static const mint = Color(0xff12c2a5),
       sun = Color(0xffffb020),
       coral = Color(0xffff6b5e);
   static const correct = Color(0xff22b573),
       wrong = Color(0xfff0455a),
       sky = Color(0xff2b8ce6);
-  static const backgroundLight = Color(0xfff6f7fb),
-      backgroundDark = Color(0xff0e1022);
+  static const backgroundLight = Color(0xfff4f8fa),
+      backgroundDark = Color(0xff101c28);
   static const surfaceLight = Color(0xffffffff),
-      surfaceDark = Color(0xff181b36);
-  static const tonalLight = Color(0xffeef0f8), tonalDark = Color(0xff22264a);
-  static const outlineLight = Color(0xffdde0f0),
-      outlineDark = Color(0xff343863);
-  static const inkLight = Color(0xff181b34), inkDark = Color(0xfff3f4ff);
-  static const secondaryLight = Color(0xff5b607f),
-      secondaryDark = Color(0xffa5a9cc);
+      surfaceDark = Color(0xff182a39);
+  static const tonalLight = Color(0xffe8f2f5), tonalDark = Color(0xff203746);
+  static const outlineLight = Color(0xffcbdde4),
+      outlineDark = Color(0xff385365);
+  static const inkLight = Color(0xff12334a), inkDark = Color(0xffeff7fa);
+  static const secondaryLight = Color(0xff476675),
+      secondaryDark = Color(0xffb3cad4);
   static const correctLight = Color(0xffdff7ea),
       correctDark = Color(0xff12382a);
   static const wrongLight = Color(0xffffe3e7), wrongDark = Color(0xff4a1a25);
@@ -41,7 +43,7 @@ abstract final class PxTokens {
       navInset = 16,
       contentBottom = 96;
   static const double tablet = 600,
-      column = 560,
+      column = 720,
       pressScale = .96,
       tileScale = .97,
       glassAlpha = .72,
@@ -72,6 +74,10 @@ abstract final class PxTokens {
     end: Alignment.bottomRight,
     colors: [indigo, indigoDeep],
   );
+  static Color accent(Brightness b) =>
+      b == Brightness.dark ? oceanOnDark : ocean;
+  static Color onAccent(Brightness b) =>
+      b == Brightness.dark ? deepOcean : Colors.white;
   static Color background(Brightness b) =>
       b == Brightness.dark ? backgroundDark : backgroundLight;
   static Color surface(Brightness b) =>
@@ -110,10 +116,14 @@ abstract final class PxTokens {
     return x > y ? (x + .05) / (y + .05) : (y + .05) / (x + .05);
   }
 
-  static Color readableOn(Color background) =>
-      contrast(inkLight, background) >= contrast(Colors.white, background)
-      ? inkLight
-      : Colors.white;
+  static Color readableOn(Color background) {
+    final light = contrast(Colors.white, background);
+    final dark = contrast(inkLight, background);
+    if (light >= 4.5 && light >= dark) return Colors.white;
+    if (dark >= 4.5) return inkLight;
+    return contrast(backgroundDark, background) >= light
+        ? backgroundDark : Colors.white;
+  }
   static Duration motion(BuildContext context, Duration duration) =>
       MotionPrefs.movement(context, duration);
 }

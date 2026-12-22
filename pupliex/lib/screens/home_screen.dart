@@ -1,4 +1,6 @@
 import '../v3/transition/generated_word_images.dart';
+import '../v3/data/foundation.dart';
+import '../v3/multilingual/course_screen.dart';
 import '../l10n/ui_text.dart';
 import '../l10n/ui_locale.dart';
 import '../widgets/interface_language_picker.dart';
@@ -81,7 +83,7 @@ class HomeScreen extends StatelessWidget {
     final due = p.dueWords(repo, limit: repo.wordCount).length,
         b = Theme.of(context).brightness,
         ink = PxTokens.ink(b);
-    final surface = PxTokens.surface(b);
+    final surface = PxTokens.background(b);
     return ColoredBox(
       color: surface,
       child: Center(
@@ -167,11 +169,6 @@ class HomeScreen extends StatelessWidget {
                                 color: Colors.white,
                               ),
                             ),
-                            const SizedBox(height: PxTokens.s4),
-                            UiText(
-                              'A little learning every day.',
-                              style: PxText.bodyM.copyWith(color: Colors.white),
-                            ),
                             const SizedBox(height: PxTokens.s16),
                             Material(
                               color: Colors.white,
@@ -217,44 +214,34 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: PxTokens.s16),
-                            Wrap(
-                              spacing: PxTokens.s8,
-                              runSpacing: PxTokens.s8,
-                              children: [
-                                _HeaderPill(
-                                  child: _StreakStat(
-                                    streak: homeActivityStreak(p, now),
-                                  ),
-                                ),
-                                _HeaderPill(
-                                  child: _HeaderStat(
-                                    icon: Icons.flag_rounded,
-                                    label: uiArgs(context,'{a} goal streak',[p.streak]),
-                                  ),
-                                ),
-                                _HeaderPill(
-                                  child: _HeaderStat(
-                                    icon: Icons.bolt_rounded,
-                                    label: '${p.xp} XP',
-                                  ),
-                                ),
-                                _HeaderPill(
-                                  child: _HeaderStat(
-                                    icon: Icons.star_rounded,
-                                    label: uiArgs(context,'Level {a} · {b}',[p.level,uiText(context,p.levelTitle)]),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: PxTokens.s16),
                             _Enter(
                               index: 1,
                               child: _GoalHero(
                                 topic: resume,
-                                continuing:
-                                    last != null && last.id == resume?.id,
+                                continuing: last != null && last.id == resume?.id,
                               ),
                             ),
+                            const SizedBox(height: PxTokens.s12),
+                            Wrap(
+                              spacing: PxTokens.s8,
+                              runSpacing: PxTokens.s8,
+                              children: [
+                                _HeaderPill(child: _StreakStat(streak: homeActivityStreak(p, now))),
+                                _HeaderPill(child: _HeaderStat(icon: Icons.flag_rounded,label: uiArgs(context,'{a} goal streak',[p.streak]))),
+                                _HeaderPill(child: _HeaderStat(icon: Icons.bolt_rounded,label: '${p.xp} XP')),
+                                _HeaderPill(child: _HeaderStat(icon: Icons.star_rounded,label: uiArgs(context,'Level {a} · {b}',[p.level,uiText(context,p.levelTitle)]))),
+                              ],
+                            ),
+                            if (context.read<V3Foundation?>() != null) ...[
+                              const SizedBox(height: PxTokens.s8),
+                              OutlinedButton.icon(
+                                key: const ValueKey('home:language-courses'),
+                                style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
+                                onPressed: () => openLanguageCourses(context),
+                                icon: const Icon(Icons.language),
+                                label: const UiText('Language courses'),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -280,78 +267,6 @@ class HomeScreen extends StatelessWidget {
                 ),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-                    if (featured != null) ...[
-                      _Enter(
-                        index: 1,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              p.lastTopicId == featured.id
-                                  ? 'YOUR CURRENT TOPIC'
-                                  : 'YOUR NEXT LESSON',
-                              style: PxText.label.copyWith(
-                                color: PxTokens.secondary(b),
-                              ),
-                            ),
-                            const SizedBox(height: PxTokens.s8),
-                            Material(
-                              color: PxTokens.tonal(b),
-                              borderRadius: BorderRadius.circular(PxTokens.lg),
-                              clipBehavior: Clip.antiAlias,
-                              child: InkWell(
-                                onTap: () =>
-                                    openGuidedLesson(context, featured),
-                                child: AspectRatio(
-                                  aspectRatio: 16 / 9,
-                                  child: TopicCover(topic: featured),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: PxTokens.s12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        featured.title,
-                                        style: PxText.titleL.copyWith(
-                                          color: ink,
-                                        ),
-                                      ),
-                                      Text(
-                                        uiArgs(context,'{a} of {b} mastered',[p.topicStats(featured).mastered,featured.words.length]),
-                                        style: PxText.bodyM.copyWith(
-                                          color: PxTokens.secondary(b),
-                                        ),
-                                      ),
-                                      const SizedBox(height: PxTokens.s8),
-                                      PxProgressBar(
-                                        value: p.topicFraction(featured),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: PxTokens.s16),
-                                IconButton.filledTonal(
-                                  tooltip: uiText(context,'Open lesson'),
-                                  onPressed: () =>
-                                      openGuidedLesson(context, featured),
-                                  icon: const Icon(
-                                    Icons.play_arrow_rounded,
-                                    size: 28,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                    ],
                     UiText(
                       'Practice today',
                       style: PxText.titleL.copyWith(color: ink),
@@ -665,110 +580,79 @@ class _GoalHero extends StatelessWidget {
         : p.todayXp == 0
         ? PipMood.sleepy
         : PipMood.happy;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(PxTokens.lg),
-      child: Stack(
-        children: [
-          const Positioned.fill(
-            child: IgnorePointer(
-              child: PhaseBScrollParallax(
-                child: CustomPaint(painter: _HeroShapes()),
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: PxTokens.indigoDeep.withValues(alpha: .60),
-              borderRadius: BorderRadius.circular(PxTokens.lg),
-              border: Border.all(color: Colors.white.withValues(alpha: .20)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(PxTokens.s16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      PxRing(
-                        key: const ValueKey('home:goal-ring'),
-                        value: fraction,
-                        size: 84,
-                        color: PxTokens.mint,
-                        trackColor: Colors.white.withValues(alpha: .68),
-                        child: Padding(
-                          padding: const EdgeInsets.all(PxTokens.s12),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              '${(fraction * 100).round()}%',
-                              style: PxText.numeral.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: PxTokens.s12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            UiText(
-                              'Daily goal',
-                              style: PxText.label.copyWith(color: Colors.white),
-                            ),
-                            Text(
-                              '${p.todayXp} / ${p.dailyGoal} XP',
-                              style: PxText.titleM.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                            UiText(
-                              p.goalReached ? 'Goal reached!' : 'Keep going',
-                              style: PxText.bodyM.copyWith(color: Colors.white),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: PxTokens.s4),
-                      PipMascot(mood: mood, size: 60),
-                    ],
-                  ),
-                  if (topic != null) ...[
-                    const SizedBox(height: PxTokens.s16),
-                    PxButton(
-                      key: const ValueKey('home:resume'),
-                      color: PxTokens.mint,
-                      label: continuing
-                          ? 'Continue: ${topic!.title}'
-                          : 'Start learning',
-                      icon: Icons.play_arrow_rounded,
-                      onTap: () => openGuidedLesson(context, topic!),
-                    ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: PxTokens.deepOcean,
+        borderRadius: BorderRadius.circular(PxTokens.lg),
+        border: Border.all(color: Colors.white.withValues(alpha: .22)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(PxTokens.s16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (topic != null) ...[
+              UiText('Up next', style: PxText.label.copyWith(color: Colors.white)),
+              const SizedBox(height: PxTokens.s8),
+              LayoutBuilder(builder: (context, c) {
+                final stacked = c.maxWidth < 250 || MediaQuery.textScalerOf(context).scale(16) > 25;
+                final art = ClipRRect(
+                  borderRadius: BorderRadius.circular(PxTokens.sm),
+                  child: AspectRatio(aspectRatio: stacked ? 2 : 1.15, child: TopicCover(topic: topic!)),
+                );
+                final details = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(topic!.title, style: PxText.titleM.copyWith(color: Colors.white)),
+                    const SizedBox(height: PxTokens.s4),
+                    Text(uiArgs(context,'{a} of {b} mastered',[p.topicStats(topic!).mastered,topic!.words.length]),
+                      style: PxText.bodyM.copyWith(color: Colors.white)),
+                    const SizedBox(height: PxTokens.s8),
+                    PxProgressBar(value: p.topicFraction(topic!), color: PxTokens.mint,
+                      trackColor: Colors.white.withValues(alpha: .30)),
                   ],
-                ],
+                );
+                return stacked
+                    ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [art,const SizedBox(height: 12),details])
+                    : Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                        SizedBox(width: c.maxWidth * .42,child: art),
+                        const SizedBox(width: 16), Expanded(child: details),
+                      ]);
+              }),
+              const SizedBox(height: PxTokens.s12),
+              PxButton(
+                key: const ValueKey('home:resume'),
+                color: PxTokens.mint,
+                label: continuing ? 'Continue: ${topic!.title}' : 'Start learning',
+                icon: Icons.play_arrow_rounded,
+                onTap: () => openGuidedLesson(context, topic!),
               ),
-            ),
-          ),
-        ],
+              const SizedBox(height: PxTokens.s12),
+              const Divider(color: Colors.white30, height: 1),
+              const SizedBox(height: PxTokens.s12),
+            ],
+            Row(children: [
+              PxRing(
+                key: const ValueKey('home:goal-ring'),
+                value: fraction,size: 60,color: PxTokens.mint,
+                trackColor: Colors.white.withValues(alpha: .68),
+                child: Padding(padding: const EdgeInsets.all(8),child: FittedBox(
+                  fit: BoxFit.scaleDown,child: Text('${(fraction * 100).round()}%',
+                    style: PxText.titleL.copyWith(color: Colors.white)))),
+              ),
+              const SizedBox(width: PxTokens.s12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+                UiText('Daily goal',style: PxText.label.copyWith(color: Colors.white)),
+                Text('${p.todayXp} / ${p.dailyGoal} XP',style: PxText.bodyL.copyWith(color: Colors.white)),
+              ])),
+              if (MediaQuery.textScalerOf(context).scale(16) <= 25)
+                PipMascot(mood: mood,size: 42),
+            ]),
+          ],
+        ),
       ),
     );
   }
-}
-
-class _HeroShapes extends CustomPainter {
-  const _HeroShapes();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withValues(alpha: .10);
-    canvas.drawCircle(Offset(size.width - 12, 18), 48, paint);
-    canvas.drawCircle(Offset(12, size.height - 16), 32, paint);
-    paint.color = PxTokens.mint.withValues(alpha: .20);
-    canvas.drawCircle(Offset(size.width * .72, size.height * .65), 18, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _HeroShapes oldDelegate) => false;
 }
 
 class _ActivityTile extends StatelessWidget {
@@ -930,7 +814,7 @@ class _DailyWord extends StatelessWidget {
                       ),
                       Text(
                         topic.title +
-                            ((context.watch<Reviewed2DTransition?>()?.wordImage(word.id) != null || context.watch<GeneratedWordImages?>()?.contains(word.id)==true) ? '' : ' · Audio and text'),
+                            ((context.watch<Reviewed2DTransition?>()?.wordImage(word.id) != null || context.watch<GeneratedWordImages?>()?.contains(word.id)==true) ? '' : ' · ${uiText(context,'Audio and text')}'),
                         style: PxText.bodyM.copyWith(
                           color: PxTokens.secondary(b),
                         ),

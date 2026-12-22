@@ -174,7 +174,7 @@ class _ResultScreenState extends State<ResultScreen>
                 Center(
                   child: PipMascot(
                     mood: s.accuracy >= .6 ? PipMood.cheer : PipMood.encourage,
-                    size: 100,
+                    size: 64,
                     animate: false,
                   ),
                 ),
@@ -209,7 +209,7 @@ class _ResultScreenState extends State<ResultScreen>
                                 color: i < s.stars
                                     ? PX.sun
                                     : Theme.of(context).colorScheme.outline,
-                                size: 52,
+                                size: 40,
                               ),
                             ),
                           ),
@@ -235,97 +235,6 @@ class _ResultScreenState extends State<ResultScreen>
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: PxTokens.s20),
-                Container(
-                  padding: const EdgeInsets.all(PxTokens.s24),
-                  decoration: const BoxDecoration(
-                    gradient: PxTokens.indigoGradient,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(32),
-                      bottom: Radius.circular(32),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      const UiText(
-                        'EXPERIENCE EARNED',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                      const SizedBox(height: PxTokens.s8),
-                      TweenAnimationBuilder<int>(
-                        tween: IntTween(begin: reduce ? s.xp : 0, end: s.xp),
-                        duration: reduce
-                            ? Duration.zero
-                            : const Duration(milliseconds: 800),
-                        builder: (context, value, _) => FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '+$value XP',
-                            style: PxText.numeral.copyWith(color: Colors.white),
-                          ),
-                        ),
-                      ),
-                      if (s.levelFraction != null && s.levelAfter != null) ...[
-                        const SizedBox(height: PxTokens.s12),
-                        PxRing(
-                          value: s.levelFraction!,
-                          color: PxTokens.sun,
-                          size: 84,
-                          trackColor: Colors.white.withValues(alpha: .68),
-                          child: Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: FittedBox(
-                              child: Text(
-                                '${s.levelAfter}',
-                                style: PxText.titleL.copyWith(
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: PxTokens.s4),
-                        Text(
-                          uiArgs(context,'Level {a}',[s.levelAfter]),
-                          style: PxText.bodyM.copyWith(color: Colors.white),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (s.leveledUp) ...[
-                  const SizedBox(height: PxTokens.s12),
-                  _RewardReveal(
-                    duration: MotionPrefs.levelUp,
-                    onEnd: () => _rewardHaptic('level'),
-                    child: Container(
-                      padding: const EdgeInsets.all(PxTokens.s16),
-                      decoration: BoxDecoration(
-                        color: PxTokens.tonal(Theme.of(context).brightness),
-                        borderRadius: BorderRadius.circular(PxTokens.md),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.trending_up_rounded,
-                            color: PxTokens.mint,
-                          ),
-                          const SizedBox(width: PxTokens.s8),
-                          Expanded(
-                            child: Text(
-                              uiArgs(context,'Level up! Level {a}',[s.levelAfter]),
-                              style: PxText.titleM,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 14),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -390,6 +299,98 @@ class _ResultScreenState extends State<ResultScreen>
                         ),
                     ],
                   ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(PxTokens.s24),
+                  decoration: const BoxDecoration(
+                    gradient: PxTokens.indigoGradient,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(32),
+                      bottom: Radius.circular(32),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      const UiText(
+                        'Experience earned',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                      const SizedBox(height: PxTokens.s8),
+                      TweenAnimationBuilder<int>(
+                        tween: IntTween(begin: reduce ? s.xp : 0, end: s.xp),
+                        duration: reduce
+                            ? Duration.zero
+                            : const Duration(milliseconds: 800),
+                        builder: (context, value, _) => FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '+$value XP',
+                            style: PxText.numeral.copyWith(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                      if (s.levelFraction != null && s.levelAfter != null) ...[
+                        const SizedBox(height: PxTokens.s12),
+                        PxRing(
+                          value: s.levelFraction!,
+                          color: PxTokens.sun,
+                          size: 60,
+                          trackColor: Colors.white.withValues(alpha: .68),
+                          child: Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: FittedBox(
+                              child: Text(
+                                '${s.levelAfter}',
+                                style: PxText.titleL.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: PxTokens.s4),
+                        Text(
+                          uiArgs(context,'Level {a}',[s.levelAfter]),
+                          style: PxText.bodyM.copyWith(color: Colors.white),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (s.leveledUp) ...[
+                  const SizedBox(height: PxTokens.s12),
+                  _RewardReveal(
+                    duration: MotionPrefs.levelUp,
+                    onEnd: () => _rewardHaptic('level'),
+                    child: Container(
+                      padding: const EdgeInsets.all(PxTokens.s16),
+                      decoration: BoxDecoration(
+                        color: PxTokens.tonal(Theme.of(context).brightness),
+                        borderRadius: BorderRadius.circular(PxTokens.md),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.trending_up_rounded,
+                            color: PxTokens.mint,
+                          ),
+                          const SizedBox(width: PxTokens.s8),
+                          Expanded(
+                            child: Text(
+                              uiArgs(context,'Level up! Level {a}',[s.levelAfter]),
+                              style: PxText.titleM,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
                 if (s.badges.isNotEmpty) ...[
                   const SectionTitle('New achievements'),
                   for (final (index, b) in s.badges.indexed)
