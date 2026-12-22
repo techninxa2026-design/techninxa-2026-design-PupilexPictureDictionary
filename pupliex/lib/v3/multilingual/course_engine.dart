@@ -31,6 +31,27 @@ final class MultilingualEngine {
   final Map<String,List<CourseWord>> _words;
   final Map<String, Map<String, CoursePicture>> pictures;
   final Map<String,List<CourseLesson>> lessons;
+  // Normalization of approved lexeme forms is a one-time cost, not a
+  // repeated cost per keystroke or page. Separate search and grade semantics.
+  late final Map<String, List<({CourseWord word, List<String> source, List<String> target})>> _searchIndex = {
+    for (final entry in _words.entries)
+      entry.key: List.unmodifiable(entry.value.map((word) => (
+        word: word, source: _forms(word.source), target: _forms(word.target),
+      ))),
+  };
+  late final Map<String, Map<String, CourseWord>> _senseIndex = {
+    for (final entry in _words.entries)
+      entry.key: {for (final word in entry.value) word.senseId: word},
+  };
+
+  static List<String> _forms(Lexeme word) => List.unmodifiable({
+    for (final value in [
+      word.headword, ...word.variants,
+      if (word.plural != null) word.plural!,
+      if (word.transliteration != null) word.transliteration!,
+    ]) searchKey(value, word.locale),
+  });
+
   MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons);
 
   factory MultilingualEngine.fromCatalog(Catalog catalog, {
@@ -97,16 +118,29 @@ final class MultilingualEngine {
 
   List<CourseWord> search(String courseId,String query,{int limit=50,int offset=0}) {
     requireData(limit>0&&limit<=200&&offset>=0,'Invalid pagination');
-    final hits=words(courseId).where((w)=>[w.source,w.target].any((l){
-      final q=searchKey(query,l.locale);
-      return [l.headword,...l.variants,if(l.plural!=null) l.plural!,if(l.transliteration!=null) l.transliteration!]
-          .any((v)=>searchKey(v,l.locale).contains(q));
-    }));
-    return List.unmodifiable(hits.skip(offset).take(limit));
+    requireData(courses.containsKey(courseId), 'Course is not available');
+    final course = courses[courseId]!;
+    final sourceQuery = searchKey(query, course.sourceLocale);
+    final targetQuery = searchKey(query, course.targetLocale);
+    // Empty search does not allocate or normalize the entire course.
+    if (sourceQuery.isEmpty && targetQuery.isEmpty) {
+      return List.unmodifiable(words(courseId).skip(offset).take(limit));
+    }
+    final found = <CourseWord>[];
+    var skipped = 0;
+    for (final row in _searchIndex[courseId]!) {
+      if (!row.source.any((v) => v.contains(sourceQuery)) &&
+          !row.target.any((v) => v.contains(targetQuery))) continue;
+      if (skipped < offset) { skipped++; continue; }
+      found.add(row.word);
+      if (found.length == limit) break;
+    }
+    return List.unmodifiable(found);
   }
 
   CourseWord word(String courseId,String senseId) {
-    final hit=words(courseId).where((w)=>w.senseId==senseId).firstOrNull;
+    requireData(courses.containsKey(courseId), 'Course is not available');
+    final hit=_senseIndex[courseId]![senseId];
     requireData(hit!=null,'Sense not in available course');
     return hit!;
   }
@@ -135,3 +169,4 @@ final class MultilingualEngine {
     ));
   }
 }
+

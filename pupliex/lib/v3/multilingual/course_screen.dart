@@ -226,17 +226,23 @@ class CourseVocabularyScreen extends StatefulWidget {
 }
 class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
   String query='';
-  int limit=50;
+  final words=<CourseWord>[];
+  bool hasMore=false;
+  @override
+  void initState() {
+    super.initState();
+    _loadNext();
+  }
+  void _loadNext() {
+    // One lookahead row determines whether another page exists. Existing
+    // pages are retained rather than searched again on each rebuild.
+    final page=widget.engine.search(widget.course.id,query,limit:51,offset:words.length);
+    hasMore=page.length>50;
+    words.addAll(page.take(50));
+  }
   @override
   Widget build(BuildContext context) {
     final l=AppLocalizations.of(context);
-    final words=<CourseWord>[];
-    for(var offset=0;offset<limit;offset+=50) {
-      final page=widget.engine.search(widget.course.id,query,limit:50,offset:offset);
-      words.addAll(page);
-      if(page.length<50) break;
-    }
-    final hasMore=words.length==limit&&widget.engine.search(widget.course.id,query,limit:1,offset:limit).isNotEmpty;
     return Scaffold(appBar:AppBar(title:Text('${languageName(widget.course.sourceLocale)} → ${languageName(widget.course.targetLocale)}')),
       body:SafeArea(child:Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(16,16,16,0),
@@ -248,10 +254,10 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
             icon:const Icon(Icons.school),label:Text(l.guidedPath)))),
         Padding(padding:const EdgeInsets.all(16),child:TextField(
           decoration:InputDecoration(labelText:l.searchWords,prefixIcon:const Icon(Icons.search)),
-          onChanged:(value)=>setState((){query=value;limit=50;}),
+          onChanged:(value)=>setState((){query=value;words.clear();_loadNext();}),
         )),
         Expanded(child:ListView.builder(itemCount:words.length+(hasMore?1:0),itemBuilder:(context,i){
-          if(i==words.length) return TextButton(onPressed:()=>setState(()=>limit+=50),child:Text(l.nextWords));
+          if(i==words.length) return TextButton(onPressed:()=>setState(_loadNext),child:Text(l.nextWords));
           final word=words[i];
           return ListTile(
             title:LexemeText(word.target),

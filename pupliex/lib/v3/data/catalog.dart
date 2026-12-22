@@ -171,9 +171,11 @@ final class Catalog {
         conceptOwners[id] = c.id;
       }
     }
+    final lexemeLocalesBySense = <String, Set<String>>{};
     for (final l in lexemes.values) {
       requireData(senses.containsKey(l.senseId), 'Unknown lexeme sense');
       right(l.rightsId);
+      (lexemeLocalesBySense[l.senseId] ??= <String>{}).add(l.locale);
     }
     for (final m in media.values) {
       right(m['rightsId']);
@@ -320,7 +322,7 @@ final class Catalog {
         requireData(senses.containsKey(id), 'Unknown lesson sense');
         for (final locale in [c!.sourceLocale, c.targetLocale]) {
           requireData(
-            lexemes.values.any((x) => x.senseId == id && x.locale == locale),
+            lexemeLocalesBySense[id]?.contains(locale) ?? false,
             'Missing course lexeme',
           );
         }
@@ -342,3 +344,4 @@ final class Catalog {
     );
   }
 }
+

@@ -171,3 +171,15 @@ tests exercise malformed magic, truncation, extra bytes, cancellation,
 tampering, missing dependencies, immutable catalog conflicts and stable
 progress, with no real content approvals. Physical Android file-picker
 testing remains required.
+
+## Parallel Phase H engineering (not Phase H acceptance)
+
+Catalog validation now indexes lexeme locale membership per sense instead of
+repeatedly traversing every lexeme for every lesson objective. Multilingual
+search normalizes reviewed forms once, normalizes a query once per language,
+and stops after the requested result page. The vocabulary screen retains
+already-loaded pages; direct sense lookup uses a map. Search aliases and
+accent-insensitive discovery still cannot award an accent-insensitive grade.
+A full-scale 3,347-sense synthetic fixture (not the private corpus) tests
+ordered pagination, language-specific matching, and exact production grading.
+No frame-rate, startup or physical-device performance claim is made.

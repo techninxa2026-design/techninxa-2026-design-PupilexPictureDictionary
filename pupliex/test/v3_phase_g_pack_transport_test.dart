@@ -75,7 +75,7 @@ void main() {
       await expectLater(importCoursePack(installer,chunks(bundle(cat,catalogBytes))),
           throwsA(isA<DataViolation>()));
       expect(await installer.activeVersion(courseCatalogPackId),isNull);
-      expect(await db.db.query('courses'),isEmpty);
+      expect((await db.db.query('courses')).map((r) => r['id']), [V3Database.legacyCourse]);
 
       await importCoursePack(installer,chunks(valid));
       await importCoursePack(installer,chunks(bundle(cat,catalogBytes)));
