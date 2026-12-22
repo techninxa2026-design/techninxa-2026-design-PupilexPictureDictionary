@@ -4120,12 +4120,12 @@
       "wordId": "t014_014",
       "identitySha256": "303f582191e6894adbdd3ebfb71100422402ead7c0aad25c5c9479655e7d427c",
       "file": "t014_014.png",
-      "sha256": "faae8726638a0ec0205f8225214ef31e6ded7c77c62a5ea9261174013a97e0af",
-      "bytes": 12248,
+      "sha256": "65f9246bf444a74896cfeb2dc8e596a77a396394669aa20721b0e405e24fab2a",
+      "bytes": 76724,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
-      "origin": "Original AI-assisted educational 2D raster illustration; individually composed clock, calendar, money or shopping scene"
+      "origin": "Original AI-assisted educational 2D candidate, generated contact sheet; cropped and optimized thumbnail; pending independent review"
     },
     {
       "wordId": "t014_015",
@@ -5781,12 +5781,12 @@
       "wordId": "t020_11",
       "identitySha256": "3dacf04a40a0c22f5e543d968fe5b4c5b875d79487f21944a86528aad0614098",
       "file": "t020_11.png",
-      "sha256": "9da39d6058dd03e7f27e82ca4f7a8c3ccbe9a0c301f7d910fe68be269a8172b1",
-      "bytes": 16388,
+      "sha256": "0a7a4cc36f0dad2fda70c002e1a66417462b7cfe3858141bfa1885a089e6f4d2",
+      "bytes": 82028,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
-      "origin": "Original AI-assisted programmatically drawn 2D educational illustration; individually composed scene or diagram"
+      "origin": "Original AI-assisted educational 2D candidate, generated contact sheet; cropped and optimized thumbnail; pending independent review"
     },
     {
       "wordId": "t020_12",
@@ -5847,23 +5847,23 @@
       "wordId": "t020_17",
       "identitySha256": "293f19ef714963c754a21da9068b761b3cdd9cb34e363492269457b09f07e826",
       "file": "t020_17.png",
-      "sha256": "d13001cf9e00ca5c1fe9a538f307f581a7e4b3eb2728d74e4a2f95bbd88ef647",
-      "bytes": 15178,
+      "sha256": "2d39ae1ec854236b743efe0b45fa5243b2d4c45338c72c00f75f091ac8a9257c",
+      "bytes": 72235,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
-      "origin": "Original AI-assisted programmatically drawn 2D educational illustration; individually composed scene or diagram"
+      "origin": "Original AI-assisted educational 2D candidate, generated contact sheet; cropped and optimized thumbnail; pending independent review"
     },
     {
       "wordId": "t020_18",
       "identitySha256": "29c11563a866d853d8c5645bded17ed4a640baddad4496dd4a0818afdee17063",
       "file": "t020_18.png",
-      "sha256": "df1e5d57365e6f855d06c534ba6dd4c099a6fcfa31be9e1bd01a6f5e3db1ad31",
-      "bytes": 13720,
+      "sha256": "36c642d3d244185e98623029e2c7592076050cf6501dda5bc936f0624c905212",
+      "bytes": 82332,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
-      "origin": "Original AI-assisted programmatically drawn 2D educational illustration; individually composed scene or diagram"
+      "origin": "Original AI-assisted educational 2D candidate, generated contact sheet; cropped and optimized thumbnail; pending independent review"
     },
     {
       "wordId": "t020_19",
@@ -16330,12 +16330,12 @@
       "wordId": "t054_06",
       "identitySha256": "75171159e58c8c339951c732ee0d973ef9216f11f9d00553d9c346847d1bf901",
       "file": "t054_06.png",
-      "sha256": "ce9af7e6dc4e4318eaaf48bc5e293bfe4f134544cd7d40738a7f1be7a1801c7d",
-      "bytes": 9329,
+      "sha256": "bb0bdfd70d695d4977b4fdf0586635cbb57d65a610239cf7c3b0bdef0f0feeec",
+      "bytes": 65118,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
-      "origin": "Original AI-assisted programmatically drawn basic educational 2D illustration"
+      "origin": "Original AI-assisted educational 2D candidate, generated contact sheet; cropped and optimized thumbnail; pending independent review"
     },
     {
       "wordId": "t054_07",
@@ -23612,12 +23612,12 @@
       "wordId": "t080_05",
       "identitySha256": "00839d110f23b48a5fc4cc03748186bf4d3b58b075ba3c726c9f13b9708a5268",
       "file": "t080_05.png",
-      "sha256": "848f93f89ab0fe2c60a21fe094d7d334f2280cd57295333df318dd483bd4df8d",
-      "bytes": 83751,
+      "sha256": "687b9688eafb646123d52f05a125f870a414fc794f6b62a160c3d7f805cf3f00",
+      "bytes": 70605,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
-      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+      "origin": "Original AI-assisted educational 2D candidate, generated contact sheet; cropped and optimized thumbnail; pending independent review"
     },
     {
       "wordId": "t080_06",
@@ -23645,12 +23645,12 @@
       "wordId": "t080_08",
       "identitySha256": "6a7a4d1ffbcdaf723b1fcce5bbc0a98a616dd2cf0c7fdd69d6b71fd5b878597c",
       "file": "t080_08.png",
-      "sha256": "1cc594b9804360bb854dac8d503716a0249675348b16f6131ad65fba71bf5e8c",
-      "bytes": 102238,
+      "sha256": "07008ef07ba4914370eef9fa2101182fa2f3eb93696772bca4bdb447c84f456d",
+      "bytes": 84546,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
-      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+      "origin": "Original AI-assisted educational 2D candidate, generated contact sheet; cropped and optimized thumbnail; pending independent review"
     },
     {
       "wordId": "t080_09",
@@ -30905,12 +30905,12 @@
       "wordId": "t107_133",
       "identitySha256": "b818ca25576d142b86bac540e2207cc3e6c3f68e1222f09e781d33e4949d26f4",
       "file": "t107_133.png",
-      "sha256": "0b48cca7531e59969f3ec8764bc1837b543eda3da154490a430fd276d831daac",
-      "bytes": 107181,
+      "sha256": "f48910703fe18bf85ddd2290504a812454a26b8806ab169fc4de388d91a8703d",
+      "bytes": 74934,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
-      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+      "origin": "Original AI-assisted educational 2D candidate, generated contact sheet; cropped and optimized thumbnail; pending independent review"
     },
     {
       "wordId": "t107_134",
@@ -30960,12 +30960,12 @@
       "wordId": "t107_138",
       "identitySha256": "59146c1becc8de7582cb2c58c2509c0b36fb6951f850b2a8da430a4c11876407",
       "file": "t107_138.png",
-      "sha256": "60fda7a5cee7765817e70ba8f93734a111ef53cef9f6495c063ec5f6ef3b195f",
-      "bytes": 116379,
+      "sha256": "3b79052207668991e0ddd2b33c3ec9f981ff9257e89710a0c711ed098ea619ab",
+      "bytes": 65771,
       "width": 320,
       "height": 320,
       "reviewStatus": "pending",
-      "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
+      "origin": "Original AI-assisted educational 2D candidate, generated contact sheet; cropped and optimized thumbnail; pending independent review"
     },
     {
       "wordId": "t107_139",
