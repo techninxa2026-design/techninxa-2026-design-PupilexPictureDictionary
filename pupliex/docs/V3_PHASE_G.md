@@ -99,3 +99,15 @@ Stored avatar IDs and earned badge records are unchanged. Unknown avatar IDs
 use a deterministic icon. The 25 expected assets have a Flutter decode test.
 New capture review and strict regression checks are still required; old
 goldens have not been replaced or waived.
+
+
+## Updated private triage checkpoint
+
+All 52 OCR flags were directly visually inspected: all 52 have literal answer
+text or an accepted variant visible. They require revision or an explicitly
+different assessment modality before graded-picture use. The other 3,295
+word pictures remain pending independent editorial review. The private ledger
+was validated against the exact corpus and image fingerprints; all 168 pages,
+300 pilot lexemes and three course scopes remain pending. This is not content
+approval. The candidate workflow now also captures the 30 review-only UI
+screenshots at the exact head; the strict baseline gate remains separate.

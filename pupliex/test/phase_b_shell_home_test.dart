@@ -8,6 +8,7 @@ import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/home_screen.dart';
 import 'package:pupliex/screens/guided_lesson_screen.dart';
 import 'package:pupliex/widgets/px_button.dart';
+import 'package:pupliex/widgets/ui_emoji.dart';
 import 'package:pupliex/widgets/px_progress.dart';
 import 'package:pupliex/theme/tokens.dart';
 import 'package:pupliex/widgets/pip_mascot.dart';
@@ -197,7 +198,9 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('See it. Hear it. Own it.'), findsNothing);
       expect(find.text('Hi, Explorer Ada'), findsOneWidget);
-      expect(find.text('🐼'), findsWidgets);
+      expect(store.avatar, '🐼');
+      expect(find.byWidgetPredicate((w) => w is UiEmoji && w.symbol == '🐼'), findsWidgets);
+      expect(find.byWidgetPredicate((w) => w is Image && w.image == const AssetImage('assets/ui_emoji/1f43c.png')), findsWidgets);
       expect(find.text('0 / 100 XP'), findsOneWidget);
       expect(store.onboarded, isTrue);
       await t.pumpWidget(const SizedBox());
@@ -269,3 +272,4 @@ void main() {
     restored.dispose();
   });
 }
+
