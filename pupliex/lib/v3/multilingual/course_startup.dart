@@ -51,7 +51,9 @@ Future<MultilingualEngine> loadMultilingualCatalog({
     for(final media in records(catalog.source,'media')) {
       if(!{'photo','illustration','sequence'}.contains(media['type']) ||
           media['gradedReview']!='approved' ||
-          !stringList(media['gradedCapabilities'],'media capabilities').contains('recognition')) continue;
+          !stringList(media['gradedCapabilities'],'media capabilities').contains('recognition')) {
+        continue;
+      }
       final sense=media['senseId'] as String;
       final variants=records(media,'variants').where((v)=>
         (v['path'] as String).endsWith('.webp') && (v['width'] as int)<=1024 &&
@@ -65,7 +67,9 @@ Future<MultilingualEngine> loadMultilingualCatalog({
           final signed=manifests[key];
           if(signed==null || !signed.rightsIds.contains(media['rightsId'])) continue;
           if(signed.files.any((f)=>f.path==variant['path'] &&
-            f.sha256==variant['sha256'] && f.bytes==variant['bytes'])) matches.add(key);
+            f.sha256==variant['sha256'] && f.bytes==variant['bytes'])) {
+            matches.add(key);
+          }
         }
         if(matches.length!=1) continue;
         final path='${installer.root.path}${Platform.pathSeparator}${matches.single}${Platform.pathSeparator}${variant['path']}';

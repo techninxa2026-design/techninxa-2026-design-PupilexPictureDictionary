@@ -934,5 +934,37 @@
         "type": "int"
       }
     }
+  },
+  "guidedPath": "Learning path",
+  "guidedResume": "Resume lesson",
+  "guidedDue": "Due review skills: {count}",
+  "guidedLessonNumber": "Lesson {number}",
+  "guidedLessonCounts": "Introduced: {exposed} · Recalled: {recalled}/{total}",
+  "@guidedDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@guidedLessonNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@guidedLessonCounts": {
+    "placeholders": {
+      "exposed": {
+        "type": "int"
+      },
+      "recalled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

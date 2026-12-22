@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -15,6 +16,78 @@ import '../multilingual/course_speech.dart';
 import '../multilingual/language_rules.dart';
 import '../multilingual/tts_locale_voice.dart';
 import 'guided_learning.dart';
+
+/// The course curriculum is a recommendation, not a paywall or a mastery
+/// gate. Each lesson shows demonstrated recall separately from exposure.
+class GuidedPathScreen extends StatefulWidget {
+  final GuidedLearning learning;
+  const GuidedPathScreen({super.key,required this.learning});
+  @override
+  State<GuidedPathScreen> createState()=>_GuidedPathScreenState();
+}
+
+class _GuidedPathScreenState extends State<GuidedPathScreen> {
+  late Future<({GuidedSession? session,Set<String> exposed,Set<String> recalled,int due})> overview=_overview();
+  Future<({GuidedSession? session,Set<String> exposed,Set<String> recalled,int due})> _overview() async {
+    final learning=widget.learning;
+    final session=await learning.load();
+    final rows=await learning.database.courseProgress(learning.profileId,learning.courseId);
+    final exposed=await learning.database.guidedExposures(learning.profileId,learning.courseId);
+    final planner=GuidedPlanner(learning.engine,learning.courseId);
+    // Count eligible due skills, not every historical or unsupported row.
+    final bySense={for(final word in planner.words) word.senseId:word};
+    var due=0;
+    for(final row in rows) {
+      final word=bySense[row['sense_id']];
+      final kinds=GuidedKind.values.where((k)=>k!=GuidedKind.teach&&k.name==row['skill']);
+      if(word!=null&&kinds.isNotEmpty&&(row['due_at'] as int)<=learning.clock()&&
+        planner.exercise(word,kinds.first,Random(0))!=null) {
+        due++;
+      }
+    }
+    return (session:session,exposed:exposed,
+      recalled:rows.where((r)=>(r['correct'] as int)>0).map((r)=>r['sense_id'] as String).toSet(),due:due);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l=AppLocalizations.of(context);
+    final learning=widget.learning;
+    final lessons=learning.engine.lessons[learning.courseId]??const <CourseLesson>[];
+    return Scaffold(appBar:AppBar(title:Text(l.guidedPath)),body:SafeArea(
+      child:FutureBuilder(future:overview,builder:(context,snapshot) {
+        if(snapshot.hasError) return Center(child:TextButton(
+          onPressed:()=>setState(()=>overview=_overview()),child:Text(l.retry)));
+        if(!snapshot.hasData) return const Center(child:CircularProgressIndicator());
+        final data=snapshot.data!;
+        return ListView(padding:const EdgeInsets.all(20),children:[
+          Text(l.guidedDue(data.due),style:Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height:12),
+          FilledButton.icon(
+            onPressed:() async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(
+                builder:(_)=>GuidedLearningScreen(learning:learning)));
+              if(mounted) setState(()=>overview=_overview());
+            },icon:const Icon(Icons.play_arrow),
+            label:Text(data.session!=null&&!data.session!.complete?l.guidedResume:l.guidedTitle)),
+          const SizedBox(height:16),
+          for(var i=0;i<lessons.length;i++) ...[
+            Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(
+              crossAxisAlignment:CrossAxisAlignment.start,children:[
+                Text(l.guidedLessonNumber(i+1),style:Theme.of(context).textTheme.titleMedium),
+                for(final objective in lessons[i].objectives) Text(objective),
+                const SizedBox(height:8),
+                LinearProgressIndicator(value:lessons[i].senseIds.where(data.recalled.contains).length/lessons[i].senseIds.length),
+                Text(l.guidedLessonCounts(lessons[i].senseIds.where(data.exposed.contains).length,
+                  lessons[i].senseIds.where(data.recalled.contains).length,lessons[i].senseIds.length)),
+              ]))),
+            const SizedBox(height:8),
+          ],
+        ]);
+      }),
+    ));
+  }
+}
 
 class GuidedLearningScreen extends StatefulWidget {
   final GuidedLearning learning;

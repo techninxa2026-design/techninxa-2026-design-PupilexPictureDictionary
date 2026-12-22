@@ -497,5 +497,10 @@
   "guidedBack": "কোর্সে ফিরুন",
   "guidedNoTasks": "এখন নতুন শব্দ বা নির্ধারিত অনুশীলন নেই। পরবর্তী অনুশীলনের সময় ফিরে আসুন।",
   "guidedPosition": "ধাপ {current} / {total}",
-  "guidedResult": "প্রথম চেষ্টায় সঠিক: {correct}/{questions} · বাদ: {skipped} · কোর্স XP: {xp}"
+  "guidedResult": "প্রথম চেষ্টায় সঠিক: {correct}/{questions} · বাদ: {skipped} · কোর্স XP: {xp}",
+  "guidedPath": "শেখার পথ",
+  "guidedResume": "পাঠ চালিয়ে যান",
+  "guidedDue": "নির্ধারিত অনুশীলন: {count}",
+  "guidedLessonNumber": "পাঠ {number}",
+  "guidedLessonCounts": "পরিচিত: {exposed} · মনে করতে পেরেছেন: {recalled}/{total}"
 }

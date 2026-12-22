@@ -497,5 +497,10 @@
   "guidedBack": "Volver al curso",
   "guidedNoTasks": "No hay palabras nuevas ni repasos pendientes ahora. Vuelve para tu próximo repaso.",
   "guidedPosition": "Paso {current} de {total}",
-  "guidedResult": "Aciertos iniciales: {correct}/{questions} · Omitidos: {skipped} · XP del curso: {xp}"
+  "guidedResult": "Aciertos iniciales: {correct}/{questions} · Omitidos: {skipped} · XP del curso: {xp}",
+  "guidedPath": "Ruta de aprendizaje",
+  "guidedResume": "Continuar lección",
+  "guidedDue": "Destrezas pendientes de repaso: {count}",
+  "guidedLessonNumber": "Lección {number}",
+  "guidedLessonCounts": "Presentadas: {exposed} · Recordadas: {recalled}/{total}"
 }

@@ -28,7 +28,6 @@ final class GuidedTask {
 }
 
 Set<String> _answers(Lexeme l) => [l.headword,...l.variants].map(answerKey).toSet();
-bool _overlap(Lexeme a, Lexeme b) => _answers(a).intersection(_answers(b)).isNotEmpty;
 
 /// Select a short deterministic mixture of due reviews, weak due reviews,
 /// newly introduced words and next-skill practice. Never drill a not-yet-due
@@ -36,12 +35,27 @@ bool _overlap(Lexeme a, Lexeme b) => _answers(a).intersection(_answers(b)).isNot
 final class GuidedPlanner {
   final MultilingualEngine engine;
   final String courseId;
+  late final List<CourseWord> words=engine.words(courseId);
+  // Normalize each lexeme once, not once per distractor or skill. Reverse
+  // indexes make homograph detection linear in installed course size.
+  late final Map<String,Set<String>> _source={for(final w in words) w.senseId:_answers(w.source)};
+  late final Map<String,Set<String>> _target={for(final w in words) w.senseId:_answers(w.target)};
+  late final Map<String,int> _sourceCounts=_counts(_source);
+  late final Map<String,int> _targetCounts=_counts(_target);
   GuidedPlanner(this.engine, this.courseId);
 
-  List<CourseWord> get words => engine.words(courseId);
-  bool _unique(CourseWord word, bool target) => !words.any((w) =>
-    w.senseId != word.senseId && _overlap(target ? w.target : w.source,
-        target ? word.target : word.source));
+  static Map<String,int> _counts(Map<String,Set<String>> keys) {
+    final counts=<String,int>{};
+    for(final answers in keys.values) {
+      for(final key in answers) {counts[key]=(counts[key]??0)+1;}
+    }
+    return counts;
+  }
+  bool _unique(CourseWord word, bool target) {
+    final keys=target?_target:_source;
+    final counts=target?_targetCounts:_sourceCounts;
+    return keys[word.senseId]!.every((key)=>counts[key]==1);
+  }
 
   GuidedTask? exercise(CourseWord word, GuidedKind kind, Random rng) {
     if (!word.capabilities.contains(kind.name) || kind == GuidedKind.teach) return null;
@@ -50,13 +64,18 @@ final class GuidedPlanner {
     if (kind == GuidedKind.listening ? !_unique(word,true) : !picture && !_unique(word,false)) return null;
     if (kind == GuidedKind.production) return GuidedTask(word.senseId, kind);
     final target = kind == GuidedKind.recognition;
-    Lexeme label(CourseWord w) => target ? w.target : w.source;
-    final candidates = words.where((w) => w.senseId != word.senseId).toList()..shuffle(rng);
-    final picks = <CourseWord>[word];
-    for (final w in candidates) {
-      if (picks.any((p) => _overlap(label(p), label(w)))) continue;
+    final keys=target?_target:_source;
+    final occupied={...keys[word.senseId]!};
+    final picks=<CourseWord>[word];
+    final start=rng.nextInt(words.length);
+    // A seeded circular scan needs only a few entries for ordinary lessons,
+    // while still finding valid distractors in highly repetitive catalogs.
+    for(var i=0;i<words.length;i++) {
+      final w=words[(start+i)%words.length];
+      if(w.senseId==word.senseId||keys[w.senseId]!.any(occupied.contains)) continue;
       picks.add(w);
-      if (picks.length == 4) break;
+      occupied.addAll(keys[w.senseId]!);
+      if(picks.length==4) break;
     }
     if (picks.length < 2) return null;
     return GuidedTask(word.senseId, kind,
@@ -68,10 +87,11 @@ final class GuidedPlanner {
     final rng = Random(seed);
     final rows = {for (final p in progress) (p['sense_id'], p['skill']): p};
     final rank = {for (var i=0;i<words.length;i++) words[i].senseId:i};
+    final encountered={...exposures,...progress.map((p)=>p['sense_id'] as String)};
     final due = <({GuidedTask task,int at,bool weak})>[];
     final fresh = <GuidedTask>[], next = <GuidedTask>[], teachOnly = <GuidedTask>[];
     for (final word in words) {
-      final seen = exposures.contains(word.senseId) || progress.any((p) => p['sense_id']==word.senseId);
+      final seen = encountered.contains(word.senseId);
       final kinds = [GuidedKind.recognition, GuidedKind.listening, GuidedKind.production];
       final available = <GuidedTask>[];
       for(final kind in kinds) {

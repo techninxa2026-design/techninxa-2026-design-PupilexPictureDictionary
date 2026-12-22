@@ -2,6 +2,11 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pupliex/l10n/generated/app_localizations.dart';
+import 'package:pupliex/l10n/ui_locale.dart';
+import 'package:pupliex/v3/guided/guided_screen.dart';
+import 'package:pupliex/v3/multilingual/course_speech.dart';
 import 'package:pupliex/v3/data/catalog.dart';
 import 'package:pupliex/v3/data/database.dart';
 import 'package:pupliex/v3/data/models.dart';
@@ -10,6 +15,7 @@ import 'package:pupliex/v3/multilingual/course_engine.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'v3_phase_d_test.dart' show approvedFixture;
+import 'v3_phase_d_speech_test.dart' show FakeVoice;
 
 Json guidedFixture() {
   final raw=approvedFixture();
@@ -169,6 +175,83 @@ void main() {
     expect(await db.guidedExposures(profile,course),isEmpty);
     expect((await learning.load())!.revision,s.revision);
   });
+  test('completed session advances to listening, requires audio cue, and skip creates no grade',() async {
+    var s=(await learning.start())!;
+    while(!s.complete) {
+      if(s.stage==GuidedStage.prompt&&s.current.kind!=GuidedKind.teach) {
+        s=await learning.answer(s,s.current.senseId);
+      } else {
+        s=await learning.advance(s);
+      }
+    }
+    expect(s.xp,50);
+    expect(s.correct,5);
+    final finished=s.id;
+    expect((await learning.start())!.id,finished);
+    s=(await learning.start(next:true))!;
+    expect(s.id,isNot(finished));
+    while(s.current.kind==GuidedKind.teach) {s=await learning.advance(s);}
+    expect(s.current.kind,GuidedKind.listening);
+    final sense=s.current.senseId;
+    await expectLater(learning.answer(s,sense),throwsA(isA<DataViolation>()));
+    s=await learning.skip(s);
+    expect(await db.progress(profile,course,sense,Skill.listening),isNull);
+    expect(s.skipped,1);
+    expect(s.current.kind,GuidedKind.listening);
+    final heard=s.current.senseId;
+    s=await learning.answer(s,heard,cueReady:true);
+    expect((await db.progress(profile,course,heard,Skill.listening))!['correct'],1);
+    expect((await db.progress(profile,course,heard,Skill.recognition))!['correct'],1);
+    expect(s.xp,10);
+    final next=GuidedPlanner(engine,course).plan(progress:await db.courseProgress(profile,course),
+      exposures:await db.guidedExposures(profile,course),now:now,seed:42);
+    expect(next.any((t)=>t.senseId==heard&&t.kind==GuidedKind.production),isTrue);
+  });
+
+  test('picture prompt must report verified decoded cue before accepting a choice',() async {
+    final catalog=Catalog.parse(guidedFixture());
+    final pictured=MultilingualEngine.fromCatalog(catalog,
+      verifiedActivePacks:{'fixture-pack@1.0.0'},
+      verifiedPictures:{course:{'bank-finance':const CoursePicture('test-only.webp','test',1)}});
+    final service=GuidedLearning(database:db,engine:pictured,profileId:profile,courseId:course,clock:()=>now,random:Random(1));
+    var s=(await service.start())!;
+    while(s.current.kind==GuidedKind.teach) {s=await service.advance(s);}
+    expect(s.current.senseId,'bank-finance');
+    expect(s.current.picture,isTrue);
+    await expectLater(service.answer(s,s.current.senseId),throwsA(isA<DataViolation>()));
+    expect(await db.db.query('events'),isEmpty);
+    s=await service.skip(s);
+    expect(s.skipped,1);
+    expect(await db.db.query('events'),isEmpty);
+  });
+
+  testWidgets('guided entry shows teach-first screen and persists Next action on rebuild',(t) async {
+    const nextKey=ValueKey('guided-advance');
+    final voice=CourseSpeech(FakeVoice());
+    Widget app()=>MaterialApp(supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:pupilexLocalizationDelegates,
+      home:GuidedLearningScreen(learning:learning,speechService:voice));
+    Future<void> waitFor( String label) async {
+      for(var i=0;i<60;i++) {
+        await t.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:20)));
+        await t.pump(const Duration(milliseconds:40));
+        if(find.text(label).evaluate().isNotEmpty) return;
+      }
+      fail('Timed out waiting for $label');
+    }
+    await t.runAsync(()=>t.pumpWidget(app()));
+    await waitFor('Step 1 of 10');
+    expect(find.text('Meet a new word'),findsOneWidget);
+    expect(find.text('Check answer'),findsNothing);
+    await t.runAsync(()=>t.tap(find.byKey(nextKey)));
+    await waitFor('Step 2 of 10');
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.runAsync(()=>t.pumpWidget(app()));
+    await waitFor('Step 2 of 10');
+    expect(t.takeException(),isNull);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
   test('v1 schema upgrades in place; existing profile and data survive',() async {
     final event=LearningEvent(id:'before-upgrade',profileId:profile,courseId:course,senseId:'bank-finance',
       sessionId:'original',skill:Skill.production,outcome:Outcome.correct,firstAttempt:true,timestamp:now,earnedXp:10);

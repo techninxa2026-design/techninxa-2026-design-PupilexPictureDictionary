@@ -139,9 +139,9 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
           child: SizedBox(width:double.infinity,child:FilledButton.icon(
             key:const ValueKey('open-guided-learning'),
             onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-              builder:(_)=>GuidedLearningScreen(learning:GuidedLearning(
+              builder:(_)=>GuidedPathScreen(learning:GuidedLearning(
                 database:widget.database,engine:widget.engine,profileId:_profileId,courseId:widget.course.id)))),
-            icon:const Icon(Icons.school),label:Text(l.guidedTitle)))),
+            icon:const Icon(Icons.school),label:Text(l.guidedPath)))),
         Padding(padding:const EdgeInsets.all(16),child:TextField(
           decoration:InputDecoration(labelText:l.searchWords,prefixIcon:const Icon(Icons.search)),
           onChanged:(value)=>setState((){query=value;limit=50;}),

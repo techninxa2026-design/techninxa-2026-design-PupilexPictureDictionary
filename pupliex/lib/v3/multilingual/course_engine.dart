@@ -10,6 +10,14 @@ final class CourseWord {
   const CourseWord(this.senseId,this.source,this.target, {this.capabilities = const {}});
 }
 
+final class CourseLesson {
+  final String id;
+  final List<String> senseIds, objectives;
+  CourseLesson(Json j):id=stableId(j['lessonId']),
+    senseIds=stringList(j['orderedSenseIds'],'lesson senses'),
+    objectives=stringList(j['objectives'],'lesson objectives');
+}
+
 final class CoursePicture {
   final String path, sha256;
   final int bytes;
@@ -22,7 +30,8 @@ final class MultilingualEngine {
   final Map<String,Course> courses;
   final Map<String,List<CourseWord>> _words;
   final Map<String, Map<String, CoursePicture>> pictures;
-  MultilingualEngine._(this.courses,this._words,this.pictures);
+  final Map<String,List<CourseLesson>> lessons;
+  MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons);
 
   factory MultilingualEngine.fromCatalog(Catalog catalog, {
     required Set<String> verifiedActivePacks,
@@ -76,7 +85,9 @@ final class MultilingualEngine {
     }
     return MultilingualEngine._(Map.unmodifiable(courses),Map.unmodifiable(words),
       Map.unmodifiable({for (final e in verifiedPictures.entries)
-        if(courses.containsKey(e.key)) e.key: Map<String, CoursePicture>.unmodifiable(e.value)}));
+        if(courses.containsKey(e.key)) e.key: Map<String, CoursePicture>.unmodifiable(e.value)}),
+      Map.unmodifiable({for(final course in courses.values)
+        course.id:List<CourseLesson>.unmodifiable(course.lessonIds.map((id)=>CourseLesson(lessons[id]!)))}));
   }
 
   List<CourseWord> words(String courseId) {
