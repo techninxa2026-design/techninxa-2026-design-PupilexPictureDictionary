@@ -125,3 +125,5 @@ For every row, PASS of a listed fixture file denotes that the file appeared in t
 1. Re-run exact-head tests of the above corrective work.
 2. Owner/native reviewer independently adjudicate private queue and rights, especially 34 flagged items and 168 page objectives; do not turn placeholders into approved content.
 3. Repair remaining product parity and data export against reviewed content; then real-device and release/beta acceptance, in dependency order.
+
+The follow-up head acfa0aa4ee33f5f4feed40c364d2c20cc757073f passed visual regression and raster integrity; Android 51017511012 had 210 passing tests, one skipped and one expected additive-migration assertion failure. The original fixture was not edited; the repaired test asserts the newly derived activityDays field separately and compares every other original field and reopened state exactly. New exact-head results must be checked before reporting green.
