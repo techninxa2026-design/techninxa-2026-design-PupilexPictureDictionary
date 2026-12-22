@@ -143,6 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: const UiText('Settings'),
         backgroundColor: PxTokens.indigo,
         foregroundColor: Colors.white,
+        titleTextStyle: PxText.titleM.copyWith(color: Colors.white),
       ),
       body: SafeArea(
         top: false,

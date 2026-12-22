@@ -223,7 +223,7 @@ class _AppShellState extends State<AppShell>
               : FadeTransition(opacity: fade, child: screens),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: wide ? null : FloatingActionButton(
+        floatingActionButton: wide || largeText ? null : FloatingActionButton(
           key: const ValueKey('nav:Learn'),
           heroTag: 'pupilex-learn',
           tooltip: 'Start learning',
@@ -234,7 +234,7 @@ class _AppShellState extends State<AppShell>
           onPressed: learn,
           child: const Icon(Icons.play_arrow_rounded, size: 32),
         ),
-        bottomNavigationBar: wide ? null : BottomAppBar(
+        bottomNavigationBar: wide ? null : largeText ? _largeNavigation(bg, learn) : BottomAppBar(
           key: const ValueKey('curved-bottom-navigation'),
           color: bg,
           elevation: 5,
@@ -293,6 +293,70 @@ class _AppShellState extends State<AppShell>
                 ],
               );
             },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _largeNavigation(Color background, VoidCallback learn) {
+    return Material(
+      key: const ValueKey('large-text-navigation'),
+      color: background,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(children: [Expanded(child: _largeDestination(0)), Expanded(child: _largeDestination(1))]),
+              Row(children: [Expanded(child: _largeDestination(2)), Expanded(child: _largeDestination(3))]),
+              TextButton.icon(
+                key: const ValueKey('nav:Learn'),
+                onPressed: learn,
+                style: TextButton.styleFrom(foregroundColor: Colors.white,
+                  minimumSize: const Size(48, 48)),
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: const Text('Start learning'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _largeDestination(int i) {
+    final selected = tab == i;
+    final l = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final label = l == null ? labels[i] : [l.navHome, l.navLibrary, l.navPractice, l.navProgress][i];
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: label,
+      child: InkWell(
+        key: ValueKey('nav:${labels[i]}'),
+        borderRadius: BorderRadius.circular(PxTokens.md),
+        onTap: () => unawaited(select(i)),
+        child: Ink(
+          decoration: BoxDecoration(
+            color: selected ? Colors.white.withValues(alpha: .20) : Colors.transparent,
+            borderRadius: BorderRadius.circular(PxTokens.md),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Row(children: [
+                Icon(selected ? filled[i] : icons[i], color: Colors.white),
+                const SizedBox(width: 6),
+                Expanded(child: ExcludeSemantics(
+                  child: Text(label, style: PxText.label.copyWith(color: Colors.white)),
+                )),
+              ]),
+            ),
           ),
         ),
       ),

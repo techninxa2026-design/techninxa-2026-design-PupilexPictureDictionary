@@ -257,15 +257,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                    child: ListTile(
+                    child: Material(
+                      borderRadius: BorderRadius.circular(PxTokens.md),
+                      color: PxTokens.surface(Theme.of(context).brightness),
+                      child: ListTile(
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(PxTokens.md)),
-                      tileColor: PxTokens.surface(Theme.of(context).brightness),
                       leading: const Icon(Icons.history),
-                      title: UiText('Continue exploring'),
+                      title: const UiText('Continue exploring'),
                       subtitle: Text(repo.topicOrNull(p.lastTopicId)!.title),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.push(context, MaterialPageRoute<void>(
                         builder: (_) => TopicScreen(topic: repo.topicOrNull(p.lastTopicId)!))),
+                      ),
                     ),
                   ),
                 ),

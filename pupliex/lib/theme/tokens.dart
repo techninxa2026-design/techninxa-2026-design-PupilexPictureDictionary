@@ -116,10 +116,14 @@ abstract final class PxTokens {
     return x > y ? (x + .05) / (y + .05) : (y + .05) / (x + .05);
   }
 
-  static Color readableOn(Color background) =>
-      contrast(inkLight, background) >= contrast(Colors.white, background)
-      ? inkLight
-      : Colors.white;
+  static Color readableOn(Color background) {
+    final light = contrast(Colors.white, background);
+    final dark = contrast(inkLight, background);
+    if (light >= 4.5 && light >= dark) return Colors.white;
+    if (dark >= 4.5) return inkLight;
+    return contrast(backgroundDark, background) >= light
+        ? backgroundDark : Colors.white;
+  }
   static Duration motion(BuildContext context, Duration duration) =>
       MotionPrefs.movement(context, duration);
 }

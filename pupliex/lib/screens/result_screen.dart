@@ -235,7 +235,18 @@ class _ResultScreenState extends State<ResultScreen>
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: PxTokens.s20),
-                if (s.memoryMoves == null)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    if (s.memoryMoves != null)
+                      StatPill(
+                        icon: Icons.touch_app_rounded,
+                        text: uiArgs(context,'{a} moves',[s.memoryMoves]),
+                        color: PX.accent,
+                      ),
+                    if (s.memoryMoves == null)
                       StatPill(
                         icon: Icons.track_changes_rounded,
                         text: uiArgs(context,'{a}% accuracy',[(s.accuracy*100).round()]),
@@ -380,18 +391,7 @@ class _ResultScreenState extends State<ResultScreen>
                   ),
                 ],
                 const SizedBox(height: 14),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    if (s.memoryMoves != null)
-                      StatPill(
-                        icon: Icons.touch_app_rounded,
-                        text: uiArgs(context,'{a} moves',[s.memoryMoves]),
-                        color: PX.accent,
-                      ),
-                    if (s.badges.isNotEmpty) ...[
+                if (s.badges.isNotEmpty) ...[
                   const SectionTitle('New achievements'),
                   for (final (index, b) in s.badges.indexed)
                     Padding(

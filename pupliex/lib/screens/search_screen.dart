@@ -105,6 +105,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final repo = context.read<Repository>(),
         p = context.watch<ProgressStore>(),
         b = Theme.of(context).brightness;
+    final large = MediaQuery.textScalerOf(context).scale(16) > 24;
     final q = normalizedText(query),
         surface = PxTokens.surface(b),
         ink = PxTokens.ink(b);
@@ -158,7 +159,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     : weak
                                     ? 'Weak vocabulary'
                                     : 'Search dictionary',
-                                style: PxText.titleL.copyWith(
+                                style: (large ? PxText.titleM : PxText.titleL).copyWith(
                                   color: Colors.white,
                                 ),
                               ),
@@ -182,7 +183,8 @@ class _SearchScreenState extends State<SearchScreen> {
                               color: PxTokens.inkLight,
                             ),
                             decoration: InputDecoration(
-                              labelText: 'Search vocabulary',
+                              hintText: 'Search vocabulary',
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                               hintStyle: PxText.bodyM.copyWith(
                                 color: PxTokens.secondaryLight,
                               ),
@@ -231,7 +233,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       ),
                       Container(
-                        height: 24,
+                        height: large ? 8 : 24,
                         decoration: BoxDecoration(
                           color: surface,
                           borderRadius: const BorderRadius.vertical(

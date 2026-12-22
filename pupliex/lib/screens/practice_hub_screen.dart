@@ -380,26 +380,28 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   const SizedBox(height: 8),
                   Text(due == 0 ? 'You’re caught up!' : uiArgs(context, '{a} words due today', [due]),
                     style: PxText.bodyM.copyWith(color: Colors.white)),
-                  const SizedBox(height: 16),
-                  PxButton(
-                    label: 'Review vocabulary',
-                    icon: Icons.refresh_rounded,
-                    color: PxTokens.mint,
-                    onTap: opening || due == 0 ? null : () => _open(PracticeKind.review),
-                  ),
+                  if (due > 0) ...[
+                    const SizedBox(height: 16),
+                    PxButton(
+                      label: 'Review vocabulary',
+                      icon: Icons.refresh_rounded,
+                      color: PxTokens.mint,
+                      onTap: opening ? null : () => _open(PracticeKind.review),
+                    ),
+                  ],
                 ]),
               ),
               const SizedBox(height: 12),
               PxTile(
                 onTap: opening ? null : () => _open(PracticeKind.daily),
-                child: Row(children: [
-                  const Icon(Icons.bolt_rounded, size: 32),
-                  const SizedBox(width: 12),
+                child: const Row(children: [
+                  Icon(Icons.bolt_rounded, size: 32),
+                  SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     UiText('Daily challenge', style: PxText.titleM),
-                    const UiText('A short personalized session.'),
+                    UiText('A short personalized session.'),
                   ])),
-                  const Icon(Icons.chevron_right),
+                  Icon(Icons.chevron_right),
                 ]),
               ),
               if (approvals.ids.isEmpty)

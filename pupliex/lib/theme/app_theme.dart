@@ -64,7 +64,8 @@ ThemeData pupilexTheme(Brightness b) {
       backgroundColor: PxTokens.background(b),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      titleTextStyle: PxText.titleM,
+      foregroundColor: ink,
+      titleTextStyle: PxText.titleM.copyWith(color: ink),
       centerTitle: false,
     ),
     cardTheme: CardThemeData(

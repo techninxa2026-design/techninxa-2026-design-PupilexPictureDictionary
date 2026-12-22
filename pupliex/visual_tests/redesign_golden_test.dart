@@ -176,6 +176,20 @@ void main() {
             findsOneWidget,
           );
         }
+        if (name == 'result') {
+          final breakdown = find.text('Session breakdown');
+          final reward = find.text('Experience earned');
+          expect(breakdown, findsOneWidget);
+          expect(reward, findsOneWidget);
+          expect(t.getTopLeft(breakdown).dy, lessThan(t.getTopLeft(reward).dy));
+        }
+        if (name == 'shell_large_text') {
+          expect(find.byKey(const ValueKey('large-text-navigation')), findsOneWidget);
+          for (final label in ['Home', 'Library', 'Practice', 'Progress']) {
+            expect(find.byKey(ValueKey('nav:$label')), findsOneWidget);
+            expect(find.text(label), findsOneWidget);
+          }
+        }
         expect(t.takeException(), isNull);
         await expectLater(
           find.byKey(capture),
