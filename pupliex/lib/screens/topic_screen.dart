@@ -2,7 +2,7 @@ import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 
 import 'package:provider/provider.dart';
@@ -302,7 +302,7 @@ class _TopicScreenState extends State<TopicScreen> {
   late final Speaker speaker;
   int tab = 0, page = 0;
   final _pageTransforms = <int, Matrix4>{};
-  final _reviewedSelections = <int, Word>{};
+  final _pageSelections = <int, Word>{};
   Word? selected;
   int _speechTicket = 0;
   Topic get topic => widget.topic;
@@ -348,9 +348,7 @@ class _TopicScreenState extends State<TopicScreen> {
     setState(() {
       selected = word;
       page = word.page;
-      if (context.read<Reviewed2DTransition?>() != null) {
-        _reviewedSelections[page] = word;
-      }
+      _pageSelections[page] = word;
       if (cards) tab = 2;
     });
   }
@@ -375,13 +373,11 @@ class _TopicScreenState extends State<TopicScreen> {
       _pageTransforms[value] ?? Matrix4.identity(),
     );
     setState(() {
-      if (context.read<Reviewed2DTransition?>() != null) {
-        final previous = selected;
-        if (previous != null && previous.page == page) {
-          _reviewedSelections[page] = previous;
-        }
-        selected = _reviewedSelections[value];
+      final previous = selected;
+      if (previous != null && previous.page == page) {
+        _pageSelections[page] = previous;
       }
+      selected = _pageSelections[value];
       page = value;
     });
   }
@@ -404,9 +400,10 @@ class _TopicScreenState extends State<TopicScreen> {
   @override
   Widget build(BuildContext context) {
     final reviewed = context.watch<Reviewed2DTransition?>();
+    final generated = context.watch<GeneratedWordImages?>();
     final p = context.watch<ProgressStore>(),
         stats = p.topicStats(topic),
-        count = topic.words.where((w) => reviewed?.wordImage(w.id) != null || context.watch<GeneratedWordImages?>()?.contains(w.id)==true).length;
+        count = topic.words.where((w) => reviewed?.wordImage(w.id) != null || generated?.contains(w.id)==true).length;
     final b = Theme.of(context).brightness,
         ink = PxTokens.ink(b),
         surface = PxTokens.surface(b);
@@ -492,7 +489,7 @@ class _TopicScreenState extends State<TopicScreen> {
               child: Row(
                 children: [
                   for (final entry in [
-                    (0, 'Scene', Icons.image_outlined),
+                    (0, reviewed == null && generated != null ? 'Pictures' : 'Scene', Icons.image_outlined),
                     (1, 'Words', Icons.list_rounded),
                     (2, 'Cards', Icons.style_outlined),
                     (3, 'Practice', Icons.play_arrow_rounded),
@@ -571,6 +568,11 @@ class _TopicScreenState extends State<TopicScreen> {
   Widget _sceneContent() {
     final reviewed=context.watch<Reviewed2DTransition?>();
     if(reviewed!=null) {return _reviewedSceneContent(reviewed);}
+    final generated = context.watch<GeneratedWordImages?>();
+    final words = topic.wordsOnPage(page);
+    if (generated != null && words.any((w) => generated.contains(w.id))) {
+      return _generatedPictureGallery(words, generated);
+    }
     return ListView(
       key: const ValueKey('topic:audio-text-fallback'),
       padding: const EdgeInsets.all(PxTokens.s16),
@@ -580,6 +582,90 @@ class _TopicScreenState extends State<TopicScreen> {
         for (final word in topic.wordsOnPage(page))
           VocabularyRow(word: word, topic: topic, onOpen: () => _choose(word, cards: true)),
         _activities(),
+      ],
+    );
+  }
+
+  // Original individual vocabulary illustrations, not a shared scene.
+  // Do not use book hotspot coordinates or enable scene-based grading here.
+  Widget _generatedPictureGallery(List<Word> words, GeneratedWordImages catalog) {
+    final theme = Theme.of(context);
+    final store = context.watch<ProgressStore>();
+    final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
+    final tileHeight = 152.0 + 40.0 * scale;
+    return CustomScrollView(
+      key: ValueKey('topic:generated-pictures:$page'),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Picture gallery', style: theme.textTheme.titleLarge),
+                const SizedBox(height: 4),
+                const UiText('Development previews. Tap a picture to explore its word.'),
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: scale > 1.4 ? 260 : 200,
+              mainAxisExtent: tileHeight,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+            ),
+            itemCount: words.length,
+            itemBuilder: (context, index) {
+              final word = words[index];
+              final available = catalog.contains(word.id);
+              final seen = (store.progressOf(word.id)?.seen ?? 0) > 0;
+              return Semantics(
+                button: true,
+                label: word.display,
+                child: Material(
+                  color: theme.colorScheme.surfaceContainerLow,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: theme.colorScheme.outlineVariant),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    key: ValueKey('generated-picture:${word.id}'),
+                    onTap: () => _choose(word, cards: true),
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: available
+                              ? GeneratedWordImage(catalog: catalog, word: word, cacheWidth: 320)
+                              : const Icon(Icons.volume_up_outlined, size: 38),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(word.display,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          if (seen) const Icon(Icons.check_circle_outline, size: 18),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.all(16),
+          sliver: SliverToBoxAdapter(child: _activities()),
+        ),
       ],
     );
   }

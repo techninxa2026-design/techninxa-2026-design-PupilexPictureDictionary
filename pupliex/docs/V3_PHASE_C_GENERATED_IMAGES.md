@@ -1,3 +1,16 @@
-# Phase C generated image replacement
+# Phase C — generated 2D development previews
 
-Main at 3a7ab58 contains no legacy renderer directories. A fresh remediation branch connects locally generated WebP previews to word detail, thumbnails, home, guided lesson, speaking, and topic covers. The corrected private corpus was counted independently: 3,347 unique IDs, 128 topics, 168 pages. Batch 001 contains nine original classroom illustrations and a local manifest; no full corpus or signing key was committed. Missing previews remain explicit; visual grades and release remain gated by approved signed media. Full image generation, page scenes, flashcard/quiz parity, independent review, and CI are incomplete. Do not claim full replacement or merge until verified.
+## Coverage and implementation
+- The corrected, owner-local corpus has 3,347 stable vocabulary IDs, 128 topics and 168 pages. The bundled manifest maps all 3,347 IDs to distinct original raster files; the private corpus is not tracked.
+- The generated raster workflow verifies all file names, bytes, checksums, uniqueness and decodability. Every entry remains `pending` editorial review.
+- Debug-only previews appear in topic galleries, word cards, thumbnails, home and learning screens. A page gallery uses only its own vocabulary IDs, shows missing entries as audio/text, and opens the corresponding word card without awarding XP.
+- The signed reviewed pack remains authoritative for contextual scenes and graded picture exercises. Preview artwork never qualifies a graded answer; no original book page imagery or private corpus is shipped.
+- Use a consistent standalone Material UI package for widgets, theme and localization. The earlier mixed imports caused English-only framework delegates and unthemed scene text in regression renders.
+
+## Remaining acceptance gates
+- Exact-head CI (analyzer, all Flutter tests, raster integrity and screenshot comparisons).
+- Review new light/dark screenshot candidates against the old native-scene baselines and explicitly approve expected differences. Do not silently update golden files.
+- Editorial, accessibility and rights reviews of all generated word images; original reviewed scenes for 168 pages (including reference-only topics); signed distribution pack with trusted owner keys.
+- Real-device learning flow, offline and performance checks. No development APK is published by this change.
+
+Image generation coverage is complete. This is not a claim of Phase C release readiness or editorial approval.

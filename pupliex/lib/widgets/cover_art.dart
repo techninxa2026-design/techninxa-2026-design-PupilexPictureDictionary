@@ -1,7 +1,7 @@
 import '../v3/transition/generated_word_images.dart';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../v3/transition/reviewed_bindings.dart';
 import 'picture_crop.dart';

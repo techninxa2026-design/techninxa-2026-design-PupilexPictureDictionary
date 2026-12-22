@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/models.dart';
 import '../../core/repository.dart';
@@ -54,6 +54,7 @@ final class GeneratedWordImages {
     }
     return entries.isEmpty?null:GeneratedWordImages._(source,Map.unmodifiable(entries));
   }
+  int get count => _entries.length;
   bool contains(String id)=>_entries.containsKey(id);
   Future<Uint8List> read(String id) async {
     final entry=_entries[id];
@@ -71,7 +72,8 @@ final class GeneratedWordImages {
 class GeneratedWordImage extends StatefulWidget {
   final GeneratedWordImages catalog;
   final Word word;
-  const GeneratedWordImage({super.key,required this.catalog,required this.word});
+  final int? cacheWidth;
+  const GeneratedWordImage({super.key,required this.catalog,required this.word,this.cacheWidth});
   @override
   State<GeneratedWordImage> createState()=>_GeneratedWordImageState();
 }
@@ -86,9 +88,11 @@ class _GeneratedWordImageState extends State<GeneratedWordImage> {
   Widget build(BuildContext context)=>FutureBuilder<Uint8List>(
     future:image,
     builder:(context,snapshot) {
+      // A re-used widget must never show bytes from its previous word.
+      if(snapshot.connectionState!=ConnectionState.done) return const Center(child:SizedBox.square(dimension:20,child:CircularProgressIndicator(strokeWidth:2)));
       if(snapshot.hasError) return const Center(child:Icon(Icons.broken_image_outlined,semanticLabel:'Generated picture unavailable'));
       if(!snapshot.hasData) return const Center(child:SizedBox.square(dimension:20,child:CircularProgressIndicator(strokeWidth:2)));
-      return Image.memory(snapshot.data!,fit:BoxFit.contain,excludeFromSemantics:true,errorBuilder:(_,error,stack)=>const Center(child:Icon(Icons.broken_image_outlined)));
+      return Image.memory(snapshot.data!,fit:BoxFit.contain,cacheWidth:widget.cacheWidth,excludeFromSemantics:true,errorBuilder:(_,error,stack)=>const Center(child:Icon(Icons.broken_image_outlined)));
     },
   );
 }

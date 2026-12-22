@@ -1,6 +1,6 @@
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../v3/transition/reviewed_bindings.dart';
 import '../v3/pilot/pilot_catalog.dart';
@@ -42,7 +42,7 @@ Rect cropBounds(
 }
 
 /// Old scan interface retained only for a legacy question guard. It never loads
-/// the original book. Native scene questions use VectorClassroom instead.
+/// the original book. Graded scene questions require independently reviewed 2D art.
 class ReadyArtwork extends StatelessWidget {
   final TopicPage page;
   final BoxFit fit;
@@ -154,7 +154,7 @@ class WordThumb extends StatelessWidget {
           color: const Color(0xfff7f2e8),
           child: asset != null
               ? Center(child: PilotImage(catalog: reviewed!.catalog, asset: asset, role: ImageRole.thumb, answerFree: true))
-              : generated?.contains(word.id)==true ? GeneratedWordImage(catalog:generated!,word:word) : const Tooltip(message: 'Audio and text only', child: Icon(Icons.volume_up_outlined)),
+              : generated?.contains(word.id)==true ? GeneratedWordImage(catalog:generated!,word:word,cacheWidth:(size*MediaQuery.devicePixelRatioOf(context)).ceil().clamp(1,320).toInt()) : const Tooltip(message: 'Audio and text only', child: Icon(Icons.volume_up_outlined)),
         ),
       ),
     ),

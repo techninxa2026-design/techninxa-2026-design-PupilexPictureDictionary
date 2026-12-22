@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,7 +29,7 @@ void main() {
       child:Consumer<UiLocaleController>(builder:(context,locale,_)=>MaterialApp(
         locale:locale.locale,
         supportedLocales:AppLocalizations.supportedLocales,
-        localizationsDelegates:AppLocalizations.localizationsDelegates,
+        localizationsDelegates:pupilexLocalizationDelegates,
         home:const Scaffold(body:Column(children:[
           UiText('Discover words.'),
           PxButton(label:'Continue'),
@@ -41,6 +41,7 @@ void main() {
     expect(await controller.choose('bn'),isTrue);
     await t.pumpAndSettle();
     expect(find.text('শব্দ আবিষ্কার করুন।'),findsOneWidget);
+    expect(MaterialLocalizations.of(t.element(find.byType(Scaffold))).backButtonTooltip, isNot('Back'));
     expect(find.text('চালিয়ে যান'),findsOneWidget);
     expect(find.text('apple'),findsOneWidget);
     expect(await controller.choose('es'),isTrue);

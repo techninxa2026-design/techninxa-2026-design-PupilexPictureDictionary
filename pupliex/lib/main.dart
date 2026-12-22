@@ -3,7 +3,7 @@ import 'l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'v3/pilot/pilot_preview.dart';
@@ -196,7 +196,7 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
       selector: (_, p) => (theme: p.themeMode, onboarded: p.onboarded),
       builder: (context, p, _) => MaterialApp(
         title: 'Pupilex – Picture Dictionary',
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: pupilexLocalizationDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: context.watch<UiLocaleController>().locale,
         debugShowCheckedModeBanner: false,
