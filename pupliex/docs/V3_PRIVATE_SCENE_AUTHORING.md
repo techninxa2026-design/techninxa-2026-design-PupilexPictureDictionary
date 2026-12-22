@@ -73,3 +73,10 @@ validate the new ledger before replacing any owner-local working ledger.
 The production gate is unchanged: no scene, word, course or pack gains graded,
 rights or release approval through candidate registration or the review-desk
 `reviewed_candidate` decision.
+
+
+## Study-board draft fallback
+
+`scripts/v3_phase_g_study_boards.py` compiles deterministic, native-scale private grids from already registered per-word preview rasters. Each tile is tagged with the exact word/image revision. The CLI accepts the owner-local source or matching unbound private checkpoint; choose a fresh output directory outside the repository. Use `--help` for arguments. Never upload the generated boards or private queues.
+
+Candidate provenance distinguishes `study-board`, `reference-gallery`, and `context-scene`. Study boards may be used to inspect coverage and selectable tile geometry, but cannot receive a contextual `reviewed_candidate` decision. Rebuild after any component revision changes. Reference-only galleries must use independent original artwork and exact source page scope; review history and rights before approval. The strict context scene master and geometry checks still apply.

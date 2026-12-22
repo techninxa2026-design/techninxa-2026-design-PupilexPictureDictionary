@@ -92,6 +92,8 @@ def inventory(root, *, decode=True):
     drafts = read_json(root / "content/v3_pilot/lexeme_review_candidates.json")
     require(drafts["schemaVersion"] == 1 and drafts["reviewStatus"] == "pending" and drafts["kind"] == "editorial-candidates-only", "Invalid lexeme draft state")
     senses = unique(drafts["records"], "senseId", "pilot sense")
+    has_examples=drafts.get("exampleStatus")=="machine-draft-pending-native-review"
+    require("exampleStatus" not in drafts or has_examples,"Invalid example review status")
     lexemes = {}
     pilot_ids = {row["senseId"] for row in media.values() if row["type"] != "scene"}
     require(set(senses) == pilot_ids, "Pilot translation/media scope disagreement")
@@ -100,12 +102,33 @@ def inventory(root, *, decode=True):
         require(languages == set(LOCALES) and len(sense["lexemes"]) == len(LOCALES), "Missing or duplicate language draft")
         for item in sense["lexemes"]:
             require(item["reviewStatus"] == "pending" and not item.get("reviewerId") and isinstance(item["headword"], str) and item["headword"].strip(), "Invalid lexeme draft")
+            if has_examples:
+                require(isinstance(item.get("examples"),list) and len(item["examples"])==1 and
+                        isinstance(item["examples"][0],str) and item["examples"][0].strip(),
+                        "One pending example draft is required per pilot lexeme")
             lexemes[f"{sid}:{item['locale']}"] = {"senseId": sid, "context": sense["context"], "partOfSpeech": sense["partOfSpeech"], "lexeme": item}
     scope = read_json(root / "docs/v3/content_scope.json")
     courses = scope["approvedCoursePairs"]
     pairs = {(c["sourceLocale"], c["targetLocale"]) for c in courses}
     require(pairs == {("en", "bn"), ("en", "es"), ("bn", "en")} and len(courses) == 3, "Unexpected initial course scope")
+    course_path=root/"content/v3_pilot/course_review_candidates.json"
+    proposals=None
+    if has_examples or course_path.exists():
+        from v3_phase_g_course_drafts import build
+        proposals=read_json(course_path)
+        require(proposals==build(root),"Stale or modified pilot course proposal")
+    month_path = root / "content/v3_pilot/month_sequence_review_candidates.json"
+    month_drafts = 0
+    if month_path.exists():
+        from v3_phase_g_month_drafts import build as build_months
+        months = read_json(month_path)
+        require(months == build_months(), "Stale or modified month sequence proposal")
+        month_drafts = len(months["records"])
     report = {
+        "monthSequenceDrafts": month_drafts,
+        "pilotExampleDrafts":sum(len(v["lexeme"].get("examples",[])) for v in lexemes.values()),
+        "pilotCourseDrafts":len(proposals["courses"]) if proposals else 0,
+        "pilotLessonDrafts":sum(len(c["lessons"]) for c in proposals["courses"]) if proposals else 0,
         "previewImages": len(words),
         "previewImageRightsOrEditorialApprovals": 0,
         "unboundPilotSceneCandidates": len(scenes),
@@ -155,11 +178,16 @@ def make_queue(root, source, *, decode=True, enforce_scope=True):
             }, available=False)
     for key, payload in sorted(lexemes.items()):
         add("lexeme", key, payload)
+    course_path=root/"content/v3_pilot/course_review_candidates.json"
+    proposal_data=read_json(course_path) if course_path.exists() else None
+    proposals={c["courseId"]:c for c in proposal_data["courses"]} if proposal_data else {}
     for source_lang, target in sorted(pairs):
-        add("course", f"{source_lang}-{target}", {
-            "sourceLocale": source_lang, "targetLocale": target,
-            "signedPack": None, "approvedScope": None,
-        }, available=False)
+        key=f"{source_lang}-{target}"
+        payload={"sourceLocale":source_lang,"targetLocale":target,"signedPack":None,"approvedScope":None}
+        if key in proposals:
+            payload["draftScope"]={**proposals[key],"lexemeRevision":proposal_data["lexemeRevision"],
+                                   "mediaRevision":proposal_data["mediaRevision"]}
+        add("course",key,payload,available=False)
     counts = dict(Counter(row["kind"] for row in rows))
     return {
         "schemaVersion": 1, "status": "owner-private-editorial-triage-only",
@@ -205,6 +233,9 @@ def validate_ledger(queue, data):
             require(all(row[k].strip() for k in ("reviewer", "evidence", "notes")), "Review requires named reviewer, evidence and notes")
         if status == "reviewed_candidate":
             require(current[key]["candidateAvailable"], "Cannot review an unbound scene or missing signed course")
+            scene=current[key].get("sceneBinding")
+            require(not scene or scene["provenance"].get("candidateKind")!="study-board",
+                    "A study board is a draft fallback, not contextual scene acceptance")
         counts.setdefault(key[0], Counter())[status] += 1
     require(seen == set(current), "Ledger omitted review rows")
     return {"reviewCounts": {k: dict(v) for k,v in counts.items()}, "releaseReady": False}

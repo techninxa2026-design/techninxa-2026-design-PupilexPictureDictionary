@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "status": "editorial-candidates-only",
+  "calendar": "Gregorian",
+  "reviewStatus": "pending-native-editorial-and-rights-review",
+  "releaseEligible": false,
+  "partOfPilotCurriculum": false,
+  "pictureOnlyGrading": false,
+  "gradedCapabilities": [],
+  "suggestedModalities": [
+    "sequence",
+    "listening",
+    "text-recall"
+  ],
+  "records": [
+    {
+      "id": "calendar-month-01",
+      "ordinal": 1,
+      "lexemes": {
+        "en": "January",
+        "bn": "জানুয়ারি",
+        "es": "enero"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-02",
+      "ordinal": 2,
+      "lexemes": {
+        "en": "February",
+        "bn": "ফেব্রুয়ারি",
+        "es": "febrero"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-03",
+      "ordinal": 3,
+      "lexemes": {
+        "en": "March",
+        "bn": "মার্চ",
+        "es": "marzo"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-04",
+      "ordinal": 4,
+      "lexemes": {
+        "en": "April",
+        "bn": "এপ্রিল",
+        "es": "abril"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-05",
+      "ordinal": 5,
+      "lexemes": {
+        "en": "May",
+        "bn": "মে",
+        "es": "mayo"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-06",
+      "ordinal": 6,
+      "lexemes": {
+        "en": "June",
+        "bn": "জুন",
+        "es": "junio"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-07",
+      "ordinal": 7,
+      "lexemes": {
+        "en": "July",
+        "bn": "জুলাই",
+        "es": "julio"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-08",
+      "ordinal": 8,
+      "lexemes": {
+        "en": "August",
+        "bn": "আগস্ট",
+        "es": "agosto"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-09",
+      "ordinal": 9,
+      "lexemes": {
+        "en": "September",
+        "bn": "সেপ্টেম্বর",
+        "es": "septiembre"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-10",
+      "ordinal": 10,
+      "lexemes": {
+        "en": "October",
+        "bn": "অক্টোবর",
+        "es": "octubre"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-11",
+      "ordinal": 11,
+      "lexemes": {
+        "en": "November",
+        "bn": "নভেম্বর",
+        "es": "noviembre"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    },
+    {
+      "id": "calendar-month-12",
+      "ordinal": 12,
+      "lexemes": {
+        "en": "December",
+        "bn": "ডিসেম্বর",
+        "es": "diciembre"
+      },
+      "reviewStatus": "pending",
+      "gradedCapabilities": []
+    }
+  ]
+}

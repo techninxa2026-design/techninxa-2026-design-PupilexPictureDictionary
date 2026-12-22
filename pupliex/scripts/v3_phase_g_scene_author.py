@@ -91,13 +91,18 @@ def validate_regions(row, regions):
     require(ids==set(row["requiredWordIds"]),"Incomplete page word coverage")
 
 
-def image_details(path):
+def image_details(path, *, candidate_kind="context-scene"):
     require(path.is_file() and not path.is_symlink() and 0<path.stat().st_size<=MAX_BYTES,"Missing, linked or oversized scene")
     raw=path.read_bytes()
     with Image.open(io.BytesIO(raw)) as image:
         require(image.format in ("PNG","WEBP") and getattr(image,"n_frames",1)==1,"Use static PNG or WebP")
         width,height=image.size
-        require(width>=MIN_WIDTH and height>=600 and width*height<=30_000_000,"Scene requires a genuine 2400px-wide master (no upscaling)")
+        if candidate_kind == "study-board":
+            require(width>=320 and height>=320 and width*height<=30_000_000,
+                    "Study board must have a genuine native-scale canvas")
+        else:
+            require(width>=MIN_WIDTH and height>=600 and width*height<=30_000_000,
+                    "Scene requires a genuine 2400px-wide master (no upscaling)")
         image.load()
         colors=image.getcolors(maxcolors=16)
         require(colors is None or len(colors)>8,"Scene lacks visual detail")
@@ -106,8 +111,19 @@ def image_details(path):
 
 
 def provenance(value):
-    require(isinstance(value,dict) and set(value)=={"creator","origin","creationEvidence","altText","independentOriginal"},
+    required={"creator","origin","creationEvidence","altText","independentOriginal"}
+    require(isinstance(value,dict) and required<=set(value)<=required|{"candidateKind","components"},
             "Creator, origin, creation evidence and accessible scene description required")
+    kind=value.get("candidateKind","context-scene")
+    require(kind in {"context-scene","reference-gallery","study-board"},"Invalid scene candidate type")
+    if kind=="study-board":
+        require(isinstance(value.get("components"),list) and bool(value["components"]),"Study board component revisions required")
+        require(all(isinstance(c,dict) and set(c)=={"wordId","imageSha256"} and
+                    isinstance(c["wordId"],str) and isinstance(c["imageSha256"],str) and
+                    re.fullmatch(r"[0-9a-f]{64}",c["imageSha256"]) for c in value["components"]),
+                "Invalid study board component revision")
+    else:
+        require("components" not in value,"Only study boards have component revisions")
     require(value["independentOriginal"] is True,"Only independently authored candidates are eligible")
     for k in ("creator","origin","creationEvidence","altText"):
         require(isinstance(value[k],str) and 0<len(value[k].strip())<=2000,"Missing origin or accessibility evidence")
@@ -116,7 +132,14 @@ def provenance(value):
 def binding(row,path,regions,origin):
     validate_regions(row,regions)
     provenance(origin)
-    raw,meta=image_details(path)
+    kind=origin.get("candidateKind","context-scene")
+    if kind=="study-board":
+        require(not row["referenceOnly"] and
+                sorted(c["wordId"] for c in origin["components"])==sorted(row["requiredWordIds"]),
+                "Study board must include each exact page word once")
+    elif kind=="reference-gallery":
+        require(row["referenceOnly"],"Reference galleries are for reference-only pages")
+    raw,meta=image_details(path,candidate_kind=kind)
     name=page_key(row)+"-"+meta["sha256"]+"."+meta["format"]
     return raw, {
         "schemaVersion":1,"status":"private-editorial-candidate-only",
@@ -128,12 +151,20 @@ def binding(row,path,regions,origin):
     }
 
 
+def validate_component_revisions(manifest, word_hashes):
+    if manifest["provenance"].get("candidateKind")=="study-board":
+        require(all(word_hashes.get(c["wordId"])==c["imageSha256"]
+                    for c in manifest["provenance"]["components"]),
+                "Study board component image revision changed; rebuild the board")
+
+
 def register(queue, page_id, image, regions, origin, folder):
     rows=[r for r in queue["rows"] if r["kind"]=="page" and r["id"]==page_id]
     require(len(rows)==1,"Unknown page")
     row=rows[0]
     require(row["sceneBinding"] is None and row["fingerprint"]==fingerprint(base_payload(row)),"Register against the unbound source queue")
     raw,manifest=binding(row,image,regions,origin)
+    validate_component_revisions(manifest,{r["id"]:r["imageSha256"] for r in queue["rows"] if r["kind"]=="word"})
     if folder.exists():
         existing=enrich_queue(queue,folder)
         require(not any(r.get("sceneBinding") and r["sceneBinding"]["imageRevision"]==manifest["imageRevision"]
@@ -172,6 +203,7 @@ def enrich_queue(queue, folder):
     allowed=set()
     rows=[]
     hashes=set()
+    word_hashes={r["id"]:r["imageSha256"] for r in queue["rows"] if r["kind"]=="word"}
     for row in queue["rows"]:
         if row["kind"]!="page":
             rows.append(row)
@@ -182,6 +214,7 @@ def enrich_queue(queue, folder):
             rows.append(row)
             continue
         manifest,_=verify(row,folder,descriptor)
+        validate_component_revisions(manifest,word_hashes)
         require(manifest["imageRevision"] not in hashes,"Duplicate scene raster across pages")
         hashes.add(manifest["imageRevision"])
         allowed.update((descriptor.name,manifest["image"]))
@@ -250,7 +283,13 @@ def main():
             atomic_write(output/"review_ledger.csv",data)
             atomic_write(output/"superseded_decisions.json",(json.dumps(archived,ensure_ascii=False,indent=2)+"\n").encode())
         pages=[r for r in queue["rows"] if r["kind"]=="page"]
-        print(json.dumps({"candidatePages":sum(r["candidateAvailable"] for r in pages),
+        kinds = [r["sceneBinding"]["provenance"].get("candidateKind", "context-scene")
+                 for r in pages if r["candidateAvailable"]]
+        print(json.dumps({"candidatePages":len(kinds),
+                          "studyBoardDrafts":kinds.count("study-board"),
+                          "referenceGalleryCandidates":kinds.count("reference-gallery"),
+                          "contextSceneCandidates":kinds.count("context-scene"),
+                          "contextualScenesApproved":0,
                           "totalPages":len(pages),"releaseReady":False}))
         return 0
     except (OSError,ValueError,KeyError,TypeError,AttributeError,Image.DecompressionBombError):
