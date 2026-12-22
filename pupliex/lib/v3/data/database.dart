@@ -374,6 +374,47 @@ final class V3Database implements V3Repository {
     requireData(rows.isNotEmpty, 'Sense not in course');
   }
 
+  // Catalog storage is permitted for pending review, but new multilingual
+  // learning events require an approved course and explicitly supported
+  // per-lesson sense/skill. Legacy migration inserts historical rows directly.
+  Future<void> _assertEventEligibility(DatabaseExecutor tx, LearningEvent e) async {
+    requireData(e.courseId != legacyCourse && e.skill != Skill.legacyComposite,
+      'Legacy progress is migration-only');
+    final courses = await tx.query('courses', where: 'id=?', whereArgs: [e.courseId]);
+    requireData(courses.length == 1, 'Unknown learning course');
+    final course = Course.fromJson(jsonMap(jsonDecode(courses.single['payload'] as String)));
+    requireData(course.reviewStatus == 'approved' &&
+      course.capabilities.contains(e.skill.name), 'Course skill is not approved');
+    Future<bool> rightsApproved(Object? id) async {
+      final row = await tx.query('rights', where: 'id=?', whereArgs: [id]);
+      return row.length == 1 &&
+        jsonMap(jsonDecode(row.single['payload'] as String))['reviewStatus'] == 'approved';
+    }
+    final senses = await tx.query('senses', where: 'id=?', whereArgs: [e.senseId]);
+    requireData(senses.length == 1 &&
+      jsonMap(jsonDecode(senses.single['payload'] as String))['reviewStatus'] == 'approved' &&
+      await rightsApproved(senses.single['rights_id']), 'Sense is not approved');
+    for (final locale in [course.sourceLocale, course.targetLocale]) {
+      final lexemes = await tx.query('lexemes', where: 'sense_id=? AND locale=?',
+        whereArgs: [e.senseId, locale]);
+      var approved = 0;
+      for (final lexeme in lexemes) {
+        if (jsonMap(jsonDecode(lexeme['payload'] as String))['reviewStatus'] == 'approved' &&
+          await rightsApproved(lexeme['rights_id'])) {
+          approved++;
+        }
+      }
+      requireData(approved == 1, 'Missing or ambiguous approved lexeme');
+    }
+    final lessons = await tx.query('lessons', where: 'course_id=?', whereArgs: [e.courseId]);
+    requireData(lessons.any((row) {
+      final lesson = jsonMap(jsonDecode(row['payload'] as String));
+      return course.lessonIds.contains(lesson['lessonId']) &&
+        stringList(lesson['orderedSenseIds'], 'lesson senses').contains(e.senseId) &&
+        stringList(lesson['capabilities'], 'lesson skills').contains(e.skill.name);
+    }), 'Sense skill is not approved');
+  }
+
   @override
   Future<bool> recordEvent(LearningEvent e) => db.transaction((tx) => _recordEvent(tx, e));
 
@@ -388,6 +429,7 @@ final class V3Database implements V3Repository {
       return false;
     }
     await _assertCourseSense(tx, e.courseId, e.senseId);
+    await _assertEventEligibility(tx, e);
     final ids = [e.profileId, e.courseId, e.senseId, e.skill.name];
     final old = await tx.query('progress', where: _key, whereArgs: ids);
     final p = old.isEmpty ? <String, Object?>{} : old.single;
@@ -666,4 +708,5 @@ final class V3Database implements V3Repository {
     orderBy: 'word_id',
   );
 }
+
 

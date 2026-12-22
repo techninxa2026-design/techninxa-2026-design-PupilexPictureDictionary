@@ -44,6 +44,41 @@ final class MultilingualEngine {
       entry.key: {for (final word in entry.value) word.senseId: word},
   };
 
+  // A text-only prompt must identify exactly one reviewed sense. Search
+  // normalization is deliberately not used for assessment eligibility.
+  late final Map<String, Set<String>> _ambiguousSource = {
+    for (final entry in _words.entries)
+      entry.key: _ambiguous(entry.value),
+  };
+
+  static Set<String> _sourceAnswers(CourseWord word) => {
+    for (final form in [word.source.headword, ...word.source.variants])
+      answerKey(form),
+  };
+
+  static Set<String> _ambiguous(List<CourseWord> words) {
+    final counts = <String, int>{};
+    for (final word in words) {
+      for (final form in _sourceAnswers(word)) {
+        counts[form] = (counts[form] ?? 0) + 1;
+      }
+    }
+    return {
+      for (final word in words)
+        if (_sourceAnswers(word).any((form) => counts[form]! > 1))
+          word.senseId,
+    };
+  }
+
+  /// Direct word practice has only a text source prompt. Ambiguous senses
+  /// remain available for study and reviewed contextual guided exercises.
+  bool directRecallAvailable(String courseId, String senseId, Skill skill) {
+    final item = word(courseId, senseId);
+    return (skill == Skill.production || skill == Skill.speech) &&
+        item.capabilities.contains(skill.name) &&
+        !_ambiguousSource[courseId]!.contains(senseId);
+  }
+
   static List<String> _forms(Lexeme word) => List.unmodifiable({
     for (final value in [
       word.headword, ...word.variants,
@@ -159,7 +194,8 @@ final class MultilingualEngine {
     required int timestamp,required bool firstAttempt,
     Skill skill=Skill.production,
   }) {
-    requireData(skill==Skill.production||skill==Skill.speech,'Unsupported recall skill');
+    requireData(directRecallAvailable(courseId, senseId, skill),
+      'Text-only recall is not approved or is ambiguous');
     final outcome=grade(courseId,senseId,answer);
     return repository.recordEvent(LearningEvent(
       id:eventId,profileId:profileId,courseId:courseId,senseId:senseId,
@@ -169,4 +205,5 @@ final class MultilingualEngine {
     ));
   }
 }
+
 

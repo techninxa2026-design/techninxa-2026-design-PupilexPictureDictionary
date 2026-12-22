@@ -502,5 +502,6 @@
   "guidedResume": "Continuar lección",
   "guidedDue": "Destrezas pendientes de repaso: {count}",
   "guidedLessonNumber": "Lección {number}",
-  "guidedLessonCounts": "Presentadas: {exposed} · Recordadas: {recalled}/{total}"
+  "guidedLessonCounts": "Presentadas: {exposed} · Recordadas: {recalled}/{total}",
+  "directRecallUnavailable": "No hay recuerdo directo disponible para esta palabra. Estudia la palabra o usa un ejercicio guiado apto."
 }

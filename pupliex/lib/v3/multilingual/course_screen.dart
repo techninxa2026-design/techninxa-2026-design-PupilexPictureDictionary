@@ -301,6 +301,11 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   bool speechAnswer=false;
   final session='course-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1<<30)}';
   bool busy=false,revealed=false,practice=false,rewarded=true;
+  bool get canType => widget.engine.directRecallAvailable(
+    widget.course.id, widget.word.senseId, Skill.production);
+  bool get canSpeak => widget.engine.directRecallAvailable(
+    widget.course.id, widget.word.senseId, Skill.speech);
+  bool get canSubmit => speechAnswer ? canSpeak : canType;
   Outcome? outcome;
   String? pendingAnswer;
   int? pendingTime;
@@ -333,7 +338,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     if(!ok&&mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).voiceUnavailable)));
   }
   Future<void> _check() async {
-    if(busy||listening||revealed||outcome!=null||answerKey(answer.text).isEmpty) return;
+    if(!canSubmit||busy||listening||revealed||outcome!=null||answerKey(answer.text).isEmpty) return;
     pendingAnswer??=answer.text;
     pendingTime??=DateTime.now().millisecondsSinceEpoch;
     setState(()=>busy=true);
@@ -350,7 +355,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     }
   }
   Future<void> _recognize() async {
-    if(listening||busy||revealed||pendingAnswer!=null) return;
+    if(!canSpeak||listening||busy||revealed||pendingAnswer!=null) return;
     final ticket=++_recognitionTicket;
     setState(()=>listening=true);
     await speech.stop();
@@ -381,8 +386,13 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   Widget build(BuildContext context) {
     final l=AppLocalizations.of(context);
     final word=widget.word;
+    final picture=widget.engine.pictures[widget.course.id]?[word.senseId];
     return Scaffold(appBar:AppBar(title:Text(l.practice)),body:SafeArea(child:ListView(
       padding:const EdgeInsets.all(20),children:[
+        if ((!practice || revealed) && picture != null)
+          VerifiedCoursePicture(
+            key: ValueKey(picture.sha256), picture: picture, onReady: (_) {},
+          ),
         LexemeText(word.source),
         Wrap(children:[TextButton.icon(onPressed:listening?null:()=>_speak(word.source),icon:const Icon(Icons.volume_up),label:Text(l.listen))]),
         if(!practice||revealed) ...[
@@ -396,18 +406,20 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
             TextButton(onPressed:()=>_speak(word.target,slow:true),child:Text(l.slow)),
           ]),
         ],
-        if(!practice) FilledButton(onPressed:()=>setState(()=>practice=true),child:Text(l.practice)),
+        if(!practice && (canType || canSpeak))
+          FilledButton(onPressed:()=>setState(()=>practice=true),child:Text(l.practice)),
+        if(!practice && !canType && !canSpeak) Text(l.directRecallUnavailable),
         if(practice&&!revealed) ...[
-          TextField(controller:answer,enabled:!busy&&!listening&&pendingAnswer==null,
+          TextField(controller:answer,readOnly:!canType,enabled:!busy&&!listening&&pendingAnswer==null,
             textDirection:localeIsRtl(word.target.locale)?TextDirection.rtl:TextDirection.ltr,
             decoration:InputDecoration(labelText:l.answer),
             onChanged:(_)=>setState(()=>speechAnswer=false),
             onSubmitted:(_)=>_check(),
           ),
-          FilledButton(onPressed:busy||listening?null:_check,child:Text(l.checkAnswer)),
-          Text(l.recognitionNote),
+          FilledButton(onPressed:busy||listening||!canSubmit?null:_check,child:Text(l.checkAnswer)),
+          if(canSpeak) Text(l.recognitionNote),
           if(speechAnswer) const UiText('Review the recognized text, then check your answer.'),
-          OutlinedButton.icon(onPressed:busy||pendingAnswer!=null?null:listening?_cancelRecognition:_recognize,icon:Icon(listening?Icons.stop:Icons.mic),label:Text(listening?l.stopListening:l.startMicrophone)),
+          if(canSpeak) OutlinedButton.icon(onPressed:busy||pendingAnswer!=null?null:listening?_cancelRecognition:_recognize,icon:Icon(listening?Icons.stop:Icons.mic),label:Text(listening?l.stopListening:l.startMicrophone)),
           TextButton(onPressed:busy||listening||pendingAnswer!=null?null:()=>setState(()=>revealed=true),child:Text(l.showAnswer)),
         ],
         if(outcome!=null) Text(outcome==Outcome.correct?l.correctAnswer:l.wrongAnswer),
@@ -416,4 +428,5 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     )));
   }
 }
+
 

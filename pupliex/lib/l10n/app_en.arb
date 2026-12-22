@@ -966,5 +966,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "directRecallUnavailable": "Direct recall is unavailable for this word. Study the word or use an eligible guided exercise."
 }

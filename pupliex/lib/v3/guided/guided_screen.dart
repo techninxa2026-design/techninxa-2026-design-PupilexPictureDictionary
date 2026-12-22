@@ -181,7 +181,7 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
       fontWeight:large?FontWeight.bold:FontWeight.normal));
 
   Widget _picture(CoursePicture picture,GuidedSession s,{required bool graded}) {
-    return _VerifiedPicture(
+    return VerifiedCoursePicture(
       key:ValueKey((s.id,s.cursor,s.stage,picture.sha256)),picture:picture,
       onReady:(ready) {
         if(graded&&mounted&&session?.id==s.id&&session?.cursor==s.cursor&&session?.stage==s.stage&&cueReady!=ready) {
@@ -286,14 +286,14 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
 /// Read bytes from the verified offline pack and recheck the exact digest.
 /// A failed decode never activates a graded picture task. No semantic answer
 /// text is attached to the picture.
-class _VerifiedPicture extends StatefulWidget {
+class VerifiedCoursePicture extends StatefulWidget {
   final CoursePicture picture;
   final ValueChanged<bool> onReady;
-  const _VerifiedPicture({super.key,required this.picture,required this.onReady});
+  const VerifiedCoursePicture({super.key,required this.picture,required this.onReady});
   @override
-  State<_VerifiedPicture> createState()=>_VerifiedPictureState();
+  State<VerifiedCoursePicture> createState()=>_VerifiedPictureState();
 }
-class _VerifiedPictureState extends State<_VerifiedPicture> {
+class _VerifiedPictureState extends State<VerifiedCoursePicture> {
   late final Future<Uint8List> bytes=_read();
   bool? last;
   Future<Uint8List> _read() async {
@@ -319,7 +319,7 @@ class _VerifiedPictureState extends State<_VerifiedPicture> {
       return const UiText('Reviewed picture unavailable.');
     }
     if(!snapshot.hasData) return const Center(child:CircularProgressIndicator());
-    return Image.memory(snapshot.data!,height:220,fit:BoxFit.contain,excludeFromSemantics:true,
+    return Image.memory(snapshot.data!,height:220,fit:BoxFit.contain,excludeFromSemantics:true,cacheWidth:768,
       frameBuilder:(context,child,frame,sync) {
         if(frame!=null||sync) _report(true);
         return child;
@@ -330,3 +330,4 @@ class _VerifiedPictureState extends State<_VerifiedPicture> {
       });
   });
 }
+

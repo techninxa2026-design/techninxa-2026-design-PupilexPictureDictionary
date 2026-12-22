@@ -12,7 +12,7 @@ import 'package:pupliex/v3/data/pack_transport.dart';
 import 'package:pupliex/v3/data/packs.dart';
 import 'package:pupliex/v3/multilingual/course_import.dart';
 import 'package:pupliex/v3/multilingual/course_startup.dart';
-import 'v3_phase_d_test.dart' show approvedFixture;
+import 'v3_phase_d_test.dart' show approvedDirectFixture;
 
 void main() {
   test('chunked signed transport, exact catalog activation and rollback', () async {
@@ -67,7 +67,7 @@ void main() {
           throwsA(isA<DataViolation>()));
       expect(await installer.activeVersion('fixture-pack'),isNull);
 
-      final raw=approvedFixture()..['packs']=[media.toJson()];
+      final raw=approvedDirectFixture()..['packs']=[media.toJson()];
       final catalogBytes=utf8.encode(jsonEncode(raw));
       final deps=<Json>[{'packId':'fixture-pack','version':'1.0.0'}];
       final cat=await signed(courseCatalogPackId,'catalog.json',catalogBytes,deps:deps);
@@ -91,7 +91,7 @@ void main() {
         sessionId:'session',answer:'ব্যাংক',timestamp:1000,firstAttempt:true),isTrue);
 
       // A changed stable lexeme ID must not alter an existing catalog or progress.
-      final changed=approvedFixture()..['packs']=[media.toJson()];
+      final changed=approvedDirectFixture()..['packs']=[media.toJson()];
       records(changed,'lexemes').first['headword']='changed';
       final otherBytes=utf8.encode(jsonEncode(changed));
       final newCatalog=await signed(courseCatalogPackId,'catalog.json',otherBytes,
@@ -123,3 +123,4 @@ void main() {
     ])),throwsA(isA<DataViolation>()));
   });
 }
+

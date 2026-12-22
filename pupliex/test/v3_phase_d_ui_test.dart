@@ -13,7 +13,7 @@ import 'package:pupliex/v3/data/models.dart';
 import 'package:pupliex/v3/multilingual/course_screen.dart';
 import 'package:pupliex/v3/multilingual/course_engine.dart';
 import 'package:pupliex/v3/multilingual/course_speech.dart';
-import 'v3_phase_d_test.dart' show approvedFixture;
+import 'v3_phase_d_test.dart' show approvedFixture, approvedDirectFixture;
 import 'v3_phase_d_recognition_test.dart' show FakeRecognition;
 import 'v3_phase_d_speech_test.dart' show FakeVoice;
 
@@ -122,8 +122,28 @@ void main() {
     expect(t.takeException(),isNull);
   });
 
+  testWidgets('A study-only word cannot enter unapproved or ambiguous practice',(t) async {
+    final catalog = Catalog.parse(approvedFixture());
+    final engine = MultilingualEngine.fromCatalog(catalog,
+      verifiedActivePacks:{'fixture-pack@1.0.0'});
+    final course = engine.courses['en-es']!;
+    final recorder = RecordingCourseRepository();
+    await t.pumpWidget(MaterialApp(
+      supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:AppLocalizations.localizationsDelegates,
+      home:CourseWordScreen(engine:engine,database:recorder,course:course,
+        word:engine.word(course.id,'bank-finance'),
+        recognition:FakeRecognition(),speechService:CourseSpeech(FakeVoice())),
+    ));
+    await t.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton,'Practice'),findsNothing);
+    expect(find.text('Direct recall is unavailable for this word. Study the word or use an eligible guided exercise.'),findsOneWidget);
+    expect(find.byType(TextField),findsNothing);
+    expect(recorder.events,isEmpty);
+  });
+
   testWidgets('Recognized text requires confirmation; an edited transcript counts as typing',(t) async {
-    final catalog=Catalog.parse(approvedFixture());
+    final catalog=Catalog.parse(approvedDirectFixture());
     final engine=MultilingualEngine.fromCatalog(catalog,
       verifiedActivePacks:{'fixture-pack@1.0.0'});
     final course=engine.courses['en-es']!;
@@ -154,3 +174,4 @@ void main() {
     expect(t.takeException(),isNull);
   });
 }
+
