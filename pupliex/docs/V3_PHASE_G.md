@@ -245,3 +245,9 @@ English, Bengali and Spanish TTS; denied microphone permission; TalkBack and
 large text; rotation; process death and resume; upgrade progress preservation;
 startup/frame/memory profiling. The complete approved content distribution
 and release size acceptance are not yet established. No APK was built.
+
+A separate headless-browser CI job exercises the private review desk on
+synthetic data: exact image rendering, descriptive review fields, filtering,
+unbound-page review prevention and complete CSV export. The actual private
+corpus is never uploaded for this test. Browser and Gradle configuration
+checks are separate from physical-device and content approval gates.

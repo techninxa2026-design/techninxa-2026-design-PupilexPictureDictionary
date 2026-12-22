@@ -99,3 +99,20 @@ jobs:
           tail -60 /tmp/pupilex-release-guard.log
           test "$code" -ne 0
           grep -F 'Pupilex release blocked:' /tmp/pupilex-release-guard.log
+  private-review-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0 playwright==1.52.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Exercise local review UI with synthetic fixtures only
+        env:
+          PUPILEX_BROWSER_TESTS: '1'
+        run: python -m unittest discover -s scripts -p test_v3_phase_g_review_browser.py -v
