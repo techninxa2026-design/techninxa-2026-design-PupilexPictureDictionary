@@ -1,0 +1,38 @@
+name: V3 Phase G content triage
+on:
+  push:
+    branches: [development/v3-phase-g-complete-content]
+  pull_request:
+    paths:
+      - 'pupliex/scripts/v3_phase_g_*.py'
+      - 'pupliex/scripts/test_v3_phase_g_review.py'
+      - 'pupliex/assets/generated_words/bundled/**'
+      - 'pupliex/content/v3_pilot/**'
+      - 'pupliex/docs/v3/content_scope.json'
+      - '.github/workflows/v3-phase-g-content.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pupliex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Verify private content stays out of source control
+        run: |
+          test ! -e assets/data/pupilex.json
+          test ! -e assets/data/approved_pictures.json
+          test ! -e content/v3_private_review
+          test ! -e android/key.properties
+      - name: Synthetic review safeguards
+        run: python -m unittest discover -s scripts -p test_v3_phase_g_review.py -v
+      - name: Audit public candidate integrity without private vocabulary
+        run: python scripts/v3_phase_g_review.py inventory
