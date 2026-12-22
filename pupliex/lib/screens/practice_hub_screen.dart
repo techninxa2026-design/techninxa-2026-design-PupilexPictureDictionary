@@ -242,14 +242,6 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
               ],
             ),
             const SizedBox(height: PxTokens.s8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(PxTokens.sm),
-              child: AspectRatio(
-                aspectRatio: 2,
-                child: ExcludeSemantics(child: ActivityCover(activity: k.name)),
-              ),
-            ),
-            const SizedBox(height: PxTokens.s8),
             UiText(k.title, style: PxText.titleM.copyWith(color: ink)),
             const SizedBox(height: PxTokens.s4),
             UiText(
@@ -285,18 +277,11 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
         p = context.watch<ProgressStore>();
     final due = p.dueWords(repo, limit: repo.wordCount).length;
     final groups = <String, List<PracticeKind>>{
-      'Choose your activity': [
-        PracticeKind.flashcards,
-        PracticeKind.picture,
-        PracticeKind.find,
-        PracticeKind.listen,
-        PracticeKind.tiles,
-        PracticeKind.typing,
-        PracticeKind.scene,
-        PracticeKind.memory,
-        PracticeKind.speak,
-      ],
-      'More challenges': [PracticeKind.lightning, PracticeKind.mixed],
+      'Recognition': [PracticeKind.flashcards, PracticeKind.picture, PracticeKind.find],
+      'Listening and speaking': [PracticeKind.listen, PracticeKind.speak],
+      'Spelling and typing': [PracticeKind.tiles, PracticeKind.typing],
+      'Scenes and games': [PracticeKind.scene, PracticeKind.memory, PracticeKind.lightning],
+      'Mixed practice': [PracticeKind.mixed],
     };
     final allModes = groups.values.expand((modes) => modes).toList();
     final b = Theme.of(context).brightness, surface = PxTokens.surface(b);
@@ -387,101 +372,35 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  gradient: PxTokens.indigoGradient,
+                  color: PxTokens.deepOcean,
                   borderRadius: BorderRadius.circular(PxTokens.lg),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              UiText(
-                                'TODAY’S MISSION',
-                                style: PxText.label.copyWith(
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              UiText(
-                                'Daily challenge',
-                                style: PxText.titleL.copyWith(
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 5),
-                              const UiText(
-                                'A short personalized session.',
-                                style: TextStyle(color: Colors.white),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: PxTokens.s12),
-                        const SizedBox(
-                          width: 104,
-                          height: 94,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(PxTokens.sm),
-                            ),
-                            child: ActivityCover(activity: 'daily'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: PxTokens.s12),
-                    PxButton(
-                      label: 'Start challenge',
-                      icon: Icons.bolt_rounded,
-                      color: Colors.white,
-                      onTap: opening ? null : () => _open(PracticeKind.daily),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              InkWell(
-                onTap: opening || due == 0
-                    ? null
-                    : () => _open(PracticeKind.review),
-                borderRadius: BorderRadius.circular(PxTokens.md),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: PxTokens.s12),
-                  child: Row(
-                    children: [
-                      const SizedBox(
-                        width: 72,
-                        height: 56,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.all(Radius.circular(10)),
-                          child: ActivityCover(activity: 'review'),
-                        ),
-                      ),
-                      const SizedBox(width: PxTokens.s12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            UiText(
-                              'Smart review',
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            Text(
-                              due == 0
-                                  ? 'You’re caught up!'
-                                  : '$due words due today',
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (due > 0) const Icon(Icons.chevron_right),
-                    ],
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  UiText('Smart review', style: PxText.titleL.copyWith(color: Colors.white)),
+                  const SizedBox(height: 8),
+                  Text(due == 0 ? 'You’re caught up!' : uiArgs(context, '{a} words due today', [due]),
+                    style: PxText.bodyM.copyWith(color: Colors.white)),
+                  const SizedBox(height: 16),
+                  PxButton(
+                    label: 'Review vocabulary',
+                    icon: Icons.refresh_rounded,
+                    color: PxTokens.mint,
+                    onTap: opening || due == 0 ? null : () => _open(PracticeKind.review),
                   ),
-                ),
+                ]),
+              ),
+              const SizedBox(height: 12),
+              PxTile(
+                onTap: opening ? null : () => _open(PracticeKind.daily),
+                child: Row(children: [
+                  const Icon(Icons.bolt_rounded, size: 32),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    UiText('Daily challenge', style: PxText.titleM),
+                    const UiText('A short personalized session.'),
+                  ])),
+                  const Icon(Icons.chevron_right),
+                ]),
               ),
               if (approvals.ids.isEmpty)
                 Padding(

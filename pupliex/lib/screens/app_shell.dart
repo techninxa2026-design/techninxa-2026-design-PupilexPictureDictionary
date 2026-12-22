@@ -168,6 +168,15 @@ class _AppShellState extends State<AppShell>
     final repo = context.read<Repository>(),
         store = context.watch<ProgressStore>();
     final topic = recommendedWorld(repo, store);
+    final wide = MediaQuery.sizeOf(context).width >= PxTokens.tablet;
+    void learn() {
+      HapticPrefs.play(context, PxHaptic.selection);
+      if (topic != null) {
+        openGuidedLesson(context, topic);
+      } else {
+        unawaited(select(1));
+      }
+    }
     return PopScope(
       canPop: tab == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -177,10 +186,44 @@ class _AppShellState extends State<AppShell>
         body: SafeArea(
           bottom: false,
           top: tab != 0,
-          child: FadeTransition(opacity: fade, child: screens),
+          child: wide
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SafeArea(
+                      top: tab == 0,
+                      child: SizedBox(
+                        key: const ValueKey('adaptive-navigation-rail'),
+                        width: largeText ? 144 : 116,
+                        child: Material(
+                          color: bg,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Column(children: [
+                              for (var i = 0; i < labels.length; i++)
+                                _railDestination(i),
+                              const SizedBox(height: 12),
+                              FloatingActionButton(
+                                key: const ValueKey('nav:Learn'),
+                                heroTag: 'pupilex-learn',
+                                tooltip: 'Start learning',
+                                backgroundColor: PxTokens.mint,
+                                foregroundColor: PxTokens.inkLight,
+                                onPressed: learn,
+                                child: const Icon(Icons.play_arrow_rounded),
+                              ),
+                            ]),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(child: FadeTransition(opacity: fade, child: screens)),
+                  ],
+                )
+              : FadeTransition(opacity: fade, child: screens),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: FloatingActionButton(
+        floatingActionButton: wide ? null : FloatingActionButton(
           key: const ValueKey('nav:Learn'),
           heroTag: 'pupilex-learn',
           tooltip: 'Start learning',
@@ -188,17 +231,10 @@ class _AppShellState extends State<AppShell>
           backgroundColor: PxTokens.mint,
           foregroundColor: PxTokens.inkLight,
           elevation: 3,
-          onPressed: () {
-            HapticPrefs.play(context, PxHaptic.selection);
-            if (topic != null) {
-              openGuidedLesson(context, topic);
-            } else {
-              unawaited(select(1));
-            }
-          },
+          onPressed: learn,
           child: const Icon(Icons.play_arrow_rounded, size: 32),
         ),
-        bottomNavigationBar: BottomAppBar(
+        bottomNavigationBar: wide ? null : BottomAppBar(
           key: const ValueKey('curved-bottom-navigation'),
           color: bg,
           elevation: 5,
@@ -263,6 +299,43 @@ class _AppShellState extends State<AppShell>
     );
   }
 
+  Widget _railDestination(int i) {
+    final selected = tab == i;
+    final l = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final label = l == null ? labels[i] : [l.navHome, l.navLibrary, l.navPractice, l.navProgress][i];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        label: label,
+        child: InkWell(
+          key: ValueKey('nav:${labels[i]}'),
+          borderRadius: BorderRadius.circular(PxTokens.md),
+          onTap: () => unawaited(select(i)),
+          child: Ink(
+            decoration: BoxDecoration(
+              color: selected ? Colors.white.withValues(alpha: .20) : Colors.transparent,
+              borderRadius: BorderRadius.circular(PxTokens.md),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64, minWidth: 48),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(children: [
+                  Icon(selected ? filled[i] : icons[i], color: Colors.white),
+                  const SizedBox(height: 4),
+                  ExcludeSemantics(child: Text(label, textAlign: TextAlign.center,
+                    style: PxText.label.copyWith(color: Colors.white))),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _destination(int i) {
     final selected = tab == i;
     final l=Localizations.of<AppLocalizations>(context,AppLocalizations);
@@ -298,7 +371,7 @@ class _AppShellState extends State<AppShell>
                   Flexible(
                     child: ExcludeSemantics(
                       child: AnimatedOpacity(
-                        opacity: selected ? 1 : 0,
+                        opacity: 1,
                         duration: MotionPrefs.fade(context, PxTokens.short),
                         child: Text(
                           label,
@@ -309,8 +382,8 @@ class _AppShellState extends State<AppShell>
                           style: PxText.label.copyWith(
                             fontSize: 12,
                             color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                            fontVariations: const [FontVariation('wght', 900)],
+                            fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                            fontVariations: [FontVariation('wght', selected ? 900 : 600)],
                           ),
                         ),
                       ),

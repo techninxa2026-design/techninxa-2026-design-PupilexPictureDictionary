@@ -11,10 +11,12 @@ class PxProgressBar extends StatefulWidget {
   final double value;
   final int combo;
   final Color color;
+  final Color? trackColor;
   const PxProgressBar({
     super.key,
     required this.value,
     this.combo = 0,
+    this.trackColor,
     this.color = PxTokens.indigo,
   });
   @override
@@ -85,7 +87,7 @@ class _PxProgressBarState extends State<PxProgressBar>
             child: SizedBox(
               height: 14,
               child: ColoredBox(
-                color: PxTokens.tonal(b),
+                color: widget.trackColor ?? PxTokens.tonal(b),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: FractionallySizedBox(

@@ -10,6 +10,12 @@ import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/quiz.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/home_screen.dart';
+import 'package:pupliex/screens/app_shell.dart';
+import 'package:pupliex/screens/library_screen.dart';
+import 'package:pupliex/screens/settings_screen.dart';
+import 'package:pupliex/screens/practice_hub_screen.dart';
+import 'package:pupliex/screens/guided_lesson_screen.dart';
+import 'package:pupliex/screens/onboarding_screen.dart';
 import 'package:pupliex/screens/progress_screen.dart';
 import 'package:pupliex/screens/result_screen.dart';
 import 'package:pupliex/screens/session_screen.dart';
@@ -58,9 +64,18 @@ void main() {
       'wrong',
       'result',
       'progress',
+      if (const bool.fromEnvironment('PUPILEX_PHASE_F_CANDIDATES')) ...[
+        'library', 'practice', 'settings', 'discovery', 'onboarding',
+        'shell_phone', 'shell_tablet', 'shell_landscape', 'shell_large_text',
+      ],
     ]) {
       testWidgets('golden ${brightness.name} $name', (t) async {
-        t.view.physicalSize = const Size(412, 915);
+        t.view.physicalSize = switch (name) {
+          'shell_tablet' => const Size(1024, 900),
+          'shell_landscape' => const Size(900, 412),
+          'shell_large_text' => const Size(360, 800),
+          _ => const Size(412, 915),
+        };
         t.view.devicePixelRatio = 1;
         addTearDown(t.view.resetPhysicalSize);
         addTearDown(t.view.resetDevicePixelRatio);
@@ -78,6 +93,12 @@ void main() {
           'home' => Scaffold(
             body: HomeScreen(onLibrary: () {}, asOf: fixed),
           ),
+          'library' => const Scaffold(body: LibraryScreen()),
+          'practice' => const Scaffold(body: PracticeHubScreen()),
+          'settings' => const SettingsScreen(),
+          'discovery' => GuidedLessonScreen(topic: repo.topics.first, words: repo.topics.first.words.take(5).toList()),
+          'onboarding' => const OnboardingScreen(),
+          'shell_phone' || 'shell_tablet' || 'shell_landscape' || 'shell_large_text' => const AppShell(),
           'topic' => TopicScreen(topic: repo.topics.first),
           'result' => ResultScreen(
             summary: SessionSummary(
@@ -123,7 +144,7 @@ void main() {
                 builder: (context, child) => MediaQuery(
                   data: MediaQuery.of(context).copyWith(
                     disableAnimations: true,
-                    textScaler: TextScaler.noScaling,
+                    textScaler: name == 'shell_large_text' ? const TextScaler.linear(2) : TextScaler.noScaling,
                   ),
                   child: child!,
                 ),

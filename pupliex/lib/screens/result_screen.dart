@@ -174,7 +174,7 @@ class _ResultScreenState extends State<ResultScreen>
                 Center(
                   child: PipMascot(
                     mood: s.accuracy >= .6 ? PipMood.cheer : PipMood.encourage,
-                    size: 100,
+                    size: 64,
                     animate: false,
                   ),
                 ),
@@ -209,7 +209,7 @@ class _ResultScreenState extends State<ResultScreen>
                                 color: i < s.stars
                                     ? PX.sun
                                     : Theme.of(context).colorScheme.outline,
-                                size: 52,
+                                size: 40,
                               ),
                             ),
                           ),
@@ -235,6 +235,60 @@ class _ResultScreenState extends State<ResultScreen>
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: PxTokens.s20),
+                if (s.memoryMoves == null)
+                      StatPill(
+                        icon: Icons.track_changes_rounded,
+                        text: uiArgs(context,'{a}% accuracy',[(s.accuracy*100).round()]),
+                        color: PX.accent,
+                      ),
+                    StatPill(
+                      icon: Icons.check_circle_outline_rounded,
+                      text: s.memoryMoves != null
+                          ? '6 pairs matched'
+                          : uiArgs(context,'{a}/{b} correct',[s.correct,s.attempted]),
+                      color: PX.good,
+                    ),
+                    StatPill(
+                      icon: Icons.menu_book_rounded,
+                      text: uiArgs(context,'{a} words practised',[s.attempted]),
+                      color: PX.accent,
+                    ),
+                    StatPill(
+                      icon: Icons.local_fire_department_rounded,
+                      text: uiArgs(context,'{a} best combo',[s.bestCombo]),
+                      color: PX.coral,
+                    ),
+                    StatPill(
+                      icon: Icons.timer_outlined,
+                      text: '${s.elapsedSeconds}s',
+                      color: PX.sun,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                if (s.memoryMoves == null)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      UiText(
+                        'Session breakdown',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 10),
+                      _line('First-attempt mistakes', s.wrong),
+                      _line('Words recovered on retry', s.recovered),
+                      _line('Resource skips (ungraded)', s.skipped),
+                      _line('Unanswered questions', s.remaining),
+                      if (s.timedOut)
+                        const Padding(
+                          padding: EdgeInsets.only(top: PxTokens.s8),
+                          child: UiText(
+                            'Time limit reached. Earned progress is kept.',
+                          ),
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(PxTokens.s24),
                   decoration: const BoxDecoration(
@@ -247,7 +301,7 @@ class _ResultScreenState extends State<ResultScreen>
                   child: Column(
                     children: [
                       const UiText(
-                        'EXPERIENCE EARNED',
+                        'Experience earned',
                         style: TextStyle(
                           color: Colors.white70,
                           fontWeight: FontWeight.w800,
@@ -273,7 +327,7 @@ class _ResultScreenState extends State<ResultScreen>
                         PxRing(
                           value: s.levelFraction!,
                           color: PxTokens.sun,
-                          size: 84,
+                          size: 60,
                           trackColor: Colors.white.withValues(alpha: .68),
                           child: Padding(
                             padding: const EdgeInsets.all(10),
@@ -337,60 +391,7 @@ class _ResultScreenState extends State<ResultScreen>
                         text: uiArgs(context,'{a} moves',[s.memoryMoves]),
                         color: PX.accent,
                       ),
-                    if (s.memoryMoves == null)
-                      StatPill(
-                        icon: Icons.track_changes_rounded,
-                        text: uiArgs(context,'{a}% accuracy',[(s.accuracy*100).round()]),
-                        color: PX.accent,
-                      ),
-                    StatPill(
-                      icon: Icons.check_circle_outline_rounded,
-                      text: s.memoryMoves != null
-                          ? '6 pairs matched'
-                          : uiArgs(context,'{a}/{b} correct',[s.correct,s.attempted]),
-                      color: PX.good,
-                    ),
-                    StatPill(
-                      icon: Icons.menu_book_rounded,
-                      text: uiArgs(context,'{a} words practised',[s.attempted]),
-                      color: PX.accent,
-                    ),
-                    StatPill(
-                      icon: Icons.local_fire_department_rounded,
-                      text: uiArgs(context,'{a} best combo',[s.bestCombo]),
-                      color: PX.coral,
-                    ),
-                    StatPill(
-                      icon: Icons.timer_outlined,
-                      text: '${s.elapsedSeconds}s',
-                      color: PX.sun,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                if (s.memoryMoves == null)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      UiText(
-                        'Session breakdown',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 10),
-                      _line('First-attempt mistakes', s.wrong),
-                      _line('Words recovered on retry', s.recovered),
-                      _line('Resource skips (ungraded)', s.skipped),
-                      _line('Unanswered questions', s.remaining),
-                      if (s.timedOut)
-                        const Padding(
-                          padding: EdgeInsets.only(top: PxTokens.s8),
-                          child: UiText(
-                            'Time limit reached. Earned progress is kept.',
-                          ),
-                        ),
-                    ],
-                  ),
-                if (s.badges.isNotEmpty) ...[
+                    if (s.badges.isNotEmpty) ...[
                   const SectionTitle('New achievements'),
                   for (final (index, b) in s.badges.indexed)
                     Padding(

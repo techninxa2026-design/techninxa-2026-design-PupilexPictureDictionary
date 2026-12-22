@@ -422,7 +422,7 @@ class _SettingsGroup extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: PxTokens.s16),
       child: Material(
         key: ValueKey('settings:group:$title'),
-        color: PxTokens.tonal(b),
+        color: PxTokens.surface(b),
         borderRadius: BorderRadius.circular(PxTokens.md),
         clipBehavior: Clip.antiAlias,
         child: Padding(

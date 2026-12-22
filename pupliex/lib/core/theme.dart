@@ -1,19 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/motion.dart';
+import '../theme/tokens.dart';
 
 class PX {
-  static const primary = Color(0xFF086B9B);
-  static const primaryDeep = Color(0xFF073D63);
+  static const primary = PxTokens.ocean;
+  static const primaryDeep = PxTokens.deepOcean;
   static const accent = Color(0xFF137FAD);
   static const sun = Color(0xFFF4C46C);
   static const coral = Color(0xFFBD6240);
   static const good = Color(0xFF257143);
   static const bad = Color(0xFFB63B3B);
-  static const ink = Color(0xFF142D43);
-  static const bgLight = Color(0xFFF3F8FC);
-  static const bgDark = Color(0xFF0E1D2D);
-  static const cardDark = Color(0xFF172D42);
+  static const ink = PxTokens.inkLight;
+  static const bgLight = PxTokens.backgroundLight;
+  static const bgDark = PxTokens.backgroundDark;
+  static const cardDark = PxTokens.surfaceDark;
   static const hero = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -61,7 +62,7 @@ ThemeData buildTheme(Brightness b) {
   final scheme = ColorScheme.fromSeed(seedColor: PX.primary, brightness: b)
       .copyWith(
         surface: dark ? PX.cardDark : Colors.white,
-        primary: dark ? const Color(0xFF8AD5FF) : PX.primary,
+        primary: dark ? PxTokens.oceanOnDark : PX.primary,
         onPrimary: dark ? PX.primaryDeep : Colors.white,
         primaryContainer: dark
             ? const Color(0xFF214966)
