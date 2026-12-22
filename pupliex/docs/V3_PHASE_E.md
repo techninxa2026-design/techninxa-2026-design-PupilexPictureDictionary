@@ -24,3 +24,11 @@ Development base: Phase D PR #94, a9eea3c31e1fd7f7427fcb70234ee4730d86cc15. Phas
 Affected legacy feature IDs (traceability, not new release acceptance): F-14/F-15/F-17 (review/daily/resume), F-36 and F-40–F-55 (practice/review/correction, new separate guided path), F-60–F-63 (feedback/result/rewards, existing session flows intact), F-110/F-111/F-112/F-115 (offline resume/audio/accessible alternative). See Phase 0 and C matrices for exact inherited routes. No F-ID removals.
 
 Verification: from pupliex, `flutter pub get`; `flutter analyze`; `flutter test test/v3_phase_e_test.dart --reporter expanded`; `flutter test --reporter expanded --timeout 60s`; `flutter test visual_tests/redesign_golden_test.dart --reporter expanded`. New guided surfaces are not covered by the old 12 visual fixtures. Existing screenshot baselines untouched.
+
+## Re-audit follow-up: activity
+
+A teach checkpoint records zero-XP study activity in the same database
+transaction as exposure. No reward or mastery is added; a failed checkpoint
+still rolls back. Legacy word study and wrong answers track activity days
+separately from goal streak rewards and retain known history across relaunch.
+New midnight and checkpoint assertions require exact-head CI.

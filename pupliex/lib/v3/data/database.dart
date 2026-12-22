@@ -121,13 +121,49 @@ final class V3Database implements V3Repository {
     db.query('progress', where: 'profile_id=? AND course_id=?',
       whereArgs: [profile, course]);
 
+  /// Read-only, single-transaction local report. Raw answers, content
+  /// lexemes, rights records, signing keys and profile metadata are excluded.
+  /// This is an activity report, not a restorative database backup.
+  Future<Json> exportCourseProgress(String profile, String course) =>
+    db.transaction((tx) async {
+      requireData(course != legacyCourse,'Select a multilingual course');
+      final known = await tx.query('courses',where:'id=?',whereArgs:[course]);
+      requireData(known.isNotEmpty,'Unknown course');
+      final profileRows=await tx.query('profiles',columns:['id'],where:'id=?',whereArgs:[profile]);
+      requireData(profileRows.isNotEmpty,'Unknown profile');
+      Future<List<Json>> scoped(String table,{List<String>? columns,String? orderBy}) =>
+        tx.query(table,columns:columns,where:'profile_id=? AND course_id=?',
+          whereArgs:[profile,course],orderBy:orderBy);
+      final events=await scoped('events',
+        columns:['sense_id','skill','first_attempt','timestamp','earned_xp','due_at','payload'],
+        orderBy:'timestamp,id');
+      return {
+        'format':'pupilex-course-progress-report',
+        'schemaVersion':1,
+        'courseId':course,
+        'sourceLocale':known.single['source_locale'],
+        'targetLocale':known.single['target_locale'],
+        'exportedAt':DateTime.now().toUtc().toIso8601String(),
+        'progress':await scoped('progress',columns:['sense_id','skill','seen','correct','wrong','box','due_at','last_at'],orderBy:'sense_id,skill'),
+        'events': [
+          for(final event in events) {
+            for(final entry in event.entries)
+              if(entry.key!='payload') entry.key:entry.value,
+            'outcome':jsonMap(jsonDecode(event['payload'] as String))['correctness'],
+          },
+        ],
+        'saved':await scoped('saved',columns:['sense_id','saved_at'],orderBy:'sense_id'),
+        'exposure':await scoped('guided_exposure',columns:['sense_id'],orderBy:'sense_id'),
+      };
+    });
+
   /// A checkpoint and its optional event/exposure commit as one transaction.
   /// A stale UI or another open route cannot replay an answer or replace a
   /// newer checkpoint. The caller reloads the saved state on conflict.
   Future<bool> writeGuidedCheckpoint({
     required String profile, required String course, required String session,
     required int? expectedRevision, required Json payload,
-    LearningEvent? event, String? exposure,
+    LearningEvent? event, String? exposure, int? exposureAt,
     TransactionHook? beforeCommit,
   }) => db.transaction((tx) async {
     final rows = await tx.query('guided_sessions',
@@ -147,9 +183,14 @@ final class V3Database implements V3Repository {
     }
     if (exposure != null) {
       await _assertCourseSense(tx, course, exposure);
+      final timestamp=exposureAt??event?.timestamp;
+      requireData(timestamp!=null&&timestamp>=0,'Missing exposure activity timestamp');
       await tx.insert('guided_exposure', {'profile_id': profile,
         'course_id': course, 'sense_id': exposure},
         conflictAlgorithm: ConflictAlgorithm.ignore);
+      final day=DateTime.fromMillisecondsSinceEpoch(timestamp!).toIso8601String().substring(0,10);
+      await tx.insert('activity',{'profile_id':profile,'day':day},
+        conflictAlgorithm:ConflictAlgorithm.ignore);
     }
     await tx.insert('guided_sessions', {'profile_id': profile,
       'course_id': course, 'session_id': session,
@@ -430,6 +471,7 @@ final class V3Database implements V3Repository {
     }
     await _assertCourseSense(tx, e.courseId, e.senseId);
     await _assertEventEligibility(tx, e);
+    requireData(e.earnedXp <= 10,'Course event reward exceeds first-attempt limit');
     final ids = [e.profileId, e.courseId, e.senseId, e.skill.name];
     final old = await tx.query('progress', where: _key, whereArgs: ids);
     final p = old.isEmpty ? <String, Object?>{} : old.single;

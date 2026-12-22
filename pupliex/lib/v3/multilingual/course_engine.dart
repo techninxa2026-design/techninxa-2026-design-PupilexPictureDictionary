@@ -151,7 +151,7 @@ final class MultilingualEngine {
     return _words[courseId]!;
   }
 
-  List<CourseWord> search(String courseId,String query,{int limit=50,int offset=0}) {
+  List<CourseWord> search(String courseId,String query,{int limit=50,int offset=0,Set<String>? senseIds}) {
     requireData(limit>0&&limit<=200&&offset>=0,'Invalid pagination');
     requireData(courses.containsKey(courseId), 'Course is not available');
     final course = courses[courseId]!;
@@ -159,11 +159,12 @@ final class MultilingualEngine {
     final targetQuery = searchKey(query, course.targetLocale);
     // Empty search does not allocate or normalize the entire course.
     if (sourceQuery.isEmpty && targetQuery.isEmpty) {
-      return List.unmodifiable(words(courseId).skip(offset).take(limit));
+      return List.unmodifiable(words(courseId).where((word)=>senseIds==null||senseIds.contains(word.senseId)).skip(offset).take(limit));
     }
     final found = <CourseWord>[];
     var skipped = 0;
     for (final row in _searchIndex[courseId]!) {
+      if (senseIds != null && !senseIds.contains(row.word.senseId)) continue;
       if (!row.source.any((v) => v.contains(sourceQuery)) &&
           !row.target.any((v) => v.contains(targetQuery))) continue;
       if (skipped < offset) { skipped++; continue; }

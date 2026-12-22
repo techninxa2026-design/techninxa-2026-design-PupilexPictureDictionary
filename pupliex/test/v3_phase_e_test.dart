@@ -104,6 +104,8 @@ void main() {
     }
     expect(await db.guidedExposures(profile,course),hasLength(5));
     expect(await db.courseProgress(profile,course),isEmpty);
+    expect(await db.db.query('activity'),hasLength(1));
+    expect(await db.db.query('events'),isEmpty);
     final task=s.current;
     final wrong=task.options.firstWhere((id)=>id!=task.senseId);
     final responses=await Future.wait([learning.answer(s,wrong),learning.answer(s,task.senseId)]);
@@ -268,3 +270,4 @@ void main() {
     expect(await db.db.getVersion(),2);
   });
 }
+

@@ -46,11 +46,11 @@ Word? wordOfDay(Repository repo, DateTime date) {
 }
 
 /// Consecutive recorded activity days, distinct from the existing goal-reward
-/// streak. Reads already persisted XP/goal history; no scoring or schema change.
+/// streak. Includes zero-XP study without changing reward scoring.
 int homeActivityStreak(ProgressStore store, DateTime now) {
   bool active(DateTime date) {
     final key = dayKey(date);
-    return (store.xpByDay[key] ?? 0) > 0 || store.goalDays.contains(key);
+    return store.isActivityDay(key);
   }
 
   var day = DateTime(now.year, now.month, now.day);
@@ -868,7 +868,7 @@ class _WeekStrip extends StatelessWidget {
                 final d = DateTime(monday.year, monday.month, monday.day + i),
                     key = dayKey(d);
                 final active =
-                        p.goalDays.contains(key) || (p.xpByDay[key] ?? 0) > 0,
+                        p.isActivityDay(key),
                     today = key == dayKey(now);
                 return Semantics(
                   label:
@@ -967,4 +967,5 @@ class _UnitCard extends StatelessWidget {
     );
   }
 }
+
 

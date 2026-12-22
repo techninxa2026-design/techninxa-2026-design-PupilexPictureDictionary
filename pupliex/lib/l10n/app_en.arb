@@ -967,5 +967,25 @@
       }
     }
   },
-  "directRecallUnavailable": "Direct recall is unavailable for this word. Study the word or use an eligible guided exercise."
+  "directRecallUnavailable": "Direct recall is unavailable for this word. Study the word or use an eligible guided exercise.",
+  "courseProgress": "Course progress",
+  "courseExposed": "Words studied or attempted",
+  "courseSavedWords": "Saved words",
+  "courseDue": "Review due",
+  "courseBlockedDue": "Due but currently unavailable",
+  "courseRecognition": "Recognition",
+  "courseListening": "Listening",
+  "courseProduction": "Typing / recall",
+  "courseSpeech": "Speech transcript recall",
+  "courseScene": "Scene identification",
+  "courseSkillUnavailable": "No eligible exercises currently available.",
+  "courseRecalled": "Recalled at least once",
+  "courseAttempted": "Attempted",
+  "courseExportDescription": "Save a local learning-history report. It excludes answers and private content; it cannot restore an app backup.",
+  "courseExport": "Export learning history",
+  "courseExportDone": "Learning history saved.",
+  "courseExportFailed": "Learning history could not be saved.",
+  "courseSaveWord": "Save word",
+  "courseRemoveSaved": "Remove saved word",
+  "courseNoMatches": "No matching words."
 }

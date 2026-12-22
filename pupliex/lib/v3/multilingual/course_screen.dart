@@ -22,6 +22,7 @@ import '../data/models.dart';
 import '../data/packs.dart';
 import '../transition/reviewed_startup.dart';
 import 'course_engine.dart';
+import 'course_progress_screen.dart';
 import 'course_speech.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
@@ -227,16 +228,34 @@ class CourseVocabularyScreen extends StatefulWidget {
 class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
   String query='';
   final words=<CourseWord>[];
-  bool hasMore=false;
+  bool hasMore=false, savedOnly=false, loadingSaved=false;
+  Set<String> savedIds={};
   @override
   void initState() {
     super.initState();
     _loadNext();
   }
+  Future<void> _setSavedOnly(bool value) async {
+    if(loadingSaved) return;
+    setState(()=>loadingSaved=true);
+    try {
+      final ids=value ? (await widget.database.savedSenses(_profileId,widget.course.id)).toSet() : <String>{};
+      if(mounted) setState((){
+        savedOnly=value;
+        savedIds=ids;
+        words.clear();
+        _loadNext();
+      });
+    } catch (_) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
+    } finally {
+      if(mounted) setState(()=>loadingSaved=false);
+    }
+  }
   void _loadNext() {
     // One lookahead row determines whether another page exists. Existing
     // pages are retained rather than searched again on each rebuild.
-    final page=widget.engine.search(widget.course.id,query,limit:51,offset:words.length);
+    final page=widget.engine.search(widget.course.id,query,limit:51,offset:words.length,senseIds:savedOnly?savedIds:null);
     hasMore=page.length>50;
     words.addAll(page.take(50));
   }
@@ -252,18 +271,32 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
               builder:(_)=>GuidedPathScreen(learning:GuidedLearning(
                 database:widget.database,engine:widget.engine,profileId:_profileId,courseId:widget.course.id)))),
             icon:const Icon(Icons.school),label:Text(l.guidedPath)))),
+        Padding(padding:const EdgeInsets.fromLTRB(16,8,16,0),child:Wrap(
+          spacing:8,runSpacing:8,children:[
+            OutlinedButton.icon(
+              key:const ValueKey('course-progress'),
+              onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+                builder:(_)=>CourseProgressScreen(database:widget.database,engine:widget.engine,
+                  profileId:_profileId,courseId:widget.course.id))),
+              icon:const Icon(Icons.insights),label:Text(l.courseProgress)),
+            FilterChip(label:Text(l.courseSavedWords),selected:savedOnly,
+              onSelected:loadingSaved?null:_setSavedOnly),
+          ])),
         Padding(padding:const EdgeInsets.all(16),child:TextField(
           decoration:InputDecoration(labelText:l.searchWords,prefixIcon:const Icon(Icons.search)),
           onChanged:(value)=>setState((){query=value;words.clear();_loadNext();}),
         )),
-        Expanded(child:ListView.builder(itemCount:words.length+(hasMore?1:0),itemBuilder:(context,i){
+        Expanded(child:words.isEmpty?Center(child:Text(l.courseNoMatches)):ListView.builder(itemCount:words.length+(hasMore?1:0),itemBuilder:(context,i){
           if(i==words.length) return TextButton(onPressed:()=>setState(_loadNext),child:Text(l.nextWords));
           final word=words[i];
           return ListTile(
             title:LexemeText(word.target),
             subtitle:LexemeText(word.source),
-            onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
-              CourseWordScreen(engine:widget.engine,database:widget.database,course:widget.course,word:word))),
+            onTap:() async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                CourseWordScreen(engine:widget.engine,database:widget.database,course:widget.course,word:word)));
+              if(mounted&&savedOnly) await _setSavedOnly(true);
+            },
           );
         })),
       ])));
@@ -301,6 +334,33 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   bool speechAnswer=false;
   final session='course-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1<<30)}';
   bool busy=false,revealed=false,practice=false,rewarded=true;
+  bool savingWord=false, savedLoadFailed=false;
+  bool? savedWord;
+  Future<void> _loadSavedWord() async {
+    try {
+      final ids=await widget.database.savedSenses(_profileId,widget.course.id);
+      if(mounted) setState((){
+        savedWord=ids.contains(widget.word.senseId);
+        savedLoadFailed=false;
+      });
+    } catch (_) {
+      if(mounted) setState(()=>savedLoadFailed=true);
+    }
+  }
+  Future<void> _toggleSavedWord() async {
+    if(savingWord||savedWord==null) return;
+    final next=!savedWord!;
+    setState(()=>savingWord=true);
+    try {
+      await widget.database.saveSense(_profileId,widget.course.id,widget.word.senseId,next,
+        timestamp:DateTime.now().millisecondsSinceEpoch);
+      if(mounted) setState(()=>savedWord=next);
+    } catch (_) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
+    } finally {
+      if(mounted) setState(()=>savingWord=false);
+    }
+  }
   bool get canType => widget.engine.directRecallAvailable(
     widget.course.id, widget.word.senseId, Skill.production);
   bool get canSpeak => widget.engine.directRecallAvailable(
@@ -314,6 +374,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     speech=widget.speechService ?? CourseSpeech(TtsLocaleVoice(context.read<ProgressStore>()));
+    unawaited(_loadSavedWord());
   }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -405,6 +466,13 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
             TextButton.icon(onPressed:()=>_speak(word.target),icon:const Icon(Icons.volume_up),label:Text(l.listen)),
             TextButton(onPressed:()=>_speak(word.target,slow:true),child:Text(l.slow)),
           ]),
+        ],
+        if(!practice) ...[
+          if(savedLoadFailed) TextButton(onPressed:_loadSavedWord,child:Text(l.retry))
+          else OutlinedButton.icon(key:const ValueKey('save-course-word'),
+            onPressed:savingWord||savedWord==null?null:_toggleSavedWord,
+            icon:Icon(savedWord==true?Icons.bookmark:Icons.bookmark_border),
+            label:Text(savedWord==true?l.courseRemoveSaved:l.courseSaveWord)),
         ],
         if(!practice && (canType || canSpeak))
           FilledButton(onPressed:()=>setState(()=>practice=true),child:Text(l.practice)),
