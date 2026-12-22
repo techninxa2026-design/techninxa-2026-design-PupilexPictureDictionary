@@ -240,12 +240,14 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
     setState(()=>loadingSaved=true);
     try {
       final ids=value ? (await widget.database.savedSenses(_profileId,widget.course.id)).toSet() : <String>{};
-      if(mounted) setState((){
-        savedOnly=value;
-        savedIds=ids;
-        words.clear();
-        _loadNext();
-      });
+      if(mounted) {
+        setState((){
+          savedOnly=value;
+          savedIds=ids;
+          words.clear();
+          _loadNext();
+        });
+      }
     } catch (_) {
       if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
     } finally {
@@ -339,10 +341,12 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   Future<void> _loadSavedWord() async {
     try {
       final ids=await widget.database.savedSenses(_profileId,widget.course.id);
-      if(mounted) setState((){
-        savedWord=ids.contains(widget.word.senseId);
-        savedLoadFailed=false;
-      });
+      if(mounted) {
+        setState((){
+          savedWord=ids.contains(widget.word.senseId);
+          savedLoadFailed=false;
+        });
+      }
     } catch (_) {
       if(mounted) setState(()=>savedLoadFailed=true);
     }

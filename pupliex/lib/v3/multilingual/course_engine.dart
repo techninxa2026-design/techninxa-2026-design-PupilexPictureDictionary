@@ -166,7 +166,9 @@ final class MultilingualEngine {
     for (final row in _searchIndex[courseId]!) {
       if (senseIds != null && !senseIds.contains(row.word.senseId)) continue;
       if (!row.source.any((v) => v.contains(sourceQuery)) &&
-          !row.target.any((v) => v.contains(targetQuery))) continue;
+          !row.target.any((v) => v.contains(targetQuery))) {
+        continue;
+      }
       if (skipped < offset) { skipped++; continue; }
       found.add(row.word);
       if (found.length == limit) break;

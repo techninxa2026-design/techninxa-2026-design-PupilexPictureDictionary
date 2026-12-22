@@ -42,8 +42,9 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
       final path=await FilePicker.platform.saveFile(
         dialogTitle:l.courseExport,fileName:'pupilex-course-progress.json',
         bytes:Uint8List.fromList(utf8.encode(const JsonEncoder.withIndent('  ').convert(report))));
-      if(mounted&&path!=null) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content:Text(l.courseExportDone)));
+      if(mounted&&path!=null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(l.courseExportDone)));
+      }
     } catch (_) {
       if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(l.courseExportFailed)));
     } finally {
@@ -65,8 +66,10 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
     final l=AppLocalizations.of(context);
     return Scaffold(appBar:AppBar(title:Text(l.courseProgress)),body:SafeArea(
       child:FutureBuilder(future:summary,builder:(context,snapshot) {
-        if(snapshot.hasError) return Center(child:TextButton(
-          onPressed:()=>setState(()=>summary=_load()),child:Text(l.retry)));
+        if(snapshot.hasError) {
+          return Center(child:TextButton(
+            onPressed:()=>setState(()=>summary=_load()),child:Text(l.retry)));
+        }
         if(!snapshot.hasData) return const Center(child:CircularProgressIndicator());
         final data=snapshot.data!;
         return ListView(padding:const EdgeInsets.all(20),children:[

@@ -195,8 +195,9 @@ class ProgressStore extends ChangeNotifier {
     activityDays.addAll(xpByDay.entries.where((e)=>e.value>0).map((e)=>e.key));
     if(!s.containsKey('activityDays')) {
       for(final word in _wp.values) {
-        if(word.seen>0&&word.lastAt>0) activityDays.add(dayKey(
-          DateTime.fromMillisecondsSinceEpoch(word.lastAt)));
+        if (word.seen > 0 && word.lastAt > 0 && word.lastAt <= 8640000000000000) {
+          activityDays.add(dayKey(DateTime.fromMillisecondsSinceEpoch(word.lastAt)));
+        }
       }
     }
   }

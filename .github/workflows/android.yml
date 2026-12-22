@@ -38,7 +38,7 @@ jobs:
           python3 -c 'from pathlib import Path; import xml.etree.ElementTree as ET; [ET.parse(p) for p in Path("android/app/src/main").rglob("*.xml")]'
       - run: flutter --version
       - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos
+      - run: flutter analyze
       - name: Run flutter test
         run: flutter test --reporter expanded --timeout 60s
         timeout-minutes: 6
@@ -52,3 +52,4 @@ jobs:
         with:
           name: pupilex-debug-apk-no-dictionary-assets
           path: pupliex/build/app/outputs/flutter-apk/app-debug.apk
+
