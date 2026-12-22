@@ -22,7 +22,7 @@ class CourseProgressScreen extends StatefulWidget {
 
 class _CourseProgressScreenState extends State<CourseProgressScreen> {
   late Future<CourseProgressSummary> summary=_load();
-  bool exporting=false;
+  bool exporting=false, resetting=false;
   Future<CourseProgressSummary> _load() async {
     final db=widget.database,profile=widget.profileId,course=widget.courseId;
     return CourseProgressSummary.calculate(widget.engine,course,
@@ -33,7 +33,7 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
   }
 
   Future<void> _export() async {
-    if(exporting) return;
+    if(exporting || resetting) return;
     setState(()=>exporting=true);
     final l=AppLocalizations.of(context);
     try {
@@ -49,6 +49,42 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
       if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(l.courseExportFailed)));
     } finally {
       if(mounted) setState(()=>exporting=false);
+    }
+  }
+
+  Future<void> _reset() async {
+    if (resetting || exporting) return;
+    final l = AppLocalizations.of(context);
+    setState(() => resetting = true);
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          scrollable: true,
+          title: Text(l.courseReset),
+          content: Text(l.courseResetDescription),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.ui37)),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(ctx).colorScheme.error,
+                foregroundColor: Theme.of(ctx).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.pop(ctx, true), child: Text(l.ui38)),
+          ],
+        ),
+      );
+      if (!mounted || confirmed != true) return;
+      await widget.database.resetCourseProgress(widget.profileId, widget.courseId);
+      if (!mounted) return;
+      setState(() => summary = _load());
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.courseResetDone)));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.courseResetFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => resetting = false);
     }
   }
 
@@ -90,8 +126,12 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
           ],
           Text(l.courseExportDescription),
           const SizedBox(height:8),
-          OutlinedButton.icon(onPressed:exporting?null:_export,
+          OutlinedButton.icon(onPressed:exporting||resetting?null:_export,
             icon:const Icon(Icons.save_alt),label:Text(l.courseExport)),
+          const SizedBox(height:12),
+          OutlinedButton.icon(onPressed:exporting||resetting?null:_reset,
+            icon:Icon(Icons.delete_outline,color:Theme.of(context).colorScheme.error),
+            label:Text(l.courseReset)),
         ]);
       }),
     ));

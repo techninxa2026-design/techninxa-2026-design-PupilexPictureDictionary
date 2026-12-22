@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/core/models.dart';
 import 'package:pupliex/core/progress_store.dart';
@@ -30,7 +32,14 @@ void main() {
     progress.recordAnswer(word,false);
     expect(homeActivityStreak(progress,now),3);
     expect(progress.xp,0);
+    final export=jsonDecode(progress.exportLocalData()) as Map<String,dynamic>;
+    expect(export['format'],'pupilex-english-local-data');
+    final data=export['data'] as Map<String,dynamic>;
+    expect((data['stats'] as Map)['activityDays'],hasLength(3));
+    expect((data['words'] as Map).containsKey(word.id),isTrue);
+    expect(progress.activityDays,hasLength(3));
     await progress.resetAll();
+    expect((jsonDecode(progress.exportLocalData())['data']['words'] as Map),isEmpty);
     expect(progress.activityDays,isEmpty);
     expect(homeActivityStreak(progress,now),0);
     progress.dispose();

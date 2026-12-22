@@ -523,5 +523,13 @@
   "courseExportFailed": "No se pudo guardar el historial de aprendizaje.",
   "courseSaveWord": "Guardar palabra",
   "courseRemoveSaved": "Quitar palabra guardada",
-  "courseNoMatches": "No hay palabras coincidentes."
+  "courseNoMatches": "No hay palabras coincidentes.",
+  "legacyExport": "Exportar datos del diccionario de inglés",
+  "legacyExportDescription": "Guarda una copia local de tu perfil, preferencias e historial del diccionario de inglés. Puede contener tu nombre; no es un archivo de restauración de la aplicación.",
+  "legacyReset": "Restablecer progreso del diccionario de inglés",
+  "legacyResetDescription": "Borra permanentemente XP, dominio, palabras guardadas, rachas y logros del diccionario de inglés. Conserva tu perfil, ajustes y cursos de idiomas.",
+  "courseReset": "Restablecer este curso",
+  "courseResetDescription": "Borra permanentemente el historial, palabras guardadas, XP y lección sin terminar de este curso. Conserva otros cursos, días de actividad compartidos y ajustes. Exporta primero tu informe si lo necesitas.",
+  "courseResetDone": "Progreso del curso restablecido.",
+  "courseResetFailed": "No se pudo restablecer el progreso del curso."
 }

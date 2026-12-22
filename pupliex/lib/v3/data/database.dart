@@ -157,6 +157,20 @@ final class V3Database implements V3Repository {
       };
     });
 
+  /// Reset only this profile's selected multilingual course. Shared activity,
+  /// profile preferences, English dictionary history and installed packs remain.
+  Future<void> resetCourseProgress(String profile, String course) =>
+    db.transaction((tx) async {
+      requireData(course != legacyCourse,'Select a multilingual course');
+      requireData((await tx.query('courses',columns:['id'],where:'id=?',
+        whereArgs:[course])).isNotEmpty,'Unknown course');
+      requireData((await tx.query('profiles',columns:['id'],where:'id=?',
+        whereArgs:[profile])).isNotEmpty,'Unknown profile');
+      for (final table in ['guided_sessions','guided_exposure','saved','events','progress']) {
+        await tx.delete(table,where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
+      }
+    });
+
   /// A checkpoint and its optional event/exposure commit as one transaction.
   /// A stale UI or another open route cannot replay an answer or replace a
   /// newer checkpoint. The caller reloads the saved state on conflict.

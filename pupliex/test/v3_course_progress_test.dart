@@ -69,6 +69,35 @@ void main() {
         expect(encoded, isNot(contains(unwanted)));
       }
       expect((await db.db.query('events')).length,3);
+      for(final table in ['guided_exposure','guided_sessions']) {
+        for(final pair in [('first-profile','en-es'),('first-profile','en-bn'),('second-profile','en-es')]) {
+          await db.db.insert(table,{'profile_id':pair.$1,'course_id':pair.$2,
+            if(table=='guided_exposure') 'sense_id':'bank-river',
+            if(table=='guided_sessions') ...{'revision':1,'session_id':'fixture','payload':'{}'},
+          });
+        }
+      }
+      final activity=await db.db.query('activity');
+      final courses=await db.db.query('courses');
+      await expectLater(db.resetCourseProgress('first-profile',V3Database.legacyCourse),
+        throwsA(isA<DataViolation>()));
+      await expectLater(db.resetCourseProgress('missing-profile','en-es'),
+        throwsA(isA<DataViolation>()));
+      expect((await db.db.query('events')).length,3);
+      await db.resetCourseProgress('first-profile','en-es');
+      for(final table in ['events','progress','saved','guided_exposure','guided_sessions']) {
+        expect(await db.db.query(table,where:'profile_id=? AND course_id=?',
+          whereArgs:['first-profile','en-es']),isEmpty);
+        expect(await db.db.query(table,where:'profile_id=? AND course_id=?',
+          whereArgs:['first-profile','en-bn']),isNotEmpty);
+      }
+      for(final table in ['events','progress','guided_exposure','guided_sessions']) {
+        expect(await db.db.query(table,where:'profile_id=? AND course_id=?',
+          whereArgs:['second-profile','en-es']),isNotEmpty);
+      }
+      expect(await db.db.query('activity'),activity);
+      expect((await db.db.query('profiles')).length,2);
+      expect(await db.db.query('courses'),courses);
     } finally {
       await db.close();
     }

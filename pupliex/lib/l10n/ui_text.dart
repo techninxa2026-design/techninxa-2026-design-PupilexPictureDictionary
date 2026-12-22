@@ -5,6 +5,13 @@ String uiText(BuildContext context,String source) {
   final l=Localizations.of<AppLocalizations>(context,AppLocalizations);
   if(l==null) return source;
   return switch(source) {
+    "Export English dictionary data" => l.legacyExport,
+    "Save a local copy of your English dictionary profile, preferences and learning history. This file may contain your name; it is not an in-app restore file." => l.legacyExportDescription,
+    "Reset English dictionary progress" => l.legacyReset,
+    "Permanently clear English dictionary XP, mastery, saved words, streaks and achievements. Your profile, settings and language courses remain." => l.legacyResetDescription,
+    "Learning history saved." => l.courseExportDone,
+    "Learning history could not be saved." => l.courseExportFailed,
+
     "Discover words." => l.ui1,
     "A little learning every day." => l.ui2,
     "Search vocabulary" => l.ui3,
@@ -498,3 +505,4 @@ String uiArgs(BuildContext context, String template, List<Object?> args) {
     _ => fallback(),
   };
 }
+

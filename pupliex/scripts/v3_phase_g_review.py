@@ -219,6 +219,7 @@ def main():
         cmd = sub.add_parser(name)
         cmd.add_argument("--source", required=True, type=Path)
         cmd.add_argument("--output", type=Path, required=True)
+        cmd.add_argument("--scene-candidates", type=Path)
     args = parser.parse_args()
     root = args.root.resolve()
     try:
@@ -227,6 +228,9 @@ def main():
         else:
             output = private_path(args.output, root)
             queue = make_queue(root, args.source)
+            if args.scene_candidates:
+                from v3_phase_g_scene_author import enrich_queue
+                queue = enrich_queue(queue, private_path(args.scene_candidates, root))
             ledger = output / "review_ledger.csv"
             queue_path = output / "review_queue.json"
             if args.command == "init":

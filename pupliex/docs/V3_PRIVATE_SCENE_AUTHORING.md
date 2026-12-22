@@ -1,0 +1,68 @@
+# Private scene candidate registration (development only)
+
+This workflow is for independently authored 2D context artwork. It does not grant
+rights, approve editorial accuracy, create a production sense mapping or enable
+graded activities. Never copy source-book pixels, typography, or hotspot
+coordinates. Keep the licensed source, candidate scenes, original work evidence
+and review ledgers outside the repository or under ignored
+`content/v3_private_review`. Install Pillow in the Python environment.
+
+From the `pupliex` directory, use an owner-local authorized corpus, original
+scene master (static PNG or WebP, actually authored at least 2400px wide, not
+upsampled) and a fresh private scene directory. First use the existing review
+queue to identify the page and its exact required word IDs. For each word,
+draw a simple polygon on the *new* image. Vertices are normalized to [0,1]
+relative to its full width/height, ordered around the perimeter. Use an
+accessible descriptive label. Example synthetic region file:
+
+```json
+[
+  {"wordId":"fixture-word","polygon":[[0.1,0.1],[0.3,0.1],[0.3,0.3],[0.1,0.3]],"accessibleLabel":"A sample object"}
+]
+```
+
+Reference-only pages use exactly `[]`. Provide a provenance file, e.g.:
+
+```json
+{
+  "creator":"Actual independent artist or generator operator",
+  "origin":"Actual creation method",
+  "creationEvidence":"Private evidence identifier for the unmodified master and applicable terms",
+  "altText":"Meaningful description of this scene",
+  "independentOriginal":true
+}
+```
+
+This provenance declaration is a candidate attestation, not evidence of
+copyright clearance or accessibility acceptance.
+
+```bash
+python scripts/v3_phase_g_scene_author.py --source /private/source.json --scenes /private/scenes register --page topic-id:0 --image /private/original.png --regions /private/regions.json --provenance /private/provenance.json
+
+python scripts/v3_phase_g_scene_author.py --source /private/source.json --scenes /private/scenes check
+
+python scripts/v3_phase_g_scene_author.py --source /private/source.json --scenes /private/scenes requeue --previous /private/old-review --output /private/review-with-scenes
+
+python scripts/v3_phase_g_review.py check --source /private/source.json --output /private/review-with-scenes --scene-candidates /private/scenes
+
+python scripts/v3_phase_g_review_desk.py --source /private/source.json --output /private/review-with-scenes --scene-candidates /private/scenes
+```
+
+Register each independently created scene against the same source revision.
+Registration requires every exact page word ID exactly once, disallows touching,
+overlapping, invalid or degenerate polygons, and rejects duplicate images across
+pages. A registered candidate may be reviewed in the loopback-only desk, which
+displays the image, polygons, numbered markers and region metadata. Comparing
+dimensions and digests cannot establish semantic quality or prove that a master
+was not upscaled. The independent reviewer must examine these separately.
+
+For scene revisions, start a separate private scene directory, copy unchanged
+verified descriptors/rasters, and register the changed scene with its new image
+and regions. The fresh requeue preserves decisions for unchanged fingerprints;
+changed candidates return to pending and previous decisions are archived instead
+of being silently copied. The previous output is not overwritten. Export and
+validate the new ledger before replacing any owner-local working ledger.
+
+The production gate is unchanged: no scene, word, course or pack gains graded,
+rights or release approval through candidate registration or the review-desk
+`reviewed_candidate` decision.

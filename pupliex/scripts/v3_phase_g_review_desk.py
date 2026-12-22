@@ -30,6 +30,10 @@ button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-
 .panel{border:1px solid #8886;border-radius:14px;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .picture{min-height:280px;display:flex;align-items:center;justify-content:center;background:#8881;border-radius:12px}
 .picture img{width:min(100%,420px);max-height:420px;object-fit:contain}
+.scene-preview{width:100%;margin:0;position:relative}.scene-preview img{display:block;width:100%;max-height:none}
+.scene-preview svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scene-preview polygon{fill:#09bad533;stroke:#087c91;stroke-width:2;vector-effect:non-scaling-stroke}
+.scene-preview text{fill:white;stroke:#004d5c;paint-order:stroke;stroke-width:3px;vector-effect:non-scaling-stroke;font-size:14px;font-weight:700}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;font:inherit}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#status{min-height:1.5em}#item{font-size:1.35rem;overflow-wrap:anywhere;margin:0 0 4px}
 .caption{font-size:.9rem;opacity:.86}#detail{max-height:220px;overflow:auto;font-size:.88rem}
@@ -82,10 +86,25 @@ async function show(){
  $('reviewer').value=l.reviewer||$('reviewer').value;$('evidence').value=l.evidence;$('notes').value=l.notes;
  const details={...r};delete details.criteria;delete details.sourceText;delete details.image;
  $('detail').textContent=JSON.stringify(details,null,2);status('');
- if(r.kind==='word'){
+ if(r.kind==='word'||(r.kind==='page'&&r.candidateAvailable)){
    clearPicture('Validating exact image revision…');
-   try {const resp=await api('/image?id='+encodeURIComponent(r.id));const blob=await resp.blob();
-     if(id!==generation)return;pictureURL=URL.createObjectURL(blob);const im=new Image();im.src=pictureURL;im.alt='Candidate image for '+(r.sourceText||r.id);$('picture').replaceChildren(im);
+   try {const resp=await api('/image?id='+encodeURIComponent(r.id)+'&kind='+encodeURIComponent(r.kind));const blob=await resp.blob();
+     if(id!==generation)return;pictureURL=URL.createObjectURL(blob);const im=new Image();im.src=pictureURL;im.alt=r.sceneBinding?.provenance.altText||('Candidate image for '+(r.sourceText||r.id));
+     if(r.kind==='page'){
+       const fig=document.createElement('figure');fig.className='scene-preview';fig.append(im);
+       const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+       const a=r.sceneBinding.asset;svg.setAttribute('viewBox','0 0 '+a.width+' '+a.height);
+       svg.setAttribute('aria-label','Candidate hotspot overlay');svg.setAttribute('role','img');
+       for(const [index,region] of r.sceneBinding.regions.entries()){
+         const polygon=document.createElementNS(ns,'polygon');
+         polygon.setAttribute('points',region.polygon.map(p=>p[0]*a.width+','+p[1]*a.height).join(' '));
+         const title=document.createElementNS(ns,'title');title.textContent=region.wordId+': '+region.accessibleLabel;polygon.append(title);svg.append(polygon);
+         const marker=document.createElementNS(ns,'text');
+         marker.setAttribute('x',region.polygon[0][0]*a.width);marker.setAttribute('y',region.polygon[0][1]*a.height);
+         marker.style.fontSize=Math.max(24,a.width/32)+'px';marker.textContent=String(index+1);svg.append(marker);
+       }
+       fig.append(svg);$('picture').replaceChildren(fig);
+     }else $('picture').replaceChildren(im);
    }catch(e){if(id===generation){clearPicture('Image unavailable: '+e.message);$('save').disabled=true}}
  }else if(!r.candidateAvailable)clearPicture('Candidate not yet bound; cannot mark reviewed.');
 }
@@ -114,9 +133,10 @@ def encode_ledger(rows):
 
 
 class ReviewSession:
-    def __init__(self, root, queue, ledger_bytes):
+    def __init__(self, root, queue, ledger_bytes, scene_folder=None):
         validate_ledger(queue, ledger_bytes)
         self.root = root.resolve()
+        self.scene_folder = private_path(scene_folder, self.root) if scene_folder is not None else None
         self.queue = queue
         self.entries = {(r["kind"], r["id"]): r for r in queue["rows"]}
         self.ledger = {(r["kind"], r["id"]): r for r in csv.DictReader(
@@ -124,7 +144,23 @@ class ReviewSession:
         self.lock = Lock()
         self.token = secrets.token_urlsafe(32)
 
-    def picture(self, item_id):
+    def picture(self, item_id, kind="word"):
+        if kind == "page":
+            from v3_phase_g_scene_author import page_key, verify
+            from v3_phase_g_review import fingerprint
+            row = self.entries.get(("page", item_id))
+            require(row is not None and row["candidateAvailable"] and self.scene_folder is not None,
+                    "unknown or unbound page")
+            bound = row["sceneBinding"]
+            base = {**row, "sceneBinding":None, "candidateAvailable":False,
+                    "fingerprint":bound["pageFingerprint"]}
+            manifest, raw = verify(base, self.scene_folder, self.scene_folder/(page_key(base)+".json"))
+            require(bound == manifest, "scene changed; initialize a new review queue")
+            # queue fingerprint must bind this complete candidate
+            from v3_phase_g_scene_author import base_payload
+            require(row["fingerprint"] == fingerprint(base_payload(row)), "scene fingerprint changed")
+            return raw, "image/png" if manifest["asset"]["format"]=="png" else "image/webp"
+        require(kind == "word", "unknown picture kind")
         row = self.entries.get(("word", item_id))
         require(row is not None, "unknown word")
         base = self.root / "assets/generated_words/bundled"
@@ -146,8 +182,9 @@ class ReviewSession:
         require(updated["decision"] in DECISIONS, "release approval is not supported")
         require(len(updated["reviewer"]) <= 160 and len(updated["evidence"]) <= 2000
                 and len(updated["notes"]) <= 4000, "review text exceeds limit")
-        if updated["decision"] != "pending" and k[0] == "word":
-            self.picture(k[1])
+        if updated["decision"] != "pending" and (k[0] == "word" or
+                (k[0] == "page" and self.entries[k]["candidateAvailable"])):
+            self.picture(k[1], k[0])
         with self.lock:
             proposed = {**self.ledger, k: updated}
             validate_ledger(self.queue, encode_ledger(proposed.values()))
@@ -202,12 +239,12 @@ def handler_for(session):
                 if url.path == "/data":
                     return self.send(200, session.data(), "application/json; charset=utf-8")
                 if url.path == "/image":
-                    image, mime = session.picture(parse_qs(url.query).get("id", [""])[0])
+                    image, mime = session.picture(parse_qs(url.query).get("id", [""])[0], parse_qs(url.query).get("kind", ["word"])[0])
                     return self.send(200, image, mime)
                 if url.path == "/export":
                     return self.send(200, session.export(), "text/csv; charset=utf-8")
                 return self.send(404, b"Unknown local endpoint.")
-            except (ValueError, KeyError, OSError):
+            except (ValueError, KeyError, TypeError, OSError):
                 return self.send(409, b"Invalid or changed candidate revision.")
 
         def do_POST(self):
@@ -233,12 +270,17 @@ def main():
     p.add_argument("--source", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--scene-candidates", type=Path)
     a = p.parse_args()
     root = a.root.resolve()
     folder = private_path(a.output, root)
     queue = make_queue(root, a.source)
+    scene_folder = private_path(a.scene_candidates, root) if a.scene_candidates else None
+    if scene_folder:
+        from v3_phase_g_scene_author import enrich_queue
+        queue = enrich_queue(queue, scene_folder)
     require(read_json(folder / "review_queue.json") == queue, "stale private review queue")
-    session = ReviewSession(root, queue, (folder / "review_ledger.csv").read_bytes())
+    session = ReviewSession(root, queue, (folder / "review_ledger.csv").read_bytes(), scene_folder)
     with ThreadingHTTPServer(("127.0.0.1", a.port), handler_for(session)) as server:
         print(f"Open privately on this computer: http://127.0.0.1:{server.server_port}/?token={session.token}", flush=True)
         print("Export decisions before closing. No source or ledger is uploaded.", flush=True)

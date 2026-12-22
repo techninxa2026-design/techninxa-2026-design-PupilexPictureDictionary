@@ -1,6 +1,9 @@
 import '../widgets/ui_emoji.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -34,7 +37,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final Speaker speaker;
   late double rate, pitch;
   static const avatars = UiEmoji.avatarLabels;
-  bool saving = false, resetting = false;
+  bool saving = false, resetting = false, exporting = false;
   @override
   void initState() {
     super.initState();
@@ -72,22 +75,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _export() async {
+    if (exporting || resetting) return;
+    final p = context.read<ProgressStore>();
+    setState(() => exporting = true);
+    try {
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: uiText(context, 'Export English dictionary data'),
+        fileName: 'pupilex-english-local-data.json',
+        bytes: const Utf8Encoder().convert(p.exportLocalData()),
+      );
+      if (mounted && path != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: UiText('Learning history saved.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: UiText('Learning history could not be saved.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => exporting = false);
+    }
+  }
+
   Future<void> _reset() async {
-    if (resetting) return;
+    if (resetting || exporting) return;
     setState(() => resetting = true);
     try {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
-          title: const UiText('Reset all learning progress?'),
+          title: const UiText("Reset English dictionary progress"),
           content: const Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               PipMascot(size: 72, mood: PipMood.encourage, animate: false),
-              UiText(
-                'This permanently clears local XP, mastery, saved words, streaks and achievements. Your profile and preferences remain.',
-              ),
+              UiText("Permanently clear English dictionary XP, mastery, saved words, streaks and achievements. Your profile, settings and language courses remain."),
             ],
           ),
           actions: [
@@ -368,10 +395,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         'Vocabulary resources and learning progress are stored locally. Android supplies speech recognition and text-to-speech.',
                       ),
                       const SizedBox(height: PxTokens.s12),
+                      const UiText("Save a local copy of your English dictionary profile, preferences and learning history. This file may contain your name; it is not an in-app restore file."),
                       OutlinedButton.icon(
-                        onPressed: resetting ? null : () => unawaited(_reset()),
+                        onPressed: exporting || resetting ? null : () => unawaited(_export()),
+                        icon: const Icon(Icons.save_alt),
+                        label: const UiText("Export English dictionary data"),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: resetting || exporting ? null : () => unawaited(_reset()),
                         icon: const Icon(Icons.delete_outline, color: PX.bad),
-                        label: const UiText('Reset learning progress'),
+                        label: const UiText("Reset English dictionary progress"),
                       ),
                     ],
                   ),
@@ -433,4 +466,5 @@ class _SettingsGroup extends StatelessWidget {
     );
   }
 }
+
 

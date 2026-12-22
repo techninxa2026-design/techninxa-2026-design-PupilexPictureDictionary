@@ -987,5 +987,13 @@
   "courseExportFailed": "Learning history could not be saved.",
   "courseSaveWord": "Save word",
   "courseRemoveSaved": "Remove saved word",
-  "courseNoMatches": "No matching words."
+  "courseNoMatches": "No matching words.",
+  "legacyExport": "Export English dictionary data",
+  "legacyExportDescription": "Save a local copy of your English dictionary profile, preferences and learning history. This file may contain your name; it is not an in-app restore file.",
+  "legacyReset": "Reset English dictionary progress",
+  "legacyResetDescription": "Permanently clear English dictionary XP, mastery, saved words, streaks and achievements. Your profile, settings and language courses remain.",
+  "courseReset": "Reset this course",
+  "courseResetDescription": "Permanently clear this course’s learning history, saved words, XP and unfinished lesson. Other courses, shared activity days and settings remain. Export your report first if needed.",
+  "courseResetDone": "Course progress reset.",
+  "courseResetFailed": "Course progress could not be reset."
 }

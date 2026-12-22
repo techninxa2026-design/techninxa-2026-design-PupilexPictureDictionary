@@ -237,6 +237,14 @@ class ProgressStore extends ChangeNotifier {
     },
     'words': _wp.map((k, v) => MapEntry(k, v.toJson())),
   };
+  /// A detached local snapshot of English dictionary data, including settings.
+  /// Exporting never changes learning progress. No cloud transfer or import.
+  String exportLocalData() => const JsonEncoder.withIndent('  ').convert({
+    'format': 'pupilex-english-local-data',
+    'exportedAt': _clock().toUtc().toIso8601String(),
+    'data': _toJson(),
+  });
+
   void _changed() {
     final snapshot = jsonEncode(_toJson());
     _pending = _pending.then((_) async {

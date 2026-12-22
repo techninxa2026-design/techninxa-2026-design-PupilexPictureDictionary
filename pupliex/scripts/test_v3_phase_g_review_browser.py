@@ -67,3 +67,54 @@ class PrivateDeskBrowserTests(unittest.TestCase):
                 finally:
                     server.shutdown()
                     worker.join()
+
+    def test_scene_preview_polygon_overlay_and_review(self):
+        from playwright.sync_api import sync_playwright
+        from v3_phase_g_scene_author import register, enrich_queue
+        from test_v3_phase_g_scene_author import row, region
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"checkout"/"pupliex"
+            root.mkdir(parents=True)
+            folder=Path(tmp)/"scenes"
+            scene=Path(tmp)/"fixture.png"
+            image=Image.new("RGB",(2400,600),"white")
+            draw=ImageDraw.Draw(image)
+            for i in range(16):
+                draw.rectangle((i*100,50,i*100+90,400),fill=(i*15,80,120))
+            image.save(scene)
+            q={"rows":[row(0,["w1","w2"]),row(1,[])]}
+            register(q,"t1:0",scene,[region("w1"),region("w2",.6,.6)],
+                {"creator":"Synthetic fixture","origin":"Test generator","creationEvidence":"Test only",
+                 "altText":"Synthetic scene","independentOriginal":True},folder)
+            bound=enrich_queue(q,folder)
+            session=ReviewSession(root,bound,initial_ledger(bound),folder)
+            with ThreadingHTTPServer(("127.0.0.1",0),handler_for(session)) as server:
+                worker=Thread(target=server.serve_forever,daemon=True)
+                worker.start()
+                try:
+                    with sync_playwright() as pw:
+                        browser=pw.chromium.launch(headless=True,args=["--no-sandbox"])
+                        page=browser.new_page(viewport={"width":1100,"height":850})
+                        errors=[]
+                        page.on("pageerror",lambda error: errors.append(str(error)))
+                        page.goto(f"http://127.0.0.1:{server.server_port}/?token={session.token}")
+                        page.locator("#counts").wait_for()
+                        page.wait_for_function("document.querySelector('#counts').textContent.includes('2 candidates')")
+                        page.select_option("#kind","page")
+                        page.wait_for_function("document.querySelector('#picture img')?.naturalWidth === 2400")
+                        self.assertEqual(page.locator("#picture polygon").count(),2)
+                        self.assertEqual(page.locator("#picture img").get_attribute("alt"),"Synthetic scene")
+                        self.assertFalse(page.locator('#decision option[value="reviewed_candidate"]').is_disabled())
+                        page.fill("#reviewer","Synthetic")
+                        page.fill("#evidence","Checked scene")
+                        page.fill("#notes","Test only")
+                        page.select_option("#decision","reviewed_candidate")
+                        page.click("#save")
+                        page.wait_for_function("document.querySelector('#counts').textContent.includes('1 reviewed candidates')")
+                        self.assertEqual(errors,[])
+                        self.assertFalse(validate_ledger(bound,session.export())["releaseReady"])
+                        self.assertTrue(page.locator('#decision option[value="reviewed_candidate"]').is_disabled())
+                        browser.close()
+                finally:
+                    server.shutdown()
+                    worker.join()
