@@ -35753,6 +35753,17 @@
       "origin": "Original AI-generated educational 2D picture; cropped from verified 4×4 contact sheet and resized to 320×320; pending full editorial review"
     },
     {
+      "wordId": "t125_015",
+      "identitySha256": "1e8865957aae8aef7792043f5c81e7f32877834a6a6cd15cf0026e6c7152dd83",
+      "file": "t125_015.png",
+      "sha256": "00633ce8c6d8b16c693d7c52f66a9ee936141f09e5c5033c5464a0187cf1ade2",
+      "bytes": 103322,
+      "width": 320,
+      "height": 320,
+      "reviewStatus": "pending",
+      "origin": "Original AI-generated educational 2D illustration, resized to 320×320; pending full editorial review"
+    },
+    {
       "wordId": "t125_016",
       "identitySha256": "d71d9fb8b7f95f78081b7f5bb658024c63a05839d0375785f5b36bc75b9a19a6",
       "file": "t125_016.png",
