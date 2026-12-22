@@ -14,3 +14,10 @@
 - Real-device learning flow, offline and performance checks. No development APK is published by this change.
 
 Image generation coverage is complete. This is not a claim of Phase C release readiness or editorial approval.
+
+## Reviewed screenshot baseline update — 2026-12-22
+- Candidate source: exact commit `adcb17c2c1d26ab3dd525da2661f3b2015c36efc`, workflow run 50957248699, comparison artifact 17505750021.
+- Reviewed every light/dark candidate against the previous baseline. Home and progress contain the prior shell/progress design changes; the topic fixture now uses the reviewed 2D scene instead of a native 3D kitchen. Correct/wrong/result retain the same content and layout with minor rendering differences.
+- Rejected an earlier candidate because mixed Material packages made scene text illegible. Fixed the package/theme integration and dark page selector contrast before reviewing this final artifact.
+- The owner explicitly approved the 12 updated screenshot baselines in this conversation. Copied byte-for-byte from the inspected artifact; no golden regeneration or tolerance relaxation. This approval is limited to UI screenshots, not vocabulary content or graded eligibility.
+- Final baseline commit must pass the exact-head visual, Android and raster gates. Editorial and signed-pack review, contextual art and physical-device acceptance remain separate.
