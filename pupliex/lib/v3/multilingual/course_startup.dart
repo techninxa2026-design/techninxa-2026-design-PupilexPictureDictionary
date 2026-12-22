@@ -33,14 +33,55 @@ Future<MultilingualEngine> loadMultilingualCatalog({
   final catalog=Catalog.parse(jsonMap(jsonDecode(utf8.decode(raw))));
   final declared={for(final row in records(catalog.source,'packs')) '${row['packId']}@${row['version']}':row};
   final active=<String>{};
+  final manifests=<String,PackManifest>{};
   for(final dep in manifest.dependencies.entries) {
     final actual=await installer.verifyActive(dep.key,dep.value);
     final key='${actual.id}@${actual.version}';
     final expected=declared[key];
     requireData(expected!=null&&canonicalJson(expected)==canonicalJson(actual.toJson()),'Catalog and installed pack differ');
     active.add(key);
+    manifests[key]=actual;
   }
-  final engine=MultilingualEngine.fromCatalog(catalog,verifiedActivePacks:active);
+  // Media must come from an exact, verified dependency of this course.
+  // Never fall back to the bundled debug generation or an unsigned path.
+  final pictures=<String,Map<String,CoursePicture>>{};
+  for(final course in catalog.courses.values) {
+    final available=<String,CoursePicture>{};
+    final ambiguous=<String>{};
+    for(final media in records(catalog.source,'media')) {
+      if(!{'photo','illustration','sequence'}.contains(media['type']) ||
+          media['gradedReview']!='approved' ||
+          !stringList(media['gradedCapabilities'],'media capabilities').contains('recognition')) {
+        continue;
+      }
+      final sense=media['senseId'] as String;
+      final variants=records(media,'variants').where((v)=>
+        (v['path'] as String).endsWith('.webp') && (v['width'] as int)<=1024 &&
+        (v['height'] as int)<=1024).toList()
+        ..sort((a,b)=>((b['width'] as int)*(b['height'] as int)).compareTo(
+          (a['width'] as int)*(a['height'] as int)));
+      for(final variant in variants) {
+        final matches=<String>[];
+        for(final ref in course.packVersions) {
+          final key="${ref['packId']}@${ref['version']}";
+          final signed=manifests[key];
+          if(signed==null || !signed.rightsIds.contains(media['rightsId'])) continue;
+          if(signed.files.any((f)=>f.path==variant['path'] &&
+            f.sha256==variant['sha256'] && f.bytes==variant['bytes'])) {
+            matches.add(key);
+          }
+        }
+        if(matches.length!=1) continue;
+        final path='${installer.root.path}${Platform.pathSeparator}${matches.single}${Platform.pathSeparator}${variant['path']}';
+        if(available.containsKey(sense)) ambiguous.add(sense);
+        available[sense]=CoursePicture(path,variant['sha256'] as String,variant['bytes'] as int);
+        break;
+      }
+    }
+    for(final sense in ambiguous) {available.remove(sense);}
+    pictures[course.id]=available;
+  }
+  final engine=MultilingualEngine.fromCatalog(catalog,verifiedActivePacks:active,verifiedPictures:pictures);
   // No profile or progress mutation until the signed and reviewed content is valid.
   if(engine.courses.isNotEmpty) await installer.database.importCatalog(catalog);
   return engine;

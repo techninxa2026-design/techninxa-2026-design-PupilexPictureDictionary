@@ -6,7 +6,22 @@ import 'language_rules.dart';
 final class CourseWord {
   final String senseId;
   final Lexeme source, target;
-  const CourseWord(this.senseId,this.source,this.target);
+  final Set<String> capabilities;
+  const CourseWord(this.senseId,this.source,this.target, {this.capabilities = const {}});
+}
+
+final class CourseLesson {
+  final String id;
+  final List<String> senseIds, objectives;
+  CourseLesson(Json j):id=stableId(j['lessonId']),
+    senseIds=stringList(j['orderedSenseIds'],'lesson senses'),
+    objectives=stringList(j['objectives'],'lesson objectives');
+}
+
+final class CoursePicture {
+  final String path, sha256;
+  final int bytes;
+  const CoursePicture(this.path, this.sha256, this.bytes);
 }
 
 /// Course discovery consumes a catalog obtained through a verified pack.
@@ -14,10 +29,13 @@ final class CourseWord {
 final class MultilingualEngine {
   final Map<String,Course> courses;
   final Map<String,List<CourseWord>> _words;
-  MultilingualEngine._(this.courses,this._words);
+  final Map<String, Map<String, CoursePicture>> pictures;
+  final Map<String,List<CourseLesson>> lessons;
+  MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons);
 
   factory MultilingualEngine.fromCatalog(Catalog catalog, {
     required Set<String> verifiedActivePacks,
+    Map<String, Map<String, CoursePicture>> verifiedPictures = const {},
   }) {
     final courses=<String,Course>{}, words=<String,List<CourseWord>>{};
     final rights={for(final r in records(catalog.source,'rights')) r['rightsId']:r};
@@ -34,6 +52,14 @@ final class MultilingualEngine {
         continue;
       }
       final pairs=<CourseWord>[];
+      final capabilities=<String,Set<String>>{};
+      for (final lessonId in course.lessonIds) {
+        final lesson = lessons[lessonId]!;
+        for (final id in stringList(lesson['orderedSenseIds'],'sense IDs')) {
+          (capabilities[id] ??= {}).addAll(
+            stringList(lesson['capabilities'], 'lesson capabilities').where(course.capabilities.contains));
+        }
+      }
       final ids=<String>{};
       var complete=true;
       for(final lessonId in course.lessonIds) {
@@ -48,7 +74,7 @@ final class MultilingualEngine {
             complete=false;
             break;
           }
-          pairs.add(CourseWord(id,source.single,target.single));
+          pairs.add(CourseWord(id,source.single,target.single, capabilities:Set.unmodifiable(capabilities[id]!)));
         }
         if(!complete) break;
       }
@@ -57,7 +83,11 @@ final class MultilingualEngine {
         words[course.id]=List.unmodifiable(pairs);
       }
     }
-    return MultilingualEngine._(Map.unmodifiable(courses),Map.unmodifiable(words));
+    return MultilingualEngine._(Map.unmodifiable(courses),Map.unmodifiable(words),
+      Map.unmodifiable({for (final e in verifiedPictures.entries)
+        if(courses.containsKey(e.key)) e.key: Map<String, CoursePicture>.unmodifiable(e.value)}),
+      Map.unmodifiable({for(final course in courses.values)
+        course.id:List<CourseLesson>.unmodifiable(course.lessonIds.map((id)=>CourseLesson(lessons[id]!)))}));
   }
 
   List<CourseWord> words(String courseId) {

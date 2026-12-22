@@ -35,7 +35,7 @@ abstract interface class V3Repository {
 }
 
 final class V3Database implements V3Repository {
-  static const version = 1;
+  static const version = 2;
   static const legacyCourse = 'legacy-en';
   final Database db;
   V3Database._(this.db);
@@ -55,6 +55,13 @@ final class V3Database implements V3Repository {
             'target_locale': 'en',
             'payload': '{"legacy":true}',
           });
+        },
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) {
+            for (final sql in _guidedSchema) {
+              await db.execute(sql);
+            }
+          }
         },
         onDowngrade: (db, oldVersion, newVersion) async {
           throw const DataViolation('Unsupported database downgrade');
@@ -91,7 +98,67 @@ final class V3Database implements V3Repository {
     'CREATE TABLE legacy_words(profile_id TEXT NOT NULL REFERENCES profiles(id),word_id TEXT NOT NULL,sense_id TEXT REFERENCES senses(id),payload TEXT NOT NULL,PRIMARY KEY(profile_id,word_id))',
     'CREATE TABLE installed_packs(id TEXT NOT NULL,version TEXT NOT NULL,path TEXT NOT NULL,manifest TEXT NOT NULL,PRIMARY KEY(id,version))',
     'CREATE TABLE active_packs(id TEXT PRIMARY KEY,version TEXT NOT NULL,FOREIGN KEY(id,version) REFERENCES installed_packs(id,version))',
+    ..._guidedSchema,
   ];
+
+  static const _guidedSchema = [
+    'CREATE TABLE guided_sessions(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),revision INTEGER NOT NULL,session_id TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(profile_id,course_id))',
+    'CREATE TABLE guided_exposure(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL,sense_id TEXT NOT NULL,PRIMARY KEY(profile_id,course_id,sense_id),FOREIGN KEY(course_id,sense_id) REFERENCES course_senses(course_id,sense_id))',
+  ];
+
+  Future<Json?> guidedCheckpoint(String profile, String course) async {
+    final rows = await db.query('guided_sessions',
+      where: 'profile_id=? AND course_id=?', whereArgs: [profile, course]);
+    return rows.isEmpty ? null : rows.single;
+  }
+
+  Future<Set<String>> guidedExposures(String profile, String course) async =>
+    (await db.query('guided_exposure', columns: ['sense_id'],
+      where: 'profile_id=? AND course_id=?', whereArgs: [profile, course]))
+      .map((r) => r['sense_id'] as String).toSet();
+
+  Future<List<Json>> courseProgress(String profile, String course) =>
+    db.query('progress', where: 'profile_id=? AND course_id=?',
+      whereArgs: [profile, course]);
+
+  /// A checkpoint and its optional event/exposure commit as one transaction.
+  /// A stale UI or another open route cannot replay an answer or replace a
+  /// newer checkpoint. The caller reloads the saved state on conflict.
+  Future<bool> writeGuidedCheckpoint({
+    required String profile, required String course, required String session,
+    required int? expectedRevision, required Json payload,
+    LearningEvent? event, String? exposure,
+    TransactionHook? beforeCommit,
+  }) => db.transaction((tx) async {
+    final rows = await tx.query('guided_sessions',
+      where: 'profile_id=? AND course_id=?', whereArgs: [profile, course]);
+    final prior = rows.firstOrNull;
+    if (prior?['revision'] != expectedRevision) return false;
+    if (prior != null && prior['session_id'] != session) {
+      requireData(jsonMap(jsonDecode(prior['payload'] as String))['stage'] == 'complete',
+        'Cannot replace an active guided session');
+    }
+    if (event != null) {
+      requireData(event.profileId == profile && event.courseId == course &&
+        event.sessionId == session && event.outcome != Outcome.ungraded,
+        'Event does not belong to guided checkpoint');
+      requireData(await _recordEvent(tx, event),
+        'Guided task is no longer due; skip without penalty');
+    }
+    if (exposure != null) {
+      await _assertCourseSense(tx, course, exposure);
+      await tx.insert('guided_exposure', {'profile_id': profile,
+        'course_id': course, 'sense_id': exposure},
+        conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+    await tx.insert('guided_sessions', {'profile_id': profile,
+      'course_id': course, 'session_id': session,
+      'revision': (expectedRevision ?? -1) + 1, 'payload': canonicalJson(payload)},
+      conflictAlgorithm: ConflictAlgorithm.replace);
+    if (beforeCommit != null) await beforeCommit();
+    return true;
+  });
+
 
   Future<void> _immutable(
     DatabaseExecutor tx,
@@ -305,7 +372,9 @@ final class V3Database implements V3Repository {
   }
 
   @override
-  Future<bool> recordEvent(LearningEvent e) async => db.transaction((tx) async {
+  Future<bool> recordEvent(LearningEvent e) => db.transaction((tx) => _recordEvent(tx, e));
+
+  Future<bool> _recordEvent(DatabaseExecutor tx, LearningEvent e) async {
     final payload = canonicalJson(e.toJson());
     final prior = await tx.query('events', where: 'id = ?', whereArgs: [e.id]);
     if (prior.isNotEmpty) {
@@ -335,6 +404,11 @@ final class V3Database implements V3Repository {
         wrong = (p['wrong'] as int?) ?? 0;
     var due = (p['due_at'] as int?) ?? 0, last = (p['last_at'] as int?) ?? 0;
     requireData(e.timestamp >= last, 'Out-of-order learning event');
+    // An independently reopened word or another unfinished lesson cannot
+    // farm rewards by repeating a skill before its scheduled recall.
+    if (e.firstAttempt && due > e.timestamp && e.outcome != Outcome.ungraded) {
+      return false;
+    }
     if (e.firstAttempt) {
       seen++;
       last = e.timestamp;
@@ -383,7 +457,7 @@ final class V3Database implements V3Repository {
       'day': day,
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
     return true;
-  });
+  }
 
   @override
   Future<void> saveSense(
