@@ -109,7 +109,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
-          title: const UiText("Reset English dictionary progress"),
+          title: const UiText("Reset English dictionary progress?"),
           content: const Column(
             mainAxisSize: MainAxisSize.min,
             children: [

@@ -531,5 +531,7 @@
   "courseReset": "Restablecer este curso",
   "courseResetDescription": "Borra permanentemente el historial, palabras guardadas, XP y lección sin terminar de este curso. Conserva otros cursos, días de actividad compartidos y ajustes. Exporta primero tu informe si lo necesitas.",
   "courseResetDone": "Progreso del curso restablecido.",
-  "courseResetFailed": "No se pudo restablecer el progreso del curso."
+  "courseResetFailed": "No se pudo restablecer el progreso del curso.",
+  "legacyResetConfirm": "¿Restablecer progreso del diccionario de inglés?",
+  "courseResetConfirm": "¿Restablecer este curso?"
 }

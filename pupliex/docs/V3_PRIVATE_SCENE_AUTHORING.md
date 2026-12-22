@@ -11,7 +11,14 @@ From the `pupliex` directory, use an owner-local authorized corpus, original
 scene master (static PNG or WebP, actually authored at least 2400px wide, not
 upsampled) and a fresh private scene directory. First use the existing review
 queue to identify the page and its exact required word IDs. For each word,
-draw a simple polygon on the *new* image. Vertices are normalized to [0,1]
+draw a simple polygon on the *new* image. The private review desk offers
+**Draft scene hotspots** for page records: load your local original master,
+select each required word, click around its object or enter normalized vertices
+using the keyboard, add an accessible description and save that region. Export
+the regions JSON only when all required IDs are present. The draft image never
+goes to the review server. Drafts exist only in the current browser tab, so save
+regions and export before closing. The registration command below is still
+required; importing a local image for drafting does not bind or approve it. Vertices are normalized to [0,1]
 relative to its full width/height, ordered around the perimeter. Use an
 accessible descriptive label. Example synthetic region file:
 

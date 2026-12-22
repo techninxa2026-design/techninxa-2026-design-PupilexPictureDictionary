@@ -995,5 +995,7 @@
   "courseReset": "Reset this course",
   "courseResetDescription": "Permanently clear this course’s learning history, saved words, XP and unfinished lesson. Other courses, shared activity days and settings remain. Export your report first if needed.",
   "courseResetDone": "Course progress reset.",
-  "courseResetFailed": "Course progress could not be reset."
+  "courseResetFailed": "Course progress could not be reset.",
+  "legacyResetConfirm": "Reset English dictionary progress?",
+  "courseResetConfirm": "Reset this course?"
 }

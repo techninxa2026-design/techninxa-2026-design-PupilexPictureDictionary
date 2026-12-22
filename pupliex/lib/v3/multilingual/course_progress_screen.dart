@@ -61,7 +61,7 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
-          title: Text(l.courseReset),
+          title: Text(l.courseResetConfirm),
           content: Text(l.courseResetDescription),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.ui37)),

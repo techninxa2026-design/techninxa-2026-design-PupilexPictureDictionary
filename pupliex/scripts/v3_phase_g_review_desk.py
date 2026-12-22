@@ -34,6 +34,12 @@ button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-
 .scene-preview svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .scene-preview polygon{fill:#09bad533;stroke:#087c91;stroke-width:2;vector-effect:non-scaling-stroke}
 .scene-preview text{fill:white;stroke:#004d5c;paint-order:stroke;stroke-width:3px;vector-effect:non-scaling-stroke;font-size:14px;font-weight:700}
+#author{margin-top:18px;border:1px solid #8886;border-radius:12px;padding:14px}
+#author summary{cursor:pointer;font-weight:650}#author-preview{position:relative;margin:12px 0;max-width:100%}
+#author-preview img{width:100%;display:block;cursor:crosshair}#author-preview svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#author-preview polygon{fill:#36bdde50;stroke:#006a83;stroke-width:2;vector-effect:non-scaling-stroke}
+#author-preview polyline{fill:#eda23b44;stroke:#e09017;stroke-width:2;vector-effect:non-scaling-stroke}
+#author-preview circle{fill:#e09017;stroke:white;stroke-width:1;vector-effect:non-scaling-stroke}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;font:inherit}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#status{min-height:1.5em}#item{font-size:1.35rem;overflow-wrap:anywhere;margin:0 0 4px}
 .caption{font-size:.9rem;opacity:.86}#detail{max-height:220px;overflow:auto;font-size:.88rem}
@@ -56,6 +62,20 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;font:inherit}
 <label for="notes">Notes and remaining issues</label><textarea id="notes" rows="4" maxlength="4000"></textarea>
 <div class="actions"><button class="primary" id="save">Record decision</button></div><p id="status" role="status"></p>
 <p class="caption">Changes stay in this local process until exported. Keep the original checkpoint and validate the exported CSV with the existing check command before replacing any ledger.</p></section></main>
+<details id="author" hidden>
+<summary>Draft scene hotspots</summary>
+<p class="caption">Choose an independently authored master stored on this computer. The image is not uploaded, and this draft cannot approve a scene. Export regions and register them with the private scene-authoring command. Keep the original master and creation evidence.</p>
+<label for="author-image">Original static PNG or WebP master (at least 2400px wide)</label>
+<input id="author-image" type="file" accept="image/png,image/webp">
+<div id="author-preview"></div>
+<label for="author-word">Page word to mark</label><select id="author-word"></select>
+<label for="author-label">Accessible description of the object</label><input id="author-label" maxlength="240">
+<label for="author-points">Normalized polygon vertices (or click the original image to add points)</label>
+<textarea id="author-points" rows="3" aria-describedby="author-help">[]</textarea>
+<p id="author-help" class="caption">Use 3–40 points around the object, e.g. [[0.1,0.1],[0.3,0.1],[0.2,0.3]]. Each required word needs one region; reference-only pages need none.</p>
+<div class="actions"><button id="author-undo">Undo point</button><button id="author-region">Save region</button><button id="author-remove">Remove region</button><button id="author-export">Export regions JSON</button></div>
+<p id="author-status" role="status"></p>
+</details>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), token=new URLSearchParams(location.search).get('token');
@@ -74,10 +94,90 @@ function filter(){
  let q=$('search').value.trim().toLocaleLowerCase(),k=$('kind').value,s=$('state').value;
  list=rows.filter(r=>r.kind===k&&(!s||ledger.get(key(r)).decision===s)&&(!q||JSON.stringify(r).toLocaleLowerCase().includes(q)));pos=0;show();
 }
+// Local draft only: original files are never sent to the HTTP server.
+const drafts=new Map();
+let authorURL=null, authorSerial=0;
+const draft=()=>current?.kind==='page'?drafts.get(current.id):null;
+function authorNote(message){$('author-status').textContent=message}
+function readPoints(){
+ const value=JSON.parse($('author-points').value);
+ if(!Array.isArray(value)||value.length>40||!value.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1)))throw new Error('Enter up to 40 normalized points from 0 to 1.');
+ return value;
+}
+function paintAuthor(){
+ const d=draft(), svg=$('author-preview').querySelector('svg');if(!d||!svg)return;
+ svg.replaceChildren();
+ const ns='http://www.w3.org/2000/svg';
+ const draw=(tag,points)=>{const el=document.createElementNS(ns,tag);el.setAttribute('points',points.map(p=>p.map(v=>v*1000).join(',')).join(' '));svg.append(el)};
+ for(const region of d.regions.values())draw('polygon',region.polygon);
+ try{
+   const points=readPoints();if(points.length)draw('polyline',points);
+   for(const p of points){const c=document.createElementNS(ns,'circle');c.setAttribute('cx',p[0]*1000);c.setAttribute('cy',p[1]*1000);c.setAttribute('r',5);svg.append(c)}
+ }catch(_){}
+}
+function authorState(){
+ const d=draft(), hasWord=!!$('author-word').value, ready=!!d?.valid;
+ for(const id of ['author-word','author-label','author-points','author-undo','author-region','author-remove'])$(id).disabled=!ready||!hasWord;
+ $('author-export').disabled=!ready||d.regions.size!==current.requiredWordIds.length;
+ if(d)authorNote(d.error||((d.regions.size)+' / '+current.requiredWordIds.length+' required regions saved in this tab. Geometry and rights are checked separately.'));
+}
+function selectAuthorWord(){
+ const d=draft();if(!d)return;
+ const region=d.regions.get($('author-word').value);
+ $('author-label').value=region?.accessibleLabel||'';
+ $('author-points').value=JSON.stringify(region?.polygon||[]);
+ paintAuthor();authorState();
+}
+function previewAuthor(){
+ const serial=++authorSerial,d=draft();if(authorURL){URL.revokeObjectURL(authorURL);authorURL=null}
+ $('author-preview').replaceChildren();
+ if(!d?.file){authorState();return}
+ d.valid=false;authorState();
+ const im=new Image();im.alt='Local independent master for hotspot authoring';
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 1000 1000');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+ im.onload=()=>{if(serial!==authorSerial)return;d.valid=im.naturalWidth>=2400&&im.naturalHeight>=600&&im.naturalWidth*im.naturalHeight<=30000000;d.error=d.valid?'':'Master must be 2400px wide, at least 600px high, and at most 30 million pixels. Do not upscale.';paintAuthor();authorState()};
+ im.onerror=()=>{if(serial!==authorSerial)return;d.error='Cannot decode the local image.';authorState()};
+ im.onclick=e=>{if(!d.valid||!$('author-word').value)return;
+   try{const points=readPoints(), bounds=im.getBoundingClientRect();if(points.length>=40)throw new Error('Maximum 40 vertices.');
+   points.push([Math.max(0,Math.min(1,(e.clientX-bounds.left)/bounds.width)),Math.max(0,Math.min(1,(e.clientY-bounds.top)/bounds.height))].map(v=>Math.round(v*1000000)/1000000));
+   $('author-points').value=JSON.stringify(points);paintAuthor()}catch(error){authorNote(error.message)}
+ };
+ authorURL=URL.createObjectURL(d.file);im.src=authorURL;$('author-preview').append(im,svg);
+}
+function openAuthor(){
+ const visible=current?.kind==='page'&&Array.isArray(current.requiredWordIds);$('author').hidden=!visible;$('author-image').value='';
+ if(!visible){$('author').open=false;++authorSerial;if(authorURL)URL.revokeObjectURL(authorURL);authorURL=null;$('author-preview').replaceChildren();return}
+ if(!drafts.has(current.id))drafts.set(current.id,{file:null,valid:false,regions:new Map(),error:''});
+ const words=new Map(rows.filter(r=>r.kind==='word').map(r=>[r.id,r.sourceText]));
+ $('author-word').replaceChildren(...current.requiredWordIds.map(wid=>{const o=document.createElement('option');o.value=wid;o.textContent=(words.get(wid)||wid)+' · '+wid;return o}));
+ selectAuthorWord();previewAuthor();
+}
+$('author-image').onchange=()=>{
+ const d=draft(),file=$('author-image').files[0];if(!d||!file)return;
+ if(!['image/png','image/webp'].includes(file.type)||file.size>32*1024*1024){authorNote('Choose a PNG or WebP no larger than 32 MiB.');return}
+ if(d.file&&d.regions.size&&!confirm('Replace this master and clear all draft regions for this page?')){$('author-image').value='';return}
+ d.file=file;d.regions.clear();d.error='';selectAuthorWord();previewAuthor();
+};
+$('author-word').onchange=selectAuthorWord;
+$('author-points').oninput=paintAuthor;
+$('author-undo').onclick=()=>{try{const points=readPoints();points.pop();$('author-points').value=JSON.stringify(points);paintAuthor()}catch(error){authorNote(error.message)}};
+$('author-region').onclick=()=>{
+ const d=draft(),wid=$('author-word').value,label=$('author-label').value.trim();if(!d?.valid||!wid)return;
+ try{const points=readPoints();if(points.length<3||new Set(points.map(p=>p.join(','))).size!==points.length||!label)throw new Error('Provide an accessible label and at least three distinct vertices.');
+ d.regions.set(wid,{wordId:wid,polygon:points,accessibleLabel:label});paintAuthor();authorState()}catch(error){authorNote(error.message)}
+};
+$('author-remove').onclick=()=>{const d=draft();if(d){d.regions.delete($('author-word').value);selectAuthorWord()}};
+$('author-export').onclick=()=>{
+ const d=draft();if(!d?.valid||d.regions.size!==current.requiredWordIds.length)return;
+ const json=JSON.stringify(current.requiredWordIds.map(wid=>d.regions.get(wid)),null,2);
+ const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=current.id.replace(':','-')+'-regions.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ authorNote('Draft exported. Register against the exact source page and master; this is not a review decision.');
+};
 function clearPicture(t){if(pictureURL){URL.revokeObjectURL(pictureURL);pictureURL=null}$('picture').replaceChildren(document.createTextNode(t));}
 async function show(){
  const id=++generation;current=list[pos]??null;$('position').textContent=list.length?(pos+1)+' / '+list.length:'0 items';
- $('prev').disabled=pos<=0;$('next').disabled=pos>=list.length-1;$('save').disabled=!current;clearPicture('No picture available');
+ $('prev').disabled=pos<=0;$('next').disabled=pos>=list.length-1;$('save').disabled=!current;clearPicture('No picture available');openAuthor();
  if(!current){$('item').textContent='No matching candidates';$('meta').textContent='';$('detail').textContent='';$('criteria').textContent='';return}
  const r=current,l=ledger.get(key(r));$('item').textContent=r.sourceText??r.lexeme?.headword??r.id;
  $('meta').textContent=r.kind+' · '+r.id+(r.topicTitle?' · '+r.topicTitle:'');
