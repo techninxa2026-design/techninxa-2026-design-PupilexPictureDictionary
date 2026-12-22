@@ -21,7 +21,7 @@ class ReferencePage {
   const ReferencePage(this.title, this.figures);
 }
 
-final _referencePages = <String, List<ReferencePage>>{
+const _referencePages = <String, List<ReferencePage>>{
   't086': [
     ReferencePage('Foundations', [
       ReferenceFigure(

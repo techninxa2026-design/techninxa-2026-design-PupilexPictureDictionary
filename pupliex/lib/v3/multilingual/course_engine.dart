@@ -30,7 +30,9 @@ final class MultilingualEngine {
     }
     for(final course in catalog.courses.values) {
       if(course.reviewStatus!='approved'||course.lessonIds.isEmpty||
-          !course.packVersions.every((p)=>verifiedActivePacks.contains("${p['packId']}@${p['version']}"))) continue;
+          !course.packVersions.every((p)=>verifiedActivePacks.contains("${p['packId']}@${p['version']}"))) {
+        continue;
+      }
       final pairs=<CourseWord>[];
       final ids=<String>{};
       var complete=true;

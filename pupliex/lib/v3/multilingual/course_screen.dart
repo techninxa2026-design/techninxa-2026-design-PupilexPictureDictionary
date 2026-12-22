@@ -81,7 +81,9 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
             onChanged:locale.saving?null:(value) async {if(value!=null) await locale.choose(value);}),
           const SizedBox(height:16),
           FutureBuilder(future:_load,builder:(context,snapshot){
-            if(snapshot.connectionState!=ConnectionState.done) return const Center(child:CircularProgressIndicator());
+            if(snapshot.connectionState!=ConnectionState.done) {
+              return const Center(child:CircularProgressIndicator());
+            }
             if(snapshot.hasError) return Column(children:[
               Text(l.courseUnavailable),
               TextButton(onPressed:()=>setState(()=>_load=_open()),child:Text(l.retry)),
