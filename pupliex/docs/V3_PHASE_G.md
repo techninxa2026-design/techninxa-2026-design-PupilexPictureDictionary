@@ -183,3 +183,26 @@ accent-insensitive discovery still cannot award an accent-insensitive grade.
 A full-scale 3,347-sense synthetic fixture (not the private corpus) tests
 ordered pagination, language-specific matching, and exact production grading.
 No frame-rate, startup or physical-device performance claim is made.
+
+## Revised artwork and alternate assessment proposals
+
+Of the 52 previously confirmed literal-answer flags, 18 received original
+label-free replacements: twelve independently generated contextual pictures
+and six exact-pattern calendar diagrams. All eighteen revised 320×320 raster
+files were personally visually inspected by the assistant and OCR rescanned:
+no literal source answer matcher was triggered on the new bytes. The
+remaining 34 literal-answer flags are retained as pending editorial revision
+with a private proposal for teaching/context, sequence, text or listening
+assessment where image-only grading is inappropriate. This is not approval
+of the suggested modality or content. The same 3,347 IDs and identity hashes
+remain intact; 18 image hashes were revised and their previous decisions
+archived privately. New review totals: 3,313 word candidates pending, 34
+requiring revision/alternative assessment; 168 page, 300 pilot lexeme and
+three course reviews still pending. No private text, bindings, OCR text or
+review evidence is published here. No candidate gains graded eligibility.
+
+Owner-approved strict UI baselines, complete offline pack transport and
+atomic activation plus full-scale index tests passed CI on the preceding
+engineering head 2011b62. The artwork revision head requires its own exact
+CI verification. No production content pack or APK is authorized by
+these technical passes.
