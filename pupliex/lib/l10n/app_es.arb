@@ -557,5 +557,12 @@
   "sampleLocation": "Ubicación y comparación",
   "monthPractice": "Meses del año",
   "monthPrompt": "¿Qué mes viene después?",
-  "monthHint": "Di el siguiente mes o escríbelo abajo. Muestra la respuesta para comparar. No se guarda ninguna puntuación."
+  "monthHint": "Di el siguiente mes o escríbelo abajo. Muestra la respuesta para comparar. No se guarda ninguna puntuación.",
+  "glossarySearch": "Inglés, bengalí, español",
+  "glossaryDraft": "Traducciones provisionales",
+  "glossaryUnknown": "Falta revisar la entrada en inglés. No hay traducciones disponibles.",
+  "glossaryTip": "Busca en inglés, bengalí o español.",
+  "glossaryResults": "{count} resultados",
+  "glossarySaved": "Guardar {word}",
+  "glossaryUnsave": "Quitar {word} de las palabras guardadas"
 }

@@ -1,4 +1,7 @@
+import '../v3/preview/private_glossary.dart';
+import '../v3/preview/translation_panel.dart';
 import '../l10n/ui_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -27,6 +30,7 @@ class WordCard extends StatelessWidget {
         known = box > 0,
         starred = p.isStarred(word.id);
     final ink = PxTokens.ink(b);
+    final glossary = context.read<PrivateGlossary?>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -42,7 +46,10 @@ class WordCard extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              uiArgs(context,'{a} · Memory box {b}/5',[uiText(context,word.kind),box]),
+              uiArgs(context, '{a} · Memory box {b}/5', [
+                uiText(context, word.kind),
+                box,
+              ]),
               style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
             ),
             MasteryPips(box: box),
@@ -76,6 +83,8 @@ class WordCard extends StatelessWidget {
             ),
           ],
         ),
+        if (glossary != null)
+          TranslationPanel(wordId: word.id, glossary: glossary),
         const SizedBox(height: PxTokens.s12),
         PxButton(
           label: known ? 'Already familiar' : 'I know it',

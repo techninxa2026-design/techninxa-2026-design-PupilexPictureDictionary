@@ -68,3 +68,32 @@ class PreviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.stage()
         self.assertEqual(self.index.read_bytes(), before)
+
+    def test_translation_source_and_data_fingerprints_and_review_state(self):
+        queue = json.loads((self.folder / "review_queue.json").read_bytes())
+        w = next(r for r in queue["rows"] if r["kind"] == "word")
+        word = {"id": w["id"], "status": "pending", "identity": w["identitySha256"],
+                "bn": "বই", "es": "libro"}
+        draft = {"schemaVersion": 1, "status": "pending-language-and-rights-review",
+                 "gradedEligibility": False, "releaseEligible": False, "origin": "Synthetic",
+                 "sourceSha256": queue["sourceSha256"], "entries": [word]}
+        path = self.folder / "private-glosses.json"
+        path.write_text(json.dumps(draft))
+        self.stage()
+        from hashlib import sha256
+        self.assertEqual(json.loads(self.index.read_bytes())["glossarySha256"],
+                         sha256(path.read_bytes()).hexdigest())
+        before = self.index.read_bytes()
+        for invalid in ({"releaseEligible": True}, {"sourceSha256": "stale"}, {"entries": []},
+                        {"entries": [word, word]}, {"entries": [{**word, "bn": "English"}]},
+                        {"entries": [{**word, "identity": "0" * 64}]},
+                        {"entries": [{**word, "status": "source-unclear"}]},
+                        {"entries": [{**word, "reviewer": "private"}]}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                path.write_text(json.dumps({**draft, **invalid}))
+                self.stage()
+            self.assertEqual(self.index.read_bytes(), before)
+        path.write_text(json.dumps({**draft, "entries": [{"id": w["id"],
+            "identity": w["identitySha256"], "status": "source-unclear"}]}))
+        self.stage()
+        self.assertNotIn(b"libro", (self.index.parent / path.name).read_bytes())

@@ -5,12 +5,51 @@ this build. No ledger, source art, legacy hotspot, or approval enters the index.
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 from install_resources import ROOT, atomic_write
 from v3_phase_g_review import (digest, make_queue, private_path, read_json,
                                require, validate_ledger)
 from v3_phase_g_scene_author import enrich_queue
+
+
+def glossary_bytes(folder, queue):
+    """Older checkpoints without language drafts remain usable."""
+    path = folder / "private-glosses.json"
+    require(not path.is_symlink(), "Linked glossary")
+    if not path.exists():
+        return None
+    raw = path.read_bytes()
+    require(len(raw) <= 2 * 1024 * 1024, "Oversized glossary")
+    data = read_json(path)
+    require(raw == path.read_bytes() and data["schemaVersion"] == 1
+            and data["status"] == "pending-language-and-rights-review"
+            and data["gradedEligibility"] is False and data["releaseEligible"] is False
+            and data["sourceSha256"] == queue["sourceSha256"], "Invalid draft revision")
+    require(set(data) == {"schemaVersion", "sourceSha256", "status", "gradedEligibility",
+                          "releaseEligible", "origin", "entries"}, "Unexpected private fields")
+    remaining = {r["id"]: r["identitySha256"] for r in queue["rows"] if r["kind"] == "word"}
+    require(isinstance(data["entries"], list), "Invalid glossary")
+    for row in data["entries"]:
+        require(isinstance(row, dict) and row["id"] in remaining and
+                row["identity"] == remaining.pop(row["id"]), "Mismatched word")
+        keys = {"id", "identity", "status"}
+        if row["status"] == "source-unclear":
+            require(set(row) == keys, "Unclear source must not supply a translation")
+            continue
+        require(row["status"] == "pending" and set(row) == keys | {"bn", "es"},
+                "Expected ungraded draft pair")
+        for code in ("bn", "es"):
+            s = row[code]
+            require(isinstance(s, str) and 0 < len(s) <= 256 and s.strip() == s and
+                    not re.search(r"[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]", s),
+                    "Invalid draft text")
+        require(re.search(r"[\u0980-\u09ff]", row["bn"]) and
+                re.search(r"[a-záéíóúüñ]", row["es"], re.I) and
+                not re.search(r"[\u0980-\u09ff]", row["es"]), "Wrong script")
+    require(not remaining, "Incomplete draft coverage")
+    return raw
 
 
 def stage(root, source, checkpoint, *, enforce_scope=True):
@@ -52,6 +91,13 @@ def stage(root, source, checkpoint, *, enforce_scope=True):
         "wordManifestSha256": digest((target / "bundled/manifest.json").read_bytes()),
         "pages": pages,
     }
+    glosses = glossary_bytes(folder, queue)
+    glossary_file = target / "private-glosses.json"
+    require(not glossary_file.is_symlink(), "Linked glossary output")
+    if glosses is not None:
+        manifest["glossarySha256"] = digest(glosses)
+    else:
+        require(not glossary_file.exists(), "Old glossary in checkout. Use a fresh preview directory.")
     index = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode()
     require(len(index) <= 4 * 1024 * 1024, "Index too large")
     # Immutable, content-addressed files first. The old index remains usable
@@ -67,6 +113,8 @@ def stage(root, source, checkpoint, *, enforce_scope=True):
         corpus.parent.mkdir(parents=True, exist_ok=True)
         with corpus.open("xb") as handle:
             handle.write(data)
+    if glosses is not None:
+        atomic_write(glossary_file, glosses)
     atomic_write(target / "private-scenes.json", index)
     return {"pages": len(pages), "hotspots": sum(len(p["regions"]) for p in pages),
             "gradedEligibility": False, "releaseReady": False}

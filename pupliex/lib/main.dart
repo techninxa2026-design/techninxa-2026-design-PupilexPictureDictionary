@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'v3/pilot/pilot_preview.dart';
 import 'v3/preview/sample_lessons.dart';
+import 'v3/preview/private_glossary.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'l10n/ui_locale.dart';
 
@@ -302,6 +303,9 @@ class _PupilexState extends State<Pupilex> with WidgetsBindingObserver {
       Provider<Repository>.value(value: widget.repo),
       Provider<Reviewed2DTransition?>.value(value: widget.reviewed2D),
       Provider<GeneratedWordImages?>.value(value:widget.generatedImages),
+      Provider<PrivateGlossary?>.value(
+        value: widget.reviewed2D == null ? widget.generatedImages?.glossary : null,
+      ),
       ChangeNotifierProvider<ProgressStore>.value(value: widget.progress),
       Provider<Speaker>.value(value: widget.speaker),
       Provider<PictureApprovals>.value(value: widget.approvals),

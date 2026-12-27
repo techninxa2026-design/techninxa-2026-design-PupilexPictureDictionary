@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models.dart';
 import '../../core/repository.dart';
 import '../preview/private_scenes.dart';
+import '../preview/private_glossary.dart';
 
 /// Owner-local AI-generated raster previews. Never treated as signed or
 /// editorially approved media; never used to qualify a graded exercise.
@@ -18,7 +19,8 @@ final class GeneratedWordImages {
   final Future<PrivateScenes?> Function()? _loadScenes;
   bool get hasPagePreviews => _loadScenes != null;
   late final Future<PrivateScenes?> scenes = _loadScenes?.call() ?? Future.value(null);
-  GeneratedWordImages._(this.bundle,this._entries,this._loadScenes);
+  final PrivateGlossary? glossary;
+  GeneratedWordImages._(this.bundle,this._entries,this._loadScenes,this.glossary);
   static Future<GeneratedWordImages?> load(Repository repo,{AssetBundle? bundle}) async {
     if(!kDebugMode) return null;
     final source=bundle??rootBundle;
@@ -68,8 +70,16 @@ final class GeneratedWordImages {
     final canPreview = entries.length == repo.wordCount &&
         assets.contains(PrivateScenes.index) &&
         !assets.contains('${directory}manifest.json');
+    PrivateGlossary? glossary;
+    if (canPreview && assets.contains(PrivateGlossary.path)) {
+      try {
+        glossary = await PrivateGlossary.open(repo,source);
+      } catch (error) {
+        debugPrint('Translation preview rejected: ${error.runtimeType}');
+      }
+    }
     return entries.isEmpty ? null : GeneratedWordImages._(
-      source, Map.unmodifiable(entries), canPreview ? loadScenes : null,
+      source, Map.unmodifiable(entries), canPreview ? loadScenes : null, glossary,
     );
   }
   int get count => _entries.length;

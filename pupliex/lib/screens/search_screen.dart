@@ -1,4 +1,7 @@
+import '../l10n/generated/app_localizations.dart';
+import '../v3/preview/private_glossary.dart';
 import '../l10n/ui_text.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -79,7 +82,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
             const SizedBox(height: PxTokens.s12),
             PxButton(
-              label: 'Explore in topic',
+              label: uiText(context, 'Explore in topic'),
               variant: PxButtonVariant.tonal,
               onTap: () => Navigator.pop(sheet, true),
             ),
@@ -109,19 +112,19 @@ class _SearchScreenState extends State<SearchScreen> {
     final q = normalizedText(query),
         surface = PxTokens.surface(b),
         ink = PxTokens.ink(b);
-    final results = saved
-        ? p
-              .starredWords(repo)
-              .where((w) => normalizedText(w.text).contains(q))
-              .toList()
+    final glossary = context.read<PrivateGlossary?>();
+    final l = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final candidates = saved
+        ? p.starredWords(repo)
         : weak
-        ? p
-              .weakWords(repo, limit: repo.wordCount)
-              .where((w) => normalizedText(w.text).contains(q))
-              .toList()
-        : q.isEmpty
+        ? p.weakWords(repo, limit: repo.wordCount)
+        : repo.allWords;
+    final results = q.isEmpty && !saved && !weak
         ? <Word>[]
-        : repo.search(q, limit: repo.wordCount);
+        : glossary?.search(candidates, query) ??
+              candidates
+                  .where((w) => normalizedText(w.text).contains(q))
+                  .toList();
     return Scaffold(
       backgroundColor: surface,
       body: SafeArea(
@@ -145,7 +148,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         child: Row(
                           children: [
                             IconButton(
-                              tooltip: 'Back',
+                              tooltip: uiText(context, 'Back'),
                               onPressed: () => Navigator.maybePop(context),
                               icon: const Icon(
                                 Icons.arrow_back_rounded,
@@ -154,14 +157,16 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                             Expanded(
                               child: Text(
-                                saved
-                                    ? 'Saved vocabulary'
-                                    : weak
-                                    ? 'Weak vocabulary'
-                                    : 'Search dictionary',
-                                style: (large ? PxText.titleM : PxText.titleL).copyWith(
-                                  color: Colors.white,
+                                uiText(
+                                  context,
+                                  saved
+                                      ? 'Saved vocabulary'
+                                      : weak
+                                      ? 'Weak vocabulary'
+                                      : 'Search dictionary',
                                 ),
+                                style: (large ? PxText.titleM : PxText.titleL)
+                                    .copyWith(color: Colors.white),
                               ),
                             ),
                           ],
@@ -183,8 +188,14 @@ class _SearchScreenState extends State<SearchScreen> {
                               color: PxTokens.inkLight,
                             ),
                             decoration: InputDecoration(
-                              hintText: 'Search vocabulary',
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              hintText: glossary == null
+                                  ? uiText(context, 'Search vocabulary')
+                                  : l?.glossarySearch ??
+                                        'English, বাংলা, Español',
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
                               hintStyle: PxText.bodyM.copyWith(
                                 color: PxTokens.secondaryLight,
                               ),
@@ -197,7 +208,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               suffixIcon: query.isEmpty
                                   ? null
                                   : IconButton(
-                                      tooltip: 'Clear search',
+                                      tooltip: uiText(context, 'Clear search'),
                                       onPressed: () {
                                         field.clear();
                                         setState(() => query = '');
@@ -251,8 +262,9 @@ class _SearchScreenState extends State<SearchScreen> {
                       Expanded(
                         child: Text(
                           q.isEmpty && !saved && !weak
-                              ? 'Find a word'
-                              : '${results.length} matches',
+                              ? uiText(context, 'Find a word')
+                              : l?.glossaryResults(results.length) ??
+                                    '${results.length} matches',
                           style: PxText.titleM.copyWith(color: ink),
                         ),
                       ),
@@ -299,15 +311,26 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                             Text(
                               q.isEmpty && !saved && !weak
-                                  ? 'What would you like to learn?'
-                                  : 'No matching words',
+                                  ? uiText(
+                                      context,
+                                      'What would you like to learn?',
+                                    )
+                                  : uiText(context, 'No matching words'),
                               style: PxText.titleL.copyWith(color: ink),
                               textAlign: TextAlign.center,
                             ),
                             Text(
                               q.isEmpty && !saved && !weak
-                                  ? 'Type a word to search the dictionary.'
-                                  : 'Try another spelling or search term.',
+                                  ? (glossary != null && l != null
+                                        ? l.glossaryTip
+                                        : uiText(
+                                            context,
+                                            'Type a word to search the dictionary.',
+                                          ))
+                                  : uiText(
+                                      context,
+                                      'Try another spelling or search term.',
+                                    ),
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -328,6 +351,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             final w = results[i],
                                 t = repo.topicOfWord(w),
                                 title = w.display;
+                            final meaning = glossary?.meaning(w.id);
                             final start = q.isEmpty
                                 ? -1
                                 : title.toLowerCase().indexOf(q);
@@ -365,7 +389,13 @@ class _SearchScreenState extends State<SearchScreen> {
                                       ),
                                     ),
                               subtitle: Text(
-                                t.title,
+                                meaning == null
+                                    ? t.title
+                                    : '${t.title}\n${meaning.bn} · ${meaning.es}',
+                                maxLines: large ? null : 4,
+                                overflow: large
+                                    ? TextOverflow.visible
+                                    : TextOverflow.ellipsis,
                                 style: PxText.label.copyWith(
                                   color: PxTokens.secondary(b),
                                 ),
@@ -373,8 +403,10 @@ class _SearchScreenState extends State<SearchScreen> {
                               onTap: () => unawaited(_details(w)),
                               trailing: IconButton(
                                 tooltip: p.isStarred(w.id)
-                                    ? 'Remove saved word: $title'
-                                    : 'Save word: $title',
+                                    ? l?.glossaryUnsave(title) ??
+                                          'Remove saved word: $title'
+                                    : l?.glossarySaved(title) ??
+                                          'Save word: $title',
                                 icon: Icon(
                                   p.isStarred(w.id)
                                       ? Icons.star_rounded

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../v3/multilingual/language_rules.dart' show matchingVoiceLocale;
 import 'progress_store.dart';
 import 'ui_feedback.dart';
 
@@ -72,6 +73,53 @@ class Speaker {
         }
       }
     });
+  }
+
+  /// Use the same serialized engine as English, and explicitly restore
+  /// English on its next request, even after a failed foreign voice change.
+  Future<bool> sayTranslation(
+    String text,
+    String language, {
+    bool slow = false,
+  }) async {
+    if (!const {'bn', 'es'}.contains(language) || text.trim().isEmpty) {
+      return false;
+    }
+    final ticket = ++_generation;
+    var played = false;
+    await _enqueue(() async {
+      if (ticket != _generation) return;
+      try {
+        await _tts.stop().timeout(_platformTimeout);
+        final languages = await _tts.getLanguages.timeout(_platformTimeout);
+        if (languages is! List || ticket != _generation) return;
+        final locale = matchingVoiceLocale(
+          language,
+          languages.whereType<String>(),
+        );
+        if (locale == null) return;
+        _ready = false;
+        if (await _tts
+                .setLanguage(locale.replaceAll('_', '-'))
+                .timeout(_platformTimeout) !=
+            1) {
+          return;
+        }
+        if (ticket != _generation) return;
+        await _tts
+            .setSpeechRate(learningRate(store.ttsRate, slow: slow))
+            .timeout(_platformTimeout);
+        await _tts.setPitch(store.ttsPitch).timeout(_platformTimeout);
+        await _tts.setVolume(1.0).timeout(_platformTimeout);
+        if (ticket == _generation) {
+          played = await _tts.speak(text).timeout(_platformTimeout) == 1;
+        }
+      } catch (_) {
+        _ready = false;
+      }
+    });
+    // A superseded request should not show a missing-voice error.
+    return played || ticket != _generation;
   }
 
   Future<void> stop() {
