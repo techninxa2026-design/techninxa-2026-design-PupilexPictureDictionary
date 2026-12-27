@@ -533,9 +533,12 @@ void main() {
       final numbers = find.byKey(const ValueKey('scene-numbers'));
       await t.ensureVisible(numbers);
       await t.pumpAndSettle();
+      // A host without Pupilex localization delegates uses readable defaults.
+      expect(t.widget<IconButton>(numbers).tooltip, 'Hide picture numbers');
       await t.tap(numbers);
       await t.pumpAndSettle();
       expect(t.widget<IconButton>(numbers).isSelected, isFalse);
+      expect(t.widget<IconButton>(numbers).tooltip, 'Show picture numbers');
       await t.ensureVisible(image);
       await t.pumpAndSettle();
       await t.tap(image);

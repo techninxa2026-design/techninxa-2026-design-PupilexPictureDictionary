@@ -168,6 +168,10 @@ class _ExplorePageState extends State<_ExplorePage> {
     final page = widget.page, scene = page.geometry;
     final theme = Theme.of(context);
     final choice = selected;
+    final labels = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
     final title = switch (page.kind) {
       'topic-map' => 'Topic map preview',
       'study-board' => 'Study board preview',
@@ -185,8 +189,8 @@ class _ExplorePageState extends State<_ExplorePage> {
                 key: const ValueKey('scene-numbers'),
                 isSelected: numbers,
                 tooltip: numbers
-                    ? AppLocalizations.of(context).studyHideNumbers
-                    : AppLocalizations.of(context).studyShowNumbers,
+                    ? labels?.studyHideNumbers ?? 'Hide picture numbers'
+                    : labels?.studyShowNumbers ?? 'Show picture numbers',
                 icon: const Icon(Icons.format_list_numbered_rounded),
                 onPressed: () => setState(() => numbers = !numbers),
               ),
