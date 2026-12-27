@@ -1,6 +1,9 @@
 /// Minimal exact-match corrections; preserve original corpus bytes and stable IDs.
 const sourceEditorialCorrections = <String, (String, String)>{
   't007_04': ("Id", "cold"),
+  // Confirmed by the owner on 2026-12-27. Require the exact damaged pair.
+  't031_017': ("tone", "toilet"),
+  't031_018': ("rica", "mirror"),
   't045_03': ("plastic storage", "plastic storage container"),
   't047_017': ("tried fish", "fried fish"),
   't052_140': ("dow tie", "bow tie"),

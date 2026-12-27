@@ -4,7 +4,7 @@ import 'package:pupliex/core/vocabulary_editorial.dart';
 
 void main() {
   test('Editorial corrections match only exact damaged source labels and preserve stable IDs', () {
-    expect(sourceEditorialCorrections.length, 14);
+    expect(sourceEditorialCorrections.length, 16);
     for (final e in sourceEditorialCorrections.entries) {
       expect(correctedSourceText(e.key, e.value.$1), e.value.$2);
       expect(
@@ -12,7 +12,7 @@ void main() {
         'already corrected',
       );
     }
-    for (final id in ['t002_0B','t010_010','t016_026','t031_017','t031_018']) {
+    for (final id in ['t002_0B', 't010_010', 't016_026']) {
       expect(sourceEditorialCorrections.containsKey(id), isFalse);
     }
     final w = Word.fromJson({
@@ -25,4 +25,29 @@ void main() {
     expect(w.id, 't052_140');
     expect(w.text, 'bow tie');
   });
+
+  test(
+    'Confirmed bathroom corrections preserve identity, speech and spelling',
+    () {
+      for (final (id, source, corrected) in const [
+        ('t031_017', 'tone', 'toilet'),
+        ('t031_018', 'rica', 'mirror'),
+      ]) {
+        final word = Word.fromJson({
+          'id': id,
+          'label': id,
+          'text': source,
+          'kind': 'word',
+          'page': 0,
+        }, topicId: 't031');
+        expect(word.id, id);
+        expect(word.sourceText, source);
+        expect(word.text, corrected);
+        expect(word.speech, corrected);
+        expect(word.letters, corrected);
+        expect(correctedSourceText('other', source), source);
+        expect(correctedSourceText(id, 'different'), 'different');
+      }
+    },
+  );
 }

@@ -2,13 +2,19 @@
 
 ## 27 December 2026 · Private multilingual dictionary
 
-The owner build adds draft Bengali and Spanish meanings to the existing English topic and search cards. The private index covers 3,345 entries in 127 vocabulary topics, plus two explicit holds for unclear source text. Each meaning is keyed by its word ID and source identity, so different senses of the same spelling can have different translations. Search ranks exact matches first, then prefixes and substrings. Saved and weak filters constrain the same multilingual lookup. Spanish searches can omit accent marks while keeping ñ distinct. Bengali signs and conjuncts are preserved.
+The owner build adds draft Bengali and Spanish meanings to the existing English topic and search cards. The private index covers all 3,347 entries in 127 vocabulary topics. On 27 December the owner confirmed the bathroom terms “toilet” and “mirror” in order. Both exact-match corrections preserve the original IDs, picture fingerprints and progress keys. The approved wording does not imply approval of translations or art. Each meaning is keyed by its word ID and source identity, so different senses of the same spelling can have different translations. Search ranks exact matches first, then prefixes and substrings. Saved and weak filters constrain the same multilingual lookup. Spanish searches can omit accent marks while keeping ñ distinct. Bengali signs and conjuncts are preserved.
 
 The private build process below accepts a language file alongside the scene folder. It verifies the source hash, individual identities, completeness and preview flags. It binds the file digest to the page index. Install with `-PpupilexLanguagePreview=true` for **Pupilex Languages** under `com.cytech.pupliex.preview.languages`. This isolates app data from earlier previews with different debug signatures. Keep the prior installation for its local progress. A clean public build continues to provide the original sample lessons.
 
-Run `flutter test quality_tests/v3_private_glossary_test.dart` after staging to verify the authorized private inventory. Public CI uses synthetic records only. The tests cover source holds, search, tampered and incomplete drafts, voice failure, English voice restoration, large-text interaction and unchanged scoring. The separate private language review CSV contains per-language revision fingerprints and is never packaged. Review the English source and relevant illustration before accepting any meaning. The app shows no proposed translations for unresolved rows.
+Run `flutter test quality_tests/v3_private_glossary_test.dart` after staging to verify the authorized private inventory. Public CI uses synthetic records only. The tests cover source holds, search, tampered and incomplete drafts, voice failure, English voice restoration, large-text interaction and unchanged scoring. The separate private language review CSV contains per-language revision fingerprints and is never packaged. Review the English source and relevant illustration before accepting any meaning. The app withholds proposed translations for unresolved rows in older previews. The current private test requires zero holds, looks up all 6,694 draft meanings and requires every search to recover its own entry.
 
 These dictionary meanings are for lookup and audio study. They do not extend signed course enrollment or graded capabilities. Keep all native-speaker review, rights clearance, device tests and production checks in place.
+
+### Owner checkpoint 8 on draft PR #97
+
+Thirteen new illustrated pages replace picture grids for 253 terms. They cover registration, currency, shopping, two family diagrams, a house, a bathroom, postal services, banking, streets, writing, geography and computers. The private review archive now has 33 contextual diagrams and scenes with 609 links, 133 provisional study boards with 2,738 links, and two reference galleries without vocabulary. Prior page versions and decisions are archived. Original materials, language drafts and private application binaries stay out of Git.
+
+The English correction test checks stable IDs, spelling, speech and exact source matching. Local verification on the editorial change passed 225 Flutter tests and 12 unchanged visual comparisons with clean analysis. The previous engineering commit `ef12e8b4b644c96d9ddcf338e37bccb00eae4cd6` passed both content runs, Android, visuals and raster checks. Current CI evidence belongs to the commit on PR #97. Keep this PR in draft until independent content and rights review, signed packs, physical Android checks and release authorization are complete.
 
 ## 27 December 2026 · Offline preview on PR #97
 
@@ -25,7 +31,7 @@ flutter pub get
 python3 scripts/v3_phase_g_preview.py --source /private/pupilex_corrected.json --checkpoint /private/review
 flutter analyze
 flutter test
-flutter test quality_tests/v3_corrected_corpus_test.dart quality_tests/v3_private_pages_test.dart
+flutter test quality_tests/v3_corrected_corpus_test.dart quality_tests/v3_private_pages_test.dart quality_tests/v3_private_glossary_test.dart
 flutter test visual_tests/redesign_golden_test.dart
 (cd android && gradle :app:assembleDebug -Ptarget-platform=android-arm64 -PpupilexPrivatePreview=true)
 ```
@@ -34,7 +40,7 @@ The opt-in ARM64 build installs as **Pupilex Preview** under `com.cytech.pupliex
 
 | Coverage | Verification | Status |
 |---|---|---|
-| Dictionary and topic navigation | Bind original text before eight spelling corrections. Verify 3,347 unique image revisions and a region per word across 168 pages, including two galleries with no words. | Local corpus test |
+| Dictionary and topic navigation | Bind original text before any display corrections. Verify 3,347 unique image revisions and a region per word across 168 pages, including two galleries with no words. | Local corpus test |
 | Page preview | Validate queue, ledger, source and image hashes. Pinch, pan, reset, select from the image or the accessible list and open word details. | Synthetic failure and interaction tests, private full-page decode |
 | Sample lessons | Bilingual search, examples, reveal, pronunciation and text scaling on a clean install | Bengali, Spanish and media tests |
 | Safety and compatibility | Preserve existing practice and progress. Restrict drafts to debug. Reject draft assets in both release checks. | Regression suite and 12 approved UI snapshots |
