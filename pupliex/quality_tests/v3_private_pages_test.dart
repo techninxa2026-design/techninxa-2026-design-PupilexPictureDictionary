@@ -15,10 +15,23 @@ void main() {
     expect(scenes.pages, hasLength(168));
     final seen = <String>{};
     final counts = <String, int>{};
+    var numberOfGroups = 0, groupedPictures = 0;
     for (final topic in repo.topics) {
       for (var i = 0; i < topic.pages.length; i++) {
         final page = scenes.page(topic.id, i)!;
         counts[page.kind] = (counts[page.kind] ?? 0) + 1;
+        if (page.kind == 'topic-map') {
+          expect(page.width, greaterThanOrEqualTo(2400));
+          final ordered = page.groups.expand((group) => group.wordIds).toList();
+          expect(
+            ordered,
+            page.geometry.regions.map((region) => region.senseId),
+          );
+          numberOfGroups += page.groups.length;
+          groupedPictures += ordered.length;
+        } else {
+          expect(page.groups, isEmpty);
+        }
         final codec = await ui.instantiateImageCodec(
           await page.read(),
           targetWidth: 640,
@@ -42,7 +55,10 @@ void main() {
     }
     expect(seen, hasLength(repo.wordCount));
     expect(counts['reference-gallery'], 2);
-    expect(counts['context-scene'], greaterThanOrEqualTo(10));
+    expect(counts['context-scene'], 33);
+    expect(counts['topic-map'], 133);
+    expect(numberOfGroups, 596);
+    expect(groupedPictures, 2738);
     // ignore: avoid_print
     print('Verified page kinds: $counts, exact regions: ${seen.length}');
   }, timeout: const Timeout(Duration(minutes: 5)));

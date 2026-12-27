@@ -998,6 +998,30 @@
   "courseResetFailed": "Course progress could not be reset.",
   "legacyResetConfirm": "Reset English dictionary progress?",
   "courseResetConfirm": "Reset this course?",
+  "pictureStudy": "Picture practice",
+  "studyPage": "Study this page",
+  "studyGroup": "Study this group",
+  "studyPosition": "Picture {current} of {total}",
+  "studyPrompt": "Can you name this picture?",
+  "studyNext": "Next picture",
+  "studyRepeat": "Show again at the end",
+  "studyFinish": "Finish",
+  "studyComplete": "You’ve seen every picture.",
+  "studyRestart": "Study again",
+  "studyReturn": "Back to the page",
+  "@studyPosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "previewMap": "Topic map preview",
+  "previewMapAll": "All picture groups",
+  "previewMapChoose": "Choose a picture group",
   "previewBoard": "Study board preview",
   "previewScene": "Scene preview",
   "previewReference": "Reference preview",

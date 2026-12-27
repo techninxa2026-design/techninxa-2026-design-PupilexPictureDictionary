@@ -24,6 +24,9 @@ void main() {
     // The corrected corpus has text entries in a former reference-only topic.
     expect(repo.topic('t093').words.length, 19);
     expect(repo.topic('t086').words, isEmpty);
+    for (final w in repo.allWords) {
+      expect('('.allMatches(w.text).length, ')'.allMatches(w.text).length, reason:w.id);
+    }
     // No claim about rights, actual device behavior or image approval.
   });
 }

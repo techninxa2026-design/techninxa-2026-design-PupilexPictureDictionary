@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Atomically replace private study boards with original contextual drafts.
+"""Atomically upgrade private boards and topic maps without approving artwork.
 
 This is a revision migration, never a rights/editorial approval or runtime import.
 Existing scene files, queue and ledger are kept unchanged; replaced raster,
@@ -47,11 +47,14 @@ def upgrade(root, base, old, old_ledger, old_folder, batch_folder, replacements,
         require(pid in base_pages and pid not in seen,"Unknown or duplicate replacement page")
         seen.add(pid)
         prior=old_pages[pid]["sceneBinding"]
-        require(prior and prior["provenance"].get("candidateKind")=="study-board",
-                "Only study-board drafts may be replaced by this workflow")
+        previous_kind=prior and prior["provenance"].get("candidateKind")
+        require(previous_kind in {"study-board","topic-map"},
+                "Only study boards and topic maps can be upgraded")
         require(prior["imageRevision"]==entry["previousImageSha256"],"Stale board revision")
-        require(entry["provenance"].get("candidateKind")=="context-scene",
-                "Replacement must explicitly be a contextual scene candidate")
+        replacement=entry["provenance"].get("candidateKind")
+        require(replacement=="context-scene" or
+                (previous_kind=="study-board" and replacement=="topic-map"),
+                "Replace a board with a map or scene, or a map with a contextual scene")
         name=entry["image"]
         require(isinstance(name,str) and name==Path(name).name and name not in ("",".",".."),
                 "Use a local candidate filename")
@@ -85,7 +88,13 @@ def upgrade(root, base, old, old_ledger, old_folder, batch_folder, replacements,
         atomic_write(stage/"review_ledger.csv",ledger)
         atomic_write(stage/"superseded_decisions.json",json_bytes(history))
         atomic_write(stage/"superseded_page_rows.json",json_bytes([old_pages[pid] for pid in sorted(seen)]))
-        report={"replacedStudyBoards":len(prepared),
+        report={"replacedStudyBoards":sum(p["provenance"]["candidateKind"]=="study-board"
+                                          for _,p,_,_ in prepared),
+                "replacedTopicMaps":sum(p["provenance"]["candidateKind"]=="topic-map"
+                                         for _,p,_,_ in prepared),
+                "topicMapDrafts":sum(
+                    r["kind"]=="page" and r["sceneBinding"] is not None and
+                    r["sceneBinding"]["provenance"].get("candidateKind")=="topic-map" for r in queue["rows"]),
                 "contextualSceneCandidates":sum(
                     r["kind"]=="page" and r["sceneBinding"] is not None and
                     r["sceneBinding"]["provenance"].get("candidateKind","context-scene")=="context-scene" and

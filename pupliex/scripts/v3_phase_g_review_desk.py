@@ -182,7 +182,8 @@ async function show(){
  const r=current,l=ledger.get(key(r));$('item').textContent=r.sourceText??r.lexeme?.headword??r.id;
  $('meta').textContent=r.kind+' · '+r.id+(r.topicTitle?' · '+r.topicTitle:'');
  $('criteria').textContent=r.criteria;$('decision').value=l.decision;
- $('decision').querySelector('[value="reviewed_candidate"]').disabled=!r.candidateAvailable||r.sceneBinding?.provenance.candidateKind==='study-board';
+ $('decision').querySelector('[value="reviewed_candidate"]').disabled=!r.candidateAvailable||['study-board','topic-map'].includes(r.sceneBinding?.provenance.candidateKind);
+ if(r.sceneBinding?.provenance.candidateKind==='topic-map')$('meta').textContent+=' · Topic map draft · Contextual review unavailable';
  if(r.sceneBinding?.provenance.candidateKind==='study-board')$('meta').textContent+=' · Study board draft — contextual review unavailable';
  $('reviewer').value=l.reviewer||$('reviewer').value;$('evidence').value=l.evidence;$('notes').value=l.notes;
  const details={...r};delete details.criteria;delete details.sourceText;delete details.image;

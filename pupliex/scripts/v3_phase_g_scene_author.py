@@ -112,18 +112,20 @@ def image_details(path, *, candidate_kind="context-scene"):
 
 def provenance(value):
     required={"creator","origin","creationEvidence","altText","independentOriginal"}
-    require(isinstance(value,dict) and required<=set(value)<=required|{"candidateKind","components"},
+    require(isinstance(value,dict) and required<=set(value)<=required|{"candidateKind","components","groups"},
             "Creator, origin, creation evidence and accessible scene description required")
     kind=value.get("candidateKind","context-scene")
-    require(kind in {"context-scene","reference-gallery","study-board"},"Invalid scene candidate type")
-    if kind=="study-board":
-        require(isinstance(value.get("components"),list) and bool(value["components"]),"Study board component revisions required")
+    require(kind in {"context-scene","reference-gallery","study-board","topic-map"},"Invalid scene candidate type")
+    if kind in {"study-board","topic-map"}:
+        require(isinstance(value.get("components"),list) and bool(value["components"]),"Picture component revisions required")
         require(all(isinstance(c,dict) and set(c)=={"wordId","imageSha256"} and
                     isinstance(c["wordId"],str) and isinstance(c["imageSha256"],str) and
                     re.fullmatch(r"[0-9a-f]{64}",c["imageSha256"]) for c in value["components"]),
-                "Invalid study board component revision")
+                "Invalid picture component revision")
     else:
-        require("components" not in value,"Only study boards have component revisions")
+        require("components" not in value,"Components are reserved for boards and maps")
+    if kind!="topic-map":
+        require("groups" not in value,"Only a topic map can define picture groups")
     require(value["independentOriginal"] is True,"Only independently authored candidates are eligible")
     for k in ("creator","origin","creationEvidence","altText"):
         require(isinstance(value[k],str) and 0<len(value[k].strip())<=2000,"Missing origin or accessibility evidence")
@@ -133,10 +135,27 @@ def binding(row,path,regions,origin):
     validate_regions(row,regions)
     provenance(origin)
     kind=origin.get("candidateKind","context-scene")
-    if kind=="study-board":
+    if kind in {"study-board","topic-map"}:
         require(not row["referenceOnly"] and
                 sorted(c["wordId"] for c in origin["components"])==sorted(row["requiredWordIds"]),
-                "Study board must include each exact page word once")
+                "Draft must include each exact page word once")
+        if kind=="topic-map":
+            groups=origin.get("groups")
+            require(isinstance(groups,list) and 2<=len(groups)<=8,"A topic map needs 2–8 groups")
+            labels=set()
+            ordered=[]
+            for group in groups:
+                require(isinstance(group,dict) and set(group)=={"label","wordIds"},"Invalid group")
+                label=group["label"]
+                require(isinstance(label,str) and label==label.strip() and 0<len(label)<=100
+                        and not re.search(r"[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]",label)
+                        and label.lower() not in labels,"Missing, unsafe or repeated group name")
+                labels.add(label.lower())
+                ids=group["wordIds"]
+                require(isinstance(ids,list) and ids,"Empty picture group")
+                ordered.extend(ids)
+            require(ordered==[r["wordId"] for r in regions]==[c["wordId"] for c in origin["components"]],
+                    "Each picture must appear once in the same order as its numbered region and component")
     elif kind=="reference-gallery":
         require(row["referenceOnly"],"Reference galleries are for reference-only pages")
     raw,meta=image_details(path,candidate_kind=kind)
@@ -152,10 +171,10 @@ def binding(row,path,regions,origin):
 
 
 def validate_component_revisions(manifest, word_hashes):
-    if manifest["provenance"].get("candidateKind")=="study-board":
+    if manifest["provenance"].get("candidateKind") in {"study-board","topic-map"}:
         require(all(word_hashes.get(c["wordId"])==c["imageSha256"]
                     for c in manifest["provenance"]["components"]),
-                "Study board component image revision changed; rebuild the board")
+                "A component image revision changed. Rebuild this draft.")
 
 
 def register(queue, page_id, image, regions, origin, folder):
@@ -287,6 +306,7 @@ def main():
                  for r in pages if r["candidateAvailable"]]
         print(json.dumps({"candidatePages":len(kinds),
                           "studyBoardDrafts":kinds.count("study-board"),
+                          "topicMapDrafts":kinds.count("topic-map"),
                           "referenceGalleryCandidates":kinds.count("reference-gallery"),
                           "contextSceneCandidates":kinds.count("context-scene"),
                           "contextualScenesApproved":0,

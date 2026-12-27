@@ -55,6 +55,19 @@ class StudyBoardTests(unittest.TestCase):
             sess.decision(entry)
         self.assertFalse(validate_ledger(bound,sess.export())["releaseReady"])
 
+    def test_larger_month_picture_fits_a_legacy_tile_without_changing_the_source(self):
+        path=self.root/"assets/generated_words/bundled/w1.png"
+        with Image.open(path) as original:
+            original.resize((512,512)).save(path)
+        data=path.read_bytes()
+        self.fixture.manifest["entries"][0].update(width=512,height=512,bytes=len(data),sha256=digest(data))
+        self.fixture.write(self.fixture.manifest_path,self.fixture.manifest)
+        queue=self.fixture.queue()
+        compile_boards(self.root,queue,self.output)
+        page=next(r for r in enrich_queue(queue,self.output)["rows"] if r["kind"]=="page")
+        self.assertEqual(page["sceneBinding"]["asset"]["width"],384)
+        self.assertEqual(path.read_bytes(),data)
+
     def test_stale_word_revision_and_wrong_page_rejected(self):
         compile_boards(self.root,self.queue,self.output)
         changed=copy.deepcopy(self.queue)

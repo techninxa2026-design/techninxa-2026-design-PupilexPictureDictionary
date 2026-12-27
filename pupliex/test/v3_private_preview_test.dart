@@ -7,11 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:pupliex/l10n/generated/app_localizations.dart';
+import 'package:pupliex/v3/preview/private_glossary.dart';
 import 'package:pupliex/core/audio.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/topic_screen.dart';
 import 'package:pupliex/v3/preview/private_scenes.dart';
+import 'package:pupliex/v3/preview/preview_explorer.dart';
 import 'package:pupliex/v3/transition/generated_word_images.dart';
 import 'package:pupliex/widgets/picture_crop.dart';
 
@@ -109,6 +112,281 @@ void main() {
     bundle.files[PrivateScenes.index] = encode(index);
   });
 
+  const groups = [
+    {
+      'label': 'Wear it',
+      'wordIds': [wordId],
+    },
+    {
+      'label': 'Store it',
+      'wordIds': ['box'],
+    },
+  ];
+
+  void mapFixture() {
+    final source = jsonDecode(
+      utf8.decode(bundle.files['assets/data/pupilex.json']!),
+    );
+    source['topics'][0]['words'].add({
+      'id': 'box',
+      'text': 'box',
+      'page': 0,
+      'kind': 'word',
+      'label': '2',
+    });
+    repo = Repository.fromJson(source);
+    final entries = jsonDecode(
+      utf8.decode(bundle.files['${folder}manifest.json']!),
+    )['entries'];
+    bundle = PreviewBundle([
+      Map<String, dynamic>.from(entries[0]),
+      {
+        'wordId': 'box',
+        'file': 'box.png',
+        'identitySha256': digest(encode(['box', 'box', 'word', 't', 0])),
+        'sha256': digest(picture),
+        'bytes': picture.length,
+      },
+    ]);
+    bundle.files['assets/data/pupilex.json'] = encode(source);
+    bundle.files[path] = picture;
+    page.addAll({
+      'kind': 'topic-map',
+      'width': 2,
+      'height': 2,
+      'groups': groups,
+      'regions': [
+        for (final (i, id) in [wordId, 'box'].indexed)
+          {
+            'wordId': id,
+            'accessibleLabel': 'Picture $i',
+            'polygon': [
+              [.1 + i * .5, .35],
+              [.4 + i * .5, .35],
+              [.4 + i * .5, .65],
+              [.1 + i * .5, .65],
+            ],
+          },
+      ],
+    });
+    index['sourceSha256'] = digest(encode(source));
+    index['wordManifestSha256'] = digest(
+      bundle.files['${folder}manifest.json']!,
+    );
+    bundle.files[PrivateScenes.index] = encode(index);
+  }
+
+  test('A malformed topic map cannot change picture numbering', () async {
+    mapFixture();
+    for (final invalid in [
+      [],
+      groups.reversed.toList(),
+      [groups.first, groups.first],
+      [
+        groups.first,
+        {...groups.last, 'label': 'WEAR IT'},
+      ],
+      [
+        groups.first,
+        {
+          ...groups.last,
+          'wordIds': ['other'],
+        },
+      ],
+      [
+        groups.first,
+        {...groups.last, 'wordIds': []},
+      ],
+    ]) {
+      page['groups'] = invalid;
+      bundle.files[PrivateScenes.index] = encode(index);
+      final images = (await GeneratedWordImages.load(repo, bundle: bundle))!;
+      expect(await images.scenes, isNull);
+      expect(await images.read(wordId), picture);
+    }
+  });
+
+  testWidgets(
+    'Choose one group, zoom to its picture, open the word and reset',
+    (t) async {
+      mapFixture();
+      final images = (await GeneratedWordImages.load(repo, bundle: bundle))!;
+      final scene = (await images.scenes)!.page('t', 0)!;
+      expect(scene.groups.map((g) => g.label), ['Wear it', 'Store it']);
+      String? opened;
+      await t.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(360, 640),
+                textScaler: TextScaler.linear(2),
+              ),
+              child: SingleChildScrollView(
+                child: PreviewExplorer(
+                  images: images,
+                  topic: repo.topics.single,
+                  page: 0,
+                  onOpenWord: (w) => opened = w.id,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      Finder keyed(String value) => find.byKey(ValueKey(value));
+      final menu = keyed('map-menu');
+      for (var i = 0; i < 60 && menu.evaluate().isEmpty; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      expect(menu, findsOneWidget);
+      Future<void> tap(Finder finder) async {
+        await t.ensureVisible(finder);
+        await t.pumpAndSettle();
+        await t.tap(finder);
+        await t.pumpAndSettle();
+      }
+
+      double scale() => t
+          .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+          .transformationController!
+          .value
+          .entry(0, 0);
+      await tap(menu);
+      await tap(keyed('map-group:1'));
+      expect(scale(), greaterThan(1));
+      expect(keyed('draft-list:$wordId'), findsNothing);
+      expect(keyed('draft-list:box'), findsOneWidget);
+      expect(opened, isNull);
+      await tap(keyed('draft-list:box'));
+      await tap(keyed('open-draft-word'));
+      expect(opened, 'box');
+      await tap(find.byTooltip('Reset scene zoom'));
+      expect(scale(), 1.0);
+      expect(keyed('draft-list:$wordId'), findsOneWidget);
+      expect(keyed('open-draft-word'), findsNothing);
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Study one picture group in Bengali and repeat without recording progress',
+    (t) async {
+      mapFixture();
+      final entries =
+          jsonDecode(
+                utf8.decode(bundle.files['${folder}manifest.json']!),
+              )['entries']
+              as List;
+      final glossary = encode({
+        'schemaVersion': 1,
+        'sourceSha256': index['sourceSha256'],
+        'status': 'pending-language-and-rights-review',
+        'gradedEligibility': false,
+        'releaseEligible': false,
+        'entries': [
+          for (final entry in entries)
+            {
+              'id': entry['wordId'],
+              'identity': entry['identitySha256'],
+              'status': 'pending',
+              'bn': entry['wordId'] == 'box' ? 'বাক্স' : 'বো টাই',
+              'es': entry['wordId'] == 'box' ? 'caja' : 'pajarita',
+            },
+        ],
+      });
+      bundle.files[PrivateGlossary.path] = glossary;
+      index['glossarySha256'] = digest(glossary);
+      bundle.files[PrivateScenes.index] = encode(index);
+      final images = (await t.runAsync(
+        () => GeneratedWordImages.load(repo, bundle: bundle),
+      ))!;
+      expect(images.glossary!.count, 2);
+      SharedPreferences.setMockInitialValues({});
+      final store = await ProgressStore.load();
+      addTearDown(store.dispose);
+      final voice = WorldVoice(store);
+      await t.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(
+        Provider<Speaker>.value(
+          value: voice,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('bn'),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: PreviewExplorer(
+                  images: images,
+                  topic: repo.topics.single,
+                  page: 0,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      Finder keyed(String value) => find.byKey(ValueKey(value));
+      Future<void> waitFor(String key) async {
+        for (var i = 0; i < 60 && keyed(key).evaluate().isEmpty; i++) {
+          await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await t.pump(const Duration(milliseconds: 50));
+        }
+        expect(keyed(key), findsOneWidget);
+      }
+
+      Future<void> tap(String key) async {
+        await waitFor(key);
+        await t.ensureVisible(keyed(key));
+        await t.pumpAndSettle();
+        await t.tap(keyed(key));
+        await t.pumpAndSettle();
+      }
+
+      await tap('map-menu');
+      await tap('map-group:1');
+      await tap('study-launch');
+      expect(find.text('ছবি দেখে অনুশীলন'), findsOneWidget);
+      expect(find.text('বাক্স'), findsNothing);
+      expect(find.text('Box'), findsNothing);
+      await tap('study-listen');
+      expect(voice.spoken, ['box']);
+      await tap('study-reveal');
+      expect(find.text('Box'), findsOneWidget);
+      expect(find.text('বাক্স'), findsOneWidget);
+      expect(find.text('caja'), findsOneWidget);
+      await tap('study-repeat');
+      expect(find.text('caja'), findsNothing);
+      await tap('study-reveal');
+      expect(find.text('caja'), findsOneWidget);
+      expect(keyed('study-repeat'), findsNothing);
+      await tap('study-next');
+      await tap('study-again');
+      await tap('study-reveal');
+      await tap('study-next');
+      await tap('study-close');
+      expect(keyed('draft-list:$wordId'), findsNothing);
+      expect(keyed('draft-list:box'), findsOneWidget);
+      expect(store.xp, 0);
+      expect(store.progressOf('box'), isNull);
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
   test('Exact original identity survives editorial correction without accepting other text', () async {
     final catalog = (await GeneratedWordImages.load(repo, bundle: bundle))!;
     expect(repo.word(wordId)!.text, 'bow tie');
@@ -144,6 +422,8 @@ void main() {
       },
       for (final change in [
         {'kind': 'reference-gallery'},
+        {'kind': 'topic-map'},
+        {'groups': groups},
         {'regions': []},
         {'page': 1},
         {'topic': 'other'},

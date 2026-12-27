@@ -234,8 +234,8 @@ def validate_ledger(queue, data):
         if status == "reviewed_candidate":
             require(current[key]["candidateAvailable"], "Cannot review an unbound scene or missing signed course")
             scene=current[key].get("sceneBinding")
-            require(not scene or scene["provenance"].get("candidateKind")!="study-board",
-                    "A study board is a draft fallback, not contextual scene acceptance")
+            require(not scene or scene["provenance"].get("candidateKind") not in {"study-board","topic-map"},
+                    "A study board or topic map cannot receive contextual scene acceptance")
         counts.setdefault(key[0], Counter())[status] += 1
     require(seen == set(current), "Ledger omitted review rows")
     return {"reviewCounts": {k: dict(v) for k,v in counts.items()}, "releaseReady": False}

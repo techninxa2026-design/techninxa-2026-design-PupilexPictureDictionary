@@ -10,7 +10,7 @@ from PIL import Image
 from v3_phase_g_review import fingerprint, initial_ledger, validate_ledger
 from v3_phase_g_review_desk import ReviewSession, encode_ledger
 from v3_phase_g_scene_author import (enrich_queue, migrate_ledger, register,
-                                    validate_regions)
+                                    validate_component_revisions, validate_regions)
 
 
 def row(page, words):
@@ -74,6 +74,31 @@ class SceneAuthorTests(unittest.TestCase):
                    lambda:session.decision(decision)):
             with self.assertRaises((ValueError,OSError)):
                 fn()
+
+    def test_map_groups_are_an_ordered_partition_and_cannot_approve_a_scene(self):
+        groups=[{"label":"First","wordIds":["w1"]},{"label":"Second","wordIds":["w2"]}]
+        revisions={"w1":"1"*64,"w2":"2"*64}
+        components=[{"wordId":k,"imageSha256":v} for k,v in revisions.items()]
+        origin={**self.origin,"candidateKind":"topic-map","components":components,"groups":groups}
+        for change in ({"groups":[]},{"groups":groups[:1]},{"groups":groups[::-1]},
+                       {"groups":[groups[0],{**groups[1],"label":"FIRST"}]},
+                       {"groups":[groups[0],{**groups[1],"wordIds":["w1"]}]},
+                       {"groups":[groups[0],{**groups[1],"wordIds":[]}]},
+                       {"components":components[::-1]},{"candidateKind":"study-board"}):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                self.register(origin={**origin,**change})
+        for wid,revision in revisions.items():
+            self.q["rows"].append({"kind":"word","id":wid,"imageSha256":revision,
+                                   "fingerprint":revision,"candidateAvailable":True})
+        item=self.register(origin=origin)
+        validate_component_revisions(item,revisions)
+        with self.assertRaisesRegex(ValueError,"component image revision"):
+            validate_component_revisions(item,{**revisions,"w1":"0"*64})
+        bound=enrich_queue(self.q,self.scenes)
+        ledger=list(csv.DictReader(io.StringIO(initial_ledger(bound).decode())))
+        ledger[0].update(decision="reviewed_candidate",reviewer="Tester",evidence="test",notes="draft")
+        with self.assertRaisesRegex(ValueError,"topic map"):
+            validate_ledger(bound,encode_ledger(ledger))
 
     def test_reference_page_has_no_hotspots(self):
         with self.assertRaises(ValueError):

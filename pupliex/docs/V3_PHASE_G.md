@@ -1,5 +1,17 @@
 # V3 Phase G — Complete content (development checkpoint)
 
+## 27 December 2026 · Atlas private preview
+
+Owner checkpoint 9 groups 2,738 pictures into 596 named groups on 133 topic maps. The other 609 words use 33 contextual scenes and diagrams. Two reference galleries have no vocabulary. All 168 pages are available for development study. Map headings and group names are English learning material. The controls follow the English, Bengali or Spanish interface setting.
+
+Open a topic and choose Page preview. Use the group menu to zoom and filter the accessible word list, or select an individual picture and open the word card. Use **Study this page** or **Study this group** to practise with the original word pictures, listen, and reveal the English term with Bengali and Spanish meanings. **Show again at the end** adds the current card to one extra pass. The session discards its local queue on exit. It never updates activity, XP, mastery, graded attempts or signed course progress.
+
+The new opt-in ARM64 debug package uses `-PpupilexAtlasPreview=true` in the build command below. **Pupilex Atlas** installs as `com.cytech.pupliex.preview.atlas`. Its data stays separate from the previous previews. Keep the earlier installation to retain its local progress. Use the matching private checkpoint for the full owner-only tests.
+
+All twelve month pictures now mark an ordinal in a year without printing a month name. The old decisions are archived and each replacement awaits independent review. Seven broken English labels now have exact-ID display and speech repairs. Raw dictionary bytes, vocabulary IDs, existing progress keys and the two owner-confirmed bathroom corrections remain unchanged.
+
+Map components, ordered groups and numbered regions must match. A topic map cannot substitute for an approved contextual scene. All drafts remain excluded from grading and release. Independent review, content rights, signed course packs, device testing and release approval remain open. Keep the diagram masters, language files and owner APK outside Git.
+
 ## 27 December 2026 · Private multilingual dictionary
 
 The owner build adds draft Bengali and Spanish meanings to the existing English topic and search cards. The private index covers all 3,347 entries in 127 vocabulary topics. On 27 December the owner confirmed the bathroom terms “toilet” and “mirror” in order. Both exact-match corrections preserve the original IDs, picture fingerprints and progress keys. The approved wording does not imply approval of translations or art. Each meaning is keyed by its word ID and source identity, so different senses of the same spelling can have different translations. Search ranks exact matches first, then prefixes and substrings. Saved and weak filters constrain the same multilingual lookup. Spanish searches can omit accent marks while keeping ñ distinct. Bengali signs and conjuncts are preserved.

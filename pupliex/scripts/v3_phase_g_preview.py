@@ -82,6 +82,7 @@ def stage(root, source, checkpoint, *, enforce_scope=True):
         pages.append({
             "topic": row["topicId"], "page": row["page"],
             "kind": origin.get("candidateKind", "context-scene"),
+            **({"groups": origin["groups"]} if origin.get("candidateKind") == "topic-map" else {}),
             "alt": origin["altText"], "regions": item["regions"], **meta,
         })
         images.append((scenes / item["image"], f"private-{meta['sha256']}.{meta['format']}", meta["sha256"]))

@@ -95,9 +95,10 @@ def build_board(root,page,words,destination):
         raw=path.read_bytes()
         require(digest(raw)==word["imageSha256"],"Candidate image revision changed")
         with Image.open(io.BytesIO(raw)) as image:
-            require(image.size==(TILE,TILE) and getattr(image,"n_frames",1)==1,
-                    "Native study board requires an unscaled 320px thumbnail")
+            require(TILE<=image.width==image.height<=4096 and getattr(image,"n_frames",1)==1,
+                    "Study boards require static square pictures at least 320px wide")
             tile=image.convert("RGB")
+            tile.thumbnail((TILE,TILE), Image.Resampling.LANCZOS)
         x=MARGIN+(i%cols)*(TILE+GAP)
         y=MARGIN+(i//cols)*(TILE+GAP)
         draw.rectangle((x-2,y-2,x+TILE+1,y+TILE+1),fill="#c0d2d7")

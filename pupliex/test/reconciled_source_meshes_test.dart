@@ -4,8 +4,18 @@ import 'package:pupliex/core/vocabulary_editorial.dart';
 
 void main() {
   test('Editorial corrections match only exact damaged source labels and preserve stable IDs', () {
-    expect(sourceEditorialCorrections.length, 16);
+    expect(sourceEditorialCorrections.length, 23);
     for (final e in sourceEditorialCorrections.entries) {
+      final word = Word.fromJson({
+        'id': e.key,
+        'label': '1',
+        'text': e.value.$1,
+        'kind': 'word',
+        'page': 0,
+      }, topicId: e.key.split('_').first);
+      expect(word.sourceText, e.value.$1);
+      expect(word.speech, e.value.$2);
+      expect(word.text, e.value.$2);
       expect(correctedSourceText(e.key, e.value.$1), e.value.$2);
       expect(
         correctedSourceText(e.key, 'already corrected'),

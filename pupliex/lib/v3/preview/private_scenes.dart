@@ -9,10 +9,55 @@ import '../../core/repository.dart';
 import '../data/models.dart';
 import '../pilot/pilot_catalog.dart';
 
+/// Map groups must partition the numbered regions in display order.
+final class PreviewGroup {
+  final String label;
+  final List<String> wordIds;
+  PreviewGroup._(this.label, this.wordIds);
+
+  static List<PreviewGroup> parse(Json row, PilotScene scene) {
+    if (row['kind'] != 'topic-map') {
+      requireData(!row.containsKey('groups'), 'Unexpected map groups');
+      return const [];
+    }
+    final groups = records(row, 'groups');
+    requireData(
+      groups.length >= 2 && groups.length <= 8,
+      'Invalid group count',
+    );
+    final names = <String>{};
+    final result = <PreviewGroup>[];
+    for (final group in groups) {
+      final name = requiredText(group['label'], 'group label');
+      final ids = stringList(group['wordIds'], 'map words');
+      requireData(
+        group.length == 2 &&
+            ids.isNotEmpty &&
+            name == name.trim() &&
+            name.runes.length <= 100 &&
+            !RegExp(r'[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]')
+                .hasMatch(name) &&
+            names.add(name.toLowerCase()),
+        'Invalid map group',
+      );
+      result.add(PreviewGroup._(name, ids));
+    }
+    requireData(
+      listEquals(
+        result.expand((g) => g.wordIds).toList(),
+        scene.regions.map((r) => r.senseId).toList(),
+      ),
+      'Map groups do not match picture numbers',
+    );
+    return List.unmodifiable(result);
+  }
+}
+
 /// Debug-only artwork. These IDs are dictionary words, never course senses.
 /// No conversion to Reviewed2DTransition or exercise capabilities exists.
 final class PreviewPage {
   final PilotScene geometry;
+  final List<PreviewGroup> groups;
   final String kind, alt, hash, format;
   final int width, height, byteCount;
   final AssetBundle _bundle;
@@ -20,6 +65,7 @@ final class PreviewPage {
   PreviewPage._(
     this._bundle,
     this.geometry,
+    this.groups,
     this.kind,
     this.alt,
     this.hash,
@@ -107,7 +153,9 @@ final class PrivateScenes {
         expected != null &&
             (expected.isEmpty
                 ? kind == 'reference-gallery'
-                : kind == 'study-board' || kind == 'context-scene'),
+                : kind == 'study-board' ||
+                      kind == 'topic-map' ||
+                      kind == 'context-scene'),
         'Wrong page kind or duplicate',
       );
       final hash = row['sha256'] as String;
@@ -154,6 +202,7 @@ final class PrivateScenes {
       final page = PreviewPage._(
         bundle,
         scene,
+        PreviewGroup.parse(row, scene),
         kind as String,
         requiredText(row['alt'], 'description'),
         hash,
