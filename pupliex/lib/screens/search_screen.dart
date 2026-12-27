@@ -109,6 +109,12 @@ class _SearchScreenState extends State<SearchScreen> {
         p = context.watch<ProgressStore>(),
         b = Theme.of(context).brightness;
     final large = MediaQuery.textScalerOf(context).scale(16) > 24;
+    final availableHeight =
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.viewInsetsOf(context).vertical -
+        MediaQuery.viewPaddingOf(context).vertical;
+    // Keep the field visible when a keyboard or rotation shortens the page.
+    final compact = availableHeight < (large ? 560 : 360);
     final q = normalizedText(query),
         surface = PxTokens.surface(b),
         ink = PxTokens.ink(b);
@@ -138,44 +144,46 @@ class _SearchScreenState extends State<SearchScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          PxTokens.s8,
-                          PxTokens.s8,
-                          PxTokens.s20,
-                          PxTokens.s12,
-                        ),
-                        child: Row(
-                          children: [
-                            IconButton(
-                              tooltip: uiText(context, 'Back'),
-                              onPressed: () => Navigator.maybePop(context),
-                              icon: const Icon(
-                                Icons.arrow_back_rounded,
-                                color: Colors.white,
-                              ),
-                            ),
-                            Expanded(
-                              child: Text(
-                                uiText(
-                                  context,
-                                  saved
-                                      ? 'Saved vocabulary'
-                                      : weak
-                                      ? 'Weak vocabulary'
-                                      : 'Search dictionary',
+                      if (!compact)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            PxTokens.s8,
+                            PxTokens.s8,
+                            PxTokens.s20,
+                            PxTokens.s12,
+                          ),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                tooltip: uiText(context, 'Back'),
+                                onPressed: () => Navigator.maybePop(context),
+                                icon: const Icon(
+                                  Icons.arrow_back_rounded,
+                                  color: Colors.white,
                                 ),
-                                style: (large ? PxText.titleM : PxText.titleL)
-                                    .copyWith(color: Colors.white),
                               ),
-                            ),
-                          ],
+                              Expanded(
+                                child: Text(
+                                  uiText(
+                                    context,
+                                    saved
+                                        ? 'Saved vocabulary'
+                                        : weak
+                                        ? 'Weak vocabulary'
+                                        : 'Search dictionary',
+                                  ),
+                                  style: (large ? PxText.titleM : PxText.titleL)
+                                      .copyWith(color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(
+                        key: const ValueKey('search-field-container'),
+                        padding: EdgeInsets.fromLTRB(
                           PxTokens.s20,
-                          0,
+                          compact ? PxTokens.s8 : 0,
                           PxTokens.s20,
                           PxTokens.s12,
                         ),
@@ -201,10 +209,20 @@ class _SearchScreenState extends State<SearchScreen> {
                               ),
                               fillColor: Colors.white,
                               filled: true,
-                              prefixIcon: const Icon(
-                                Icons.search_rounded,
-                                color: PxTokens.indigo,
-                              ),
+                              prefixIcon: compact
+                                  ? IconButton(
+                                      tooltip: uiText(context, 'Back'),
+                                      onPressed: () =>
+                                          Navigator.maybePop(context),
+                                      icon: const Icon(
+                                        Icons.arrow_back_rounded,
+                                        color: PxTokens.indigo,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.search_rounded,
+                                      color: PxTokens.indigo,
+                                    ),
                               suffixIcon: query.isEmpty
                                   ? null
                                   : IconButton(
@@ -255,168 +273,193 @@ class _SearchScreenState extends State<SearchScreen> {
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: PxTokens.s20),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          q.isEmpty && !saved && !weak
-                              ? uiText(context, 'Find a word')
-                              : l?.glossaryResults(results.length) ??
-                                    '${results.length} matches',
-                          style: PxText.titleM.copyWith(color: ink),
-                        ),
-                      ),
-                      FilterChip(
-                        label: const UiText('Saved'),
-                        selected: saved,
-                        onSelected: (v) => setState(() {
-                          saved = v;
-                          if (v) weak = false;
-                        }),
-                        avatar: const Icon(Icons.star_border_rounded),
-                      ),
-                    ],
-                  ),
-                ),
-                if (widget.initialWeak || weak)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: PxTokens.s20,
-                      ),
-                      child: FilterChip(
-                        label: const UiText('Weak words'),
-                        selected: weak,
-                        onSelected: (v) => setState(() {
-                          weak = v;
-                          if (v) saved = false;
-                        }),
-                      ),
-                    ),
-                  ),
                 Expanded(
-                  child: results.isEmpty
-                      ? ListView(
-                          padding: const EdgeInsets.all(PxTokens.s24),
+                  child: CustomScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Center(
-                              child: PipMascot(
-                                size: 100,
-                                mood: PipMood.think,
-                                animate: false,
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: PxTokens.s20,
+                              ),
+                              child: Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: PxTokens.s8,
+                                children: [
+                                  Text(
+                                    q.isEmpty && !saved && !weak
+                                        ? uiText(context, 'Find a word')
+                                        : l?.glossaryResults(results.length) ??
+                                              '${results.length} matches',
+                                    style: PxText.titleM.copyWith(color: ink),
+                                  ),
+                                  FilterChip(
+                                    label: const UiText('Saved'),
+                                    selected: saved,
+                                    onSelected: (v) => setState(() {
+                                      saved = v;
+                                      if (v) weak = false;
+                                    }),
+                                    avatar: const Icon(
+                                      Icons.star_border_rounded,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            Text(
-                              q.isEmpty && !saved && !weak
-                                  ? uiText(
-                                      context,
-                                      'What would you like to learn?',
-                                    )
-                                  : uiText(context, 'No matching words'),
-                              style: PxText.titleL.copyWith(color: ink),
-                              textAlign: TextAlign.center,
-                            ),
-                            Text(
-                              q.isEmpty && !saved && !weak
-                                  ? (glossary != null && l != null
-                                        ? l.glossaryTip
-                                        : uiText(
-                                            context,
-                                            'Type a word to search the dictionary.',
-                                          ))
-                                  : uiText(
-                                      context,
-                                      'Try another spelling or search term.',
-                                    ),
-                              textAlign: TextAlign.center,
-                            ),
+                            if (widget.initialWeak || weak)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: PxTokens.s20,
+                                  ),
+                                  child: FilterChip(
+                                    label: const UiText('Weak words'),
+                                    selected: weak,
+                                    onSelected: (v) => setState(() {
+                                      weak = v;
+                                      if (v) saved = false;
+                                    }),
+                                  ),
+                                ),
+                              ),
                           ],
+                        ),
+                      ),
+                      if (results.isEmpty)
+                        SliverPadding(
+                          padding: const EdgeInsets.all(PxTokens.s24),
+                          sliver: SliverList.list(
+                            children: [
+                              const Center(
+                                child: PipMascot(
+                                  size: 100,
+                                  mood: PipMood.think,
+                                  animate: false,
+                                ),
+                              ),
+                              Text(
+                                q.isEmpty && !saved && !weak
+                                    ? uiText(
+                                        context,
+                                        'What would you like to learn?',
+                                      )
+                                    : uiText(context, 'No matching words'),
+                                style: PxText.titleL.copyWith(color: ink),
+                                textAlign: TextAlign.center,
+                              ),
+                              Text(
+                                q.isEmpty && !saved && !weak
+                                    ? (glossary != null && l != null
+                                          ? l.glossaryTip
+                                          : uiText(
+                                              context,
+                                              'Type a word to search the dictionary.',
+                                            ))
+                                    : uiText(
+                                        context,
+                                        'Try another spelling or search term.',
+                                      ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
                         )
-                      : ListView.separated(
-                          key: const ValueKey('search-results'),
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
+                      else
+                        SliverPadding(
                           padding: const EdgeInsets.fromLTRB(
                             PxTokens.s20,
                             PxTokens.s8,
                             PxTokens.s20,
                             PxTokens.s24,
                           ),
-                          itemCount: results.length,
-                          separatorBuilder: (_, _) => const Divider(height: 1),
-                          itemBuilder: (context, i) {
-                            final w = results[i],
-                                t = repo.topicOfWord(w),
-                                title = w.display;
-                            final meaning = glossary?.meaning(w.id);
-                            final start = q.isEmpty
-                                ? -1
-                                : title.toLowerCase().indexOf(q);
-                            final end = start < 0
-                                ? 0
-                                : (start + q.length)
-                                      .clamp(0, title.length)
-                                      .toInt();
-                            return ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 6,
-                              ),
-                              leading: WordThumb(topic: t, word: w, size: 56),
-                              title: start < 0
-                                  ? Text(title, style: PxText.titleM)
-                                  : Text.rich(
-                                      TextSpan(
-                                        style: PxText.titleM.copyWith(
-                                          color: ink,
-                                        ),
-                                        children: [
-                                          TextSpan(
-                                            text: title.substring(0, start),
+                          sliver: SliverList.separated(
+                            key: const ValueKey('search-results'),
+                            itemCount: results.length,
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 1),
+                            itemBuilder: (context, i) {
+                              final w = results[i],
+                                  t = repo.topicOfWord(w),
+                                  title = w.display;
+                              final meaning = glossary?.meaning(w.id);
+                              final start = q.isEmpty
+                                  ? -1
+                                  : title.toLowerCase().indexOf(q);
+                              final end = start < 0
+                                  ? 0
+                                  : (start + q.length)
+                                        .clamp(0, title.length)
+                                        .toInt();
+                              return ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                                leading: WordThumb(topic: t, word: w, size: 56),
+                                title: start < 0
+                                    ? Text(title, style: PxText.titleM)
+                                    : Text.rich(
+                                        TextSpan(
+                                          style: PxText.titleM.copyWith(
+                                            color: ink,
                                           ),
-                                          TextSpan(
-                                            text: title.substring(start, end),
-                                            style: const TextStyle(
-                                              backgroundColor: PxTokens.sun,
-                                              color: PxTokens.inkLight,
-                                              fontWeight: FontWeight.w900,
+                                          children: [
+                                            TextSpan(
+                                              text: title.substring(0, start),
                                             ),
-                                          ),
-                                          TextSpan(text: title.substring(end)),
-                                        ],
+                                            TextSpan(
+                                              text: title.substring(start, end),
+                                              style: const TextStyle(
+                                                backgroundColor: PxTokens.sun,
+                                                color: PxTokens.inkLight,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: title.substring(end),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                              subtitle: Text(
-                                meaning == null
-                                    ? t.title
-                                    : '${t.title}\n${meaning.bn} · ${meaning.es}',
-                                maxLines: large ? null : 4,
-                                overflow: large
-                                    ? TextOverflow.visible
-                                    : TextOverflow.ellipsis,
-                                style: PxText.label.copyWith(
-                                  color: PxTokens.secondary(b),
+                                subtitle: Text(
+                                  meaning == null
+                                      ? t.title
+                                      : '${t.title}\n${meaning.bn} · ${meaning.es}',
+                                  maxLines: large ? null : 4,
+                                  overflow: large
+                                      ? TextOverflow.visible
+                                      : TextOverflow.ellipsis,
+                                  style: PxText.label.copyWith(
+                                    color: PxTokens.secondary(b),
+                                  ),
                                 ),
-                              ),
-                              onTap: () => unawaited(_details(w)),
-                              trailing: IconButton(
-                                tooltip: p.isStarred(w.id)
-                                    ? l?.glossaryUnsave(title) ??
-                                          'Remove saved word: $title'
-                                    : l?.glossarySaved(title) ??
-                                          'Save word: $title',
-                                icon: Icon(
-                                  p.isStarred(w.id)
-                                      ? Icons.star_rounded
-                                      : Icons.star_border_rounded,
+                                onTap: () => unawaited(_details(w)),
+                                trailing: IconButton(
+                                  tooltip: p.isStarred(w.id)
+                                      ? l?.glossaryUnsave(title) ??
+                                            'Remove saved word: $title'
+                                      : l?.glossarySaved(title) ??
+                                            'Save word: $title',
+                                  icon: Icon(
+                                    p.isStarred(w.id)
+                                        ? Icons.star_rounded
+                                        : Icons.star_border_rounded,
+                                  ),
+                                  onPressed: () => p.toggleStar(w),
                                 ),
-                                onPressed: () => p.toggleStar(w),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
+                    ],
+                  ),
                 ),
               ],
             ),

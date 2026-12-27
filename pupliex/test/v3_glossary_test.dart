@@ -156,41 +156,80 @@ void main() {
       'speak:apple',
     ]);
   });
+  Future<(ProgressStore, _RecordingSpeaker)> mountSearch(
+    WidgetTester t,
+    String language,
+    Size size,
+  ) async {
+    final data = (await t.runAsync(() => PrivateGlossary.open(repo, bundle)))!;
+    SharedPreferences.setMockInitialValues({});
+    final settings = await ProgressStore.load();
+    settings.updateSettings(haptics: false, autoSpeak: false);
+    final voice = _RecordingSpeaker(settings);
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = size;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<Repository>.value(value: repo),
+          Provider<PrivateGlossary?>.value(value: data),
+          Provider<Speaker>.value(value: voice),
+          ChangeNotifierProvider<ProgressStore>.value(value: settings),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: pupilexLocalizationDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: Locale(language),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: const SearchScreen(),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    return (settings, voice);
+  }
+
+  testWidgets(
+    'Spanish search keeps results reachable with large type and a keyboard',
+    (t) async {
+      final (settings, _) = await mountSearch(t, 'es', const Size(360, 640));
+      expect(t.takeException(), isNull);
+      await t.enterText(find.byType(TextField), 'manzana');
+      t.view.viewInsets = const FakeViewPadding(bottom: 312);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      final editable = find.byType(EditableText);
+      expect(t.widget<EditableText>(editable).focusNode.hasFocus, isTrue);
+      final title = find.text('Apple');
+      await t.ensureVisible(title);
+      await t.pumpAndSettle();
+      expect(title.hitTestable(), findsOneWidget);
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
+      t.view.viewInsets = const FakeViewPadding(bottom: 150);
+      t.view.physicalSize = const Size(640, 320);
+      await t.pumpAndSettle();
+      await t.ensureVisible(title);
+      await t.pumpAndSettle();
+      expect(title.hitTestable(), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+      await settings.flush();
+      settings.dispose();
+    },
+  );
   testWidgets(
     'Bengali search, detail card, slow Spanish playback and no extra XP at 200% text',
     (t) async {
-      final data = (await t.runAsync(
-        () => PrivateGlossary.open(repo, bundle),
-      ))!;
-      SharedPreferences.setMockInitialValues({});
-      final settings = await ProgressStore.load();
-      settings.updateSettings(haptics: false, autoSpeak: false);
-      final voice = _RecordingSpeaker(settings);
-      t.view.devicePixelRatio = 1;
-      t.view.physicalSize = const Size(360, 780);
-      addTearDown(t.view.reset);
-      await t.pumpWidget(
-        MultiProvider(
-          providers: [
-            Provider<Repository>.value(value: repo),
-            Provider<PrivateGlossary?>.value(value: data),
-            Provider<Speaker>.value(value: voice),
-            ChangeNotifierProvider<ProgressStore>.value(value: settings),
-          ],
-          child: MaterialApp(
-            localizationsDelegates: pupilexLocalizationDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('bn'),
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: const TextScaler.linear(2)),
-              child: child!,
-            ),
-            home: const SearchScreen(),
-          ),
-        ),
+      final (settings, voice) = await mountSearch(
+        t,
+        'bn',
+        const Size(360, 780),
       );
-      await t.pumpAndSettle();
       await t.enterText(find.byType(TextField), 'আপেল');
       await t.pumpAndSettle();
       expect(find.text('Apple'), findsOneWidget);

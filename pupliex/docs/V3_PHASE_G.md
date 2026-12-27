@@ -10,6 +10,8 @@ Run `flutter test quality_tests/v3_private_glossary_test.dart` after staging to 
 
 These dictionary meanings are for lookup and audio study. They do not extend signed course enrollment or graded capabilities. Keep all native-speaker review, rights clearance, device tests and production checks in place.
 
+In Spanish, the saved filter and result count can exceed one line at 200% text size. The search field stays in place while the filters wrap and scroll with the results. A shorter header preserves input focus with an open keyboard. Regression coverage includes 360 × 640 portrait and 640 × 320 landscape layouts, the owner glossary, and the English saved and weak lists.
+
 ### Owner checkpoint 8 on draft PR #97
 
 Thirteen new illustrated pages replace picture grids for 253 terms. They cover registration, currency, shopping, two family diagrams, a house, a bathroom, postal services, banking, streets, writing, geography and computers. The private review archive now has 33 contextual diagrams and scenes with 609 links, 133 provisional study boards with 2,738 links, and two reference galleries without vocabulary. Prior page versions and decisions are archived. Original materials, language drafts and private application binaries stay out of Git.
