@@ -25,6 +25,19 @@ Uint8List encode(Object value) =>
     Uint8List.fromList(utf8.encode(jsonEncode(value)));
 String digest(List<int> bytes) => sha256.convert(bytes).toString();
 
+class _StudyVoice extends WorldVoice {
+  _StudyVoice(super.store);
+  @override
+  Future<bool> sayTranslation(
+    String text,
+    String language, {
+    bool slow = false,
+  }) async {
+    spoken.add('$language:$text:$slow');
+    return true;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Repository repo;
@@ -310,7 +323,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final store = await ProgressStore.load();
       addTearDown(store.dispose);
-      final voice = WorldVoice(store);
+      final voice = _StudyVoice(store);
       await t.binding.setSurfaceSize(const Size(360, 640));
       addTearDown(() => t.binding.setSurfaceSize(null));
       await t.pumpWidget(
@@ -364,6 +377,33 @@ void main() {
       expect(find.text('Box'), findsNothing);
       await tap('study-listen');
       expect(voice.spoken, ['box']);
+      for (final (name, prompt, answer, before, after) in const [
+        ('englishBengali', 'Box', 'বাক্স', 'box', 'bn:বাক্স:true'),
+        ('bengaliEnglish', 'বাক্স', 'Box', 'bn:বাক্স:false', 'box'),
+        ('englishSpanish', 'Box', 'caja', 'box', 'es:caja:true'),
+      ]) {
+        await tap('study-direction');
+        await tap('study-mode:$name');
+        expect(find.text(prompt), findsOneWidget);
+        expect(find.text(answer), findsNothing);
+        expect(
+          t.widget<TextField>(keyed('study-attempt')).controller!.text,
+          isEmpty,
+        );
+        await tap('study-listen');
+        expect(voice.spoken.last, before);
+        await t.enterText(keyed('study-attempt'), 'My guess');
+        await t.testTextInput.receiveAction(TextInputAction.done);
+        await t.pumpAndSettle();
+        expect(find.text(answer), findsOneWidget);
+        expect(find.text('My guess'), findsOneWidget);
+        await tap('study-slow');
+        expect(voice.spoken.last, after);
+      }
+      await tap('study-direction');
+      await tap('study-mode:picture');
+      expect(find.text('My guess'), findsNothing);
+      expect(find.text('caja'), findsNothing);
       await tap('study-reveal');
       expect(find.text('Box'), findsOneWidget);
       expect(find.text('বাক্স'), findsOneWidget);
@@ -488,6 +528,14 @@ void main() {
         await t.pump(const Duration(milliseconds: 50));
       }
       expect(image, findsOneWidget);
+      await t.ensureVisible(image);
+      await t.pumpAndSettle();
+      final numbers = find.byKey(const ValueKey('scene-numbers'));
+      await t.ensureVisible(numbers);
+      await t.pumpAndSettle();
+      await t.tap(numbers);
+      await t.pumpAndSettle();
+      expect(t.widget<IconButton>(numbers).isSelected, isFalse);
       await t.ensureVisible(image);
       await t.pumpAndSettle();
       await t.tap(image);

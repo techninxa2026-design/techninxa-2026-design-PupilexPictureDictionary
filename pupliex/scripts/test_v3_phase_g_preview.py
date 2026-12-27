@@ -54,6 +54,33 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual([p["kind"] for p in pages], ["study-board", "reference-gallery"])
         self.assertEqual(pages[1]["regions"], [])
 
+    def test_blocks_unreferenced_private_files_and_inconsistent_checkpoint(self):
+        target = self.index.parent / ("private-" + "a" * 64 + ".webp")
+        target.write_bytes(b"earlier draft")
+        with self.assertRaisesRegex(ValueError, "Unrelated private files"):
+            self.stage()
+        self.assertFalse(self.index.exists())
+        self.assertEqual(target.read_bytes(), b"earlier draft")
+        target.unlink()
+        summary = {"releaseReady": False, "privatePageCandidates": 2, "studyBoardDrafts": 1,
+                   "referenceGalleryCandidates": 1, "contextualSceneCandidates": 0,
+                   "contextualSceneHotspots": 0, "exactTotalRegionBindings": 1}
+        checkpoint = self.folder / "checkpoint.json"
+        queue = json.loads((self.folder / "review_queue.json").read_bytes())
+        data = {"sourceRevision": queue["sourceSha256"], "reviewSummary": summary}
+        checkpoint.write_text(json.dumps(data))
+        self.stage()
+        before = self.index.read_bytes()
+        for invalid in ([], {**summary, "privatePageCandidates": 3},
+                        {**summary, "exactTotalRegionBindings": 0},
+                        {**summary, "studyBoardDrafts": True},
+                        {**summary, "contextualSceneCandidates": 1},
+                        {**summary, "releaseReady": True}):
+            checkpoint.write_text(json.dumps({**data, "reviewSummary": invalid}))
+            with self.assertRaisesRegex(ValueError, "Checkpoint coverage"):
+                self.stage()
+            self.assertEqual(self.index.read_bytes(), before)
+
     def test_never_overwrites_other_corpus_or_stale_index(self):
         self.corpus.parent.mkdir(exist_ok=True)
         self.corpus.write_bytes(b"keep")

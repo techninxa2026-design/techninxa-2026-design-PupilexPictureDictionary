@@ -19,7 +19,8 @@ val hasReleaseKeys = requiredKeys.all { !releaseKeys.getProperty(it).isNullOrBla
 
 val languagePreview = providers.gradleProperty("pupilexLanguagePreview").orNull == "true"
 val atlasPreview = providers.gradleProperty("pupilexAtlasPreview").orNull == "true"
-val privatePreview = languagePreview || atlasPreview || providers.gradleProperty("pupilexPrivatePreview").orNull == "true"
+val studyPreview = providers.gradleProperty("pupilexStudyPreview").orNull == "true"
+val privatePreview = studyPreview || languagePreview || atlasPreview || providers.gradleProperty("pupilexPrivatePreview").orNull == "true"
 
 android {
     namespace = "com.cytech.pupliex"
@@ -62,7 +63,11 @@ android {
     buildTypes {
         debug {
             // Opt-in owner build can coexist with the regular dictionary.
-            if (atlasPreview) {
+            if (studyPreview) {
+                manifestPlaceholders["appLabel"] = "Pupilex Study"
+                applicationIdSuffix = ".preview.study"
+                versionNameSuffix = "-study"
+            } else if (atlasPreview) {
                 manifestPlaceholders["appLabel"] = "Pupilex Atlas"
                 applicationIdSuffix = ".preview.atlas"
                 versionNameSuffix = "-atlas"

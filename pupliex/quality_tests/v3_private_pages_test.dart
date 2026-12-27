@@ -15,7 +15,7 @@ void main() {
     expect(scenes.pages, hasLength(168));
     final seen = <String>{};
     final counts = <String, int>{};
-    var numberOfGroups = 0, groupedPictures = 0;
+    var numberOfGroups = 0, groupedPictures = 0, contextualPictures = 0;
     for (final topic in repo.topics) {
       for (var i = 0; i < topic.pages.length; i++) {
         final page = scenes.page(topic.id, i)!;
@@ -31,6 +31,10 @@ void main() {
           groupedPictures += ordered.length;
         } else {
           expect(page.groups, isEmpty);
+          if (page.kind == 'context-scene') {
+            expect(page.width, greaterThanOrEqualTo(2400));
+            contextualPictures += page.geometry.regions.length;
+          }
         }
         final codec = await ui.instantiateImageCodec(
           await page.read(),
@@ -55,10 +59,17 @@ void main() {
     }
     expect(seen, hasLength(repo.wordCount));
     expect(counts['reference-gallery'], 2);
-    expect(counts['context-scene'], 33);
-    expect(counts['topic-map'], 133);
-    expect(numberOfGroups, 596);
-    expect(groupedPictures, 2738);
+    // Exact release-independent totals. Further map-to-scene upgrades can
+    // increase contextual coverage without changing the vocabulary.
+    expect(counts['study-board'], isNull);
+    expect(counts['context-scene'], greaterThanOrEqualTo(57));
+    expect((counts['context-scene'] ?? 0) + (counts['topic-map'] ?? 0), 166);
+    expect(contextualPictures, greaterThanOrEqualTo(975));
+    expect(groupedPictures + contextualPictures, repo.wordCount);
+    // ignore: avoid_print
+    print(
+      'Picture groups: $numberOfGroups, mapped words: $groupedPictures, contextual words: $contextualPictures',
+    );
     // ignore: avoid_print
     print('Verified page kinds: $counts, exact regions: ${seen.length}');
   }, timeout: const Timeout(Duration(minutes: 5)));

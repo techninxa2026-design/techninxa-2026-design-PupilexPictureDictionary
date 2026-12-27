@@ -1,5 +1,40 @@
 # V3 Phase G — Complete content (development checkpoint)
 
+## 27 December 2026 · Pupilex Study, private checkpoint 14
+
+The Study preview includes the geography, apartment and city pages from checkpoints 10–13. Fourteen new illustrations and diagrams replace another 239 grouped pictures. They cover school, studying, conversation, weather, cooking, a café, transit, air travel, education, science, a hotel and a factory. This is a private development build on draft PR #97, stacked on #96.
+
+| Page type | Pages | Word links |
+|---|---:|---:|
+| Contextual illustration or teaching diagram | 57 | 975 |
+| Topic map, with 499 groups in total | 109 | 2,372 |
+| Reference gallery | 2 | 0 |
+| Total | 168 | 3,347 |
+
+### Study a page
+
+Open **Page preview** from a topic. Hide or show picture numbers on an illustration. A hidden number leaves the underlying object selectable. Use **Study this page** or choose a group on a map. Picture first remains the default. With complete draft meanings for the selection, the direction menu also offers English to Bengali, Bengali to English and English to Spanish. The interface language stays independent.
+
+Type an optional answer and reveal the draft to compare. Before revealing, audio uses the prompt language. After revealing, listen to the answer. Changing directions or advancing clears the answer and stops audio. Each requested repeat appears once at the end. The preview keeps no written answers, grades, mastery or XP.
+
+### Engineering checks
+
+| Existing features | Change and check |
+|---|---|
+| F-21, F-23, F-30 to F-35 | The explorer toggles numbers while retaining the region list and hit testing. The private tests decode all 168 pages and test the center of every bound word against the correct topic and page. |
+| F-33, F-43, F-45, F-62, F-63 | Picture study and the three localization files add ungraded recall, normal and slow audio, an optional keyboard response and a one-time repeat. The private preview widget test covers direction changes, target concealment, input clearing and no progress writes. Existing graded activities stay separate. |
+| F-110, F-112 | Private staging rejects unexpected private files, stale page totals and altered glossary identities before publishing the local index. The debug package keeps local assets. Installed voice availability still needs physical-device checks. |
+
+Use a clean owner checkout following the private staging steps below. Select the Study package with this command from the Flutter project directory.
+
+```sh
+(cd android && gradle :app:assembleDebug -Ptarget-platform=android-arm64 -PpupilexStudyPreview=true)
+```
+
+The opt-in package `com.cytech.pupliex.preview.study` has its own local data. Keep previous apps installed to retain their progress. The approved visual comparison baselines remain unchanged. The checkpoint stores private build and review evidence. PR #97 records the exact implementation commit and checks.
+
+The local build passed static analysis, all six private corpus checks and 57 Python tests including the browser tests. The Android signature and embedded source, assets, glossary, region and page hashes were checked against the staged input. These checks establish file integrity only. The dictionary and the three pilot courses remain pending independent language, editorial and rights review. The 109 maps still need contextual replacements. Keep graded content, release signing, publication and merge blocked pending review, owner scope, verified packs and physical device evidence.
+
 ## 27 December 2026 · Atlas private preview
 
 Owner checkpoint 9 groups 2,738 pictures into 596 named groups on 133 topic maps. The other 609 words use 33 contextual scenes and diagrams. Two reference galleries have no vocabulary. All 168 pages are available for development study. Map headings and group names are English learning material. The controls follow the English, Bengali or Spanish interface setting.

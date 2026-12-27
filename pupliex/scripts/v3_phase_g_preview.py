@@ -86,6 +86,13 @@ def stage(root, source, checkpoint, *, enforce_scope=True):
             "alt": origin["altText"], "regions": item["regions"], **meta,
         })
         images.append((scenes / item["image"], f"private-{meta['sha256']}.{meta['format']}", meta["sha256"]))
+    # Flutter bundles every file in this directory. A fresh index alone
+    # cannot prevent a superseded page from being shipped alongside it.
+    expected_images = {name for _, name, _ in images}
+    allowed = expected_images | {"private-scenes.json", "private-glosses.json"}
+    require(all(not p.is_symlink() and p.is_file() and p.name in allowed
+                for p in target.glob("private-*")),
+            "Unrelated private files in the asset directory. Archive the previous preview outside the checkout before staging.")
     manifest = {
         "version": 1, "mode": "development-preview", "gradedEligibility": False,
         "sourceSha256": digest(data),
@@ -99,6 +106,29 @@ def stage(root, source, checkpoint, *, enforce_scope=True):
         manifest["glossarySha256"] = digest(glosses)
     else:
         require(not glossary_file.exists(), "Old glossary in checkout. Use a fresh preview directory.")
+    metadata = folder / "checkpoint.json"
+    if metadata.exists() or metadata.is_symlink():
+        require(metadata.is_file() and not metadata.is_symlink(), "Invalid checkpoint")
+        saved = read_json(metadata)
+        summary = saved["reviewSummary"]
+        require(isinstance(summary, dict), "Checkpoint coverage must be an object")
+        maps = [p for p in pages if p["kind"] == "topic-map"]
+        scenes_only = [p for p in pages if p["kind"] == "context-scene"]
+        actual = {
+            "privatePageCandidates": len(pages),
+            "studyBoardDrafts": sum(p["kind"] == "study-board" for p in pages),
+            "referenceGalleryCandidates": sum(p["kind"] == "reference-gallery" for p in pages),
+            "topicMapDrafts": len(maps),
+            "topicMapGroups": sum(len(p["groups"]) for p in maps),
+            "topicMapHotspots": sum(len(p["regions"]) for p in maps),
+            "contextualSceneCandidates": len(scenes_only),
+            "contextualSceneHotspots": sum(len(p["regions"]) for p in scenes_only),
+            "exactTotalRegionBindings": sum(len(p["regions"]) for p in pages),
+        }
+        require(saved["sourceRevision"] == digest(data) and summary.get("releaseReady") is False
+                and all((not maps and k.startswith("topicMap") and k not in summary) or
+                        (type(summary.get(k)) is int and summary[k] == v)
+                        for k, v in actual.items()), "Checkpoint coverage does not match staged pages")
     index = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode()
     require(len(index) <= 4 * 1024 * 1024, "Index too large")
     # Immutable, content-addressed files first. The old index remains usable

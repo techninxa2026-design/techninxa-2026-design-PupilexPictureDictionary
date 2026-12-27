@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/audio.dart';
 import '../../core/models.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../l10n/ui_locale.dart';
 import '../transition/generated_word_images.dart';
+import 'private_glossary.dart';
 import 'translation_panel.dart';
 
 /// An in-memory study list. Draft pictures and translations never determine
@@ -28,15 +30,65 @@ class PictureStudy extends StatefulWidget {
   State<PictureStudy> createState() => _PictureStudyState();
 }
 
+enum _Direction {
+  picture('en', null),
+  englishBengali('en', 'bn'),
+  bengaliEnglish('bn', 'en'),
+  englishSpanish('en', 'es');
+
+  const _Direction(this.source, this.target);
+  final String source;
+  final String? target;
+
+  String title(AppLocalizations l) => target == null
+      ? l.studyPicturesFirst
+      : '${uiLanguageName(source)} → ${uiLanguageName(target!)}';
+}
+
 class _PictureStudyState extends State<PictureStudy> {
   late final deck = widget.words.toList();
   int position = 0;
   bool revealed = false;
+  final attempt = TextEditingController();
+  _Direction direction = _Direction.picture;
+  int audioRequest = 0;
+  late final canTranslate = widget.words.every(
+    (word) => widget.images.glossary?.meaning(word.id) != null,
+  );
+
+  void clearPrompt() {
+    audioRequest++;
+    unawaited(widget.voice.stop());
+    FocusScope.of(context).unfocus();
+    attempt.clear();
+    revealed = false;
+  }
+
+  void choose(_Direction next) {
+    if (direction == next) return;
+    setState(() {
+      clearPrompt();
+      direction = next;
+    });
+  }
+
+  void reveal() {
+    audioRequest++;
+    unawaited(widget.voice.stop());
+    FocusScope.of(context).unfocus();
+    setState(() => revealed = true);
+  }
+
+  String term(Word word, DraftMeaning? meanings, String language) =>
+      switch (language) {
+        'bn' => meanings!.bn,
+        'es' => meanings!.es,
+        _ => word.display,
+      };
 
   void advance({bool repeat = false, bool restart = false}) {
-    unawaited(widget.voice.stop());
+    clearPrompt();
     setState(() {
-      revealed = false;
       if (restart) {
         deck.removeRange(widget.words.length, deck.length);
         position = 0;
@@ -50,13 +102,25 @@ class _PictureStudyState extends State<PictureStudy> {
   @override
   void dispose() {
     unawaited(widget.voice.stop());
+    attempt.dispose();
     super.dispose();
   }
 
   Future<void> speak(Word word, bool slow) async {
-    final here = position;
-    await widget.voice.say(word.speech, slow: slow);
-    if (!mounted || here != position || widget.voice.available) return;
+    final ticket = ++audioRequest;
+    final language = revealed ? direction.target ?? 'en' : direction.source;
+    final bool played;
+    if (language == 'en') {
+      await widget.voice.say(word.speech, slow: slow);
+      played = widget.voice.available;
+    } else {
+      played = await widget.voice.sayTranslation(
+        term(word, widget.images.glossary!.meaning(word.id), language),
+        language,
+        slow: slow,
+      );
+    }
+    if (!mounted || ticket != audioRequest || played) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -71,6 +135,11 @@ class _PictureStudyState extends State<PictureStudy> {
     final colors = theme.colorScheme;
     final word = position < deck.length ? deck[position] : null;
     final review = position >= widget.words.length;
+    final pair = word == null ? null : widget.images.glossary!.meaning(word.id);
+    final target = direction.target;
+    final voiceLanguage = uiLanguageName(
+      revealed ? target ?? 'en' : direction.source,
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -91,6 +160,55 @@ class _PictureStudyState extends State<PictureStudy> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(widget.heading, style: theme.textTheme.titleMedium),
+                  if (word != null && canTranslate) ...[
+                    const SizedBox(height: 8),
+                    PopupMenuButton<_Direction>(
+                      key: const ValueKey('study-direction'),
+                      tooltip: l.studyChooseDirection,
+                      initialValue: direction,
+                      onSelected: choose,
+                      itemBuilder: (_) => [
+                        for (final option in _Direction.values)
+                          PopupMenuItem(
+                            key: ValueKey('study-mode:${option.name}'),
+                            value: option,
+                            child: Text(option.title(l)),
+                          ),
+                      ],
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.secondaryContainer,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.translate_rounded,
+                              color: colors.onSecondaryContainer,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                direction.title(l),
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  color: colors.onSecondaryContainer,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              Icons.expand_more_rounded,
+                              color: colors.onSecondaryContainer,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   LinearProgressIndicator(
                     value: word == null ? 1 : position / deck.length,
@@ -162,7 +280,55 @@ class _PictureStudyState extends State<PictureStudy> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    if (revealed)
+                    if (target != null) ...[
+                      Text(
+                        term(word, pair, direction.source),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      if (!revealed)
+                        TextField(
+                          key: const ValueKey('study-attempt'),
+                          controller: attempt,
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => reveal(),
+                          decoration: InputDecoration(
+                            labelText: l.studyTryAnswer,
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                            hintText: uiLanguageName(target),
+                            border: const OutlineInputBorder(),
+                          ),
+                        )
+                      else ...[
+                        if (attempt.text.trim().isNotEmpty) ...[
+                          Text(
+                            l.studyYourAnswer,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.labelMedium,
+                          ),
+                          Text(
+                            attempt.text.trim(),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        Semantics(
+                          liveRegion: true,
+                          header: true,
+                          child: Text(
+                            term(word, pair, target),
+                            key: const ValueKey('study-target'),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              color: colors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ] else if (revealed)
                       Semantics(
                         liveRegion: true,
                         header: true,
@@ -185,10 +351,15 @@ class _PictureStudyState extends State<PictureStudy> {
                         TextButton.icon(
                           key: const ValueKey('study-listen'),
                           onPressed: () => speak(word, false),
-                          label: Text(l.listen),
+                          label: Text(
+                            target == null
+                                ? l.listen
+                                : '${l.listen} · $voiceLanguage',
+                          ),
                           icon: const Icon(Icons.volume_up_outlined),
                         ),
                         TextButton.icon(
+                          key: const ValueKey('study-slow'),
                           onPressed: () => speak(word, true),
                           label: Text(l.slow),
                           icon: const Icon(Icons.slow_motion_video_outlined),
@@ -198,7 +369,7 @@ class _PictureStudyState extends State<PictureStudy> {
                     if (!revealed) ...[
                       FilledButton.icon(
                         key: const ValueKey('study-reveal'),
-                        onPressed: () => setState(() => revealed = true),
+                        onPressed: reveal,
                         label: Text(l.showAnswer),
                         icon: const Icon(Icons.visibility_outlined),
                       ),
@@ -209,10 +380,17 @@ class _PictureStudyState extends State<PictureStudy> {
                         textAlign: TextAlign.center,
                       ),
                     ] else ...[
-                      TranslationPanel(
-                        wordId: word.id,
-                        glossary: widget.images.glossary!,
-                      ),
+                      if (target == null)
+                        TranslationPanel(
+                          wordId: word.id,
+                          glossary: widget.images.glossary!,
+                        )
+                      else
+                        Text(
+                          l.previewLanguageNote,
+                          style: theme.textTheme.bodySmall,
+                          textAlign: TextAlign.center,
+                        ),
                       const SizedBox(height: 16),
                       FilledButton.icon(
                         key: const ValueKey('study-next'),

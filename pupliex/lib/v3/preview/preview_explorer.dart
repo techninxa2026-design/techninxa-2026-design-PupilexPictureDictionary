@@ -83,6 +83,7 @@ class _ExplorePageState extends State<_ExplorePage> {
   final viewport = GlobalKey();
   SceneRegion? selected;
   PreviewGroup? group;
+  bool numbers = true;
 
   @override
   void dispose() {
@@ -179,6 +180,16 @@ class _ExplorePageState extends State<_ExplorePage> {
         Row(
           children: [
             Expanded(child: UiText(title, style: theme.textTheme.titleMedium)),
+            if (page.kind == 'context-scene')
+              IconButton(
+                key: const ValueKey('scene-numbers'),
+                isSelected: numbers,
+                tooltip: numbers
+                    ? AppLocalizations.of(context).studyHideNumbers
+                    : AppLocalizations.of(context).studyShowNumbers,
+                icon: const Icon(Icons.format_list_numbered_rounded),
+                onPressed: () => setState(() => numbers = !numbers),
+              ),
             IconButton(
               tooltip: uiText(context, 'Reset scene zoom'),
               icon: const Icon(Icons.zoom_out_map),
@@ -239,7 +250,9 @@ class _ExplorePageState extends State<_ExplorePage> {
                                 },
                                 child: CustomPaint(
                                   foregroundPainter: SceneRegionPainter(
-                                    choice != null
+                                    !numbers
+                                        ? const []
+                                        : choice != null
                                         ? [choice]
                                         : page.kind == 'study-board' ||
                                               page.groups.isNotEmpty
