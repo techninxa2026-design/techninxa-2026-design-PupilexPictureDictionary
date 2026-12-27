@@ -4,6 +4,10 @@
 
 The draft branch now opens sample lessons without a private resource pack. In an owner build, open Language courses to reach the samples. Select a course, open a lesson or search in either language, then reveal translations and play examples with installed voices. There are 100 concepts with English, Bengali and Spanish examples, ten lessons in each of en→bn, bn→en and en→es. The samples do not grant XP, create a course enrollment or modify the progress database.
 
+**Months of the year** is a separate listening and recall exercise in the same language directions. A learner can write a guess and compare it with the hidden next month. It uses the independent Gregorian sequence, never scores a picture and preserves all 12 pending revision decisions.
+
+The updated owner checkpoint has 20 draft scenes (356 regions), 146 study boards (2,991 regions) and two reference galleries. Ten of the scenes are new educational diagrams covering 239 words. All 168 pages remain subject to review. The previous engineering commit `25cc105e860f2f9b42ac569ed7d06e86f26859cb` passed Android, visual, raster and content workflows, including browser and release-guard jobs. New revisions require their own checks.
+
 On a separate private checkout, first unpack the owner checkpoint **outside the repository**. From `pupliex/` with Flutter 3.50.2, JDK 17, Gradle 9.3.1 and Pillow installed, run the following commands.
 
 ```sh

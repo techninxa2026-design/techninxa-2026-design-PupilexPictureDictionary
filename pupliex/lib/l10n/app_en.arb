@@ -1018,5 +1018,8 @@
   "sampleDaily": "Daily routines",
   "sampleActivities": "Activities and actions",
   "sampleDescribe": "Describing objects",
-  "sampleLocation": "Location and comparison"
+  "sampleLocation": "Location and comparison",
+  "monthPractice": "Months of the year",
+  "monthPrompt": "Which month comes next?",
+  "monthHint": "Say the next month or type it below. Reveal the answer to compare. No score is recorded."
 }

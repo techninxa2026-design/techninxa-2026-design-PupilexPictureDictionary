@@ -152,6 +152,21 @@ class _SampleLibraryState extends State<SampleLibrary> {
                           ),
                         ),
                         const SizedBox(height: 12),
+                        if (!searching)
+                          OutlinedButton.icon(
+                            key: const ValueKey('month-deck'),
+                            onPressed: () {
+                              FocusScope.of(context).unfocus();
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      MonthStudy(direction: current),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.calendar_month_outlined),
+                            label: Text(l.monthPractice),
+                          ),
                         if (items.isEmpty) Text(l.courseNoMatches),
                       ],
                     );
@@ -281,9 +296,9 @@ class SampleStudy extends StatefulWidget {
   State<SampleStudy> createState() => _SampleStudyState();
 }
 
-class _SampleStudyState extends State<SampleStudy> with WidgetsBindingObserver {
-  late int index = widget.start;
-  bool revealed = false;
+mixin _StudyAudio<T extends StatefulWidget>
+    on State<T>, WidgetsBindingObserver {
+  CourseSpeech? get providedSpeech;
   int generation = 0;
   CourseSpeech? speech;
   @override
@@ -312,7 +327,7 @@ class _SampleStudyState extends State<SampleStudy> with WidgetsBindingObserver {
   Future<void> speak(String text, String locale, {bool slow = false}) async {
     final ticket = ++generation;
     final player = speech ??=
-        widget.speech ??
+        providedSpeech ??
         CourseSpeech(TtsLocaleVoice(context.read<ProgressStore?>()));
     final ok = await player.say(text, locale, slow: slow);
     if (!mounted || ticket != generation || ok) return;
@@ -322,6 +337,14 @@ class _SampleStudyState extends State<SampleStudy> with WidgetsBindingObserver {
         SnackBar(content: Text(AppLocalizations.of(context).voiceUnavailable)),
       );
   }
+}
+
+class _SampleStudyState extends State<SampleStudy>
+    with WidgetsBindingObserver, _StudyAudio<SampleStudy> {
+  @override
+  CourseSpeech? get providedSpeech => widget.speech;
+  late int index = widget.start;
+  bool revealed = false;
 
   void move(int next) {
     silence();
@@ -445,6 +468,177 @@ class _SampleStudyState extends State<SampleStudy> with WidgetsBindingObserver {
                 const SizedBox(height: 16),
                 Text(l.previewLanguageNote),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sequence and listening practice without any picture-based cues or scoring.
+class MonthStudy extends StatefulWidget {
+  const MonthStudy({super.key, required this.direction, this.speech});
+  final SampleDirection direction;
+  final CourseSpeech? speech;
+
+  @override
+  State<MonthStudy> createState() => _MonthStudyState();
+}
+
+class _MonthStudyState extends State<MonthStudy>
+    with WidgetsBindingObserver, _StudyAudio<MonthStudy> {
+  @override
+  CourseSpeech? get providedSpeech => widget.speech;
+  late final months = loadMonths();
+  int index = 0;
+  bool reveal = false;
+  final input = TextEditingController();
+  @override
+  void dispose() {
+    input.dispose();
+    super.dispose();
+  }
+
+  void move(int next) {
+    silence();
+    FocusScope.of(context).unfocus();
+    input.clear();
+    setState(() {
+      index = next;
+      reveal = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final from = widget.direction.from, to = widget.direction.to;
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.monthPractice)),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: FutureBuilder<List<MonthName>>(
+              future: months,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (!snapshot.hasData) {
+                  return Center(child: Text(l.previewUnavailable));
+                }
+                final deck = snapshot.requireData;
+                final prompt = deck[(index + 11) % 12][from]!,
+                    answer = deck[index][to]!;
+                final last = index == 11;
+                return ListView(
+                  key: ValueKey(index),
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Text(
+                      '${uiLanguageName(from)} → ${uiLanguageName(to)}',
+                      style: theme.textTheme.labelLarge,
+                    ),
+                    const SizedBox(height: 12),
+                    LinearProgressIndicator(value: (index + 1) / 12),
+                    const SizedBox(height: 18),
+                    Text(l.monthPrompt, style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(prompt, style: theme.textTheme.headlineMedium),
+                            const SizedBox(height: 8),
+                            Text(
+                              '↓   ${index + 1} / 12',
+                              style: theme.textTheme.labelLarge,
+                            ),
+                            const SizedBox(height: 8),
+                            Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                reveal ? answer : '?',
+                                style: theme.textTheme.headlineMedium?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              children: [
+                                TextButton.icon(
+                                  key: const ValueKey('month-listen'),
+                                  onPressed: () => speak(answer, to),
+                                  icon: const Icon(Icons.volume_up_outlined),
+                                  label: Text(l.listen),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      speak(answer, to, slow: true),
+                                  icon: const Icon(
+                                    Icons.slow_motion_video_rounded,
+                                  ),
+                                  label: Text(l.slow),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(l.monthHint),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: input,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      textInputAction: TextInputAction.done,
+                      decoration: InputDecoration(labelText: l.answer),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      key: const ValueKey('month-reveal'),
+                      onPressed: () {
+                        silence();
+                        FocusScope.of(context).unfocus();
+                        setState(() => reveal = !reveal);
+                      },
+                      child: reveal
+                          ? const UiText('Hide answer')
+                          : Text(l.showAnswer),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      runSpacing: 8,
+                      children: [
+                        IconButton(
+                          tooltip: uiText(context, 'Previous word'),
+                          onPressed: index == 0 ? null : () => move(index - 1),
+                          icon: const Icon(Icons.arrow_back_rounded),
+                        ),
+                        FilledButton.icon(
+                          key: const ValueKey('month-next'),
+                          onPressed: () => last
+                              ? Navigator.of(context).pop()
+                              : move(index + 1),
+                          icon: Icon(
+                            last ? Icons.done : Icons.arrow_forward_rounded,
+                          ),
+                          label: UiText(last ? 'Done' : 'Next'),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),

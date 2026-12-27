@@ -164,3 +164,59 @@ Future<List<SampleDirection>> loadSamples({AssetBundle? bundle}) async {
   requireData(pairs.isEmpty, 'Incomplete sample directions');
   return List.unmodifiable(result);
 }
+
+/// Independent Gregorian study deck. Never part of the signed-pack parser.
+typedef MonthName = Map<String, String>;
+
+Future<List<MonthName>> loadMonths({AssetBundle? bundle}) async {
+  requireData(kDebugMode, 'Development samples only');
+  final data = await (bundle ?? rootBundle).load(
+    'content/v3_pilot/month_sequence_review_candidates.json',
+  );
+  requireData(data.lengthInBytes < 65536, 'Month deck too large');
+  return parseMonths(
+    jsonMap(jsonDecode(utf8.decode(Uint8List.sublistView(data)))),
+  );
+}
+
+@visibleForTesting
+List<MonthName> parseMonths(Json data) {
+  requireData(
+    data['schemaVersion'] == 1 &&
+        data['calendar'] == 'Gregorian' &&
+        data['status'] == 'editorial-candidates-only' &&
+        data['reviewStatus'] == 'pending-native-editorial-and-rights-review' &&
+        data['releaseEligible'] == false &&
+        data['pictureOnlyGrading'] == false &&
+        data['partOfPilotCurriculum'] == false &&
+        stringList(data['gradedCapabilities'], 'capabilities').isEmpty,
+    'Expected independent ungraded months',
+  );
+  final result = <MonthName>[];
+  for (final row in records(data, 'records')) {
+    final position = result.length + 1;
+    requireData(
+      row['ordinal'] == position &&
+          row['id'] ==
+              'calendar-month-${position.toString().padLeft(2, '0')}' &&
+          row['reviewStatus'] == 'pending' &&
+          stringList(row['gradedCapabilities'], 'capabilities').isEmpty,
+      'Unexpected calendar order',
+    );
+    final names = jsonMap(row['lexemes']);
+    requireData(names.length == 3, 'Invalid language set');
+    final entry = {
+      for (final code in const ['en', 'bn', 'es'])
+        code: requiredText(names[code], code),
+    };
+    requireData(
+      !result.any(
+        (prior) => entry.keys.any((code) => prior[code] == entry[code]),
+      ),
+      'Duplicate month',
+    );
+    result.add(Map.unmodifiable(entry));
+  }
+  requireData(result.length == 12, 'Incomplete Gregorian deck');
+  return List.unmodifiable(result);
+}

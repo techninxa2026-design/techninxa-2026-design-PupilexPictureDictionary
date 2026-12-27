@@ -554,5 +554,8 @@
   "sampleDaily": "Rutinas diarias",
   "sampleActivities": "Actividades y acciones",
   "sampleDescribe": "Descripción de objetos",
-  "sampleLocation": "Ubicación y comparación"
+  "sampleLocation": "Ubicación y comparación",
+  "monthPractice": "Meses del año",
+  "monthPrompt": "¿Qué mes viene después?",
+  "monthHint": "Di el siguiente mes o escríbelo abajo. Muestra la respuesta para comparar. No se guarda ninguna puntuación."
 }

@@ -554,5 +554,8 @@
   "sampleDaily": "দৈনন্দিন কাজ",
   "sampleActivities": "নানান কাজ",
   "sampleDescribe": "বস্তুর বর্ণনা",
-  "sampleLocation": "অবস্থান ও তুলনা"
+  "sampleLocation": "অবস্থান ও তুলনা",
+  "monthPractice": "বছরের বারো মাস",
+  "monthPrompt": "এর পরের মাস কোনটি?",
+  "monthHint": "পরের মাসের নাম বলুন বা নিচে লিখুন। উত্তর দেখে মিলিয়ে নিন। কোনো স্কোর রাখা হবে না।"
 }

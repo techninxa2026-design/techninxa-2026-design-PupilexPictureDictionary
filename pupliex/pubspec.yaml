@@ -43,6 +43,7 @@ flutter:
     # Localized, ungraded study samples. Excluded by both release checks.
     - content/v3_pilot/lexeme_review_candidates.json
     - content/v3_pilot/course_review_candidates.json
+    - content/v3_pilot/month_sequence_review_candidates.json
     - content/v3_pilot/compiled/manifest.json
     - content/v3_pilot/compiled/images/
     - assets/fonts/OFL-Nunito.txt
