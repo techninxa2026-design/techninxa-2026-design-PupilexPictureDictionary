@@ -68,7 +68,7 @@ def report(root, receipt_path=None):
 
     pubspec = root / "pubspec.yaml"
     declarations = pubspec.read_text(encoding="utf-8").splitlines()
-    check(not any(re.match(r"\s*-\s*assets/generated_words(?:/|$)", line) for line in declarations),
+    check(not any(re.match(r"\s*-\s*(?:assets/generated_words|content/v3_pilot)(?:/|$)", line) for line in declarations),
           "unapproved-preview-assets-in-release-bundle")
     receipt = load(receipt_path) if receipt_path and Path(receipt_path).is_file() else None
     if not receipt:

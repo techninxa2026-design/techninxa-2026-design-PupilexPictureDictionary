@@ -339,7 +339,7 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
                       ),
                       IgnorePointer(
                         child: CustomPaint(
-                          painter: _RegionPainter(
+                          painter: SceneRegionPainter(
                             widget.requireDecoded && !decoded
                                 ? const <SceneRegion>[]
                                 : regions,
@@ -385,11 +385,11 @@ class _PilotSceneExplorerState extends State<PilotSceneExplorer> {
   }
 }
 
-class _RegionPainter extends CustomPainter {
+class SceneRegionPainter extends CustomPainter {
   final List<SceneRegion> regions;
   final String? selected;
   final Color color;
-  _RegionPainter(this.regions, this.selected, this.color);
+  SceneRegionPainter(this.regions, this.selected, this.color);
   @override
   void paint(Canvas canvas, Size size) {
     for (final region in regions) {
@@ -431,6 +431,6 @@ class _RegionPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _RegionPainter old) =>
+  bool shouldRepaint(covariant SceneRegionPainter old) =>
       old.regions != regions || old.selected != selected || old.color != color;
 }

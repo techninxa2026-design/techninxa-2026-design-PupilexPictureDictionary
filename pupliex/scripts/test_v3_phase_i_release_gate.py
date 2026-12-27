@@ -47,10 +47,14 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertTrue(report(self.root,self.receipt)["releaseReady"])
 
     def test_preview_assets_block_release_even_with_receipt(self):
-        self.pubspec.write_text("flutter:\n  assets:\n    - assets/generated_words/bundled/\n")
-        self.record["pubspecSha256"]=digest(self.pubspec)
-        self.receipt.write_text(json.dumps(self.record))
-        self.assertIn("unapproved-preview-assets-in-release-bundle",report(self.root,self.receipt)["blockers"])
+        for path in ("assets/generated_words/bundled/", "content/v3_pilot/compiled/images/",
+                     "content/v3_pilot/lexeme_review_candidates.json"):
+            with self.subTest(path=path):
+                self.pubspec.write_text(f"flutter:\n  assets:\n    - {path}\n")
+                self.record["pubspecSha256"]=digest(self.pubspec)
+                self.receipt.write_text(json.dumps(self.record))
+                self.assertIn("unapproved-preview-assets-in-release-bundle",
+                              report(self.root,self.receipt)["blockers"])
 
     def test_scope_and_device_evidence_cannot_be_omitted(self):
         self.record["deviceChecks"].pop("talkback")

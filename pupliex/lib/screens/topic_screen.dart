@@ -1,3 +1,4 @@
+import '../v3/preview/preview_explorer.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
@@ -310,6 +311,10 @@ class _TopicScreenState extends State<TopicScreen> {
   void initState() {
     super.initState();
     speaker = context.read<Speaker>();
+    if (context.read<Reviewed2DTransition?>() == null &&
+        context.read<GeneratedWordImages?>()?.hasPagePreviews == true) {
+      tab = 4;
+    }
     final initial = widget.initialWord;
     selected = initial != null && initial.topicId == topic.id ? initial : null;
     if (selected != null) {
@@ -489,6 +494,8 @@ class _TopicScreenState extends State<TopicScreen> {
               child: Row(
                 children: [
                   for (final entry in [
+                    if (reviewed == null && generated?.hasPagePreviews == true)
+                      (4, 'Page preview', Icons.panorama_outlined),
                     (0, reviewed == null && generated != null ? 'Pictures' : 'Scene', Icons.image_outlined),
                     (1, 'Words', Icons.list_rounded),
                     (2, 'Cards', Icons.style_outlined),
@@ -522,7 +529,16 @@ class _TopicScreenState extends State<TopicScreen> {
             const Divider(height: 12),
             Expanded(
               child: switch (tab) {
-                0 => _sceneContent(),
+                4 when reviewed == null && generated?.hasPagePreviews == true =>
+                  ListView(
+                    key: ValueKey('preview-page:$page'),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    children: [
+                      PreviewExplorer(images: generated!, topic: topic, page: page,
+                        onOpenWord: (word) => _choose(word, cards: true)),
+                    ],
+                  ),
+                4 || 0 => _sceneContent(),
                 1 => _wordList(),
                 2 => _cards(),
                 _ => ListView(

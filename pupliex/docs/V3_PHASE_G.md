@@ -1,5 +1,32 @@
 # V3 Phase G — Complete content (development checkpoint)
 
+## 27 December 2026 · Offline preview on PR #97
+
+The draft branch now opens sample lessons without a private resource pack. In an owner build, open Language courses to reach the samples. Select a course, open a lesson or search in either language, then reveal translations and play examples with installed voices. There are 100 concepts with English, Bengali and Spanish examples, ten lessons in each of en→bn, bn→en and en→es. The samples do not grant XP, create a course enrollment or modify the progress database.
+
+On a separate private checkout, first unpack the owner checkpoint **outside the repository**. From `pupliex/` with Flutter 3.50.2, JDK 17, Gradle 9.3.1 and Pillow installed, run the following commands.
+
+```sh
+flutter pub get
+python3 scripts/v3_phase_g_preview.py --source /private/pupilex_corrected.json --checkpoint /private/review
+flutter analyze
+flutter test
+flutter test quality_tests/v3_corrected_corpus_test.dart quality_tests/v3_private_pages_test.dart
+flutter test visual_tests/redesign_golden_test.dart
+(cd android && gradle :app:assembleDebug -Ptarget-platform=android-arm64 -PpupilexPrivatePreview=true)
+```
+
+The opt-in ARM64 build installs as **Pupilex Preview** under `com.cytech.pupliex.preview` with separate local storage. Keep it on owner devices. A public rebuild needs a fresh checkout free of owner resources. Never upload owner APKs, source files, page candidates, generated private indexes or review records to CI, GitHub or public storage.
+
+| Coverage | Verification | Status |
+|---|---|---|
+| Dictionary and topic navigation | Bind original text before eight spelling corrections. Verify 3,347 unique image revisions and a region per word across 168 pages, including two galleries with no words. | Local corpus test |
+| Page preview | Validate queue, ledger, source and image hashes. Pinch, pan, reset, select from the image or the accessible list and open word details. | Synthetic failure and interaction tests, private full-page decode |
+| Sample lessons | Bilingual search, examples, reveal, pronunciation and text scaling on a clean install | Bengali, Spanish and media tests |
+| Safety and compatibility | Preserve existing practice and progress. Restrict drafts to debug. Reject draft assets in both release checks. | Regression suite and 12 approved UI snapshots |
+
+The page viewer validates one image on demand. Failed validation leaves the other topic views available. Study boards are provisional picture grids. They still require contextual artwork. Neither preview path can approve a visual or supply graded answers. The local evidence above does not replace independent review, native-language review, rights, signed packs, owner release consent or physical Android testing. See the checks on the PR for its current commit. Historical notes below describe earlier snapshots.
+
 Base: Phase F PR #96 exact head `912063bf7c0e0b1fc9492ac3f0d1601524df076c`. Phase G is a stacked, isolated development branch. Phase F's dedicated development and Android checks passed; its strict visual regression is still failing after the UI change. No golden, runtime, grading, signing, or release rules are changed here.
 
 ## Verified starting inventory (2026-12-22)

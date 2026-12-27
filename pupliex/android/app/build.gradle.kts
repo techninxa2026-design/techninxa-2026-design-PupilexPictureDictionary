@@ -17,6 +17,8 @@ val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword
 val releaseStore = releaseKeys.getProperty("storeFile")?.takeIf { it.isNotBlank() }?.let { rootProject.file(it) }
 val hasReleaseKeys = requiredKeys.all { !releaseKeys.getProperty(it).isNullOrBlank() } && releaseStore?.isFile == true
 
+val privatePreview = providers.gradleProperty("pupilexPrivatePreview").orNull == "true"
+
 android {
     namespace = "com.cytech.pupliex"
     compileSdk = flutter.compileSdkVersion
@@ -29,6 +31,12 @@ android {
 
     defaultConfig {
         applicationId = "com.cytech.pupliex"
+        manifestPlaceholders["appLabel"] = "Pupilex - Picture Dictionary"
+        if (privatePreview && providers.gradleProperty("target-platform").orNull == "android-arm64") {
+            // Avoid advertising another ABI when only the ARM64 Flutter engine is bundled.
+            ndk.abiFilters.clear()
+            ndk.abiFilters.add("arm64-v8a")
+        }
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -50,6 +58,14 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // Opt-in owner build can coexist with the regular dictionary.
+            if (privatePreview) {
+                manifestPlaceholders["appLabel"] = "Pupilex Preview"
+                applicationIdSuffix = ".preview"
+                versionNameSuffix = "-preview"
+            }
+        }
         release {
             signingConfig = if (hasReleaseKeys) signingConfigs.getByName("release") else null
         }
@@ -85,7 +101,7 @@ val verifyReleaseContent = tasks.register("verifyReleaseContent") {
             (scope["approvedRightsRecords"] as? List<*>)?.isNotEmpty() == true) {
             "Pupilex release blocked: independent content, course and rights review incomplete."
         }
-        check(pubspecFile.readLines().none { Regex("^\\s*-\\s*assets/generated_words(?:/|$)").containsMatchIn(it) }) {
+        check(pubspecFile.readLines().none { Regex("^\\s*-\\s*(?:assets/generated_words|content/v3_pilot)(?:/|$)").containsMatchIn(it) }) {
             "Pupilex release blocked: development-preview raster assets are still declared."
         }
         check(receiptFile.isFile) {

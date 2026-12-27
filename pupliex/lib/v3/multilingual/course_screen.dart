@@ -15,6 +15,7 @@ import 'course_recognition.dart';
 import '../../core/progress_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../data/database.dart';
+import '../preview/sample_lessons.dart';
 import '../guided/guided_learning.dart';
 import '../guided/guided_screen.dart';
 import '../data/foundation.dart';
@@ -42,6 +43,8 @@ Future<void> openLanguageCourses(BuildContext context) async {
   await Navigator.of(context).push(MaterialPageRoute<void>(
     builder: (_) => const LanguageCoursesScreen(),
   ));
+  // The platform speech engine is shared with the dictionary.
+  if (context.mounted) await context.read<Speaker>().init();
 }
 
 class LanguageCoursesScreen extends StatefulWidget {
@@ -212,6 +215,10 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
                   ))),
             ]);
           }),
+          if (!_hasTrust) ...[
+            const SizedBox(height: 16),
+            const SampleLessonsButton(),
+          ],
         ]),
       ));
   }

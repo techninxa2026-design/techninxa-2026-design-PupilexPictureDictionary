@@ -1,3 +1,5 @@
+import '../v3/preview/preview_explorer.dart';
+import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -86,6 +88,7 @@ class _ReferenceGalleryState extends State<ReferenceGalleryScreen> {
   Widget build(BuildContext context) {
     final reviewed=context.watch<Reviewed2DTransition?>();
     final pages = referencePagesFor(widget.topic.id);
+    final previews = context.watch<GeneratedWordImages?>();
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -147,7 +150,10 @@ class _ReferenceGalleryState extends State<ReferenceGalleryScreen> {
                         if (reviewed?.pageScene(widget.topic.id, page)?.referenceOnly == true) ...[
                           const SizedBox(height: PxTokens.s12),
                           AspectRatio(aspectRatio: 1.6, child: ScenePreview(topic: widget.topic, page: page, maxDecodeWidth: 2048)),
-                        ] else
+                        ] else if (reviewed == null && widget.topic.words.isEmpty &&
+                            previews?.hasPagePreviews == true)
+                          PreviewExplorer(images: previews!, topic: widget.topic, page: page)
+                        else
                           const UiText('Reviewed reference picture unavailable.'),
                         for (final figure in pages[page].figures) ...[
                           const SizedBox(height: PxTokens.s24),

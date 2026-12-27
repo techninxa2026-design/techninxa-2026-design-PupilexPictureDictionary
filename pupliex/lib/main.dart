@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show kDebugMode, LicenseEntryWithLineBr
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'v3/pilot/pilot_preview.dart';
+import 'v3/preview/sample_lessons.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'l10n/ui_locale.dart';
 
@@ -173,14 +174,25 @@ class ResourceSetup extends StatelessWidget {
   final String initialLocale;
   const ResourceSetup({super.key, this.initialLocale = 'en'});
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) {
+    if (!kDebugMode) return _app(initialLocale);
+    return ChangeNotifierProvider(
+      create: (_) => UiLocaleController(initialLocale),
+      child: Consumer<UiLocaleController>(
+        builder: (context, locale, _) => _app(locale.locale.languageCode),
+      ),
+    );
+  }
+
+  Widget _app(String language) => MaterialApp(
     debugShowCheckedModeBanner: false,
     title: 'Pupilex',
-    locale: Locale(initialLocale),
+    locale: Locale(language),
     localizationsDelegates: pupilexLocalizationDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: pupilexTheme(Brightness.light),
-    home: Scaffold(
+    darkTheme: pupilexTheme(Brightness.dark),
+    home: Builder(builder: (context) => Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -199,7 +211,10 @@ class ResourceSetup extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
-                if (kDebugMode)
+                if (kDebugMode) ...[
+                  const SizedBox(height: 20),
+                  const SampleLessonsButton(),
+                  const SizedBox(height: 8),
                   Builder(
                     builder: (context) => OutlinedButton(
                       onPressed: () => Navigator.push(
@@ -211,6 +226,7 @@ class ResourceSetup extends StatelessWidget {
                       child: const UiText('Review local 2D pilot'),
                     ),
                   ),
+                ],
                 const SizedBox(height: 12),
                 const UiText(
                   'The authorized local vocabulary dataset or required reviewed image pack could not be loaded. Verify the installed content and restart.',
@@ -221,7 +237,7 @@ class ResourceSetup extends StatelessWidget {
           ),
         ),
       ),
-    ),
+    )),
   );
 }
 

@@ -1,6 +1,8 @@
 # Pupilex — Picture Dictionary
 
-> Native illustration redesign in progress: this branch replaces scanned artwork with original Dart Canvas drawings. See [NATIVE_WORLDS.md](NATIVE_WORLDS.md) for actual coverage and setup. The old scan-based feature descriptions below refer to the previous release and are not a completion claim for the native artwork.
+> **V3 development branch**. Run `flutter pub get` and `flutter run` inside `pupliex/` for the ungraded offline samples. The three directions cover 100 concepts in 30 lessons. For the private, corrected 3,347-entry dictionary and 168 interactive draft pages see [Phase G](pupliex/docs/V3_PHASE_G.md). Keep that build and its inputs private. Production content approval is pending.
+>
+> The following resource-pack instructions and counts describe the older 2,786-entry edition.
 
 An Android-first, offline-oriented English vocabulary learning app by Cytech Engineering. The Flutter project lives in `pupliex/` (existing folder and package spelling retained). Application ID: `com.cytech.pupliex`.
 

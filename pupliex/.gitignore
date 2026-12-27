@@ -78,3 +78,6 @@ app.*.map.json
 
 # Local owner release approval (never commit)
 /android/release_approval.json
+
+# Private owner-only development scenes. Never include in a public commit.
+/assets/generated_words/private-*
