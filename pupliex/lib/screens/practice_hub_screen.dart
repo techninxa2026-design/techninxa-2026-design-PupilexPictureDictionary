@@ -8,6 +8,8 @@ import '../widgets/px_tile.dart';
 import '../widgets/motion.dart';
 import '../widgets/pip_mascot.dart';
 import '../core/models.dart';
+import '../core/audio.dart';
+import '../core/quiz.dart';
 
 import 'package:provider/provider.dart';
 import '../v3/transition/reviewed_bindings.dart';
@@ -278,7 +280,8 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
     final approvals = context.read<PictureApprovals>(),
         repo = context.read<Repository>(),
         p = context.watch<ProgressStore>();
-    final due = p.dueWords(repo, limit: repo.wordCount).length;
+    final speaker = context.read<Speaker>();
+    final reviewed = context.watch<Reviewed2DTransition?>();
     final groups = <String, List<PracticeKind>>{
       'Recognition': [PracticeKind.flashcards, PracticeKind.picture, PracticeKind.find],
       'Listening and speaking': [PracticeKind.listen, PracticeKind.speak],
@@ -372,40 +375,74 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: PxTokens.s16),
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: PxTokens.deepOcean,
-                  borderRadius: BorderRadius.circular(PxTokens.lg),
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  UiText('Smart review', style: PxText.titleL.copyWith(color: Colors.white)),
-                  const SizedBox(height: 8),
-                  Text(due == 0 ? 'You’re caught up!' : uiArgs(context, '{a} words due today', [due]),
-                    style: PxText.bodyM.copyWith(color: Colors.white)),
-                  if (due > 0) ...[
-                    const SizedBox(height: 16),
-                    PxButton(
-                      label: 'Review vocabulary',
-                      icon: Icons.refresh_rounded,
-                      color: PxTokens.mint,
-                      onTap: opening ? null : () => _open(PracticeKind.review),
-                    ),
-                  ],
-                ]),
-              ),
-              const SizedBox(height: 12),
-              PxTile(
-                onTap: opening ? null : () => _open(PracticeKind.daily),
-                child: const Row(children: [
-                  Icon(Icons.bolt_rounded, size: 32),
-                  SizedBox(width: 12),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    UiText('Daily challenge', style: PxText.titleM),
-                    UiText('A short personalized session.'),
-                  ])),
-                  Icon(Icons.chevron_right),
-                ]),
+              ValueListenableBuilder<bool>(
+                valueListenable: speaker.availability,
+                builder: (context, audioAvailable, _) {
+                  final engine = SessionBuilder(
+                    repo,
+                    p,
+                    audioAvailable: audioAvailable,
+                    reviewed2D: reviewed,
+                  );
+                  final scheduled = p.dueWords(repo, limit: repo.wordCount).length;
+                  final due = engine.reviewableCount;
+                  final daily = engine.dailyChallenge().length;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: PxTokens.deepOcean,
+                          borderRadius: BorderRadius.circular(PxTokens.lg),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            UiText('Smart review', style: PxText.titleL.copyWith(color: Colors.white)),
+                            const SizedBox(height: 8),
+                            Text(
+                              due > 0
+                                  ? uiArgs(context, '{a} words due today', [due])
+                                  : uiText(context, scheduled == 0 ? 'You’re caught up!' : 'No questions available'),
+                              style: PxText.bodyM.copyWith(color: Colors.white),
+                            ),
+                            if (due > 0 || (scheduled > 0 && !audioAvailable)) ...[
+                              const SizedBox(height: 16),
+                              PxButton(
+                                label: 'Review vocabulary',
+                                icon: Icons.refresh_rounded,
+                                color: PxTokens.mint,
+                                onTap: opening ? null : () => _open(PracticeKind.review),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      PxTile(
+                        onTap: opening || (daily == 0 && audioAvailable)
+                            ? null : () => _open(PracticeKind.daily),
+                        child: Row(children: [
+                          const Icon(Icons.bolt_rounded, size: 32),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const UiText('Daily challenge', style: PxText.titleM),
+                                Text(daily == 0
+                                    ? uiText(context, 'No questions available')
+                                    : '$daily ${uiText(context, 'Questions')}'),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right),
+                        ]),
+                      ),
+                    ],
+                  );
+                },
               ),
               if (approvals.ids.isEmpty)
                 Padding(

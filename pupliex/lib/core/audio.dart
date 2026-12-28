@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
@@ -13,7 +14,10 @@ class Speaker {
   final ProgressStore store;
   final FlutterTts _tts = FlutterTts();
   bool _ready = false;
-  bool available = true;
+  final ValueNotifier<bool> _availability = ValueNotifier(true);
+  ValueListenable<bool> get availability => _availability;
+  bool get available => _availability.value;
+  set available(bool value) => _availability.value = value;
   int _generation = 0;
   Future<void> _tail = Future.value();
   static const _platformTimeout = Duration(seconds: 4);

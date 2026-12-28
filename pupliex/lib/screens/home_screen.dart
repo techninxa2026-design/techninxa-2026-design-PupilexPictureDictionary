@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/audio.dart';
+import '../core/quiz.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
@@ -82,8 +83,9 @@ class HomeScreen extends StatelessWidget {
         today = wordOfDay(repo, now);
     final last = repo.topicOrNull(p.lastTopicId);
     final resume = last != null && last.words.isNotEmpty ? last : featured;
-    final due = p.dueWords(repo, limit: repo.wordCount).length,
-        b = Theme.of(context).brightness,
+    final speaker = context.read<Speaker>();
+    final reviewed = context.watch<Reviewed2DTransition?>();
+    final b = Theme.of(context).brightness,
         ink = PxTokens.ink(b);
     final surface = PxTokens.background(b);
     return ColoredBox(
@@ -272,65 +274,87 @@ class HomeScreen extends StatelessWidget {
                       style: PxText.titleL.copyWith(color: ink),
                     ),
                     const SizedBox(height: PxTokens.s8),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final sideBySide =
-                            constraints.maxWidth >= 320 &&
-                            MediaQuery.textScalerOf(context).scale(15) <= 20;
-                        final review = _Enter(
-                          index: 2,
-                          child: _ActivityTile(
-                            title: 'Review vocabulary',
-                            value: '$due',
-                            pulse: due > 0,
-                            subtitle: due == 0
-                                ? 'You’re caught up!'
-                                : 'Words due',
-                            icon: Icons.refresh_rounded,
-                            color: PxTokens.mint,
-                            onTap: due == 0
-                                ? null
-                                : () => unawaited(
-                                    launchPractice(
-                                      context,
-                                      PracticeKind.review,
-                                    ),
-                                  ),
-                          ),
+                    ValueListenableBuilder<bool>(
+                      valueListenable: speaker.availability,
+                      builder: (context, audioAvailable, _) {
+                        final engine = SessionBuilder(
+                          repo,
+                          p,
+                          audioAvailable: audioAvailable,
+                          reviewed2D: reviewed,
                         );
-                        final challenge = _Enter(
-                          index: 3,
-                          child: _ActivityTile(
-                            title: 'Daily challenge',
-                            value: '10',
-                            shine: true,
-                            subtitle: 'Questions',
-                            icon: Icons.bolt_rounded,
-                            color: PxTokens.sun,
-                            onTap: () => unawaited(
-                              launchPractice(context, PracticeKind.daily),
-                            ),
-                          ),
+                        final scheduled = p
+                            .dueWords(repo, limit: repo.wordCount)
+                            .length;
+                        final due = engine.reviewableCount;
+                        final daily = engine.dailyChallenge().length;
+                        return LayoutBuilder(
+                          builder: (context, constraints) {
+                            final sideBySide =
+                                constraints.maxWidth >= 320 &&
+                                MediaQuery.textScalerOf(context).scale(15) <= 20;
+                            final review = _Enter(
+                              index: 2,
+                              child: _ActivityTile(
+                                title: 'Review vocabulary',
+                                value: '$due',
+                                pulse: due > 0,
+                                subtitle: due == 0
+                                    ? (scheduled == 0
+                                        ? 'You’re caught up!'
+                                        : 'No questions available')
+                                    : 'Words due',
+                                icon: Icons.refresh_rounded,
+                                color: PxTokens.mint,
+                                onTap: due == 0 && (scheduled == 0 || audioAvailable)
+                                    ? null
+                                    : () => unawaited(
+                                        launchPractice(
+                                          context,
+                                          PracticeKind.review,
+                                        ),
+                                      ),
+                              ),
+                            );
+                            final challenge = _Enter(
+                              index: 3,
+                              child: _ActivityTile(
+                                title: 'Daily challenge',
+                                value: '$daily',
+                                shine: daily > 0,
+                                subtitle: daily == 0
+                                    ? 'No questions available'
+                                    : 'Questions',
+                                icon: Icons.bolt_rounded,
+                                color: PxTokens.sun,
+                                onTap: daily == 0 && audioAvailable
+                                    ? null
+                                    : () => unawaited(
+                                        launchPractice(context, PracticeKind.daily),
+                                      ),
+                              ),
+                            );
+                            return sideBySide
+                                ? Row(
+                                    key: const ValueKey('home-practice-bento'),
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(child: review),
+                                      const SizedBox(width: PxTokens.s12),
+                                      Expanded(child: challenge),
+                                    ],
+                                  )
+                                : Column(
+                                    key: const ValueKey('home-practice-stacked'),
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      review,
+                                      const SizedBox(height: PxTokens.s12),
+                                      challenge,
+                                    ],
+                                  );
+                          },
                         );
-                        return sideBySide
-                            ? Row(
-                                key: const ValueKey('home-practice-bento'),
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(child: review),
-                                  const SizedBox(width: PxTokens.s12),
-                                  Expanded(child: challenge),
-                                ],
-                              )
-                            : Column(
-                                key: const ValueKey('home-practice-stacked'),
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  review,
-                                  const SizedBox(height: PxTokens.s12),
-                                  challenge,
-                                ],
-                              );
                       },
                     ),
                     if (today != null) ...[

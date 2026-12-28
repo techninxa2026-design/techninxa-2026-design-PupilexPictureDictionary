@@ -234,7 +234,7 @@ Future<void> launchPractice(
     if (initial.isEmpty) {
       showSnack(
         context,
-        kind == PracticeKind.review
+        kind == PracticeKind.review && store.dueWords(repo, limit: 1).isEmpty
             ? 'No words are due for review right now.'
             : kind.needsPictures
             ? 'No eligible reviewed 2D pictures for this activity yet.'
