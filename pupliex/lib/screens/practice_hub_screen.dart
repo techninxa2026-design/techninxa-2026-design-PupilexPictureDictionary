@@ -407,6 +407,13 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                                   : uiText(context, scheduled == 0 ? 'You’re caught up!' : 'No questions available'),
                               style: PxText.bodyM.copyWith(color: Colors.white),
                             ),
+                            if (scheduled > due) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                uiArgs(context, '{a} entries excluded (duplicate or unavailable cues)', [scheduled - due]),
+                                style: PxText.label.copyWith(color: Colors.white),
+                              ),
+                            ],
                             if (due > 0 || (scheduled > 0 && !audioAvailable)) ...[
                               const SizedBox(height: 16),
                               PxButton(

@@ -490,6 +490,7 @@ String uiArgs(BuildContext context, String template, List<Object?> args) {
     "{a} of {b} topics mastered" => l.format6(args[0].toString(), args[1].toString()),
     "{a} worlds · {b} words" => l.format7(args[0].toString(), args[1].toString()),
     "{a} words" => l.format8(args[0].toString()),
+    "{a} entries excluded (duplicate or unavailable cues)" => l.reviewExcluded(args[0].toString()),
     "Vocabulary page {a}" => l.format9(args[0].toString()),
     "{a}/{b} explored · {c} illustrated" => l.format10(args[0].toString(), args[1].toString(), args[2].toString()),
     "Word {a} of {b}" => l.format11(args[0].toString(), args[1].toString()),

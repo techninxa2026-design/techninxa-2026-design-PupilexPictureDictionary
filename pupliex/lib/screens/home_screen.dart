@@ -304,6 +304,9 @@ class HomeScreen extends StatelessWidget {
                                         ? 'You’re caught up!'
                                         : 'No questions available')
                                     : 'Words due',
+                                detail: scheduled > due
+                                    ? uiArgs(context, '{a} entries excluded (duplicate or unavailable cues)', [scheduled - due])
+                                    : null,
                                 icon: Icons.refresh_rounded,
                                 color: PxTokens.mint,
                                 onTap: due == 0 && (scheduled == 0 || audioAvailable)
@@ -681,6 +684,7 @@ class _GoalHero extends StatelessWidget {
 
 class _ActivityTile extends StatelessWidget {
   final String title, value, subtitle;
+  final String? detail;
   final IconData icon;
   final Color color;
   final VoidCallback? onTap;
@@ -689,6 +693,7 @@ class _ActivityTile extends StatelessWidget {
     required this.title,
     required this.value,
     required this.subtitle,
+    this.detail,
     required this.icon,
     required this.color,
     this.onTap,
@@ -723,7 +728,7 @@ class _ActivityTile extends StatelessWidget {
         ),
       ),
       child: PxTile(
-        semanticLabel: '$title, $value, $subtitle',
+        semanticLabel: '$title, $value, $subtitle${detail == null ? '' : ', $detail'}',
         onTap: onTap,
         gradient: LinearGradient(
           colors: [
@@ -764,6 +769,10 @@ class _ActivityTile extends StatelessWidget {
               subtitle,
               style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
             ),
+            if (detail != null) ...[
+              const SizedBox(height: PxTokens.s4),
+              Text(detail!, style: PxText.label.copyWith(color: PxTokens.secondary(b))),
+            ],
           ],
         ),
       ),

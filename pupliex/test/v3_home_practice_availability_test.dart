@@ -124,30 +124,46 @@ void main() {
       );
       expect(
         tile('Review vocabulary').semanticLabel,
-        'Review vocabulary, 1, Words due',
+        'Review vocabulary, 1, Words due, 2 entries excluded (duplicate or unavailable cues)',
       );
       expect(
         tile('Daily challenge').semanticLabel,
         'Daily challenge, 2, Questions',
       );
+      expect(
+        find.text('2 entries excluded (duplicate or unavailable cues)'),
+        findsOneWidget,
+      );
       speaker.available = false;
       await t.pumpAndSettle();
       expect(
         tile('Review vocabulary').semanticLabel,
-        'Review vocabulary, 0, No questions available',
+        'Review vocabulary, 0, No questions available, 3 entries excluded (duplicate or unavailable cues)',
       );
       expect(
         tile('Daily challenge').semanticLabel,
         'Daily challenge, 0, No questions available',
       );
+      expect(
+        find.text('3 entries excluded (duplicate or unavailable cues)'),
+        findsOneWidget,
+      );
       await mount(const PracticeHubScreen());
       await t.pumpAndSettle();
       expect(find.text('No questions available'), findsWidgets);
       expect(find.text('3 words due today'), findsNothing);
+      expect(
+        find.text('3 entries excluded (duplicate or unavailable cues)'),
+        findsOneWidget,
+      );
       speaker.available = true;
       await t.pumpAndSettle();
       expect(find.text('1 words due today'), findsOneWidget);
       expect(find.text('2 Questions'), findsOneWidget);
+      expect(
+        find.text('2 entries excluded (duplicate or unavailable cues)'),
+        findsOneWidget,
+      );
       expect(store.dueWords(repo).length, 3);
       expect(store.xp, 0);
       expect(t.takeException(), isNull);

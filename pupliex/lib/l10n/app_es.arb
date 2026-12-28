@@ -610,5 +610,6 @@
   "glossaryTip": "Busca en inglés, bengalí o español.",
   "glossaryResults": "{count} resultados",
   "glossarySaved": "Guardar {word}",
-  "glossaryUnsave": "Quitar {word} de las palabras guardadas"
+  "glossaryUnsave": "Quitar {word} de las palabras guardadas",
+  "reviewExcluded": "{a} entradas excluidas (duplicadas o sin pista disponible)"
 }

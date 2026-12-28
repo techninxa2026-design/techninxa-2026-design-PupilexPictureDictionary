@@ -1084,5 +1084,7 @@
   "glossaryTip": "Search in English, Bengali or Spanish.",
   "glossaryResults": "{count} matches",
   "glossarySaved": "Save word: {word}",
-  "glossaryUnsave": "Remove saved word: {word}"
+  "glossaryUnsave": "Remove saved word: {word}",
+  "reviewExcluded": "{a} entries excluded (duplicate or unavailable cues)",
+  "@reviewExcluded": {"placeholders": {"a": {"type": "String"}}}
 }

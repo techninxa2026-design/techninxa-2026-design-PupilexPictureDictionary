@@ -610,5 +610,6 @@
   "glossaryTip": "ইংরেজি, বাংলা বা স্প্যানিশে খুঁজুন।",
   "glossaryResults": "{count}টি ফলাফল",
   "glossarySaved": "{word} সংরক্ষণ করুন",
-  "glossaryUnsave": "সংরক্ষিত শব্দ থেকে {word} সরান"
+  "glossaryUnsave": "সংরক্ষিত শব্দ থেকে {word} সরান",
+  "reviewExcluded": "{a}টি শব্দ বাদ (পুনরাবৃত্তি বা অনুপলব্ধ সূত্র)"
 }
