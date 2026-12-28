@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/audio.dart';
 import '../../core/models.dart';
+import '../../core/progress_store.dart';
+import '../../theme/motion_prefs.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
 import '../pilot/pilot_catalog.dart';
@@ -13,6 +15,7 @@ import '../pilot/pilot_widgets.dart';
 import '../transition/generated_word_images.dart';
 import 'picture_study.dart';
 import 'private_scenes.dart';
+import 'translation_panel.dart';
 
 /// Used only on the topic and reference routes. No score/progress callbacks.
 class PreviewExplorer extends StatelessWidget {
@@ -22,11 +25,13 @@ class PreviewExplorer extends StatelessWidget {
     required this.topic,
     required this.page,
     this.onOpenWord,
+    this.focusWordId,
   });
   final GeneratedWordImages images;
   final Topic topic;
   final int page;
   final ValueChanged<Word>? onOpenWord;
+  final String? focusWordId;
 
   @override
   Widget build(BuildContext context) => FutureBuilder<PrivateScenes?>(
@@ -38,7 +43,8 @@ class PreviewExplorer extends StatelessWidget {
       final draft = snapshot.data?.page(topic.id, page);
       if (draft == null) return const UiText('Scene unavailable');
       return _ExplorePage(
-        key: ObjectKey(draft),
+        key: ValueKey((draft, focusWordId)),
+        focusWordId: focusWordId,
         images: images,
         topicTitle: topic.title,
         page: draft,
@@ -66,10 +72,12 @@ class _ExplorePage extends StatefulWidget {
     required this.onOpenWord,
     required this.images,
     required this.topicTitle,
+    required this.focusWordId,
   });
   final PreviewPage page;
   final GeneratedWordImages images;
   final String topicTitle;
+  final String? focusWordId;
   final Map<String, Word> words;
   final ValueChanged<Word>? onOpenWord;
 
@@ -77,16 +85,52 @@ class _ExplorePage extends StatefulWidget {
   State<_ExplorePage> createState() => _ExplorePageState();
 }
 
-class _ExplorePageState extends State<_ExplorePage> {
+class _ExplorePageState extends State<_ExplorePage>
+    with SingleTickerProviderStateMixin {
   late final Future<Uint8List> bytes = widget.page.read();
   final zoom = TransformationController();
+  late final AnimationController _focusAnimation;
+  Matrix4Tween? _focusTween;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusAnimation =
+        AnimationController(vsync: this, duration: MotionPrefs.hotspotSelect)
+          ..addListener(() {
+            final tween = _focusTween;
+            if (tween != null) {
+              zoom.value = tween.transform(
+                Curves.easeOutCubic.transform(_focusAnimation.value),
+              );
+            }
+          });
+  }
+
+  void _stopFocus() {
+    _focusAnimation.stop();
+    _focusTween = null;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MotionPrefs.reduced(context) && _focusTween != null) {
+      final target = Matrix4.copy(_focusTween!.end!);
+      _stopFocus();
+      zoom.value = target;
+    }
+  }
+
   final viewport = GlobalKey();
   SceneRegion? selected;
   PreviewGroup? group;
   bool numbers = true;
+  bool _initialFocusScheduled = false;
 
   @override
   void dispose() {
+    _focusAnimation.dispose();
     zoom.dispose();
     super.dispose();
   }
@@ -110,6 +154,7 @@ class _ExplorePageState extends State<_ExplorePage> {
   }
 
   void reset() {
+    _stopFocus();
     zoom.value = Matrix4.identity();
     setState(() {
       selected = null;
@@ -155,11 +200,18 @@ class _ExplorePageState extends State<_ExplorePage> {
     final center = bounds.center;
     double offset(double edge, double c) =>
         (edge * (.5 - c * s)).clamp(edge * (1 - s), 0.0).toDouble();
-    zoom.value = Matrix4.identity()
+    final target = Matrix4.identity()
       ..setEntry(0, 0, s)
       ..setEntry(1, 1, s)
       ..setEntry(0, 3, offset(size.width, center.dx))
       ..setEntry(1, 3, offset(size.height, center.dy));
+    _stopFocus();
+    if (MotionPrefs.reduced(context)) {
+      zoom.value = target;
+    } else {
+      _focusTween = Matrix4Tween(begin: Matrix4.copy(zoom.value), end: target);
+      _focusAnimation.forward(from: 0);
+    }
     Scrollable.ensureVisible(viewport.currentContext!, alignment: .1);
   }
 
@@ -223,6 +275,17 @@ class _ExplorePageState extends State<_ExplorePage> {
                   const UiText('Picture unavailable'),
               frameBuilder: (context, image, frame, sync) {
                 if (frame == null && !sync) return const _Loading();
+                if (!_initialFocusScheduled && widget.focusWordId != null) {
+                  _initialFocusScheduled = true;
+                  for (final region in scene.regions) {
+                    if (region.senseId == widget.focusWordId) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted && selected == null) select(region);
+                      });
+                      break;
+                    }
+                  }
+                }
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -237,6 +300,7 @@ class _ExplorePageState extends State<_ExplorePage> {
                           child: InteractiveViewer(
                             transformationController: zoom,
                             maxScale: 5,
+                            onInteractionStart: (_) => _stopFocus(),
                             child: LayoutBuilder(
                               builder: (context, limits) => GestureDetector(
                                 key: ValueKey('draft-image:${scene.id}'),
@@ -283,27 +347,33 @@ class _ExplorePageState extends State<_ExplorePage> {
                         ),
                         const SizedBox(height: 8),
                       ],
-                      if (choice == null)
-                        const UiText(
-                          'Select an object on the scene or in the list.',
-                        )
-                      else ...[
-                        Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            uiArgs(context, 'Selected: {a}', [choice.label]),
-                          ),
+                      AnimatedSwitcher(
+                        duration: MotionPrefs.fade(
+                          context,
+                          MotionPrefs.imageReveal,
                         ),
-                        const SizedBox(height: 8),
-                        FilledButton.icon(
-                          key: const ValueKey('open-draft-word'),
-                          onPressed: () => widget.onOpenWord?.call(
-                            widget.words[choice.senseId]!,
-                          ),
-                          label: Text(widget.words[choice.senseId]!.display),
-                          icon: const Icon(Icons.arrow_forward_rounded),
+                        layoutBuilder: (current, previous) => Stack(
+                          alignment: Alignment.topCenter,
+                          children: [
+                            for (final child in previous)
+                              IgnorePointer(
+                                child: ExcludeSemantics(child: child),
+                              ),
+                            if (current != null) current,
+                          ],
                         ),
-                      ],
+                        child: choice == null
+                            ? const UiText(
+                                'Select an object on the scene or in the list.',
+                                key: ValueKey('draft-reveal-empty'),
+                              )
+                            : _PreviewWordReveal(
+                                key: ValueKey('draft-reveal:${choice.senseId}'),
+                                word: widget.words[choice.senseId]!,
+                                images: widget.images,
+                                onOpen: widget.onOpenWord,
+                              ),
+                      ),
                       if (widget.images.glossary != null) ...[
                         const SizedBox(height: 10),
                         FilledButton.tonalIcon(
@@ -346,6 +416,100 @@ class _ExplorePageState extends State<_ExplorePage> {
           },
         ),
       ],
+    );
+  }
+}
+
+/// Instant study detail for the highlighted region. Selecting or listening
+/// does not mark a word seen, award XP, or grant graded eligibility.
+class _PreviewWordReveal extends StatelessWidget {
+  const _PreviewWordReveal({
+    super.key,
+    required this.word,
+    required this.images,
+    required this.onOpen,
+  });
+  final Word word;
+  final GeneratedWordImages images;
+  final ValueChanged<Word>? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final speaker = context.read<Speaker?>();
+    final store = context.watch<ProgressStore?>();
+    final glossary = images.glossary;
+    final labels = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
+    final meaning = glossary?.meaning(word.id);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            liveRegion: true,
+            header: true,
+            child: Text(word.display, style: theme.textTheme.titleLarge),
+          ),
+          if (speaker != null || store != null)
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                if (speaker != null) ...[
+                  OutlinedButton.icon(
+                    onPressed: () => speaker.say(word.speech),
+                    icon: const Icon(Icons.volume_up_outlined),
+                    label: const UiText('Speak'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => speaker.say(word.speech, slow: true),
+                    icon: const Icon(Icons.slow_motion_video_outlined),
+                    label: const UiText('Slow'),
+                  ),
+                ],
+                if (store != null)
+                  OutlinedButton.icon(
+                    onPressed: () => store.toggleStar(word),
+                    icon: Icon(
+                      store.isStarred(word.id)
+                          ? Icons.star_rounded
+                          : Icons.star_border_rounded,
+                    ),
+                    label: UiText(store.isStarred(word.id) ? 'Saved' : 'Save'),
+                  ),
+              ],
+            ),
+          if (glossary != null && labels != null && speaker != null)
+            TranslationPanel(wordId: word.id, glossary: glossary)
+          else if (meaning != null) ...[
+            const SizedBox(height: 8),
+            Text(labels?.glossaryDraft ?? 'Draft translations'),
+            Text('বাংলা · ${meaning.bn}', locale: const Locale('bn')),
+            Text('Español · ${meaning.es}', locale: const Locale('es')),
+          ] else if (glossary?.unresolved(word.id) == true)
+            Text(
+              labels?.glossaryUnknown ?? 'This English entry needs review. Translations are unavailable.',
+            ),
+          if (onOpen != null) ...[
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              key: const ValueKey('open-draft-word'),
+              onPressed: () => onOpen!(word),
+              label: Text(word.display),
+              icon: const Icon(Icons.arrow_forward_rounded),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

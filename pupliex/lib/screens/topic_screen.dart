@@ -337,6 +337,8 @@ class _TopicScreenState extends State<TopicScreen> {
   final _pageSelections = <int, Word>{};
   Word? selected;
   int _speechTicket = 0;
+  int _previewFocusRequest = 0;
+  String? _previewFocusWordId;
   Topic get topic => widget.topic;
   @override
   void initState() {
@@ -371,6 +373,8 @@ class _TopicScreenState extends State<TopicScreen> {
   }
 
   void _choose(Word word, {bool cards = false}) {
+    ++_previewFocusRequest;
+    _previewFocusWordId = null;
     final store = context.read<ProgressStore>();
     store.markSeen(word);
     // Start pronunciation before replaying art; Speaker cancels stale taps.
@@ -389,6 +393,33 @@ class _TopicScreenState extends State<TopicScreen> {
     });
   }
 
+  /// If a private page has the exact mapped word, keep the learner in the
+  /// picture explorer. Otherwise preserve the ordinary word-detail route.
+  Future<void> _openVocabularyRow(Word word) async {
+    final request = ++_previewFocusRequest;
+    final images = context.read<GeneratedWordImages?>();
+    if (context.read<Reviewed2DTransition?>() == null &&
+        images?.hasPagePreviews == true) {
+      final scenes = await images!.scenes;
+      if (!mounted || request != _previewFocusRequest || tab != 1) return;
+      final draft = scenes?.page(topic.id, word.page);
+      if (draft?.geometry.regions.any((r) => r.senseId == word.id) == true) {
+        ++_speechTicket;
+        unawaited(speaker.stop());
+        setState(() {
+          selected = word;
+          page = word.page;
+          tab = 4;
+          _previewFocusWordId = word.id;
+        });
+        return;
+      }
+    }
+    if (mounted && request == _previewFocusRequest) {
+      _choose(word, cards: true);
+    }
+  }
+
   Future<void> _speak(Word w, {bool slow = false}) async {
     final ticket = ++_speechTicket;
     context.read<ProgressStore>().markSeen(w);
@@ -404,6 +435,8 @@ class _TopicScreenState extends State<TopicScreen> {
 
   void _switchPage(int value) {
     if (value == page) return;
+    ++_previewFocusRequest;
+    _previewFocusWordId = null;
     _pageTransforms[page] = Matrix4.copy(transform.value);
     transform.value = Matrix4.copy(
       _pageTransforms[value] ?? Matrix4.identity(),
@@ -419,6 +452,8 @@ class _TopicScreenState extends State<TopicScreen> {
   }
 
   void _setTab(int value) {
+    ++_previewFocusRequest;
+    _previewFocusWordId = null;
     transform.value = Matrix4.identity();
     setState(() {
       tab = value;
@@ -566,6 +601,7 @@ class _TopicScreenState extends State<TopicScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                     children: [
                       PreviewExplorer(images: generated!, topic: topic, page: page,
+                        focusWordId: _previewFocusWordId,
                         onOpenWord: (word) => _choose(word, cards: true)),
                     ],
                   ),
@@ -864,7 +900,7 @@ class _TopicScreenState extends State<TopicScreen> {
           child: VocabularyRow(
             word: w,
             topic: topic,
-            onOpen: () => _choose(w, cards: true),
+            onOpen: () => unawaited(_openVocabularyRow(w)),
           ),
         );
       },

@@ -317,6 +317,195 @@ void main() {
     bundle.files[PrivateScenes.index] = encode(index);
   }
 
+  for (final reduced in [false, true]) {
+    testWidgets(
+      'Private preview focuses and reveals a word in place (reduced motion: $reduced)',
+      (t) async {
+        glossaryFixture();
+        final images = (await t.runAsync(
+          () => GeneratedWordImages.load(repo, bundle: bundle),
+        ))!;
+        final store = await freshStudyProgress();
+        store.updateSettings(haptics: false, autoSpeak: false);
+        addTearDown(store.dispose);
+        final voice = _StudyVoice(store);
+        await t.binding.setSurfaceSize(
+          reduced ? const Size(360, 640) : const Size(412, 915),
+        );
+        addTearDown(() => t.binding.setSurfaceSize(null));
+        var opened = false;
+        await t.pumpWidget(
+          Provider<Speaker>.value(
+            value: voice,
+            child: MaterialApp(
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(disableAnimations: reduced),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: PreviewExplorer(
+                    images: images,
+                    topic: repo.topics.single,
+                    page: 0,
+                    onOpenWord: (_) => opened = true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final image = find.byKey(const ValueKey('draft-image:t:0'));
+        for (var i = 0; i < 60 && image.evaluate().isEmpty; i++) {
+          await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await t.pump(const Duration(milliseconds: 50));
+        }
+        expect(image, findsOneWidget);
+        await t.ensureVisible(image);
+        await t.pumpAndSettle();
+        final viewer = t.widget<InteractiveViewer>(
+          find.byType(InteractiveViewer),
+        );
+        final controller = viewer.transformationController!;
+        double scale() => controller.value.getMaxScaleOnAxis();
+        expect(scale(), closeTo(1, .001));
+        final rect = t.getRect(image);
+        await t.tapAt(Offset(rect.left + .25 * rect.width, rect.center.dy));
+        await t.pump();
+        if (reduced) {
+          expect(scale(), closeTo(.68 / .3, .002));
+        } else {
+          expect(scale(), closeTo(1, .002));
+          await t.pump(const Duration(milliseconds: 120));
+          expect(scale(), greaterThan(1));
+          expect(scale(), lessThan(.68 / .3));
+        }
+        await t.pumpAndSettle();
+        expect(scale(), closeTo(.68 / .3, .002));
+        final card = find.byKey(const ValueKey('draft-reveal:$wordId'));
+        expect(card, findsOneWidget);
+        expect(
+          find.descendant(of: card, matching: find.text('Bow tie')),
+          findsWidgets,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text('বো টাই')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text('pajarita')),
+          findsOneWidget,
+        );
+        final listen = find.byKey(
+          const ValueKey('translation-listen:es:false'),
+        );
+        await t.ensureVisible(listen);
+        await t.pumpAndSettle();
+        await t.tap(listen);
+        await t.pumpAndSettle();
+        expect(voice.spoken, contains('es:pajarita:false'));
+        expect(opened, isFalse);
+        expect(store.progressOf(wordId), isNull);
+        expect(store.xp, 0);
+        final reset = find.byTooltip('Reset scene zoom');
+        await t.ensureVisible(reset);
+        await t.pumpAndSettle();
+        await t.tap(reset);
+        await t.pumpAndSettle();
+        expect(scale(), closeTo(1, .002));
+        expect(card, findsNothing);
+        expect(t.takeException(), isNull);
+        await t.pumpWidget(const SizedBox());
+        await store.flush();
+      },
+    );
+  }
+
+  testWidgets(
+    'A mapped vocabulary row centers its picture instead of leaving the page',
+    (t) async {
+      glossaryFixture();
+      final images = (await t.runAsync(
+        () => GeneratedWordImages.load(repo, bundle: bundle),
+      ))!;
+      final store = await freshStudyProgress();
+      store.updateSettings(haptics: false, autoSpeak: false);
+      addTearDown(store.dispose);
+      await t.binding.setSurfaceSize(const Size(412, 915));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<Repository>.value(value: repo),
+            Provider<GeneratedWordImages?>.value(value: images),
+            Provider<PictureApprovals>.value(
+              value: const PictureApprovals.empty(),
+            ),
+            Provider<Speaker>.value(value: _StudyVoice(store)),
+            ChangeNotifierProvider<ProgressStore>.value(value: store),
+          ],
+          child: MaterialApp(
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            ),
+            home: TopicScreen(topic: repo.topics.single),
+          ),
+        ),
+      );
+      final firstImage = find.byKey(const ValueKey('draft-image:t:0'));
+      for (var i = 0; i < 60 && firstImage.evaluate().isEmpty; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      expect(firstImage, findsOneWidget);
+      await t.pumpAndSettle();
+      final words = find.text('Words');
+      await t.ensureVisible(words);
+      await t.tap(words);
+      await t.pumpAndSettle();
+      final row = find.byWidgetPredicate(
+        (w) => w is VocabularyRow && w.word.id == 'box',
+      );
+      await t.ensureVisible(row);
+      await t.tap(row);
+      final card = find.byKey(const ValueKey('draft-reveal:box'));
+      for (var i = 0; i < 60 && card.evaluate().isEmpty; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      await t.pumpAndSettle();
+      expect(card, findsOneWidget);
+      expect(find.byKey(const ValueKey('draft-image:t:0')), findsOneWidget);
+      final viewer = t.widget<InteractiveViewer>(
+        find.byType(InteractiveViewer),
+      );
+      expect(
+        viewer.transformationController!.value.getMaxScaleOnAxis(),
+        greaterThan(1),
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('caja')),
+        findsOneWidget,
+      );
+      expect(store.progressOf('box'), isNull);
+      expect(store.xp, 0);
+      await t.pumpWidget(const SizedBox());
+      await store.flush();
+    },
+  );
+
   testWidgets(
     'Search and save filters keep each language bookmark separate from XP',
     (t) async {
