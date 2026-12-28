@@ -106,8 +106,32 @@ class PreviewTests(unittest.TestCase):
                  "sourceSha256": queue["sourceSha256"], "entries": [word]}
         path = self.folder / "private-glosses.json"
         path.write_text(json.dumps(draft))
-        self.stage()
+        import struct
         from hashlib import sha256
+        out = self.folder / "sample.pxstudy"
+        result = stage(self.root, self.source, self.folder, enforce_scope=False, portable=out)
+        raw = out.read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(), result["studySha256"])
+        self.assertFalse(self.index.exists())
+        self.assertFalse(self.corpus.exists())
+        self.assertNotIn(b"reviewer", raw)
+        magic, a, b, c = struct.unpack(">8sIII", raw[:20])
+        self.assertEqual(magic, b"PXSTUDY1")
+        self.assertEqual(raw[20:20+a], self.source.read_bytes())
+        self.assertEqual(raw[20+a:20+a+b], path.read_bytes())
+        pos = 20+a+b
+        manifest = json.loads(raw[pos:pos+c])
+        pos += c
+        for page in manifest["pages"]:
+            size = page["bytes"]
+            self.assertEqual(sha256(raw[pos:pos+size]).hexdigest(), page["sha256"])
+            pos += size
+        self.assertEqual(len(raw), pos)
+        for invalid in (out, self.root / "private.pxstudy", self.folder / "sample.pxpack"):
+            with self.assertRaises(ValueError):
+                stage(self.root, self.source, self.folder, enforce_scope=False, portable=invalid)
+        self.assertEqual(out.read_bytes(), raw)
+        self.stage()
         self.assertEqual(json.loads(self.index.read_bytes())["glossarySha256"],
                          sha256(path.read_bytes()).hexdigest())
         before = self.index.read_bytes()

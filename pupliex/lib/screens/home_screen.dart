@@ -1,5 +1,6 @@
 import '../widgets/ui_emoji.dart';
 import '../v3/transition/generated_word_images.dart';
+import '../v3/preview/study_path.dart';
 import '../v3/data/foundation.dart';
 import '../v3/multilingual/course_screen.dart';
 import '../l10n/ui_text.dart';
@@ -264,6 +265,8 @@ class HomeScreen extends StatelessWidget {
                 ),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
+                    if (context.watch<GeneratedWordImages?>()?.glossary != null)
+                      const StudyPathButton(),
                     UiText(
                       'Practice today',
                       style: PxText.titleL.copyWith(color: ink),

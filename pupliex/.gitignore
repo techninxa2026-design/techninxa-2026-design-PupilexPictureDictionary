@@ -81,3 +81,6 @@ app.*.map.json
 
 # Private owner-only development scenes. Never include in a public commit.
 /assets/generated_words/private-*
+
+# Private offline test packages
+*.pxstudy

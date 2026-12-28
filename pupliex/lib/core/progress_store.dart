@@ -304,6 +304,25 @@ class ProgressStore extends ChangeNotifier {
     _changed();
   }
 
+  // Preview reading positions never enter the learner's scored history.
+  static const _readingKey = 'pupilex.study.v1.resume.';
+
+  String? readingPosition(String direction) {
+    final value = _prefs.get('$_readingKey$direction');
+    return value is String ? value : null;
+  }
+
+  Future<bool> bookmarkReading(String direction, String? nextWord) async {
+    final key = '$_readingKey$direction';
+    try {
+      return nextWord == null
+          ? await _prefs.remove(key)
+          : await _prefs.setString(key, nextWord);
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> resetAll() async {
     _wp.clear();
     xp = 0;
@@ -323,6 +342,11 @@ class ProgressStore extends ChangeNotifier {
     lastTopicId = null;
     _changed();
     await flush();
+    for (final key in _prefs.getKeys().where((k) => k.startsWith(_readingKey)).toList()) {
+      if (!await _prefs.remove(key)) {
+        throw StateError('Unable to remove reading bookmark');
+      }
+    }
   }
 
   WordProgress? progressOf(String wordId) => _wp[wordId];

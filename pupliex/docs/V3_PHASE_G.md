@@ -1,5 +1,54 @@
 # V3 Phase G — Complete content (development checkpoint)
 
+## 28 December 2026 · Device testing on draft PR #97
+
+### Install from the development branch
+
+Follow the [Android test steps](../README.md). The app ID for the explicit device test is `com.cytech.pupliex.preview.device`. A clean unconfigured debug build also offers sample lessons and the private dictionary picker. Existing builds with local resources keep their original startup unless the device-test flag is set. Signed-course and reviewed-content configuration take precedence. Release and profile builds cannot activate private study files.
+
+| Checkpoint 22 content | Pages | Word links |
+|---|---:|---:|
+| Contextual illustrations and teaching diagrams | 80 | 1,532 |
+| Topic maps in 393 groups | 86 | 1,815 |
+| Reference galleries | 2 | 0 |
+| Total | 168 | 3,347 |
+
+The private pack contains 6,694 draft meanings across Bengali and Spanish. It is 51,915,006 bytes. Its SHA-256 is `8f92fe9cfedebeb9bb8fee12ad13aef29a7a8a1c0da27be725379c407aebdc72`. The app reads all 3,347 individual word pictures from the Git build. Do not commit the private input files or distribute this app.
+
+### Development changes and checks
+
+| Existing features | Entry point and validation |
+|---|---|
+| F-17, F-104 | `study_path.dart` and `progress_store.dart` keep one next-word ID per direction. The full path follows topic order in 390 sets of at most ten words. Search and saved-only practice preserve the regular bookmark. Reset clears the bookmarks. Attempts and repeat queues stay in memory. |
+| F-21, F-23, F-30 to F-35 | `study_file.dart` reads bounded byte ranges. The portable tests check the 12 units, 128 topics, all page decodes, picture hashes, group order and every region center. The home test opens an actual translated set and all five visual activities at 360 × 720. |
+| F-41, F-42, F-43, F-45 to F-48, F-52, F-62, F-63 | `study_games.dart`, `picture_study.dart`, topic and practice routes supply self-check activities with picture selection, word selection, zoomable scene hunt, normal and slow audio, matching with move and time counters, a pausable 60-second round and multilingual recall. Tests assert no XP, wins or learning records for draft activities. Reviewed routes and signed exercises stay separate. |
+| F-110, F-112 | `main.dart`, `study_start.dart`, Android debug resources and the Python builder support one-time import. A corrupt, cancelled, oversized or unexpected revision fails before replacing the active file. Checksums are verified before first use and on reopening. Debug backup rules exclude the installed study file. |
+
+### Reproduce the checks
+
+Run in `pupliex/` in a clean checkout with no privately staged Flutter resources. Use a separate owner-local directory for the portable file. The public test suite skips its one staged-source test when the raw corpus is absent. The portable tests use the actual dictionary and check coverage separately.
+
+```sh
+flutter analyze
+flutter test --reporter expanded
+flutter test visual_tests/redesign_golden_test.dart
+python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 scripts/check_generated_rasters.py
+PUPILEX_STUDY_FILE=/private/Pupilex_22.pxstudy flutter test quality_tests/v3_portable_study_test.dart
+```
+
+For an authorized future revision, run the following with Python 3.11 or newer and a new output filename. Supply the corrected input and the extracted checkpoint containing the matching queue, ledger, glossary and scene candidates. The script validates their identities and leaves Flutter assets untouched. Check the new file privately and pin the returned digest at build time with `--dart-define=PUPILEX_STUDY_SHA256=<verified digest>`. Never take a hash from the file picker or use a study hash as release authorization.
+
+```sh
+python3 scripts/v3_phase_g_preview.py --source /private/pupilex_corrected.json --checkpoint /private/checkpoint --portable /private/new.pxstudy
+```
+
+### Acceptance boundary
+
+The private Android ARM64 build passed debug signature verification. The APK audit verified each bundled word raster against its manifest and found no raw dictionary, private glossary, scene pack, signing inputs or review ledger. The original visual baselines remain unchanged. See [PR #97](https://github.com/techninxa2026-design/techninxa-2026-design-PupilexPictureDictionary/pull/97) for the exact Git revision and CI results.
+
+Physical-device checks include the Android file picker, cold start in airplane mode, compact and enlarged text, speech permissions and installed voices. Independent language and rights review, approved release scope, signed courses and device evidence remain open. The release guard continues to reject the development bundle. The remaining 86 topic maps are usable interactive material. They are counted separately from contextual artwork.
+
 ## 27 December 2026 · Pupilex Study, private checkpoint 14
 
 The Study preview includes the geography, apartment and city pages from checkpoints 10–13. Fourteen new illustrations and diagrams replace another 239 grouped pictures. They cover school, studying, conversation, weather, cooking, a café, transit, air travel, education, science, a hotel and a factory. This is a private development build on draft PR #97, stacked on #96.

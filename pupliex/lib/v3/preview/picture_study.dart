@@ -19,24 +19,33 @@ class PictureStudy extends StatefulWidget {
     required this.images,
     required this.heading,
     required this.voice,
+    this.fixedDirection,
+    this.onPosition,
+    this.hasNextSet = false,
+    this.returnToSets = false,
   });
 
   final List<Word> words;
   final GeneratedWordImages images;
   final String heading;
   final Speaker voice;
+  final StudyDirection? fixedDirection;
+  // Only the next vocabulary ID is eligible for a reading bookmark.
+  final ValueChanged<Word?>? onPosition;
+  final bool hasNextSet;
+  final bool returnToSets;
 
   @override
   State<PictureStudy> createState() => _PictureStudyState();
 }
 
-enum _Direction {
+enum StudyDirection {
   picture('en', null),
   englishBengali('en', 'bn'),
   bengaliEnglish('bn', 'en'),
   englishSpanish('en', 'es');
 
-  const _Direction(this.source, this.target);
+  const StudyDirection(this.source, this.target);
   final String source;
   final String? target;
 
@@ -50,7 +59,9 @@ class _PictureStudyState extends State<PictureStudy> {
   int position = 0;
   bool revealed = false;
   final attempt = TextEditingController();
-  _Direction direction = _Direction.picture;
+  late StudyDirection direction = canTranslate
+      ? widget.fixedDirection ?? StudyDirection.picture
+      : StudyDirection.picture;
   int audioRequest = 0;
   late final canTranslate = widget.words.every(
     (word) => widget.images.glossary?.meaning(word.id) != null,
@@ -64,7 +75,7 @@ class _PictureStudyState extends State<PictureStudy> {
     revealed = false;
   }
 
-  void choose(_Direction next) {
+  void choose(StudyDirection next) {
     if (direction == next) return;
     setState(() {
       clearPrompt();
@@ -97,6 +108,11 @@ class _PictureStudyState extends State<PictureStudy> {
         position++;
       }
     });
+    if (position < widget.words.length) {
+      widget.onPosition?.call(deck[position]);
+    } else if (position == deck.length) {
+      widget.onPosition?.call(null);
+    }
   }
 
   @override
@@ -160,15 +176,17 @@ class _PictureStudyState extends State<PictureStudy> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(widget.heading, style: theme.textTheme.titleMedium),
-                  if (word != null && canTranslate) ...[
+                  if (word != null &&
+                      canTranslate &&
+                      widget.fixedDirection == null) ...[
                     const SizedBox(height: 8),
-                    PopupMenuButton<_Direction>(
+                    PopupMenuButton<StudyDirection>(
                       key: const ValueKey('study-direction'),
                       tooltip: l.studyChooseDirection,
                       initialValue: direction,
                       onSelected: choose,
                       itemBuilder: (_) => [
-                        for (final option in _Direction.values)
+                        for (final option in StudyDirection.values)
                           PopupMenuItem(
                             key: ValueKey('study-mode:${option.name}'),
                             value: option,
@@ -234,11 +252,22 @@ class _PictureStudyState extends State<PictureStudy> {
                     const SizedBox(height: 12),
                     Text(l.previewLanguageNote, textAlign: TextAlign.center),
                     const SizedBox(height: 24),
-                    FilledButton.icon(
+                    if (widget.hasNextSet) ...[
+                      FilledButton.icon(
+                        key: const ValueKey('study-next-set'),
+                        onPressed: () => Navigator.of(context).pop(true),
+                        icon: const Icon(Icons.arrow_forward_rounded),
+                        label: Text(l.studyNextSet),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    FilledButton.tonalIcon(
                       key: const ValueKey('study-close'),
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.arrow_back_rounded),
-                      label: Text(l.studyReturn),
+                      label: Text(
+                        widget.returnToSets ? l.studyBack : l.studyReturn,
+                      ),
                     ),
                     TextButton.icon(
                       key: const ValueKey('study-again'),

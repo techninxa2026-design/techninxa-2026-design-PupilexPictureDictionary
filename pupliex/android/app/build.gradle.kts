@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.util.Base64
 import java.security.MessageDigest
 import groovy.json.JsonSlurper
 
@@ -17,10 +18,14 @@ val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword
 val releaseStore = releaseKeys.getProperty("storeFile")?.takeIf { it.isNotBlank() }?.let { rootProject.file(it) }
 val hasReleaseKeys = requiredKeys.all { !releaseKeys.getProperty(it).isNullOrBlank() } && releaseStore?.isFile == true
 
+// Flutter passes each --dart-define separately as a base64-encoded value.
+// Isolate owner testing from installed apps without changing normal debug IDs.
+val deviceTest = providers.gradleProperty("dart-defines").orNull.orEmpty().split(",")
+    .contains(Base64.getEncoder().encodeToString("PUPILEX_DEVICE_TEST=true".toByteArray()))
 val languagePreview = providers.gradleProperty("pupilexLanguagePreview").orNull == "true"
 val atlasPreview = providers.gradleProperty("pupilexAtlasPreview").orNull == "true"
 val studyPreview = providers.gradleProperty("pupilexStudyPreview").orNull == "true"
-val privatePreview = studyPreview || languagePreview || atlasPreview || providers.gradleProperty("pupilexPrivatePreview").orNull == "true"
+val privatePreview = deviceTest || studyPreview || languagePreview || atlasPreview || providers.gradleProperty("pupilexPrivatePreview").orNull == "true"
 
 android {
     namespace = "com.cytech.pupliex"
@@ -63,7 +68,11 @@ android {
     buildTypes {
         debug {
             // Opt-in owner build can coexist with the regular dictionary.
-            if (studyPreview) {
+            if (deviceTest) {
+                manifestPlaceholders["appLabel"] = "Pupilex Dev"
+                applicationIdSuffix = ".preview.device"
+                versionNameSuffix = "-device"
+            } else if (studyPreview) {
                 manifestPlaceholders["appLabel"] = "Pupilex Study"
                 applicationIdSuffix = ".preview.study"
                 versionNameSuffix = "-study"

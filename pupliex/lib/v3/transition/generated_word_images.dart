@@ -21,10 +21,16 @@ final class GeneratedWordImages {
   late final Future<PrivateScenes?> scenes = _loadScenes?.call() ?? Future.value(null);
   final PrivateGlossary? glossary;
   GeneratedWordImages._(this.bundle,this._entries,this._loadScenes,this.glossary);
-  static Future<GeneratedWordImages?> load(Repository repo,{AssetBundle? bundle}) async {
+  static Future<GeneratedWordImages?> load(Repository repo,{AssetBundle? bundle, Iterable<String> studyAssets=const []}) async {
     if(!kDebugMode) return null;
     final source=bundle??rootBundle;
     final assets=(await AssetManifest.loadFromAssetBundle(source)).listAssets().toSet();
+    if (studyAssets.isNotEmpty) {
+      // Ignore stale, locally staged overlay assets in portable mode.
+      assets.removeWhere((path) => path.startsWith(directory) &&
+          !path.startsWith('${directory}bundled/'));
+      assets.addAll(studyAssets);
+    }
     final entries=<String,({String path,String hash,int bytes})>{};
     for(final folder in ['${directory}bundled/',directory]) {
       try {

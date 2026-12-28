@@ -1,4 +1,5 @@
 import '../v3/preview/preview_explorer.dart';
+import '../v3/preview/study_games.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
@@ -111,6 +112,14 @@ extension PracticeKindInfo on PracticeKind {
     PracticeKind.memory => Icons.extension_outlined,
     PracticeKind.speak => Icons.mic_none_rounded,
   };
+  StudyGame? get previewGame => switch (this) {
+    PracticeKind.picture => StudyGame.picture,
+    PracticeKind.find => StudyGame.find,
+    PracticeKind.scene => StudyGame.scene,
+    PracticeKind.lightning => StudyGame.lightning,
+    PracticeKind.memory => StudyGame.memory,
+    _ => null,
+  };
   bool get needsPictures => [
     PracticeKind.picture,
     PracticeKind.find,
@@ -155,6 +164,28 @@ Future<void> launchPractice(
         speaker = context.read<Speaker>();
     final approvals = context.read<PictureApprovals>();
     final reviewed = context.read<Reviewed2DTransition?>();
+    final preview = context.read<GeneratedWordImages?>();
+    final game = kind.previewGame;
+    if (reviewed == null && preview?.glossary != null && game != null) {
+      final pool = words ?? topic?.words ?? repo.allWords;
+      if (pool.isEmpty) {
+        showSnack(context, 'No words available in this topic.');
+        return;
+      }
+      await speaker.stop();
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => StudyGames(
+          game: game,
+          title: kind.title,
+          images: preview!,
+          pool: pool,
+          repo: repo,
+          voice: speaker,
+        ),
+      ));
+      return;
+    }
     if (!speaker.available) await speaker.init();
     await speaker.stop();
     if (!context.mounted) return;
@@ -861,14 +892,15 @@ class TopicPracticePanel extends StatelessWidget {
 
       reviewed2D:reviewed,
     ).isNotEmpty;
+    final preview = reviewed == null && context.watch<GeneratedWordImages?>()?.glossary != null;
     bool enabled(PracticeKind k) =>
         topic.words.isNotEmpty &&
         switch (k) {
-          PracticeKind.scene => sceneReady,
-          PracticeKind.memory => memoryReady,
+          PracticeKind.scene => sceneReady || preview,
+          PracticeKind.memory => memoryReady || preview,
           PracticeKind.picture ||
           PracticeKind.find ||
-          PracticeKind.lightning => visual,
+          PracticeKind.lightning => visual || preview,
           PracticeKind.tiles ||
           PracticeKind.typing => topic.words.any((w) => w.spellable),
           _ => true,
@@ -1004,7 +1036,9 @@ class TopicPracticePanel extends StatelessWidget {
               ),
           ],
         ),
-        if (!visual || !sceneReady || !memoryReady)
+        if (preview)
+          const UiText('Unreviewed artwork. No scores.', style: PxText.label)
+        else if (!visual || !sceneReady || !memoryReady)
           const UiText(
             'Some visual games need reviewed 2D artwork or six distinct approved pictures.',
             style: PxText.label,

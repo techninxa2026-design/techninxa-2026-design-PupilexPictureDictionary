@@ -16,6 +16,7 @@ import '../../core/progress_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../data/database.dart';
 import '../preview/sample_lessons.dart';
+import '../preview/study_path.dart';
 import '../guided/guided_learning.dart';
 import '../guided/guided_screen.dart';
 import '../data/foundation.dart';
@@ -217,6 +218,7 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
           }),
           if (!_hasTrust) ...[
             const SizedBox(height: 16),
+            const StudyPathButton(),
             const SampleLessonsButton(),
           ],
         ]),

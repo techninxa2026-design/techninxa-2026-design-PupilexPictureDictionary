@@ -4,6 +4,10 @@ The written resources are private. Use a dedicated checkout, never distribute
 this build. No ledger, source art, legacy hotspot, or approval enters the index.
 """
 import argparse
+import hashlib
+import os
+import struct
+import tempfile
 import json
 import re
 from pathlib import Path
@@ -52,7 +56,32 @@ def glossary_bytes(folder, queue):
     return raw
 
 
-def stage(root, source, checkpoint, *, enforce_scope=True):
+def write_study_file(root, destination, corpus, glosses, index, images):
+    """Portable development data for a matching Git checkout. No review ledger or key."""
+    require(not destination.is_symlink(), "Use a new file")
+    destination = private_path(destination, root)
+    require(destination.suffix == ".pxstudy" and not destination.exists(), "Use a new .pxstudy file")
+    require(glosses and 0 < len(corpus) <= 8 * 1024 * 1024, "Study needs a glossary and source")
+    require(0 < len(images) <= 512, "Invalid page count")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
+        draft = Path(temp) / "study"
+        with draft.open("xb") as handle:
+            handle.write(struct.pack(">8sIII", b"PXSTUDY1", len(corpus), len(glosses), len(index)))
+            for payload in (corpus, glosses, index):
+                handle.write(payload)
+            for path, _, expected in images:
+                data = path.read_bytes()
+                require(not path.is_symlink() and digest(data) == expected, "Image changed")
+                handle.write(data)
+                require(handle.tell() <= 192 * 1024 * 1024, "Study file too large")
+        with draft.open("rb") as handle:
+            revision = hashlib.file_digest(handle, "sha256").hexdigest()
+        os.link(draft, destination)
+    return {"studySha256": revision, "studyBytes": destination.stat().st_size}
+
+
+def stage(root, source, checkpoint, *, enforce_scope=True, portable=None):
     root = root.resolve()
     folder = private_path(checkpoint, root)
     scenes = folder / "scene_candidates"
@@ -131,6 +160,10 @@ def stage(root, source, checkpoint, *, enforce_scope=True):
                         for k, v in actual.items()), "Checkpoint coverage does not match staged pages")
     index = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode()
     require(len(index) <= 4 * 1024 * 1024, "Index too large")
+    if portable is not None:
+        report = write_study_file(root, portable, data, glosses, index, images)
+        return {**report, "pages": len(pages), "hotspots": sum(len(p["regions"]) for p in pages),
+                "gradedEligibility": False, "releaseReady": False}
     # Immutable, content-addressed files first. The old index remains usable
     # until the last atomic write even if a copy is interrupted.
     for src, name, expected in images:
@@ -155,8 +188,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--checkpoint", required=True, type=Path)
+    parser.add_argument("--portable", type=Path, help="Create one private .pxstudy file outside Git without staging any assets")
     args = parser.parse_args()
     try:
-        print(json.dumps(stage(ROOT, args.source, args.checkpoint)))
+        print(json.dumps(stage(ROOT, args.source, args.checkpoint, portable=args.portable)))
     except (ValueError, OSError, TypeError, KeyError) as error:
         parser.exit(2, f"Private preview rejected ({type(error).__name__}). Check source, ledger and asset revisions.\n")

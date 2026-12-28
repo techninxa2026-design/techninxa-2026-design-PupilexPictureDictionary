@@ -1,6 +1,6 @@
 # Pupilex — Picture Dictionary
 
-> **V3 development branch**. Run `flutter pub get` and `flutter run` inside `pupliex/` for the ungraded offline samples. The three directions cover 100 concepts in 30 lessons. For the private, corrected 3,347-entry dictionary and 168 interactive draft pages see [Phase G](pupliex/docs/V3_PHASE_G.md). Keep that build and its inputs private. Production content approval is pending.
+> **V3 development branch**. Follow the [Pupilex Dev instructions](pupliex/README.md) to test 3,347 words, 390 study sets and 168 interactive pages from a clean checkout. The full dictionary uses a one-time private import. The bundled sample has 100 concepts in 30 lessons. See [Phase G](pupliex/docs/V3_PHASE_G.md) for review status.
 >
 > The following resource-pack instructions and counts describe the older 2,786-entry edition.
 

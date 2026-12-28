@@ -5,7 +5,10 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, LicenseEntryWithLineBreaks, LicenseRegistry;
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+
+import 'v3/preview/study_file.dart';
+import 'v3/preview/study_start.dart';
 
 import 'v3/pilot/pilot_preview.dart';
 import 'v3/preview/sample_lessons.dart';
@@ -62,6 +65,21 @@ Future<void> main() async {
     return;
   }
   try {
+    // Only unconfigured debug builds may open unsigned development content.
+    // Configured builds always follow their existing trust and setup paths.
+    if (kDebugMode &&
+        courseKey.isEmpty &&
+        courseKeyId.isEmpty &&
+        !const bool.fromEnvironment('PUPILEX_REQUIRE_REVIEWED_2D') &&
+        const String.fromEnvironment('PUPILEX_CONTENT_KEY_ID').isEmpty &&
+        const String.fromEnvironment('PUPILEX_CONTENT_PUBLIC_KEY').isEmpty) {
+      final assets = await AssetManifest.loadFromAssetBundle(rootBundle);
+      if (const bool.fromEnvironment('PUPILEX_DEVICE_TEST') ||
+          !assets.listAssets().contains('assets/data/pupilex.json')) {
+        await _launchDevelopment();
+        return;
+      }
+    }
     // Independent local reads can run together; keep resource validation before mounting.
     final (repo, progress) = await (
       Repository.load(),
@@ -110,6 +128,47 @@ Future<void> main() async {
     final locale = await UiLocaleController.load().catchError((_) => 'en');
     runApp(ResourceSetup(initialLocale: locale));
   }
+}
+
+Future<void> _launchDevelopment() async {
+  Future<Directory> directory() async {
+    final support = await getApplicationSupportDirectory();
+    return Directory('${support.path}/study-data');
+  }
+
+  Future<void> launch(StudyContent data) async {
+    final progress = await ProgressStore.load();
+    final speaker = Speaker(progress);
+    final locale = await UiLocaleController.load().catchError((_) => 'en');
+    runApp(Pupilex(
+      repo: data.repo,
+      progress: progress,
+      speaker: speaker,
+      generatedImages: data.images,
+      initialUiLocale: locale,
+    ));
+    unawaited(speaker.init());
+  }
+
+  final locale = await UiLocaleController.load().catchError((_) => 'en');
+  var invalid = false;
+  try {
+    final existing = await StudyStore(await directory()).installed(
+      onReading: () => runApp(StudyLoading(language: locale)),
+    );
+    if (existing != null) {
+      await launch(existing);
+      return;
+    }
+  } catch (_) {
+    invalid = true;
+  }
+  runApp(StudyStart(
+    language: locale,
+    open: launch,
+    directory: directory,
+    invalidInstallation: invalid,
+  ));
 }
 
 /// Signed courses are usable without a legacy vocabulary file. The regular

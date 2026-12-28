@@ -11,6 +11,7 @@ import '../core/models.dart';
 
 import 'package:provider/provider.dart';
 import '../v3/transition/reviewed_bindings.dart';
+import '../v3/transition/generated_word_images.dart';
 
 
 import '../core/repository.dart';
@@ -197,7 +198,9 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
     final repo = context.read<Repository>();
     final transition = context.watch<Reviewed2DTransition?>();
     final reviewed = repo.allWords.where((w)=>transition?.wordImage(w.id, gradedCapability: 'recognition') != null);
-    final locked = switch (k) {
+    final preview = transition == null && k.previewGame != null &&
+        context.watch<GeneratedWordImages?>()?.glossary != null;
+    final locked = !preview && switch (k) {
           PracticeKind.memory => memoryDeck(
             reviewed,
             approvals.ids,
@@ -245,7 +248,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
             UiText(k.title, style: PxText.titleM.copyWith(color: ink)),
             const SizedBox(height: PxTokens.s4),
             UiText(
-              locked ? 'Requires original illustrations' : _description(k),
+              locked ? 'Requires original illustrations' : preview ? 'Unreviewed artwork. No scores.' : _description(k),
               style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
             ),
             const SizedBox(height: PxTokens.s8),

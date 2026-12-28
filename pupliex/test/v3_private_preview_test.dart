@@ -5,10 +5,10 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:pupliex/l10n/generated/app_localizations.dart';
 import 'package:pupliex/v3/preview/private_glossary.dart';
+import 'package:pupliex/v3/preview/study_path.dart';
 import 'package:pupliex/core/audio.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
@@ -19,6 +19,7 @@ import 'package:pupliex/v3/transition/generated_word_images.dart';
 import 'package:pupliex/widgets/picture_crop.dart';
 
 import 'support/world_voice.dart';
+import 'support/study_progress.dart';
 import 'v3_generated_word_images_test.dart' show PreviewBundle, folder, picture;
 
 Uint8List encode(Object value) =>
@@ -287,41 +288,252 @@ void main() {
     },
   );
 
+  void glossaryFixture() {
+    mapFixture();
+    final entries =
+        jsonDecode(
+              utf8.decode(bundle.files['${folder}manifest.json']!),
+            )['entries']
+            as List;
+    final glossary = encode({
+      'schemaVersion': 1,
+      'sourceSha256': index['sourceSha256'],
+      'status': 'pending-language-and-rights-review',
+      'gradedEligibility': false,
+      'releaseEligible': false,
+      'entries': [
+        for (final entry in entries)
+          {
+            'id': entry['wordId'],
+            'identity': entry['identitySha256'],
+            'status': 'pending',
+            'bn': entry['wordId'] == 'box' ? 'বাক্স' : 'বো টাই',
+            'es': entry['wordId'] == 'box' ? 'caja' : 'pajarita',
+          },
+      ],
+    });
+    bundle.files[PrivateGlossary.path] = glossary;
+    index['glossarySha256'] = digest(glossary);
+    bundle.files[PrivateScenes.index] = encode(index);
+  }
+
+  testWidgets(
+    'Search and save filters keep each language bookmark separate from XP',
+    (t) async {
+      glossaryFixture();
+      final images = (await t.runAsync(
+        () => GeneratedWordImages.load(repo, bundle: bundle),
+      ))!;
+      final store = await freshStudyProgress();
+      addTearDown(store.dispose);
+      store.toggleStar(repo.word('box')!);
+      await store.flush();
+      await t.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<Repository>.value(value: repo),
+            Provider<Speaker>.value(value: _StudyVoice(store)),
+            Provider<GeneratedWordImages?>.value(value: images),
+            ChangeNotifierProvider<ProgressStore>.value(value: store),
+          ],
+          child: const MaterialApp(
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: Scaffold(body: StudyPathButton()),
+          ),
+        ),
+      );
+      Finder k(String key) => find.byKey(ValueKey(key));
+      Future<void> tap(String key) async {
+        await t.ensureVisible(k(key));
+        await t.pumpAndSettle();
+        await t.tap(k(key));
+        await t.pumpAndSettle();
+      }
+
+      await t.pumpAndSettle();
+      await tap('study-library');
+      for (final search in ['caja', 'বাক্স', 'Box']) {
+        await t.enterText(k('study-filter'), search);
+        await t.pumpAndSettle();
+        expect(k('study-deck:box'), findsOneWidget);
+      }
+      await t.enterText(k('study-filter'), '');
+      await t.pumpAndSettle();
+      await tap('study-saved-only');
+      await tap('study-deck:box');
+      await tap('study-reveal');
+      expect(find.text('বাক্স'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(store.readingPosition('englishBengali'), isNull);
+      await tap('study-saved-only');
+      await tap('path:englishSpanish');
+      await tap('study-deck:$wordId');
+      expect(store.readingPosition('englishSpanish'), wordId);
+      await tap('study-reveal');
+      await tap('study-next');
+      expect(store.readingPosition('englishSpanish'), 'box');
+      expect(find.text('Box'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      await tap('path:bengaliEnglish');
+      expect(k('study-resume'), findsNothing);
+      await tap('path:englishSpanish');
+      await tap('study-resume');
+      expect(find.text('Box'), findsOneWidget);
+      await tap('study-reveal');
+      expect(find.text('caja'), findsOneWidget);
+      final restored = await ProgressStore.load();
+      addTearDown(restored.dispose);
+      expect(restored.readingPosition('englishSpanish'), 'box');
+      await tap('study-next');
+      await tap('study-close');
+      expect(store.readingPosition('englishSpanish'), isNull);
+      expect(store.sessions, 0);
+      expect(store.xp, 0);
+      expect(store.progressOf(wordId), isNull);
+      expect(store.isStarred('box'), isTrue);
+      await store.bookmarkReading('picture', wordId);
+      await store.resetAll();
+      expect(store.readingPosition('picture'), isNull);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'All private visual activities open from practice without XP or learning history',
+    (t) async {
+      glossaryFixture();
+      final images = (await t.runAsync(
+        () => GeneratedWordImages.load(repo, bundle: bundle),
+      ))!;
+      final store = await freshStudyProgress();
+      addTearDown(store.dispose);
+      final voice = _StudyVoice(store);
+      await t.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<Repository>.value(value: repo),
+            Provider<Speaker>.value(value: voice),
+            Provider<GeneratedWordImages?>.value(value: images),
+            Provider<PictureApprovals>.value(
+              value: const PictureApprovals.empty(),
+            ),
+            ChangeNotifierProvider<ProgressStore>.value(value: store),
+          ],
+          child: MaterialApp(
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: ListView(
+                  children: [
+                    for (final kind in PracticeKind.values.where(
+                      (k) => k.needsPictures,
+                    ))
+                      TextButton(
+                        key: ValueKey(kind.name),
+                        child: Text(kind.title),
+                        onPressed: () => launchPractice(
+                          context,
+                          kind,
+                          words: [repo.word('box')!],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      Finder k(String key) => find.byKey(ValueKey(key));
+      Future<void> tap(String key) async {
+        await t.ensureVisible(k(key));
+        await t.pumpAndSettle();
+        await t.tap(k(key));
+        await t.pumpAndSettle();
+      }
+
+      await t.pumpAndSettle();
+      for (final kind in [
+        PracticeKind.picture,
+        PracticeKind.find,
+        PracticeKind.lightning,
+        PracticeKind.memory,
+        PracticeKind.scene,
+      ]) {
+        if (kind == PracticeKind.scene) {
+          await t.tap(k(kind.name));
+          for (
+            var i = 0;
+            i < 60 && k('practice-region:0').evaluate().isEmpty;
+            i++
+          ) {
+            await t.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 20)),
+            );
+            await t.pump(const Duration(milliseconds: 50));
+          }
+          await t.pumpAndSettle();
+        } else {
+          await tap(kind.name);
+        }
+        expect(find.text('Unreviewed artwork. No scores.'), findsOneWidget);
+        if (kind == PracticeKind.memory) {
+          await tap('practice-card:0');
+          await tap('practice-card:1');
+          expect(t.widget<Text>(k('pair-moves')).data, endsWith('1'));
+          await tap('practice-end-pairs');
+        } else {
+          if (kind == PracticeKind.find) {
+            await tap('practice-listen');
+            expect(voice.spoken, ['box']);
+          }
+          if (kind == PracticeKind.lightning) {
+            await tap('practice-clock');
+            await t.pump(const Duration(seconds: 65));
+            expect(find.text('Resume timer'), findsOneWidget);
+            await tap('practice-clock');
+          }
+          await tap(
+            kind == PracticeKind.scene
+                ? 'practice-region:0'
+                : 'practice-option:0',
+          );
+          expect(k('practice-comparison'), findsOneWidget);
+          expect(find.text('বাক্স · caja'), findsOneWidget);
+          await tap('practice-advance');
+        }
+        expect(find.text('Practice complete'), findsOneWidget);
+        await t.pageBack();
+        await t.pumpAndSettle();
+      }
+      expect(store.xp, 0);
+      expect(store.sessions, 0);
+      expect(store.progressOf('box'), isNull);
+      expect(store.progressOf(wordId), isNull);
+      expect(store.memoryWins, 0);
+      expect(store.lightningWins, 0);
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets(
     'Study one picture group in Bengali and repeat without recording progress',
     (t) async {
-      mapFixture();
-      final entries =
-          jsonDecode(
-                utf8.decode(bundle.files['${folder}manifest.json']!),
-              )['entries']
-              as List;
-      final glossary = encode({
-        'schemaVersion': 1,
-        'sourceSha256': index['sourceSha256'],
-        'status': 'pending-language-and-rights-review',
-        'gradedEligibility': false,
-        'releaseEligible': false,
-        'entries': [
-          for (final entry in entries)
-            {
-              'id': entry['wordId'],
-              'identity': entry['identitySha256'],
-              'status': 'pending',
-              'bn': entry['wordId'] == 'box' ? 'বাক্স' : 'বো টাই',
-              'es': entry['wordId'] == 'box' ? 'caja' : 'pajarita',
-            },
-        ],
-      });
-      bundle.files[PrivateGlossary.path] = glossary;
-      index['glossarySha256'] = digest(glossary);
-      bundle.files[PrivateScenes.index] = encode(index);
+      glossaryFixture();
       final images = (await t.runAsync(
         () => GeneratedWordImages.load(repo, bundle: bundle),
       ))!;
       expect(images.glossary!.count, 2);
-      SharedPreferences.setMockInitialValues({});
-      final store = await ProgressStore.load();
+      final store = await freshStudyProgress();
       addTearDown(store.dispose);
       final voice = _StudyVoice(store);
       await t.binding.setSurfaceSize(const Size(360, 640));
@@ -503,8 +715,7 @@ void main() {
     'A preview tap focuses the object and opens its card without scoring',
     (t) async {
       final catalog = (await GeneratedWordImages.load(repo, bundle: bundle))!;
-      SharedPreferences.setMockInitialValues({});
-      final store = await ProgressStore.load();
+      final store = await freshStudyProgress();
       store.updateSettings(haptics: false, autoSpeak: false);
       await t.pumpWidget(
         MultiProvider(
