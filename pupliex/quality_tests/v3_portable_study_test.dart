@@ -88,86 +88,88 @@ void main() {
       final data = (await t.runAsync(
         () async => (await StudyFile.open(source)).content(),
       ))!;
-      final store = await freshStudyProgress();
-      store.completeOnboarding(name: 'Reader', avatar: '🦊', goal: 50);
-      await store.flush();
-      addTearDown(store.dispose);
-      await t.binding.setSurfaceSize(const Size(360, 720));
-      addTearDown(() => t.binding.setSurfaceSize(null));
-      await t.pumpWidget(
-        Pupilex(
-          repo: data.repo,
-          progress: store,
-          speaker: WorldVoice(store),
-          generatedImages: data.images,
-        ),
-      );
-      await t.pumpAndSettle();
-      Finder k(String key) => find.byKey(ValueKey(key));
-      Future<void> tap(String key) async {
-        final target = find.byKey(ValueKey(key), skipOffstage: false);
-        if (target.evaluate().isEmpty) {
-          await t.scrollUntilVisible(
-            k(key),
-            210,
-            scrollable: find.byType(Scrollable).last,
-            maxScrolls: 18,
-          );
-        }
-        await t.ensureVisible(target);
-        await t.pumpAndSettle();
-        await t.tap(k(key));
-        await t.pumpAndSettle();
-      }
-
-      await tap('study-library');
-      await tap('path:englishSpanish');
-      final first = dictionarySets(data.repo).first.words.first;
-      await tap('study-deck:${first.id}');
-      await tap('study-reveal');
-      expect(
-        find.text(data.images.glossary!.meaning(first.id)!.es),
-        findsWidgets,
-      );
-      await t.pageBack();
-      await t.pumpAndSettle();
-      await t.pageBack();
-      await t.pumpAndSettle();
-      await tap('nav:Practice');
-      for (final mode in ['picture', 'find', 'memory', 'scene', 'lightning']) {
-        await tap('practice:mode:$mode');
-        await t.ensureVisible(find.text('All topics'));
-        await t.pumpAndSettle();
-        await t.tap(find.text('All topics'));
-        if (mode == 'scene') {
-          for (
-            var i = 0;
-            i < 100 && k('practice-region:0').evaluate().isEmpty;
-            i++
-          ) {
-            await t.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 30)),
-            );
-            await t.pump(const Duration(milliseconds: 50));
-          }
-        }
-        await t.pumpAndSettle();
-        expect(find.text('Unreviewed artwork. No scores.'), findsOneWidget);
-        if (mode == 'memory') {
-          expect(k('practice-card:11'), findsOneWidget);
-        } else {
-          if (mode == 'scene') expect(k('practice-region:0'), findsOneWidget);
-          await tap('practice-reveal');
-          expect(k('practice-comparison'), findsOneWidget);
-        }
-        await t.pageBack();
-        await t.pumpAndSettle();
-      }
-      expect(store.xp, 0);
-      expect(store.sessions, 0);
-      expect(t.takeException(), isNull);
-      await t.pumpWidget(const SizedBox());
+      await verifyStudyHome(t, data);
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
+}
+
+/// Exercise identical home, deck and practice routes for either source.
+Future<void> verifyStudyHome(WidgetTester t, StudyContent data) async {
+  final store = await freshStudyProgress();
+  store.completeOnboarding(name: 'Reader', avatar: '🦊', goal: 50);
+  await store.flush();
+  addTearDown(store.dispose);
+  await t.binding.setSurfaceSize(const Size(360, 720));
+  addTearDown(() => t.binding.setSurfaceSize(null));
+  await t.pumpWidget(
+    Pupilex(
+      repo: data.repo,
+      progress: store,
+      speaker: WorldVoice(store),
+      generatedImages: data.images,
+    ),
+  );
+  await t.pumpAndSettle();
+  Finder k(String key) => find.byKey(ValueKey(key));
+  Future<void> tap(String key) async {
+    final target = find.byKey(ValueKey(key), skipOffstage: false);
+    if (target.evaluate().isEmpty) {
+      await t.scrollUntilVisible(
+        k(key),
+        210,
+        scrollable: find.byType(Scrollable).last,
+        maxScrolls: 18,
+      );
+    }
+    await t.ensureVisible(target);
+    await t.pumpAndSettle();
+    await t.tap(k(key));
+    await t.pumpAndSettle();
+  }
+
+  await tap('study-library');
+  await tap('path:englishSpanish');
+  final first = dictionarySets(data.repo).first.words.first;
+  await tap('study-deck:${first.id}');
+  await tap('study-reveal');
+  expect(find.text(data.images.glossary!.meaning(first.id)!.es), findsWidgets);
+  await t.pageBack();
+  await t.pumpAndSettle();
+  await t.pageBack();
+  await t.pumpAndSettle();
+  await tap('nav:Practice');
+  for (final mode in ['picture', 'find', 'memory', 'scene', 'lightning']) {
+    await tap('practice:mode:$mode');
+    await t.ensureVisible(find.text('All topics'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('All topics'));
+    if (mode == 'scene') {
+      for (
+        var i = 0;
+        i < 100 && k('practice-region:0').evaluate().isEmpty;
+        i++
+      ) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
+        await t.pump(const Duration(milliseconds: 50));
+      }
+    }
+    await t.pumpAndSettle();
+    expect(find.text('Unreviewed artwork. No scores.'), findsOneWidget);
+    if (mode == 'memory') {
+      expect(k('practice-card:11'), findsOneWidget);
+    } else {
+      if (mode == 'scene') expect(k('practice-region:0'), findsOneWidget);
+      await tap('practice-reveal');
+      expect(k('practice-comparison'), findsOneWidget);
+    }
+    await t.pageBack();
+    await t.pumpAndSettle();
+  }
+  expect(store.xp, 0);
+  expect(store.sessions, 0);
+  expect(t.takeException(), isNull);
+  await t.pumpWidget(const SizedBox());
 }

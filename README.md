@@ -1,6 +1,6 @@
 # Pupilex — Picture Dictionary
 
-> **V3 development branch**. Follow the [Pupilex Dev instructions](pupliex/README.md) to test 3,347 words, 390 study sets and 168 interactive pages from a clean checkout. The full dictionary uses a one-time private import. The bundled sample has 100 concepts in 30 lessons. See [Phase G](pupliex/docs/V3_PHASE_G.md) for review status.
+> **V3 Android testing**. The [standalone app](pupliex/README.md) opens offline with 3,347 illustrated words, Bengali and Spanish meanings, 390 study sets and 168 interactive pages. The owner build packages all vocabulary before installation. The private dictionary stays out of Git. See [Phase G](pupliex/docs/V3_PHASE_G.md) for review status.
 >
 > The following resource-pack instructions and counts describe the older 2,786-entry edition.
 

@@ -1,12 +1,13 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 
 import '../data/models.dart';
 import '../multilingual/language_rules.dart';
 import '../pilot/pilot_catalog.dart';
+import 'edition.dart';
 
 /// Samples cannot create a Course, validate answers or write learning events.
 typedef SampleText = ({String word, String example});
@@ -25,7 +26,7 @@ final class SampleCard {
   SampleCard._(this.id, this.text, this.picture, this._bundle);
 
   Future<Uint8List> image(ImageRole role) async {
-    requireData(kDebugMode, 'Development samples only');
+    requireData(studyPreviewAllowed, 'Development samples only');
     final variant = picture.variants[role]!;
     final data = await _bundle.load(
       'content/v3_pilot/compiled/${variant.path}',
@@ -52,7 +53,7 @@ final class SampleCard {
 }
 
 Future<List<SampleDirection>> loadSamples({AssetBundle? bundle}) async {
-  requireData(kDebugMode, 'Development samples only');
+  requireData(studyPreviewAllowed, 'Development samples only');
   final source = bundle ?? rootBundle;
   Future<Json> file(String name, [String? hash]) async {
     final bytes = Uint8List.sublistView(
@@ -169,7 +170,7 @@ Future<List<SampleDirection>> loadSamples({AssetBundle? bundle}) async {
 typedef MonthName = Map<String, String>;
 
 Future<List<MonthName>> loadMonths({AssetBundle? bundle}) async {
-  requireData(kDebugMode, 'Development samples only');
+  requireData(studyPreviewAllowed, 'Development samples only');
   final data = await (bundle ?? rootBundle).load(
     'content/v3_pilot/month_sequence_review_candidates.json',
   );

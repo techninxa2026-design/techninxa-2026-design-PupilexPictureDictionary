@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -14,12 +13,13 @@ import '../multilingual/course_speech.dart';
 import '../multilingual/tts_locale_voice.dart';
 import '../pilot/pilot_catalog.dart';
 import 'sample_data.dart';
+import 'edition.dart';
 
 class SampleLessonsButton extends StatelessWidget {
   const SampleLessonsButton({super.key});
   @override
   Widget build(BuildContext context) {
-    if (!kDebugMode) return const SizedBox.shrink();
+    if (!studyPreviewAllowed) return const SizedBox.shrink();
     return FilledButton.icon(
       key: const ValueKey('explore-sample-lessons'),
       icon: const Icon(Icons.auto_stories_outlined),

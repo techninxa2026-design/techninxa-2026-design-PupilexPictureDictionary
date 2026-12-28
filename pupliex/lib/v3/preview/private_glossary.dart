@@ -9,6 +9,7 @@ import '../../core/repository.dart';
 import '../data/models.dart';
 import '../multilingual/language_rules.dart';
 import 'private_scenes.dart';
+import 'edition.dart';
 
 /// A private discovery aid. Deliberately has no grading or course interface.
 typedef DraftMeaning = ({String bn, String es});
@@ -30,7 +31,7 @@ final class PrivateGlossary {
     Repository repo,
     AssetBundle bundle,
   ) async {
-    requireData(kDebugMode, 'Private study only');
+    requireData(studyPreviewAllowed, 'Private study only');
     Future<Uint8List> bytes(String key, int limit) async {
       final data = await bundle.load(key);
       requireData(data.lengthInBytes <= limit, 'Oversized preview input');
@@ -57,7 +58,7 @@ final class PrivateGlossary {
     final (words, raw, sourceHash) = args;
     final data = jsonMap(jsonDecode(utf8.decode(raw)));
     requireData(
-      kDebugMode &&
+      studyPreviewAllowed &&
           data['schemaVersion'] == 1 &&
           data['sourceSha256'] == sourceHash &&
           data['status'] == 'pending-language-and-rights-review' &&

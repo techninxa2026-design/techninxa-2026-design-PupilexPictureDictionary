@@ -22,10 +22,14 @@ val hasReleaseKeys = requiredKeys.all { !releaseKeys.getProperty(it).isNullOrBla
 // Isolate owner testing from installed apps without changing normal debug IDs.
 val deviceTest = providers.gradleProperty("dart-defines").orNull.orEmpty().split(",")
     .contains(Base64.getEncoder().encodeToString("PUPILEX_DEVICE_TEST=true".toByteArray()))
+val offlineStudy = providers.gradleProperty("dart-defines").orNull.orEmpty().split(",").any {
+    runCatching { String(Base64.getDecoder().decode(it)) }.getOrDefault("")
+        .matches(Regex("PUPILEX_OFFLINE_INDEX=[a-f0-9]{64}"))
+}
 val languagePreview = providers.gradleProperty("pupilexLanguagePreview").orNull == "true"
 val atlasPreview = providers.gradleProperty("pupilexAtlasPreview").orNull == "true"
 val studyPreview = providers.gradleProperty("pupilexStudyPreview").orNull == "true"
-val privatePreview = deviceTest || studyPreview || languagePreview || atlasPreview || providers.gradleProperty("pupilexPrivatePreview").orNull == "true"
+val privatePreview = offlineStudy || deviceTest || studyPreview || languagePreview || atlasPreview || providers.gradleProperty("pupilexPrivatePreview").orNull == "true"
 
 android {
     namespace = "com.cytech.pupliex"
@@ -88,6 +92,17 @@ android {
         }
         release {
             signingConfig = if (hasReleaseKeys) signingConfigs.getByName("release") else null
+        }
+    }
+    if (offlineStudy) {
+        packaging.jniLibs.useLegacyPackaging = true
+        buildTypes.configureEach {
+            if (name == "debug" || name == "profile") {
+                applicationIdSuffix = ".preview.offline"
+                versionNameSuffix = "-offline"
+                manifestPlaceholders["appLabel"] = "Pupilex"
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 }
@@ -176,6 +191,7 @@ val verifyReleaseContent = tasks.register("verifyReleaseContent") {
 }
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     dependsOn(verifyReleaseSigning, verifyReleaseContent)
+    doFirst { check(!offlineStudy) { "Offline study previews are for device tests only." } }
 }
 
 kotlin {

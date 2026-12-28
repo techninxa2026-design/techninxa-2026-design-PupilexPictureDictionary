@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
+import 'v3/preview/edition.dart';
 import 'v3/preview/study_file.dart';
 import 'v3/preview/study_start.dart';
 
@@ -68,6 +69,7 @@ Future<void> main() async {
     // Only unconfigured debug builds may open unsigned development content.
     // Configured builds always follow their existing trust and setup paths.
     if (kDebugMode &&
+        !bundledStudy &&
         courseKey.isEmpty &&
         courseKeyId.isEmpty &&
         !const bool.fromEnvironment('PUPILEX_REQUIRE_REVIEWED_2D') &&

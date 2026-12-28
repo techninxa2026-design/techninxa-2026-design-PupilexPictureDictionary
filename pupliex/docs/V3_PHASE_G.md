@@ -1,10 +1,23 @@
 # V3 Phase G — Complete content (development checkpoint)
 
-## 28 December 2026 · Device testing on draft PR #97
+## 28 December 2026 · Standalone Android dictionary
 
-### Install from the development branch
+The [Android test guide](../README.md) covers the default owner build. All dictionary content is embedded during the build. A fresh install goes straight to onboarding. Opening the study library, searching and playing the five picture activities require no imported file.
 
-Follow the [Android test steps](../README.md). The app ID for the explicit device test is `com.cytech.pupliex.preview.device`. A clean unconfigured debug build also offers sample lessons and the private dictionary picker. Existing builds with local resources keep their original startup unless the device-test flag is set. Signed-course and reviewed-content configuration take precedence. Release and profile builds cannot activate private study files.
+| Checkpoint 23 content | Pages | Word links |
+|---|---:|---:|
+| Contextual illustrations and teaching diagrams | 82 | 1,579 |
+| Topic maps in 384 groups | 84 | 1,768 |
+| Reference galleries | 2 | 0 |
+| Total | 168 | 3,347 |
+
+The build uses 12 units, 128 topics, 390 study sets, 3,347 individual word pictures and 6,694 draft meanings. The WebP conversion preserves dimensions and region coordinates. The build binds the page index, source, glossary and image manifest to the installed edition. The app checks each image against its expected digest on use. The edition is isolated from signed courses, release signing and content approval.
+
+The owner-only Flutter tests exercise the real startup entry point with empty preferences, navigation to a translated deck, all five unscored activities, both translation search directions, page decoding and all 3,347 regions. Independent review of the language, artwork and rights, device acceptance and production signing remain open.
+
+## Earlier portable development build
+
+The alternate developer-only import flow is retained for testing portable files on a clean checkout. It uses a different installation ID. No portable file is needed by the standalone app.
 
 | Checkpoint 22 content | Pages | Word links |
 |---|---:|---:|

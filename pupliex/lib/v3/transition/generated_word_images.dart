@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/models.dart';
 import '../../core/repository.dart';
+import '../preview/edition.dart';
 import '../preview/private_scenes.dart';
 import '../preview/private_glossary.dart';
 
@@ -22,7 +23,7 @@ final class GeneratedWordImages {
   final PrivateGlossary? glossary;
   GeneratedWordImages._(this.bundle,this._entries,this._loadScenes,this.glossary);
   static Future<GeneratedWordImages?> load(Repository repo,{AssetBundle? bundle, Iterable<String> studyAssets=const []}) async {
-    if(!kDebugMode) return null;
+    if (!studyPreviewAllowed) return null;
     final source=bundle??rootBundle;
     final assets=(await AssetManifest.loadFromAssetBundle(source)).listAssets().toSet();
     if (studyAssets.isNotEmpty) {
@@ -84,9 +85,16 @@ final class GeneratedWordImages {
         debugPrint('Translation preview rejected: ${error.runtimeType}');
       }
     }
-    return entries.isEmpty ? null : GeneratedWordImages._(
+    final result = entries.isEmpty ? null : GeneratedWordImages._(
       source, Map.unmodifiable(entries), canPreview ? loadScenes : null, glossary,
     );
+    // The standalone edition must start with its complete, verified catalog.
+    if (bundledStudy &&
+        (!canPreview || glossary?.count != repo.wordCount ||
+            await result?.scenes == null)) {
+      throw const FormatException('Incomplete offline dictionary');
+    }
+    return result;
   }
   int get count => _entries.length;
   bool contains(String id)=>_entries.containsKey(id);

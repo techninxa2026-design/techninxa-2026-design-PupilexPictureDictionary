@@ -15,6 +15,7 @@ import 'course_recognition.dart';
 import '../../core/progress_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../data/database.dart';
+import '../preview/edition.dart';
 import '../preview/sample_lessons.dart';
 import '../preview/study_path.dart';
 import '../guided/guided_learning.dart';
@@ -190,9 +191,9 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
               TextButton(onPressed: _cancelImport ? null : () => setState(() => _cancelImport = true),
                 child: Text(_importText('cancel'))),
             ],
-          ] else Text(_importText('unconfigured')),
-          const SizedBox(height:16),
-          FutureBuilder(future:_load,builder:(context,snapshot){
+          ] else if (!bundledStudy) Text(_importText('unconfigured')),
+          if (!bundledStudy) const SizedBox(height:16),
+          if (!bundledStudy) FutureBuilder(future:_load,builder:(context,snapshot){
             if(snapshot.connectionState!=ConnectionState.done) {
               return const Center(child:CircularProgressIndicator());
             }

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../../core/repository.dart';
 import '../data/models.dart';
 import '../pilot/pilot_catalog.dart';
+import 'edition.dart';
 
 /// Map groups must partition the numbered regions in display order.
 final class PreviewGroup {
@@ -78,7 +79,7 @@ final class PreviewPage {
   String get path => '${PrivateScenes.directory}private-$hash.$format';
 
   Future<Uint8List> read() async {
-    requireData(kDebugMode, 'Development preview only');
+    requireData(studyPreviewAllowed, 'Development preview only');
     final data = await _bundle.load(path);
     final bytes = Uint8List.sublistView(data);
     requireData(
@@ -116,10 +117,17 @@ final class PrivateScenes {
     AssetBundle bundle,
     Set<String> assets,
   ) async {
-    requireData(kDebugMode, 'Development preview only');
+    requireData(studyPreviewAllowed, 'Development preview only');
     final bytes = await bundle.load(index);
     requireData(bytes.lengthInBytes <= 4 * 1024 * 1024, 'Index too large');
-    final root = jsonMap(jsonDecode(utf8.decode(Uint8List.sublistView(bytes))));
+    final raw = Uint8List.sublistView(bytes);
+    if (bundledStudy) {
+      requireData(
+        sha256.convert(raw).toString() == offlineIndexHash,
+        'The bundled dictionary index changed',
+      );
+    }
+    final root = jsonMap(jsonDecode(utf8.decode(raw)));
     requireData(
       root['version'] == 1 &&
           root['mode'] == 'development-preview' &&
