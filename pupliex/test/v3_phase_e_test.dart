@@ -9,6 +9,7 @@ import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/l10n/generated/app_localizations.dart';
 import 'package:pupliex/l10n/ui_locale.dart';
 import 'package:pupliex/v3/guided/guided_screen.dart';
+import 'package:pupliex/v3/multilingual/language_rules.dart';
 import 'package:pupliex/v3/multilingual/course_speech.dart';
 import 'package:pupliex/v3/data/catalog.dart';
 import 'package:pupliex/v3/data/database.dart';
@@ -28,6 +29,7 @@ Json guidedFixture() {
   }
   for(final row in records(raw,'lexemes')) {
     if(row['senseId']=='bank-river'&&row['locale']=='en') row['headword']='river bank';
+    if(row['senseId']=='bank-finance') row['acceptedVariants']=[switch(row['locale']) {'bn'=>'ব্যাঙ্ক','en'=>'financial bank','es'=>'entidad bancaria',_=>throw StateError('locale')}];
   }
   // Six additional distinct synthetic senses exercise quotas without
   // injecting any production-reviewed content.
@@ -71,6 +73,98 @@ void main() {
     await db.close();
     await dir.delete(recursive:true);
   });
+  for (final direction in ['en-bn','bn-en','en-es']) {
+    testWidgets('Reviewed production supports variant IME and grapheme tiles: $direction',(t) async {
+      final active=service(db,direction:direction);
+      final target=engine.word(direction,'bank-finance').target;
+      final second=engine.word(direction,'bank-river').target;
+      final seeded=GuidedSession(id:'fixture-production-$direction',revision:0,tasks:[
+        GuidedTask('bank-finance',GuidedKind.production),
+        GuidedTask('bank-river',GuidedKind.production),
+      ]);
+      await t.runAsync(() => db.writeGuidedCheckpoint(profile:profile,course:direction,
+        session:seeded.id,expectedRevision:null,payload:seeded.toJson()));
+      SharedPreferences.setMockInitialValues({});
+      final store=await ProgressStore.load();
+      addTearDown(store.dispose);
+      await t.binding.setSurfaceSize(const Size(360,640));
+      addTearDown(()=>t.binding.setSurfaceSize(null));
+      final speech=CourseSpeech(FakeVoice());
+      Future<void> until(bool Function() predicate) async {
+        for(var i=0;i<100;i++) {
+          await t.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:20)));
+          await t.pump(const Duration(milliseconds:40));
+          if(predicate()) return;
+        }
+        fail('Reviewed production did not reach expected state');
+      }
+      Finder k(String key)=>find.byKey(ValueKey(key));
+      Future<void> tap(String key) async {
+        await until(()=>k(key).evaluate().isNotEmpty);
+        await t.ensureVisible(k(key));
+        await t.pumpAndSettle();
+        await t.tap(k(key));
+        await t.pump();
+      }
+      await t.runAsync(()=>t.pumpWidget(ChangeNotifierProvider<ProgressStore>.value(
+        value:store,child:MaterialApp(
+          supportedLocales:AppLocalizations.supportedLocales,
+          localizationsDelegates:pupilexLocalizationDelegates,
+          builder:(context,child)=>MediaQuery(
+            data:MediaQuery.of(context).copyWith(
+              disableAnimations:direction=='en-es',
+              textScaler:TextScaler.linear(direction=='en-es'?2:1),
+              viewInsets:direction=='en-es'?const EdgeInsets.only(bottom:260):EdgeInsets.zero,
+            ),child:child!,
+          ),
+          home:GuidedLearningScreen(learning:active,speechService:speech),
+        ),
+      )));
+      await until(()=>k('guided-answer').evaluate().isNotEmpty);
+      final field=t.widget<TextField>(k('guided-answer'));
+      expect(field.hintLocales,[Locale(target.locale)]);
+      await tap('guided-production-hint');
+      expect(k('guided-production-hint-text'),findsOneWidget);
+      final answer=target.variants.first;
+      final controller=field.controller!;
+      controller.value=TextEditingValue(text:answer,selection:TextSelection.collapsed(offset:answer.length),composing:TextRange(start:0,end:answer.length));
+      await t.pumpAndSettle();
+      expect(t.widget<FilledButton>(k('guided-production-check')).onPressed,isNull);
+      controller.value=TextEditingValue(text:answer,selection:TextSelection.collapsed(offset:answer.length));
+      await t.pumpAndSettle();
+      expect(t.widget<FilledButton>(k('guided-production-check')).onPressed,isNotNull);
+      await tap('guided-production-check');
+      await until(()=>k('guided-advance').evaluate().isNotEmpty);
+      expect((await t.runAsync(()=>active.load()))!.feedback,Outcome.correct);
+      await tap('guided-advance');
+      await until(()=>k('guided-answer').evaluate().isNotEmpty);
+      await tap('guided-production-tiles');
+      final tiles=graphemeTiles(second.headword);
+      expect(find.byWidgetPredicate((w)=>w is OutlinedButton&&w.key.toString().contains('guided-tile:')),findsNWidgets(tiles.length));
+      // Wrong first attempt, undo, clear, then a reversed order if possible.
+      await tap('guided-tile:0');
+      await tap('guided-tile-undo');
+      expect(t.widget<OutlinedButton>(k('guided-tile:0')).onPressed,isNotNull);
+      for(var i=tiles.length-1;i>=0;i--) { await tap('guided-tile:$i'); }
+      await tap('guided-production-check');
+      await until(()=>k('guided-advance').evaluate().isNotEmpty);
+      expect((await t.runAsync(()=>active.load()))!.feedback,Outcome.incorrect);
+      expect(k('guided-production-shake'),direction=='en-es'?findsNothing:findsOneWidget);
+      await tap('guided-advance');
+      await until(()=>k('guided-answer').evaluate().isNotEmpty);
+      await tap('guided-production-tiles');
+      for(var i=0;i<tiles.length;i++) { await tap('guided-tile:$i'); }
+      await tap('guided-production-check');
+      await until(()=>k('guided-advance').evaluate().isNotEmpty);
+      final result=(await t.runAsync(()=>active.load()))!;
+      expect(result.feedback,Outcome.correct);
+      expect(result.xp,10);
+      expect(result.correct,1);
+      expect(t.takeException(),isNull);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
   test('deterministic new lesson teaches five before testing; unique choices and sense slots',() {
     final planner=GuidedPlanner(engine,course);
     final a=planner.plan(progress:[],exposures:{},now:now,seed:42);

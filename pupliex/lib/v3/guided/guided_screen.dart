@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../../core/progress_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
+import '../../theme/motion_prefs.dart';
 import '../data/models.dart';
 import '../multilingual/course_engine.dart';
 import '../multilingual/course_speech.dart';
@@ -106,6 +107,105 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
   GuidedSession? session;
   bool busy=true, failed=false, cueReady=false, playing=false;
   int cueTicket=0;
+  bool tileMode=false, productionHint=false;
+  List<String> productionTiles=[];
+  List<int> tileOrder=[];
+  final selectedTiles=<int>[];
+
+  void _resetProduction(GuidedSession? state) {
+    tileMode=false;
+    productionHint=false;
+    selectedTiles.clear();
+    productionTiles=[];
+    tileOrder=[];
+    if(state==null||state.complete||state.current.kind!=GuidedKind.production) return;
+    final target=widget.learning.engine.word(widget.learning.courseId,state.current.senseId).target;
+    productionTiles=graphemeTiles(target.headword);
+    if(productionTiles.length>40) return;
+    tileOrder=List.generate(productionTiles.length,(i)=>i)..shuffle(Random.secure());
+    if(tileOrder.length>1&&tileOrder.map((i)=>productionTiles[i]).join()==productionTiles.join()) {
+      final other=tileOrder.indexWhere((i)=>productionTiles[i]!=productionTiles[tileOrder.first]);
+      if(other>0) {
+        final first=tileOrder.first;
+        tileOrder[0]=tileOrder[other];
+        tileOrder[other]=first;
+      }
+    }
+  }
+
+  String get assembled=>selectedTiles.map((i)=>productionTiles[i]).join();
+
+  Locale _keyboardLocale(String tag) {
+    final parts=tag.split('-');
+    final script=parts.skip(1).where((p)=>p.length==4).firstOrNull;
+    final region=parts.skip(1).where((p)=>p.length==2||p.length==3).firstOrNull;
+    return Locale.fromSubtags(languageCode:parts.first,scriptCode:script,countryCode:region);
+  }
+
+  Widget _production(GuidedSession s,Lexeme target,bool canAnswer,AppLocalizations l) {
+    final rtl=localeIsRtl(target.locale)?TextDirection.rtl:TextDirection.ltr;
+    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      if(tileOrder.isNotEmpty)
+        Wrap(spacing:8,runSpacing:4,children:[
+          ChoiceChip(key:const ValueKey('guided-production-type'),selected:!tileMode,label:Text(l.ui184),
+            onSelected:busy?null:(_) {
+              if(!tileMode) return;
+              setState(() {tileMode=false;selectedTiles.clear();});
+            }),
+          ChoiceChip(key:const ValueKey('guided-production-tiles'),selected:tileMode,label:Text(l.ui183),
+            onSelected:busy?null:(_) {
+              if(tileMode) return;
+              FocusScope.of(context).unfocus();
+              setState(() {tileMode=true;answer.clear();});
+            }),
+        ]),
+      const SizedBox(height:8),
+      if(tileMode) ...[
+        Semantics(liveRegion:true,child:Container(
+          padding:const EdgeInsets.all(12),
+          decoration:BoxDecoration(border:Border.all(color:Theme.of(context).colorScheme.outline),borderRadius:BorderRadius.circular(12)),
+          child:Text(assembled.isEmpty?l.studyYourAnswer:assembled,textDirection:rtl,textAlign:TextAlign.center,
+            style:Theme.of(context).textTheme.titleLarge),
+        )),
+        const SizedBox(height:8),
+        Wrap(spacing:8,runSpacing:8,alignment:WrapAlignment.center,children:[
+          for(final i in tileOrder)
+            OutlinedButton(key:ValueKey('guided-tile:$i'),
+              onPressed:!canAnswer||selectedTiles.contains(i)?null:()=>setState(()=>selectedTiles.add(i)),
+              child:Text(productionTiles[i].trim().isEmpty?l.productionSpace:productionTiles[i],textDirection:rtl)),
+        ]),
+        Wrap(alignment:WrapAlignment.center,children:[
+          TextButton.icon(key:const ValueKey('guided-tile-undo'),
+            onPressed:!canAnswer||selectedTiles.isEmpty?null:()=>setState(selectedTiles.removeLast),
+            icon:const Icon(Icons.undo),label:Text(l.productionUndo)),
+          TextButton(key:const ValueKey('guided-tile-clear'),
+            onPressed:!canAnswer||selectedTiles.isEmpty?null:()=>setState(selectedTiles.clear),
+            child:Text(l.ui65)),
+        ]),
+      ] else
+        TextField(key:const ValueKey('guided-answer'),controller:answer,enabled:!busy,
+          textDirection:rtl,hintLocales:[_keyboardLocale(target.locale)],
+          autocorrect:false,enableSuggestions:false,
+          textInputAction:TextInputAction.done,
+          decoration:InputDecoration(labelText:l.answer)),
+      TextButton(key:const ValueKey('guided-production-hint'),
+        onPressed:!canAnswer||productionHint||productionTiles.isEmpty?null:()=>setState(()=>productionHint=true),
+        child:Text(l.productionHint)),
+      if(productionHint)
+        Text(productionTiles.first,key:const ValueKey('guided-production-hint-text'),textDirection:rtl,textAlign:TextAlign.center),
+      ValueListenableBuilder<TextEditingValue>(valueListenable:answer,builder:(_,value,_) {
+        final response=tileMode?assembled:value.text;
+        final ready=canAnswer&&answerKey(response).isNotEmpty&&
+          (tileMode?selectedTiles.length==productionTiles.length:value.composing.isCollapsed);
+        return FilledButton(key:const ValueKey('guided-production-check'),
+          onPressed:!ready?null:() {
+            if(!tileMode&&!answer.value.composing.isCollapsed) return;
+            FocusScope.of(context).unfocus();
+            unawaited(_change(()=>widget.learning.answer(s,response)));
+          },child:Text(l.checkAnswer));
+      }),
+    ]);
+  }
 
   @override
   void initState() {
@@ -137,6 +237,7 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
     cueTicket++;
     unawaited(speech.stop());
     answer.clear();
+    _resetProduction(state);
     setState(() {session=state;busy=false;failed=false;cueReady=false;playing=false;});
     // Listening prompts pronounce the reviewed target term, respecting the
     // same autoplay preference as discovery. A failed voice never enables an
@@ -272,8 +373,17 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
           ],
         ],
         if(feedback) ...[
-          Text(s.feedback==Outcome.correct?l.correctAnswer:l.wrongAnswer,
-            style:Theme.of(context).textTheme.titleLarge),
+          if(task.kind==GuidedKind.production&&s.feedback==Outcome.incorrect&&!MotionPrefs.reduced(context))
+            TweenAnimationBuilder<double>(
+              key:const ValueKey('guided-production-shake'),
+              tween:Tween(begin:0,end:1),duration:MotionPrefs.wrongShake,
+              builder:(_,value,child)=>Transform.translate(
+                offset:Offset(sin(value*pi*6)*8*(1-value),0),child:child),
+              child:Text(l.wrongAnswer,style:Theme.of(context).textTheme.titleLarge),
+            )
+          else
+            Text(s.feedback==Outcome.correct?l.correctAnswer:l.wrongAnswer,
+              style:Theme.of(context).textTheme.titleLarge),
           if(s.stage==GuidedStage.feedback&&s.feedback==Outcome.incorrect) Text(l.guidedRetry),
           FilledButton(key:const ValueKey('guided-advance'),onPressed:disabled?null:()=>_change(()=>widget.learning.advance(s)),
             child:Text(s.stage==GuidedStage.feedback&&s.feedback==Outcome.incorrect?l.retry:uiText(context,'Next'))),
@@ -289,21 +399,18 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
                 style:OutlinedButton.styleFrom(minimumSize:const Size(48,52)),
                 child:_word(listening?widget.learning.engine.word(widget.learning.courseId,option).source:
                   widget.learning.engine.word(widget.learning.courseId,option).target))
-          else ...[
-            TextField(key:const ValueKey('guided-answer'),controller:answer,enabled:!busy,
-              textDirection:localeIsRtl(word.target.locale)?TextDirection.rtl:TextDirection.ltr,
-              decoration:InputDecoration(labelText:l.answer),onChanged:(_)=>setState((){})),
-            FilledButton(onPressed:canAnswer&&answerKey(answer.text).isNotEmpty&&answer.value.composing.isCollapsed?
-              ()=>_change(()=>widget.learning.answer(s,answer.text)):null,child:Text(l.checkAnswer)),
-          ],
+          else
+            _production(s,word.target,canAnswer,l),
           TextButton(onPressed:disabled?null:()=>_change(()=>widget.learning.skip(s)),child:const UiText('Skip without penalty')),
         ],
         if(busy||playing) const Center(child:CircularProgressIndicator()),
       ];
     }
-    return Scaffold(appBar:AppBar(title:Text(l.guidedTitle)),body:SafeArea(child:ListView(
+    return Scaffold(appBar:AppBar(title:Text(l.guidedTitle)),body:SafeArea(child:SingleChildScrollView(
+      key:ValueKey((s?.id,s?.cursor,s?.stage)),
       padding:const EdgeInsets.all(20),
-      children:[for(final child in children) Padding(padding:const EdgeInsets.only(bottom:12),child:child)],
+      child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,
+        children:[for(final child in children) Padding(padding:const EdgeInsets.only(bottom:12),child:child)]),
     )));
   }
 }
