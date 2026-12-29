@@ -443,6 +443,7 @@ void main() {
     final event=LearningEvent(id:'before-upgrade',profileId:profile,courseId:course,senseId:'bank-finance',
       sessionId:'original',skill:Skill.production,outcome:Outcome.correct,firstAttempt:true,timestamp:now,earnedXp:10);
     await db.recordEvent(event);
+    await db.db.execute('DROP TABLE flashcard_reviews');
     await db.db.execute('DROP TABLE guided_exposure');
     await db.db.execute('DROP TABLE guided_sessions');
     await db.db.execute('PRAGMA user_version=1');
@@ -452,7 +453,7 @@ void main() {
     expect((await db.db.query('events')).single['id'],'before-upgrade');
     expect(await db.guidedCheckpoint(profile,course),isNull);
     expect(await db.guidedExposures(profile,course),isEmpty);
-    expect(await db.db.getVersion(),2);
+    expect(await db.db.getVersion(),V3Database.version);
   });
 }
 

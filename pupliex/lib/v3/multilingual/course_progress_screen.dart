@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../../l10n/ui_text.dart';
 import '../data/database.dart';
 import '../data/models.dart';
 import 'course_engine.dart';
@@ -21,15 +22,18 @@ class CourseProgressScreen extends StatefulWidget {
 }
 
 class _CourseProgressScreenState extends State<CourseProgressScreen> {
-  late Future<CourseProgressSummary> summary=_load();
+  late Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated})> summary=_load();
   bool exporting=false, resetting=false;
-  Future<CourseProgressSummary> _load() async {
-    final db=widget.database,profile=widget.profileId,course=widget.courseId;
-    return CourseProgressSummary.calculate(widget.engine,course,
+  Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated})> _load() async {
+    final db=widget.database,profile=widget.profileId,course=widget.courseId,now=DateTime.now().millisecondsSinceEpoch;
+    final current={for(final word in widget.engine.words(course))word.senseId};
+    final reviews=(await db.flashcardReviews(profile,course)).where((row)=>current.contains(row['sense_id'])).toList();
+    return (graded:CourseProgressSummary.calculate(widget.engine,course,
       progress:await db.courseProgress(profile,course),
       exposures:await db.guidedExposures(profile,course),
-      saved:(await db.savedSenses(profile,course)).toSet(),
-      now:DateTime.now().millisecondsSinceEpoch);
+      saved:(await db.savedSenses(profile,course)).toSet(),now:now),
+      flashcardDue:reviews.where((row)=>(row['due_at'] as int)<=now).length,
+      flashcardRated:reviews.length);
   }
 
   Future<void> _export() async {
@@ -107,7 +111,7 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
             onPressed:()=>setState(()=>summary=_load()),child:Text(l.retry)));
         }
         if(!snapshot.hasData) return const Center(child:CircularProgressIndicator());
-        final data=snapshot.data!;
+        final result=snapshot.data!,data=result.graded;
         return ListView(padding:const EdgeInsets.all(20),children:[
           Text('${l.courseExposed}: ${data.exposed}/${data.words}'),
           Text('${l.courseLearnedAny}: ${data.learnedWords}/${data.words}'),
@@ -115,6 +119,8 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
           Text('${l.courseSavedWords}: ${data.saved}'),
           Text('${l.courseDue}: ${data.actionableDue}'),
           if(data.blockedDue>0) Text('${l.courseBlockedDue}: ${data.blockedDue}'),
+          Text('${uiText(context,'Flashcards')} · ${l.courseDue}: ${result.flashcardDue}/${result.flashcardRated}',
+            key:const ValueKey('course-flashcard-due-count')),
           const SizedBox(height:20),
           for(final skill in data.skills) ...[
             Text(_skill(l,skill.skill),style:Theme.of(context).textTheme.titleMedium),

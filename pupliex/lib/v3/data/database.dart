@@ -34,8 +34,14 @@ abstract interface class V3Repository {
   Future<List<String>> savedSenses(String profileId, String courseId);
 }
 
-final class V3Database implements V3Repository {
-  static const version = 2;
+abstract interface class FlashcardRepository {
+  Future<List<Json>> flashcardReviews(String profileId,String courseId);
+  Future<bool> rateFlashcard(String profileId,String courseId,String senseId,
+    {required bool know,required int timestamp});
+}
+
+final class V3Database implements V3Repository,FlashcardRepository {
+  static const version = 3;
   static const legacyCourse = 'legacy-en';
   final Database db;
   V3Database._(this.db);
@@ -59,6 +65,11 @@ final class V3Database implements V3Repository {
         onUpgrade: (db, oldVersion, newVersion) async {
           if (oldVersion < 2) {
             for (final sql in _guidedSchema) {
+              await db.execute(sql);
+            }
+          }
+          if(oldVersion<3) {
+            for(final sql in _flashcardSchema) {
               await db.execute(sql);
             }
           }
@@ -99,12 +110,48 @@ final class V3Database implements V3Repository {
     'CREATE TABLE installed_packs(id TEXT NOT NULL,version TEXT NOT NULL,path TEXT NOT NULL,manifest TEXT NOT NULL,PRIMARY KEY(id,version))',
     'CREATE TABLE active_packs(id TEXT PRIMARY KEY,version TEXT NOT NULL,FOREIGN KEY(id,version) REFERENCES installed_packs(id,version))',
     ..._guidedSchema,
+    ..._flashcardSchema,
   ];
 
   static const _guidedSchema = [
     'CREATE TABLE guided_sessions(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),revision INTEGER NOT NULL,session_id TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(profile_id,course_id))',
     'CREATE TABLE guided_exposure(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL,sense_id TEXT NOT NULL,PRIMARY KEY(profile_id,course_id,sense_id),FOREIGN KEY(course_id,sense_id) REFERENCES course_senses(course_id,sense_id))',
   ];
+
+  static const _flashcardSchema=[
+    'CREATE TABLE flashcard_reviews(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL,sense_id TEXT NOT NULL,box INTEGER NOT NULL CHECK(box BETWEEN 0 AND 5),due_at INTEGER NOT NULL CHECK(due_at>=0),last_at INTEGER NOT NULL CHECK(last_at>=0),PRIMARY KEY(profile_id,course_id,sense_id),FOREIGN KEY(course_id,sense_id) REFERENCES course_senses(course_id,sense_id))',
+    'CREATE INDEX due_flashcards ON flashcard_reviews(profile_id,course_id,due_at,box)',
+  ];
+
+  @override
+  Future<List<Json>> flashcardReviews(String profileId,String courseId) =>
+    db.query('flashcard_reviews',where:'profile_id=? AND course_id=?',
+      whereArgs:[profileId,courseId],columns:['sense_id','box','due_at','last_at'],orderBy:'due_at,sense_id');
+
+  /// Self-ratings schedule reminders but never create graded events or XP.
+  /// An early "know" cannot climb the Leitner boxes, while "again" can
+  /// deliberately request a sooner reminder. The learned skill history is
+  /// still determined only by verified exercises.
+  @override
+  Future<bool> rateFlashcard(String profileId,String courseId,String senseId,
+      {required bool know,required int timestamp}) => db.transaction((tx) async {
+    requireData(timestamp>=0,'Invalid flashcard rating timestamp');
+    await _assertCourseSense(tx,courseId,senseId);
+    await _assertReviewedStudyWord(tx,courseId,senseId);
+    final key=[profileId,courseId,senseId];
+    final rows=await tx.query('flashcard_reviews',where:'profile_id=? AND course_id=? AND sense_id=?',whereArgs:key);
+    final previous=rows.firstOrNull;
+    requireData(previous==null||timestamp>=(previous['last_at'] as int),'Out-of-order flashcard rating');
+    if(know&&previous!=null&&(previous['due_at'] as int)>timestamp) return false;
+    final box=know?math.min(5,((previous?['box'] as int?)??0)+1):0;
+    final due=timestamp+[10,1440,4320,10080,20160,43200][box]*60000;
+    await tx.insert('flashcard_reviews',{'profile_id':profileId,'course_id':courseId,
+      'sense_id':senseId,'box':box,'due_at':due,'last_at':timestamp},
+      conflictAlgorithm:ConflictAlgorithm.replace);
+    await tx.insert('guided_exposure',{'profile_id':profileId,'course_id':courseId,'sense_id':senseId},
+      conflictAlgorithm:ConflictAlgorithm.ignore);
+    return true;
+  });
 
   Future<Json?> guidedCheckpoint(String profile, String course) async {
     final rows = await db.query('guided_sessions',
@@ -154,6 +201,7 @@ final class V3Database implements V3Repository {
         ],
         'saved':await scoped('saved',columns:['sense_id','saved_at'],orderBy:'sense_id'),
         'exposure':await scoped('guided_exposure',columns:['sense_id'],orderBy:'sense_id'),
+        'flashcardReviews':await scoped('flashcard_reviews',columns:['sense_id','box','due_at','last_at'],orderBy:'sense_id'),
       };
     });
 
@@ -166,7 +214,7 @@ final class V3Database implements V3Repository {
         whereArgs:[course])).isNotEmpty,'Unknown course');
       requireData((await tx.query('profiles',columns:['id'],where:'id=?',
         whereArgs:[profile])).isNotEmpty,'Unknown profile');
-      for (final table in ['guided_sessions','guided_exposure','saved','events','progress']) {
+      for (final table in ['guided_sessions','guided_exposure','flashcard_reviews','saved','events','progress']) {
         await tx.delete(table,where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
       }
     });
@@ -432,35 +480,37 @@ final class V3Database implements V3Repository {
   // Catalog storage is permitted for pending review, but new multilingual
   // learning events require an approved course and explicitly supported
   // per-lesson sense/skill. Legacy migration inserts historical rows directly.
-  Future<void> _assertEventEligibility(DatabaseExecutor tx, LearningEvent e) async {
-    requireData(e.courseId != legacyCourse && e.skill != Skill.legacyComposite,
-      'Legacy progress is migration-only');
-    final courses = await tx.query('courses', where: 'id=?', whereArgs: [e.courseId]);
-    requireData(courses.length == 1, 'Unknown learning course');
-    final course = Course.fromJson(jsonMap(jsonDecode(courses.single['payload'] as String)));
-    requireData(course.reviewStatus == 'approved' &&
-      course.capabilities.contains(e.skill.name), 'Course skill is not approved');
+  Future<Course> _assertReviewedStudyWord(DatabaseExecutor tx,String courseId,String senseId) async {
+    requireData(courseId!=legacyCourse,'Legacy progress is migration-only');
+    final courses=await tx.query('courses',where:'id=?',whereArgs:[courseId]);
+    requireData(courses.length==1,'Unknown learning course');
+    final course=Course.fromJson(jsonMap(jsonDecode(courses.single['payload'] as String)));
+    requireData(course.reviewStatus=='approved','Course is not approved');
     Future<bool> rightsApproved(Object? id) async {
-      final row = await tx.query('rights', where: 'id=?', whereArgs: [id]);
-      return row.length == 1 &&
-        jsonMap(jsonDecode(row.single['payload'] as String))['reviewStatus'] == 'approved';
+      final row=await tx.query('rights',where:'id=?',whereArgs:[id]);
+      return row.length==1&&jsonMap(jsonDecode(row.single['payload'] as String))['reviewStatus']=='approved';
     }
-    final senses = await tx.query('senses', where: 'id=?', whereArgs: [e.senseId]);
-    requireData(senses.length == 1 &&
-      jsonMap(jsonDecode(senses.single['payload'] as String))['reviewStatus'] == 'approved' &&
-      await rightsApproved(senses.single['rights_id']), 'Sense is not approved');
-    for (final locale in [course.sourceLocale, course.targetLocale]) {
-      final lexemes = await tx.query('lexemes', where: 'sense_id=? AND locale=?',
-        whereArgs: [e.senseId, locale]);
-      var approved = 0;
-      for (final lexeme in lexemes) {
-        if (jsonMap(jsonDecode(lexeme['payload'] as String))['reviewStatus'] == 'approved' &&
+    final senses=await tx.query('senses',where:'id=?',whereArgs:[senseId]);
+    requireData(senses.length==1&&jsonMap(jsonDecode(senses.single['payload'] as String))['reviewStatus']=='approved'&&
+      await rightsApproved(senses.single['rights_id']),'Sense is not approved');
+    for(final locale in [course.sourceLocale,course.targetLocale]) {
+      final lexemes=await tx.query('lexemes',where:'sense_id=? AND locale=?',whereArgs:[senseId,locale]);
+      var approved=0;
+      for(final lexeme in lexemes) {
+        if(jsonMap(jsonDecode(lexeme['payload'] as String))['reviewStatus']=='approved'&&
           await rightsApproved(lexeme['rights_id'])) {
           approved++;
         }
       }
-      requireData(approved == 1, 'Missing or ambiguous approved lexeme');
+      requireData(approved==1,'Missing or ambiguous approved lexeme');
     }
+    return course;
+  }
+
+  Future<void> _assertEventEligibility(DatabaseExecutor tx, LearningEvent e) async {
+    requireData(e.skill!=Skill.legacyComposite,'Legacy progress is migration-only');
+    final course=await _assertReviewedStudyWord(tx,e.courseId,e.senseId);
+    requireData(course.capabilities.contains(e.skill.name),'Course skill is not approved');
     final lessons = await tx.query('lessons', where: 'course_id=?', whereArgs: [e.courseId]);
     requireData(lessons.any((row) {
       final lesson = jsonMap(jsonDecode(row['payload'] as String));

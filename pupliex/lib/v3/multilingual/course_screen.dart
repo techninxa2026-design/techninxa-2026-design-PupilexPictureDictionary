@@ -35,6 +35,7 @@ import 'course_study_scene_screen.dart';
 import 'course_visual_picker.dart';
 import 'course_visual_question.dart';
 import 'reviewed_course_home.dart';
+import 'course_flashcard_picker.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
 import 'bundled_course_bootstrap.dart';
@@ -393,6 +394,13 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
                 _refreshMastery();
               },
               icon:const Icon(Icons.insights),label:Text(l.courseProgress)),
+            OutlinedButton.icon(key:const ValueKey('reviewed-course-flashcards'),
+              icon:const Icon(Icons.style_outlined),label:const UiText('Flashcards'),
+              onPressed:() async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  CourseFlashcardPicker(engine:widget.engine,database:widget.database,profileId:_profileId,courseId:widget.course.id)));
+                _refreshMastery();
+              }),
             if(widget.engine.studyScenes(widget.course.id).isNotEmpty)
               OutlinedButton.icon(key:const ValueKey('reviewed-picture-dictionary'),
                 icon:const Icon(Icons.auto_stories_outlined),label:Text(l.starterScenes),
@@ -485,7 +493,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   bool speechAnswer=false;
   final session='course-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1<<30)}';
   bool busy=false,revealed=false,practice=false,rewarded=true;
-  bool savingWord=false, savedLoadFailed=false;
+  bool savingWord=false, savedLoadFailed=false, savingReminder=false;
   bool? savedWord;
   Future<void> _loadSavedWord() async {
     try {
@@ -512,6 +520,31 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
       if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
     } finally {
       if(mounted) setState(()=>savingWord=false);
+    }
+  }
+  Future<void> _rateSelf(bool know) async {
+    final database=widget.database;
+    if(database is! FlashcardRepository||savingReminder)return;
+    setState(()=>savingReminder=true);
+    try{
+      final updated=await (database as FlashcardRepository).rateFlashcard(_profileId,widget.course.id,
+        widget.word.senseId,know:know,timestamp:DateTime.now().millisecondsSinceEpoch);
+      if(mounted) {
+        final lang=Localizations.localeOf(context).languageCode;
+        final message=switch((lang,updated)){
+          ('bn',true)=>'পর্যালোচনার স্মরণিকা হালনাগাদ হয়েছে।',
+          ('bn',false)=>'স্মরণিকা ইতিমধ্যেই নির্ধারিত।',
+          ('es',true)=>'Recordatorio de repaso actualizado.',
+          ('es',false)=>'El recordatorio ya está programado.',
+          (_,true)=>'Review reminder updated.',
+          (_,false)=>'Review reminder is already scheduled.',
+        };
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));
+      }
+    }catch(_){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
+    }finally{
+      if(mounted)setState(()=>savingReminder=false);
     }
   }
   bool get canType => widget.engine.directRecallAvailable(
@@ -627,6 +660,15 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
             onPressed:savingWord||savedWord==null?null:_toggleSavedWord,
             icon:Icon(savedWord==true?Icons.bookmark:Icons.bookmark_border),
             label:Text(savedWord==true?l.courseRemoveSaved:l.courseSaveWord)),
+        ],
+        if(!practice&&widget.database is FlashcardRepository)...[
+          const UiText('Self-check only: no automatic grade or XP.'),
+          Wrap(spacing:8,children:[
+            OutlinedButton(key:const ValueKey('reviewed-word-know'),onPressed:savingReminder?null:()=>_rateSelf(true),
+              child:const UiText('I know it')),
+            TextButton(key:const ValueKey('reviewed-word-again'),onPressed:savingReminder?null:()=>_rateSelf(false),
+              child:const UiText('Practice again')),
+          ]),
         ],
         if(!practice && (canType || canSpeak))
           FilledButton(onPressed:()=>setState(()=>practice=true),child:Text(l.practice)),

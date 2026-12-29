@@ -563,3 +563,26 @@ appearance choices in the app bar rather than a manual-vocabulary setup
 form. Synthetic English/Bengali/Spanish course cards exercise direction
 selection, page availability and dark 200% text layout; no unapproved
 dictionary content or prior visual baselines are included or replaced.
+
+## Reviewed flashcard self-review reminders
+
+Database schema 3 adds a `flashcard_reviews` ledger keyed by local profile,
+course direction and approved sense. Existing schema 1 and 2 data are
+upgraded in place. Flashcards and reviewed word-card self-ratings update
+only this reminder box and due time, while actual graded recognition,
+production, listening, speech and scene events remain separate. A repeated
+early "I know it" cannot advance the box; "Practice again" may deliberately
+schedule a sooner review. Ratings show no grade or XP, and still count the
+explicit study exposure. Export includes a distinct flashcard review section;
+a confirmed selected-course reset clears only that course's reminders and
+history.
+
+The reviewed flashcard picker uses actual approved lexical scope, selected
+lesson, due and saved-word filters, with a short round up to twenty cards.
+Each card presents the source term (and an exact verified optional picture),
+reveals the target before enabling its two self-ratings, and supports
+matching-locale speech and reduced-motion reveal. The progress screen shows
+flashcard due counts separately from graded skill mastery. Tests verify DB
+migration, pending-course rejection, course isolation, no graded event or XP
+from self-rating, and scoped card navigation. These engineering tests do not
+independently approve dictionary content.
