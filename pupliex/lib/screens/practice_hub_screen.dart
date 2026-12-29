@@ -1,4 +1,5 @@
 import '../l10n/ui_text.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
@@ -200,7 +201,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
     final repo = context.read<Repository>();
     final transition = context.watch<Reviewed2DTransition?>();
     final reviewed = repo.allWords.where((w)=>transition?.wordImage(w.id, gradedCapability: 'recognition') != null);
-    final preview = transition == null && k.previewGame != null &&
+    final preview = transition == null && k.hasPrivatePreview &&
         context.watch<GeneratedWordImages?>()?.glossary != null;
     final locked = !preview && switch (k) {
           PracticeKind.memory => memoryDeck(
@@ -250,7 +251,9 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
             UiText(k.title, style: PxText.titleM.copyWith(color: ink)),
             const SizedBox(height: PxTokens.s4),
             UiText(
-              locked ? 'Requires original illustrations' : preview ? 'Unreviewed artwork. No scores.' : _description(k),
+              locked ? 'Requires original illustrations' : preview ? (k == PracticeKind.listen
+                  ? AppLocalizations.of(context).previewLanguageNote
+                  : 'Unreviewed artwork. No scores.') : _description(k),
               style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
             ),
             const SizedBox(height: PxTokens.s8),
@@ -282,6 +285,8 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
         p = context.watch<ProgressStore>();
     final speaker = context.read<Speaker>();
     final reviewed = context.watch<Reviewed2DTransition?>();
+    final privateStudy = reviewed == null &&
+        context.watch<GeneratedWordImages?>()?.glossary != null;
     final groups = <String, List<PracticeKind>>{
       'Recognition': [PracticeKind.flashcards, PracticeKind.picture, PracticeKind.find],
       'Listening and speaking': [PracticeKind.listen, PracticeKind.speak],
@@ -457,7 +462,9 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   child: Text(
                     approvals.invalid
                         ? 'Native illustration configuration is invalid. Visual grading is disabled.'
-                        : 'Visual games require reviewed artwork. Listening and spelling are available with an English voice.',
+                        : privateStudy
+                            ? AppLocalizations.of(context).previewLanguageNote
+                            : 'Visual games require reviewed artwork. Listening and spelling are available with an English voice.',
                     style: TextStyle(color: context.subtle, fontSize: 12),
                   ),
                 ),

@@ -1,5 +1,6 @@
 import '../v3/preview/preview_explorer.dart';
 import '../v3/preview/study_games.dart';
+import '../v3/preview/study_listening.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
@@ -120,6 +121,7 @@ extension PracticeKindInfo on PracticeKind {
     PracticeKind.memory => StudyGame.memory,
     _ => null,
   };
+  bool get hasPrivatePreview => previewGame != null || this == PracticeKind.listen;
   bool get needsPictures => [
     PracticeKind.picture,
     PracticeKind.find,
@@ -166,6 +168,26 @@ Future<void> launchPractice(
     final reviewed = context.read<Reviewed2DTransition?>();
     final preview = context.read<GeneratedWordImages?>();
     final game = kind.previewGame;
+    if (reviewed == null && preview?.glossary != null && kind == PracticeKind.listen) {
+      final pool = words ?? topic?.words ?? repo.allWords;
+      if (pool.isEmpty) {
+        showSnack(context, 'No words available in this topic.');
+        return;
+      }
+      await speaker.stop();
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => StudyListening(
+          images: preview!,
+          repo: repo,
+          pool: pool,
+          voice: speaker,
+          autoSpeak: store.autoSpeak,
+          initialDirection: store.readingDirection,
+        ),
+      ));
+      return;
+    }
     if (reviewed == null && preview?.glossary != null && game != null) {
       final pool = words ?? topic?.words ?? repo.allWords;
       if (pool.isEmpty) {

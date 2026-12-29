@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -36,6 +37,23 @@ class _StudyVoice extends WorldVoice {
   }) async {
     spoken.add('$language:$text:$slow');
     return true;
+  }
+}
+
+class _ListeningVoice extends _StudyVoice {
+  _ListeningVoice(super.store);
+  bool translationAvailable = true;
+  Completer<bool>? nextTranslation;
+  @override
+  Future<bool> sayTranslation(
+    String text,
+    String language, {
+    bool slow = false,
+  }) async {
+    await super.sayTranslation(text, language, slow: slow);
+    final pending = nextTranslation;
+    nextTranslation = null;
+    return pending == null ? translationAvailable : await pending.future;
   }
 }
 
@@ -288,7 +306,7 @@ void main() {
     },
   );
 
-  void glossaryFixture() {
+  void glossaryFixture({bool ambiguousSpanish = false}) {
     mapFixture();
     final entries =
         jsonDecode(
@@ -308,7 +326,7 @@ void main() {
             'identity': entry['identitySha256'],
             'status': 'pending',
             'bn': entry['wordId'] == 'box' ? 'বাক্স' : 'বো টাই',
-            'es': entry['wordId'] == 'box' ? 'caja' : 'pajarita',
+            'es': entry['wordId'] == 'box' || ambiguousSpanish ? 'caja' : 'pajarita',
           },
       ],
     });
@@ -721,6 +739,135 @@ void main() {
     },
   );
 
+
+  for (final ambiguous in [false, true]) {
+    testWidgets(
+      'Full-dictionary listen uses selected target voice and stays unscored (ambiguous: $ambiguous)',
+      (t) async {
+        glossaryFixture(ambiguousSpanish: ambiguous);
+        final images = (await t.runAsync(
+          () => GeneratedWordImages.load(repo, bundle: bundle),
+        ))!;
+        final store = await freshStudyProgress();
+        addTearDown(store.dispose);
+        await store.bookmarkReading('englishSpanish', 'box');
+        final voice = _ListeningVoice(store);
+        await t.binding.setSurfaceSize(const Size(360, 640));
+        addTearDown(() => t.binding.setSurfaceSize(null));
+        await t.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider<Repository>.value(value: repo),
+              Provider<Speaker>.value(value: voice),
+              Provider<GeneratedWordImages?>.value(value: images),
+              Provider<PictureApprovals>.value(value: const PictureApprovals.empty()),
+              ChangeNotifierProvider<ProgressStore>.value(value: store),
+            ],
+            child: MaterialApp(
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(ambiguous ? 2 : 1),
+                ),
+                child: child!,
+              ),
+              home: Builder(builder: (context) => Scaffold(body: TextButton(
+                key: const ValueKey('open-listening'),
+                onPressed: () => launchPractice(
+                  context, PracticeKind.listen, words: [repo.word('box')!],
+                ),
+                child: const Text('Open listening'),
+              ))),
+            ),
+          ),
+        );
+        Finder k(String key) => find.byKey(ValueKey(key));
+        Future<void> tap(String key) async {
+          expect(k(key), findsOneWidget);
+          await t.ensureVisible(k(key));
+          await t.pumpAndSettle();
+          await t.tap(k(key));
+          await t.pumpAndSettle();
+        }
+        bool enabled(String word) =>
+            t.widget<OutlinedButton>(k('listen-option:$word')).onPressed != null;
+
+        await t.pumpAndSettle();
+        await tap('open-listening');
+        expect(k('listen-direction:englishSpanish'), findsOneWidget);
+        expect(t.widget<ChoiceChip>(k('listen-direction:englishSpanish')).selected, isTrue);
+        expect(find.text('Draft pictures and translations. Practice here does not change your scores.'), findsOneWidget);
+        if (ambiguous) {
+          expect(find.text('No questions available'), findsOneWidget);
+          expect(voice.spoken, isEmpty);
+          expect(k('listen-option:box'), findsNothing);
+          await tap('listen-direction:englishBengali');
+        } else {
+          expect(voice.spoken, ['es:caja:false']);
+          expect(find.text('caja'), findsNothing);
+          expect(enabled('box'), isTrue);
+          expect(k('listen-option:$wordId'), findsOneWidget);
+          await tap('listen-replay');
+          expect(voice.spoken, ['es:caja:false', 'es:caja:false']);
+          // A delayed Spanish success must never unlock the new Bengali cue.
+          final pending = Completer<bool>();
+          voice.nextTranslation = pending;
+          await t.ensureVisible(k('listen-replay'));
+          await t.tap(k('listen-replay'));
+          await t.pump();
+          expect(enabled('box'), isFalse);
+          voice.translationAvailable = false;
+          await t.ensureVisible(k('listen-direction:englishBengali'));
+          await t.tap(k('listen-direction:englishBengali'));
+          await t.pumpAndSettle();
+          expect(enabled('box'), isFalse);
+          pending.complete(true);
+          await t.pumpAndSettle();
+          expect(enabled('box'), isFalse);
+          voice.translationAvailable = true;
+          await tap('listen-replay');
+        }
+        expect(voice.spoken.last, 'bn:বাক্স:false');
+        expect(enabled('box'), isTrue);
+        await tap('listen-direction:bengaliEnglish');
+        expect(voice.spoken.last, 'box');
+        expect(find.descendant(of: k('listen-option:box'), matching: find.text('বাক্স')), findsOneWidget);
+        await tap('listen-option:box');
+        expect(k('listen-comparison'), findsOneWidget);
+        await tap('listen-next');
+        expect(find.text('Practice complete'), findsOneWidget);
+        await t.pageBack();
+        await t.pumpAndSettle();
+
+        if (!ambiguous) {
+          store.updateSettings(autoSpeak: false);
+          voice.spoken.clear();
+          voice.translationAvailable = false;
+          await tap('open-listening');
+          expect(voice.spoken, isEmpty);
+          expect(enabled('box'), isFalse);
+          await tap('listen-replay');
+          expect(voice.spoken, ['es:caja:false']);
+          expect(enabled('box'), isFalse);
+          expect(find.text('Voice unavailable for this language.'), findsOneWidget);
+          voice.translationAvailable = true;
+          await tap('listen-replay');
+          expect(enabled('box'), isTrue);
+          await tap('listen-skip');
+          expect(find.text('Practice complete'), findsOneWidget);
+        }
+        expect(store.xp, 0);
+        expect(store.sessions, 0);
+        expect(store.progressOf('box'), isNull);
+        expect(store.progressOf(wordId), isNull);
+        expect(store.readingPosition('englishSpanish'), 'box');
+        expect(t.takeException(), isNull);
+        await t.pumpWidget(const SizedBox());
+        await store.flush();
+      },
+    );
+  }
   testWidgets(
     'Study one picture group in Bengali and repeat without recording progress',
     (t) async {
