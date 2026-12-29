@@ -531,3 +531,22 @@ stops all further scoring, preserves previously recorded recognition
 events, and shows attempts, correct answers and actual earned course XP.
 Synthetic fixtures test the clock, mixed reviewed question selection and
 auto-advance/timeout, without approving actual content or device performance.
+
+
+## Reviewed illustrated dictionary browsing
+
+The course header now exposes actual reviewed picture-dictionary pages
+independently of graded scene exercises. A scene needs exact verified signed
+dependency bytes, acquired/mapped status, explicit visual and rights approval,
+and matching image revision. Graded approval is not required just to study
+an otherwise reviewed page. Only approved lexemes in the chosen course are
+shown. Reference-only galleries remain browsable without hotspots. The list
+has verified small raster thumbnails and exact approved word counts; page
+navigation stays visible while scrolling. Global page numbers preserve the signed catalog order rather than sorting topic-local page indices. The page list supports reviewed lesson selection and multilingual word search, with exact filtered counts. Decoded dimensions and exact
+signed asset hashes are checked before interactive browsing. Numbered
+hotspots and a keyboard/screen-reader reachable word list select the exact
+sense, focus its image region respecting reduced motion, and open the shared
+word card. If scene bytes fail validation the approved text list remains
+available, but the interactive map is withheld. Studying a page does not
+record a grade or XP. Synthetic signed, reference-only, and corrupt-asset
+fixtures verify the engineering; no actual content is approved by this work.

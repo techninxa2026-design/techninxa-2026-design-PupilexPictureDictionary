@@ -35,6 +35,7 @@ final class MultilingualEngine {
   final Map<String, Map<String, CoursePicture>> pictures;
   final Map<String,List<CourseLesson>> lessons;
   final Map<String,Map<String,CourseScenePrompt>> _scenePrompts;
+  final Map<String,List<CourseSceneAsset>> _studyScenes;
   // Normalization of approved lexeme forms is a one-time cost, not a
   // repeated cost per keystroke or page. Separate search and grade semantics.
   late final Map<String, List<({CourseWord word, List<String> source, List<String> target})>> _searchIndex = {
@@ -91,12 +92,13 @@ final class MultilingualEngine {
     ]) searchKey(value, word.locale),
   });
 
-  MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons,this._scenePrompts);
+  MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons,this._scenePrompts,this._studyScenes);
 
   factory MultilingualEngine.fromCatalog(Catalog catalog, {
     required Set<String> verifiedActivePacks,
     Map<String, Map<String, CoursePicture>> verifiedPictures = const {},
     Map<String, List<CourseSceneAsset>> verifiedScenes = const {},
+    Map<String, List<CourseSceneAsset>> verifiedStudyScenes = const {},
   }) {
     final courses=<String,Course>{}, words=<String,List<CourseWord>>{};
     final rights={for(final r in records(catalog.source,'rights')) r['rightsId']:r};
@@ -145,6 +147,7 @@ final class MultilingualEngine {
       }
     }
     final prompts=<String,Map<String,CourseScenePrompt>>{};
+    final study=<String,List<CourseSceneAsset>>{};
     for(final course in courses.values) {
       final byId={for(final word in words[course.id]!) word.senseId:word};
       final available=<String,CourseScenePrompt>{};
@@ -172,12 +175,23 @@ final class MultilingualEngine {
         }
       }
       prompts[course.id]=Map.unmodifiable(available);
+      final browse=<String,CourseSceneAsset>{};
+      for(final asset in [
+        ...?verifiedStudyScenes[course.id],...?verifiedScenes[course.id]
+      ]) {
+        if(asset.scene.referenceOnly||asset.scene.regions.any((r)=>byId.containsKey(r.senseId))) {
+          browse.putIfAbsent(asset.scene.id,()=>asset);
+        }
+      }
+      // pageIndex is often topic-local (many scene records start at zero).
+      // Preserve the approved catalog's signed page order globally.
+      study[course.id]=List.unmodifiable(browse.values);
     }
     return MultilingualEngine._(Map.unmodifiable(courses),Map.unmodifiable(words),
       Map.unmodifiable({for (final e in verifiedPictures.entries)
         if(courses.containsKey(e.key)) e.key: Map<String, CoursePicture>.unmodifiable(e.value)}),
       Map.unmodifiable({for(final course in courses.values)
-        course.id:List<CourseLesson>.unmodifiable(course.lessonIds.map((id)=>CourseLesson(lessons[id]!)))}),Map.unmodifiable(prompts));
+        course.id:List<CourseLesson>.unmodifiable(course.lessonIds.map((id)=>CourseLesson(lessons[id]!)))}),Map.unmodifiable(prompts),Map.unmodifiable(study));
   }
 
   List<CourseWord> words(String courseId) {
@@ -215,6 +229,23 @@ final class MultilingualEngine {
     final hit=_senseIndex[courseId]![senseId];
     requireData(hit!=null,'Sense not in available course');
     return hit!;
+  }
+
+  /// Study access is independent of graded capability but still requires
+  /// an actually verified media asset with reviewed visual and rights
+  /// evidence. No private study board can enter this catalog.
+  List<CourseSceneAsset> studyScenes(String courseId) {
+    requireData(courses.containsKey(courseId),'Course is not available');
+    return _studyScenes[courseId]!;
+  }
+
+  List<CourseWord> studySceneWords(String courseId,CourseSceneAsset asset) {
+    requireData(studyScenes(courseId).contains(asset),'Scene not in reviewed course');
+    final lexemes=_senseIndex[courseId]!;
+    return List.unmodifiable([
+      for(final r in asset.scene.regions)
+        if(lexemes.containsKey(r.senseId)) lexemes[r.senseId]!,
+    ]);
   }
 
   CourseScenePrompt? sceneFor(String courseId,String senseId) =>

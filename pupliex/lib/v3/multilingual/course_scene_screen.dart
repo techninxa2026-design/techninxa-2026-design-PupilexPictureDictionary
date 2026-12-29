@@ -1,15 +1,13 @@
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
-import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
 import '../data/models.dart';
 import 'course_scene.dart';
+import 'course_scene_image.dart';
 import 'language_rules.dart';
 
 class CourseScenePracticeScreen extends StatefulWidget {
@@ -28,52 +26,13 @@ class CourseScenePracticeScreen extends StatefulWidget {
 
 class _CourseScenePracticeState extends State<CourseScenePracticeScreen> {
   final _transform = TransformationController();
-  late final Future<Uint8List> _image = _read();
+  late final Future<Uint8List> _image = readVerifiedCourseSceneBytes(
+    widget.prompt.asset,
+  );
   bool _frameReady = false, _busy = false, _recorded = false, _retry = false;
   bool _ambiguous = false;
   Offset? _pending;
   Outcome? _outcome;
-
-  Future<Uint8List> _read() async {
-    final asset = widget.prompt.asset;
-    final file = File(asset.path);
-    requireData(
-      asset.width > 0 &&
-          asset.width <= 1600 &&
-          asset.height > 0 &&
-          asset.height <= 1600 &&
-          asset.bytes > 0 &&
-          asset.bytes <= 4 * 1024 * 1024 &&
-          await FileSystemEntity.type(file.path, followLinks: false) ==
-              FileSystemEntityType.file &&
-          await file.length() == asset.bytes,
-      'Missing reviewed scene',
-    );
-    final data = await file.readAsBytes();
-    requireData(
-      data.length == asset.bytes &&
-          sha256.convert(data).toString() == asset.sha256,
-      'Reviewed scene digest mismatch',
-    );
-    // Verify actual decoded geometry rather than trusting the index's labels.
-    final codec = await ui.instantiateImageCodec(data);
-    try {
-      requireData(codec.frameCount == 1, 'Animated scenes cannot be graded');
-      final frame = await codec.getNextFrame();
-      try {
-        requireData(
-          frame.image.width == asset.width &&
-              frame.image.height == asset.height,
-          'Reviewed scene dimensions mismatch',
-        );
-      } finally {
-        frame.image.dispose();
-      }
-    } finally {
-      codec.dispose();
-    }
-    return data;
-  }
 
   Future<void> _submit(Offset point) async {
     if (!_frameReady ||

@@ -66,6 +66,10 @@ Future<({Catalog catalog, MultilingualEngine engine})> validateMultilingualCatal
   // Never fall back to the bundled debug generation or an unsigned path.
   final pictures=<String,Map<String,CoursePicture>>{};
   final scenes=<String,List<CourseSceneAsset>>{};
+  final studyScenes=<String,List<CourseSceneAsset>>{};
+  final approvedRights={for(final r in records(catalog.source,'rights'))
+    if(r['reviewStatus']=='approved')r['rightsId']};
+  final mediaById={for(final row in records(catalog.source,'media')) row['assetId']:row};
   for(final course in catalog.courses.values) {
     final available=<String,CoursePicture>{};
     final ambiguous=<String>{};
@@ -101,14 +105,16 @@ Future<({Catalog catalog, MultilingualEngine engine})> validateMultilingualCatal
     }
     for(final sense in ambiguous) {available.remove(sense);}
     pictures[course.id]=available;
-    final sceneAssets=<CourseSceneAsset>[];
-    final mediaById={for(final row in records(catalog.source,'media')) row['assetId']:row};
+    final sceneAssets=<CourseSceneAsset>[],studyAssets=<CourseSceneAsset>[];
     for(final row in records(catalog.source,'scenes')) {
       final media=mediaById[row['assetId']];
-      if(media==null||media['type']!='scene'||media['gradedReview']!='approved'||
-          !stringList(media['gradedCapabilities'],'media capabilities').contains('scene')||
-          row['imageRevision']!=media['revision']||row['referenceOnly']==true||
+      if(media==null||media['type']!='scene'||media['visualReview']!='approved'||
+          media['rightsReview']!='approved'||media['acquired']!=true||media['mapped']!=true||
+          !approvedRights.contains(media['rightsId'])||row['imageRevision']!=media['revision']||
           (media['locale']!=null&&media['locale']!=course.targetLocale)) { continue; }
+      final graded=media['gradedReview']=='approved'&&
+          stringList(media['gradedCapabilities'],'media capabilities').contains('scene')&&
+          row['referenceOnly']!=true;
       // Validate stricter geometry, including duplicates, intersecting edges
       // and overlaps. The signed catalog remains usable for text study if a
       // scene cannot meet the graded interaction rules.
@@ -137,14 +143,17 @@ Future<({Catalog catalog, MultilingualEngine engine})> validateMultilingualCatal
         }
         if(matches.length!=1) continue;
         final path='${installer.root.path}${Platform.pathSeparator}${matches.single}${Platform.pathSeparator}${variant['path']}';
-        sceneAssets.add(CourseSceneAsset(scene,path,variant['sha256'] as String,
-          variant['bytes'] as int,variant['width'] as int,variant['height'] as int));
+        final asset=CourseSceneAsset(scene,path,variant['sha256'] as String,
+          variant['bytes'] as int,variant['width'] as int,variant['height'] as int);
+        studyAssets.add(asset);
+        if(graded) sceneAssets.add(asset);
         break;
       }
     }
     scenes[course.id]=sceneAssets;
+    studyScenes[course.id]=studyAssets;
   }
-  final engine=MultilingualEngine.fromCatalog(catalog,verifiedActivePacks:active,verifiedPictures:pictures,verifiedScenes:scenes);
+  final engine=MultilingualEngine.fromCatalog(catalog,verifiedActivePacks:active,verifiedPictures:pictures,verifiedScenes:scenes,verifiedStudyScenes:studyScenes);
   return (catalog: catalog, engine: engine);
 }
 

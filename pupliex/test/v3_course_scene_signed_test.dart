@@ -315,6 +315,45 @@ void main() {
         installer: installer,
       );
       expect(pending.engine.sceneFor('en-bn', 'bank-finance'), isNull);
+      // Study access needs actual visual and rights approval, not grading
+      // approval. Reference-only scenes are discoverable without creating a
+      // question or progress.
+      expect(pending.engine.studyScenes('en-bn'), hasLength(1));
+      final sceneRow = records(raw, 'scenes').single;
+      raw['scenes'] = <Json>[
+        sceneRow,
+        {
+          ...sceneRow,
+          'sceneId': 'fixture-reference',
+          'pageIndex': 0,
+          'referenceOnly': true,
+          'hotspots': <Json>[],
+        },
+      ];
+      await stage(raw);
+      final gallery = await validateMultilingualCatalog(
+        directory: location,
+        installer: installer,
+      );
+      expect(
+        gallery.engine.studyScenes('en-bn').map((s) => s.scene.pageIndex),
+        [1, 0],
+      );
+      expect(
+        gallery.engine.studyScenes('en-bn').last.scene.referenceOnly,
+        isTrue,
+      );
+      expect(gallery.engine.sceneFor('en-bn', 'bank-finance'), isNull);
+      media['visualReview'] = 'pending';
+      await stage(raw);
+      final notReviewed = await validateMultilingualCatalog(
+        directory: location,
+        installer: installer,
+      );
+      expect(notReviewed.engine.studyScenes('en-bn'), isEmpty);
+      media['visualReview'] = 'approved';
+      (raw['scenes'] as List).removeLast();
+
       media['gradedReview'] = 'approved';
       media['gradedCapabilities'] = ['scene'];
       final variant = records(media, 'variants').single;

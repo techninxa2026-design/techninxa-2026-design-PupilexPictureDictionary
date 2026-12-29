@@ -422,7 +422,8 @@ class VerifiedCoursePicture extends StatefulWidget {
   final CoursePicture picture;
   final ValueChanged<bool> onReady;
   final double height;
-  const VerifiedCoursePicture({super.key,required this.picture,required this.onReady,this.height=220});
+  final int cacheWidth;
+  const VerifiedCoursePicture({super.key,required this.picture,required this.onReady,this.height=220,this.cacheWidth=768});
   @override
   State<VerifiedCoursePicture> createState()=>_VerifiedPictureState();
 }
@@ -452,7 +453,7 @@ class _VerifiedPictureState extends State<VerifiedCoursePicture> {
       return const UiText('Reviewed picture unavailable.');
     }
     if(!snapshot.hasData) return const Center(child:CircularProgressIndicator());
-    return Image.memory(snapshot.data!,height:widget.height,fit:BoxFit.contain,excludeFromSemantics:true,cacheWidth:768,
+    return Image.memory(snapshot.data!,height:widget.height,fit:BoxFit.contain,excludeFromSemantics:true,cacheWidth:widget.cacheWidth,
       frameBuilder:(context,child,frame,sync) {
         if(frame!=null||sync) _report(true);
         return child;
