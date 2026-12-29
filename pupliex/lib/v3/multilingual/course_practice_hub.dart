@@ -1,0 +1,145 @@
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/generated/app_localizations.dart';
+import '../../l10n/ui_text.dart';
+import 'course_engine.dart';
+import 'course_lightning_screen.dart';
+import 'course_visual_question.dart';
+
+enum ReviewedPracticeMode {
+  guided,
+  flashcards,
+  pictureQuiz,
+  findPicture,
+  scene,
+  memory,
+  lightning,
+}
+
+Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
+  MultilingualEngine engine,
+  String courseId,
+) {
+  final planner = CourseVisualPlanner(engine, courseId);
+  final images = planner.reviewQuestions(
+    ReviewedVisualMode.pictureToWord,
+    progress: const [],
+    now: 0,
+    seed: 1,
+  );
+  final words = planner.reviewQuestions(
+    ReviewedVisualMode.wordToPicture,
+    progress: const [],
+    now: 0,
+    seed: 1,
+  );
+  final deck = planner.memoryDeck(words, Random(1));
+  return Map.unmodifiable({
+    ReviewedPracticeMode.guided: engine.words(courseId).length,
+    ReviewedPracticeMode.flashcards: engine.words(courseId).length,
+    ReviewedPracticeMode.pictureQuiz: images.length,
+    ReviewedPracticeMode.findPicture: words.length,
+    ReviewedPracticeMode.scene: engine
+        .sceneReviewWords(courseId, progress: const [], now: 0)
+        .length,
+    ReviewedPracticeMode.memory: deck == null ? 0 : deck.tiles.length ~/ 2,
+    ReviewedPracticeMode.lightning: planner
+        .lightningQuestions(progress: const [], now: 0, seed: 1)
+        .length,
+  });
+}
+
+/// A single reviewed practice entry with actual counts, rather than an
+/// expanding header of competing actions on the vocabulary screen.
+class CoursePracticeHubScreen extends StatefulWidget {
+  final MultilingualEngine engine;
+  final String courseId;
+  final Future<void> Function(BuildContext, ReviewedPracticeMode) onOpenMode;
+  const CoursePracticeHubScreen({
+    super.key,
+    required this.engine,
+    required this.courseId,
+    required this.onOpenMode,
+  });
+  @override
+  State<CoursePracticeHubScreen> createState() => _CoursePracticeHubState();
+}
+
+class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
+  late final _counts = reviewedPracticeCounts(widget.engine, widget.courseId);
+  bool _opening = false;
+  String _name(BuildContext context, ReviewedPracticeMode mode) {
+    final l = AppLocalizations.of(context);
+    return switch (mode) {
+      ReviewedPracticeMode.guided => l.guidedPath,
+      ReviewedPracticeMode.flashcards => uiText(context, 'Flashcards'),
+      ReviewedPracticeMode.pictureQuiz => uiText(context, 'Picture quiz'),
+      ReviewedPracticeMode.findPicture => uiText(context, 'Find the picture'),
+      ReviewedPracticeMode.scene => uiText(context, 'Scene hunt'),
+      ReviewedPracticeMode.memory => uiText(context, 'Memory match'),
+      ReviewedPracticeMode.lightning => lightningTitle(context),
+    };
+  }
+
+  IconData _icon(ReviewedPracticeMode mode) => switch (mode) {
+    ReviewedPracticeMode.guided => Icons.school_outlined,
+    ReviewedPracticeMode.flashcards => Icons.style_outlined,
+    ReviewedPracticeMode.pictureQuiz => Icons.photo_library_outlined,
+    ReviewedPracticeMode.findPicture => Icons.image_search_outlined,
+    ReviewedPracticeMode.scene => Icons.auto_stories_outlined,
+    ReviewedPracticeMode.memory => Icons.grid_view_rounded,
+    ReviewedPracticeMode.lightning => Icons.timer_outlined,
+  };
+  Future<void> _open(ReviewedPracticeMode mode) async {
+    if (_opening || (_counts[mode] ?? 0) == 0) return;
+    setState(() => _opening = true);
+    try {
+      await widget.onOpenMode(context, mode);
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.practice)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            for (final mode in ReviewedPracticeMode.values)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Card(
+                  child: ListTile(
+                    key: ValueKey('reviewed-mode:${mode.name}'),
+                    leading: Icon(_icon(mode)),
+                    title: Text(_name(context, mode)),
+                    subtitle: Text(
+                      (_counts[mode] ?? 0) == 0
+                          ? l.courseSkillUnavailable
+                          : mode == ReviewedPracticeMode.memory
+                          ? '${l.ui336}: ${_counts[mode]}'
+                          : mode == ReviewedPracticeMode.lightning
+                          ? '60s · ${_counts[mode]}'
+                          : '${l.ui142}: ${_counts[mode]}',
+                    ),
+                    trailing: (_counts[mode] ?? 0) > 0
+                        ? const Icon(Icons.chevron_right)
+                        : null,
+                    onTap: (_counts[mode] ?? 0) == 0 || _opening
+                        ? null
+                        : () => _open(mode),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

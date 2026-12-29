@@ -586,3 +586,15 @@ flashcard due counts separately from graded skill mastery. Tests verify DB
 migration, pending-course rejection, course isolation, no graded event or XP
 from self-rating, and scoped card navigation. These engineering tests do not
 independently approve dictionary content.
+
+## Unified reviewed practice entry
+
+The reviewed Words screen opens one activity menu instead of a crowded set
+of overlapping controls. Guided learning, flashcards, picture quiz, find
+the picture, scene hunt, memory match and Lightning display counts derived
+from the approved course and mode-specific planner. Ineligible modes are
+disabled, not replaced with unverified draft material. A selected visual
+mode opens its own lesson/due/saved picker, without unrelated game buttons.
+The reviewed picture dictionary remains independently accessible for study.
+Synthetic fixtures check absent scenes, insufficient memory pairs, available
+visual choices, actual route wiring and small-screen 200% text accessibility.

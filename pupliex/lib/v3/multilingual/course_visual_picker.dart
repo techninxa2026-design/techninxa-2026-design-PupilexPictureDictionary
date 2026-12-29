@@ -17,11 +17,14 @@ import 'course_memory_screen.dart';
 import 'course_lightning_screen.dart';
 import 'tts_locale_voice.dart';
 
+enum ReviewedVisualActivity { all, questions, memory, lightning }
+
 class CourseVisualPickerScreen extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final String profileId, courseId;
   final ReviewedVisualMode initialMode;
+  final ReviewedVisualActivity activity;
   final CourseSpeech? speechService;
   const CourseVisualPickerScreen({
     super.key,
@@ -30,6 +33,7 @@ class CourseVisualPickerScreen extends StatefulWidget {
     required this.profileId,
     required this.courseId,
     required this.initialMode,
+    this.activity = ReviewedVisualActivity.all,
     this.speechService,
   });
   @override
@@ -238,8 +242,29 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final showQuestions =
+        widget.activity == ReviewedVisualActivity.all ||
+        widget.activity == ReviewedVisualActivity.questions;
+    final showMemory =
+        widget.activity == ReviewedVisualActivity.all ||
+        widget.activity == ReviewedVisualActivity.memory;
+    final showLightning =
+        widget.activity == ReviewedVisualActivity.all ||
+        widget.activity == ReviewedVisualActivity.lightning;
     return Scaffold(
-      appBar: AppBar(title: Text(l.practice)),
+      appBar: AppBar(
+        title: widget.activity == ReviewedVisualActivity.memory
+            ? const UiText('Memory match')
+            : widget.activity == ReviewedVisualActivity.lightning
+            ? Text(lightningTitle(context))
+            : widget.activity == ReviewedVisualActivity.questions
+            ? UiText(
+                _mode == ReviewedVisualMode.pictureToWord
+                    ? 'Picture quiz'
+                    : 'Find the picture',
+              )
+            : Text(l.practice),
+      ),
       body: SafeArea(
         child: FutureBuilder(
           future: _load,
@@ -256,16 +281,20 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
               return const Center(child: CircularProgressIndicator());
             }
             final data = snapshot.data!;
-            final questions = _planner.reviewQuestions(
-              _mode,
-              progress: data.history,
-              now: DateTime.now().millisecondsSinceEpoch,
-              seed: _seed,
-              lessonId: _lesson.isEmpty ? null : _lesson,
-              saved: _saved ? data.saved : null,
-              dueOnly: _due,
-            );
-            final memoryScope = _mode == ReviewedVisualMode.wordToPicture
+            final questions = !showQuestions && !showMemory
+                ? <CourseVisualQuestion>[]
+                : _planner.reviewQuestions(
+                    _mode,
+                    progress: data.history,
+                    now: DateTime.now().millisecondsSinceEpoch,
+                    seed: _seed,
+                    lessonId: _lesson.isEmpty ? null : _lesson,
+                    saved: _saved ? data.saved : null,
+                    dueOnly: _due,
+                  );
+            final memoryScope = !showMemory
+                ? <CourseVisualQuestion>[]
+                : _mode == ReviewedVisualMode.wordToPicture
                 ? questions
                 : _planner.reviewQuestions(
                     ReviewedVisualMode.wordToPicture,
@@ -277,14 +306,16 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                     dueOnly: _due,
                   );
             final deck = _planner.memoryDeck(memoryScope, Random(_seed));
-            final lightning = _planner.lightningQuestions(
-              progress: data.history,
-              now: DateTime.now().millisecondsSinceEpoch,
-              seed: _seed,
-              lessonId: _lesson.isEmpty ? null : _lesson,
-              saved: _saved ? data.saved : null,
-              dueOnly: _due,
-            );
+            final lightning = !showLightning
+                ? <CourseVisualQuestion>[]
+                : _planner.lightningQuestions(
+                    progress: data.history,
+                    now: DateTime.now().millisecondsSinceEpoch,
+                    seed: _seed,
+                    lessonId: _lesson.isEmpty ? null : _lesson,
+                    saved: _saved ? data.saved : null,
+                    dueOnly: _due,
+                  );
 
             return Column(
               children: [
@@ -293,29 +324,30 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      DropdownButton<ReviewedVisualMode>(
-                        key: const ValueKey('reviewed-visual-mode'),
-                        isExpanded: true,
-                        value: _mode,
-                        items: const [
-                          DropdownMenuItem(
-                            value: ReviewedVisualMode.pictureToWord,
-                            child: UiText('Picture quiz'),
-                          ),
-                          DropdownMenuItem(
-                            value: ReviewedVisualMode.wordToPicture,
-                            child: UiText('Find the picture'),
-                          ),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) {
-                            setState(() {
-                              _mode = v;
-                              _visited.clear();
-                            });
-                          }
-                        },
-                      ),
+                      if (widget.activity == ReviewedVisualActivity.all)
+                        DropdownButton<ReviewedVisualMode>(
+                          key: const ValueKey('reviewed-visual-mode'),
+                          isExpanded: true,
+                          value: _mode,
+                          items: const [
+                            DropdownMenuItem(
+                              value: ReviewedVisualMode.pictureToWord,
+                              child: UiText('Picture quiz'),
+                            ),
+                            DropdownMenuItem(
+                              value: ReviewedVisualMode.wordToPicture,
+                              child: UiText('Find the picture'),
+                            ),
+                          ],
+                          onChanged: (v) {
+                            if (v != null) {
+                              setState(() {
+                                _mode = v;
+                                _visited.clear();
+                              });
+                            }
+                          },
+                        ),
                       DropdownButton<String>(
                         key: const ValueKey('reviewed-visual-lesson'),
                         isExpanded: true,
@@ -368,7 +400,12 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                           ),
                         ],
                       ),
-                      Text('${l.courseRecognition}: ${questions.length}'),
+                      if (showQuestions)
+                        Text('${l.courseRecognition}: ${questions.length}'),
+                      if (!showQuestions && showMemory)
+                        Text('${l.ui336}: ${deck == null ? 0 : 6}'),
+                      if (!showQuestions && showLightning)
+                        Text('60s · ${lightning.length}'),
                     ],
                   ),
                 ),
@@ -378,52 +415,58 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        if (questions.isEmpty)
-                          const UiText('No questions available')
-                        else
-                          FilledButton.icon(
-                            key: const ValueKey('reviewed-visual-start'),
-                            icon: const Icon(Icons.play_arrow),
-                            label: Text(l.practice),
-                            onPressed: _opening
+                        if (showQuestions) ...[
+                          if (questions.isEmpty)
+                            const UiText('No questions available')
+                          else
+                            FilledButton.icon(
+                              key: const ValueKey('reviewed-visual-start'),
+                              icon: const Icon(Icons.play_arrow),
+                              label: Text(l.practice),
+                              onPressed: _opening
+                                  ? null
+                                  : () {
+                                      final next = questions
+                                          .where(
+                                            (q) => !_visited.contains(
+                                              q.word.senseId,
+                                            ),
+                                          )
+                                          .firstOrNull;
+                                      if (next == null) _visited.clear();
+                                      _open(next ?? questions.first);
+                                    },
+                            ),
+                        ],
+                        if (showMemory) ...[
+                          const SizedBox(height: 16),
+                          OutlinedButton.icon(
+                            key: const ValueKey('reviewed-memory-start'),
+                            icon: const Icon(Icons.grid_view),
+                            label: const UiText('Memory match'),
+                            onPressed: _opening || deck == null
                                 ? null
-                                : () {
-                                    final next = questions
-                                        .where(
-                                          (q) => !_visited.contains(
-                                            q.word.senseId,
-                                          ),
-                                        )
-                                        .firstOrNull;
-                                    if (next == null) _visited.clear();
-                                    _open(next ?? questions.first);
-                                  },
+                                : () => _openMemory(
+                                    _planner.memoryDeck(
+                                          memoryScope,
+                                          Random.secure(),
+                                        ) ??
+                                        deck,
+                                  ),
                           ),
-                        const SizedBox(height: 16),
-                        OutlinedButton.icon(
-                          key: const ValueKey('reviewed-memory-start'),
-                          icon: const Icon(Icons.grid_view),
-                          label: const UiText('Memory match'),
-                          onPressed: _opening || deck == null
-                              ? null
-                              : () => _openMemory(
-                                  _planner.memoryDeck(
-                                        memoryScope,
-                                        Random.secure(),
-                                      ) ??
-                                      deck,
-                                ),
-                        ),
-                        const SizedBox(height: 12),
-                        OutlinedButton.icon(
-                          key: const ValueKey('reviewed-lightning-start'),
-                          icon: const Icon(Icons.timer_outlined),
-                          label: Text('${lightningTitle(context)} · 60s'),
-                          onPressed: _opening || lightning.isEmpty
-                              ? null
-                              : () => _openLightning(lightning),
-                        ),
-                        if (deck == null)
+                        ],
+                        if (showLightning) ...[
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            key: const ValueKey('reviewed-lightning-start'),
+                            icon: const Icon(Icons.timer_outlined),
+                            label: Text('${lightningTitle(context)} · 60s'),
+                            onPressed: _opening || lightning.isEmpty
+                                ? null
+                                : () => _openLightning(lightning),
+                          ),
+                        ],
+                        if (showMemory && deck == null)
                           const UiText(
                             'Memory match needs six distinct approved illustrations.',
                             textAlign: TextAlign.center,

@@ -36,6 +36,7 @@ import 'course_visual_picker.dart';
 import 'course_visual_question.dart';
 import 'reviewed_course_home.dart';
 import 'course_flashcard_picker.dart';
+import 'course_practice_hub.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
 import 'bundled_course_bootstrap.dart';
@@ -375,14 +376,33 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
       body:SafeArea(child:Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(16,16,16,0),
           child: SizedBox(width:double.infinity,child:FilledButton.icon(
-            key:const ValueKey('open-guided-learning'),
+            key:const ValueKey('open-reviewed-practice-hub'),
             onPressed:() async {
               await Navigator.of(context).push(MaterialPageRoute<void>(
-                builder:(_)=>GuidedPathScreen(learning:GuidedLearning(
-                  database:widget.database,engine:widget.engine,profileId:_profileId,courseId:widget.course.id))));
+                builder:(_)=>CoursePracticeHubScreen(engine:widget.engine,courseId:widget.course.id,
+                  onOpenMode:(ctx,mode) async {
+                    final Widget target=switch(mode){
+                      ReviewedPracticeMode.guided=>GuidedPathScreen(learning:GuidedLearning(
+                        database:widget.database,engine:widget.engine,profileId:_profileId,courseId:widget.course.id)),
+                      ReviewedPracticeMode.flashcards=>CourseFlashcardPicker(engine:widget.engine,database:widget.database,
+                        profileId:_profileId,courseId:widget.course.id),
+                      ReviewedPracticeMode.scene=>CourseScenePickerScreen(engine:widget.engine,database:widget.database,
+                        profileId:_profileId,courseId:widget.course.id),
+                      _=>CourseVisualPickerScreen(engine:widget.engine,database:widget.database,profileId:_profileId,
+                        courseId:widget.course.id,
+                        initialMode:mode==ReviewedPracticeMode.findPicture||mode==ReviewedPracticeMode.memory?
+                          ReviewedVisualMode.wordToPicture:ReviewedVisualMode.pictureToWord,
+                        activity:switch(mode){
+                          ReviewedPracticeMode.memory=>ReviewedVisualActivity.memory,
+                          ReviewedPracticeMode.lightning=>ReviewedVisualActivity.lightning,
+                          _=>ReviewedVisualActivity.questions,
+                        }),
+                    };
+                    await Navigator.of(ctx).push(MaterialPageRoute<void>(builder:(_)=>target));
+                  })));
               _refreshMastery();
             },
-            icon:const Icon(Icons.school),label:Text(l.guidedPath)))),
+            icon:const Icon(Icons.school),label:Text(l.practice)))),
         Padding(padding:const EdgeInsets.fromLTRB(16,8,16,0),child:Wrap(
           spacing:8,runSpacing:8,children:[
             OutlinedButton.icon(
@@ -394,13 +414,6 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
                 _refreshMastery();
               },
               icon:const Icon(Icons.insights),label:Text(l.courseProgress)),
-            OutlinedButton.icon(key:const ValueKey('reviewed-course-flashcards'),
-              icon:const Icon(Icons.style_outlined),label:const UiText('Flashcards'),
-              onPressed:() async {
-                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
-                  CourseFlashcardPicker(engine:widget.engine,database:widget.database,profileId:_profileId,courseId:widget.course.id)));
-                _refreshMastery();
-              }),
             if(widget.engine.studyScenes(widget.course.id).isNotEmpty)
               OutlinedButton.icon(key:const ValueKey('reviewed-picture-dictionary'),
                 icon:const Icon(Icons.auto_stories_outlined),label:Text(l.starterScenes),
@@ -410,23 +423,6 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
                       onOpenWord:(ctx,word)=>Navigator.of(ctx).push(MaterialPageRoute<void>(
                         builder:(_)=>CourseWordScreen(engine:widget.engine,database:widget.database,
                           course:widget.course,word:word))))));
-                  _refreshMastery();
-                }),
-            if(widget.engine.pictures[widget.course.id]?.isNotEmpty==true)
-              OutlinedButton.icon(key:const ValueKey('course-visual-practice'),icon:const Icon(Icons.photo_library_outlined),
-                label:const UiText('Picture quiz'),onPressed:() async {
-                  await Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder:(_)=>CourseVisualPickerScreen(engine:widget.engine,database:widget.database,
-                      profileId:_profileId,courseId:widget.course.id,initialMode:ReviewedVisualMode.pictureToWord)));
-                  _refreshMastery();
-                }),
-            if(widget.engine.words(widget.course.id).any((w)=>widget.engine.sceneFor(widget.course.id,w.senseId)!=null))
-              OutlinedButton.icon(key:const ValueKey('course-scene-practice'),
-                icon:const Icon(Icons.image_search),label:Text(l.courseScene),
-                onPressed:() async {
-                  await Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder:(_)=>CourseScenePickerScreen(engine:widget.engine,database:widget.database,
-                      profileId:_profileId,courseId:widget.course.id)));
                   _refreshMastery();
                 }),
             FilterChip(label:Text(l.courseSavedWords),selected:savedOnly,
