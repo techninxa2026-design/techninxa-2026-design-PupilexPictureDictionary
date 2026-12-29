@@ -266,6 +266,7 @@ Future<void> launchPractice(
           pool: pool,
           repo: repo,
           voice: speaker,
+          initialDirection: store.readingDirection,
         ),
       ));
       return;

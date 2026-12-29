@@ -647,6 +647,7 @@ void main() {
       ))!;
       final store = await freshStudyProgress();
       addTearDown(store.dispose);
+      await store.bookmarkReading('englishSpanish', 'box');
       final voice = _StudyVoice(store);
       await t.binding.setSurfaceSize(const Size(360, 640));
       addTearDown(() => t.binding.setSurfaceSize(null));
@@ -719,16 +720,29 @@ void main() {
         } else {
           await tap(kind.name);
         }
-        expect(find.text('Unreviewed artwork. No scores.'), findsOneWidget);
+        expect(find.text('Draft pictures and translations. Practice here does not change your scores.'), findsOneWidget);
+        expect(t.widget<ChoiceChip>(k('practice-direction:englishSpanish')).selected, isTrue);
+        if (kind == PracticeKind.picture) {
+          expect(find.text('caja'), findsOneWidget);
+          expect(find.text('pajarita'), findsOneWidget);
+        }
+        if (kind == PracticeKind.find || kind == PracticeKind.scene) {
+          expect(find.text('caja'), findsOneWidget);
+        }
+        if (kind == PracticeKind.lightning) {
+          expect(find.text('caja').evaluate().isNotEmpty ||
+              find.text('pajarita').evaluate().isNotEmpty, isTrue);
+        }
         if (kind == PracticeKind.memory) {
           await tap('practice-card:0');
           await tap('practice-card:1');
           expect(t.widget<Text>(k('pair-moves')).data, endsWith('1'));
+          expect(find.text('caja'), findsOneWidget);
           await tap('practice-end-pairs');
         } else {
           if (kind == PracticeKind.find) {
             await tap('practice-listen');
-            expect(voice.spoken, ['box']);
+            expect(voice.spoken, ['es:caja:false']);
           }
           if (kind == PracticeKind.lightning) {
             await tap('practice-clock');
@@ -742,7 +756,8 @@ void main() {
                 : 'practice-option:0',
           );
           expect(k('practice-comparison'), findsOneWidget);
-          expect(find.text('বাক্স · caja'), findsOneWidget);
+          expect(find.text('caja'), findsWidgets);
+          expect(find.text('${repo.word('box')!.display} · বাক্স'), findsOneWidget);
           await tap('practice-advance');
         }
         expect(find.text('Practice complete'), findsOneWidget);
@@ -760,6 +775,53 @@ void main() {
     },
   );
 
+
+
+  testWidgets('Private visual choices exclude ambiguous target labels and switch to a usable language', (t) async {
+    glossaryFixture(ambiguousSpanish: true);
+    final images=(await t.runAsync(()=>GeneratedWordImages.load(repo,bundle:bundle)))!;
+    final store=await freshStudyProgress(); addTearDown(store.dispose);
+    await store.bookmarkReading('englishSpanish','box');
+    final voice=_StudyVoice(store);
+    await t.binding.setSurfaceSize(const Size(360,640));
+    addTearDown(()=>t.binding.setSurfaceSize(null));
+    await t.pumpWidget(MultiProvider(providers:[
+      Provider<Repository>.value(value:repo),
+      Provider<Speaker>.value(value:voice),
+      Provider<GeneratedWordImages?>.value(value:images),
+      Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
+      ChangeNotifierProvider<ProgressStore>.value(value:store),
+    ],child:MaterialApp(
+      supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:AppLocalizations.localizationsDelegates,
+      builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(textScaler:const TextScaler.linear(2)),child:child!),
+      home:Builder(builder:(context)=>Scaffold(body:TextButton(
+        key:const ValueKey('open-visual'),
+        onPressed:()=>launchPractice(context,PracticeKind.picture,words:[repo.word('box')!]),
+        child:const Text('Open visual practice'),
+      ))),
+    )));
+    Finder k(String x)=>find.byKey(ValueKey(x));
+    Future<void> tap(Finder f) async {
+      await t.ensureVisible(f); await t.pumpAndSettle(); await t.tap(f); await t.pumpAndSettle();
+    }
+    await tap(k('open-visual'));
+    expect(t.widget<ChoiceChip>(k('practice-direction:englishSpanish')).selected,isTrue);
+    expect(find.text('No questions available'),findsOneWidget);
+    expect(k('practice-option:0'),findsNothing);
+    await tap(k('practice-direction:englishBengali'));
+    expect(find.text('বাক্স'),findsOneWidget); expect(find.text('বো টাই'),findsOneWidget);
+    await tap(find.text('বাক্স'));
+    expect(k('practice-comparison'),findsOneWidget);
+    await tap(k('practice-listen'));
+    expect(voice.spoken.last,'bn:বাক্স:false');
+    await tap(k('practice-advance'));
+    expect(find.text('Practice complete'),findsOneWidget);
+    expect(store.xp,0); expect(store.sessions,0); expect(store.progressOf('box'),isNull);
+    expect(store.readingDirection,'englishSpanish');
+    expect(t.takeException(),isNull);
+    await t.pumpWidget(const SizedBox());
+  });
 
   for (final ambiguous in [false, true]) {
     testWidgets(

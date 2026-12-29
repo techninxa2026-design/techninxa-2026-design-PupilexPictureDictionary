@@ -6,7 +6,7 @@ Install the single owner-built APK on an ARM64 Android phone running Android 7.0
 
 - **Home → Practice the whole dictionary** opens 390 short sets. Choose picture first, English → Bengali, Bengali → English or English → Spanish. Search in all three languages, filter saved words, reveal answers, listen and repeat. Ordinary sets remember your place independently in each direction.
 - **Library → topic → Page preview** opens the illustrated page or topic map with selectable regions.
-- **Practice** includes picture quiz, find the picture, scene hunt, memory match and timed true/false as unscored activities when the private dictionary is present. Existing graded activities retain their own eligibility rules.
+- **Practice** includes picture quiz, find the picture, scene hunt, memory match and timed true/false as unscored activities when the private dictionary is present. Each visual mode follows the selected study direction, uses distinct target labels for choices and memory pairs, and skips ambiguous scene prompts while keeping those entries available for reading. Existing graded activities retain their own eligibility rules.
 - **Progress → Course self-check progress** separates the three learning directions and four private reminder skills. Draft self-ratings never count as reviewed mastery.
 
 The test package uses `com.cytech.pupliex.preview.offline`. It is separate from the normal app. An update to this same preview package requires the same signing key; do not uninstall a previous preview if you need to preserve its progress. Keep this build private while language, artwork and rights reviews are pending.

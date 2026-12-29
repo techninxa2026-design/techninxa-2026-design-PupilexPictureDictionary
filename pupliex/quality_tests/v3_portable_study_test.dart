@@ -157,7 +157,8 @@ Future<void> verifyStudyHome(WidgetTester t, StudyContent data) async {
       }
     }
     await t.pumpAndSettle();
-    expect(find.text('Unreviewed artwork. No scores.'), findsOneWidget);
+    expect(find.text('Draft pictures and translations. Practice here does not change your scores.'), findsOneWidget);
+    expect(t.widget<ChoiceChip>(k('practice-direction:englishSpanish')).selected, isTrue);
     if (mode == 'memory') {
       expect(k('practice-card:11'), findsOneWidget);
     } else {

@@ -12,6 +12,8 @@ import '../../l10n/ui_text.dart';
 import '../pilot/pilot_widgets.dart';
 import '../transition/generated_word_images.dart';
 import 'private_scenes.dart';
+import 'picture_study.dart';
+import 'study_visual_catalog.dart';
 
 /// Self-check activities over a validated private dictionary. No access to
 /// ProgressStore, the graded engine, answer history, XP, badges or leaderboards.
@@ -26,6 +28,7 @@ class StudyGames extends StatefulWidget {
     required this.repo,
     required this.pool,
     required this.voice,
+    this.initialDirection,
   });
   final StudyGame game;
   final String title;
@@ -33,6 +36,7 @@ class StudyGames extends StatefulWidget {
   final Repository repo;
   final List<Word> pool;
   final Speaker voice;
+  final String? initialDirection;
 
   @override
   State<StudyGames> createState() => _StudyGamesState();
@@ -40,6 +44,16 @@ class StudyGames extends StatefulWidget {
 
 class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
   final random = Random();
+  late StudyDirection direction = StudyVisualCatalog.directions.firstWhere(
+    (mode) => mode.name == widget.initialDirection,
+    orElse: () => StudyDirection.englishBengali,
+  );
+  late StudyVisualCatalog catalog = StudyVisualCatalog.build(
+    widget.repo,
+    widget.images,
+    direction,
+  );
+  int round = 0, speechTicket = 0;
   late List<Word> deck, choices;
   late Word caption;
   int index = 0;
@@ -60,34 +74,41 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
 
   void restart() {
     clock?.cancel();
+    speechTicket++;
+    round++;
+    unawaited(widget.voice.stop());
     index = 0;
-    final unique = <String>{};
-    final pool = widget.pool.toList()..shuffle(random);
     final n = switch (widget.game) {
       StudyGame.memory => 6,
       StudyGame.lightning => 20,
       StudyGame.scene => 8,
       _ => 10,
     };
-    deck = pool
-        .where(
-          (w) =>
-              widget.game != StudyGame.memory ||
-              unique.add(normalizedText(w.text)),
-        )
-        .take(n)
-        .toList();
+    deck = catalog.round(
+      widget.pool,
+      random,
+      limit: n,
+      requiresAlternatives:
+          widget.game == StudyGame.picture ||
+          widget.game == StudyGame.find ||
+          widget.game == StudyGame.lightning,
+      distinctTargets: widget.game == StudyGame.memory,
+      unambiguousScene: widget.game == StudyGame.scene,
+    );
     seconds = 60;
     paused = false;
     if (deck.isNotEmpty) prepare();
-    if (timed) {
+    if (timed && deck.isNotEmpty) {
       clock = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (!mounted || seconds == 0 || index >= deck.length) {
           timer.cancel();
           return;
         }
         if (!paused && ModalRoute.of(context)?.isCurrent == true) {
-          if (seconds == 1) unawaited(widget.voice.stop());
+          if (seconds == 1) {
+            speechTicket++;
+            unawaited(widget.voice.stop());
+          }
           setState(() => seconds--);
         }
       });
@@ -95,16 +116,31 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
   }
 
   void prepare() {
+    speechTicket++;
     shown = false;
     pick = null;
-    final others = widget.repo.distractors(word, 3, random);
-    choices = [word, ...others]..shuffle(random);
+    choices = catalog.choices(word, random);
+    final others = choices.where((w) => w.id != word.id).toList();
     caption = others.isEmpty || random.nextBool() ? word : others.first;
+  }
+
+  String label(Word word) => catalog.term(word.id)!.label;
+
+  void chooseDirection(StudyDirection next) {
+    if (next == direction) return;
+    setState(() {
+      direction = next;
+      catalog = StudyVisualCatalog.build(widget.repo, widget.images, direction);
+      restart();
+    });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) unawaited(widget.voice.stop());
+    if (state != AppLifecycleState.resumed) {
+      speechTicket++;
+      unawaited(widget.voice.stop());
+    }
     if (timed && state != AppLifecycleState.resumed && mounted && !paused) {
       setState(() => paused = true);
     }
@@ -113,15 +149,32 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
   @override
   void dispose() {
     clock?.cancel();
+    speechTicket++;
     unawaited(widget.voice.stop());
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   Future<void> speak(bool slow) async {
-    final current = index;
-    await widget.voice.say(word.speech, slow: slow);
-    if (!mounted || current != index || widget.voice.available) return;
+    if (deck.isEmpty || index >= deck.length || paused || seconds == 0) return;
+    final request = ++speechTicket;
+    final language = direction.target!;
+    bool ok;
+    try {
+      if (language == 'en') {
+        await widget.voice.say(word.speech, slow: slow);
+        ok = widget.voice.available;
+      } else {
+        ok = await widget.voice.sayTranslation(
+          label(word),
+          language,
+          slow: slow,
+        );
+      }
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted || request != speechTicket || ok) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -175,11 +228,15 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
               const SizedBox(height: 8),
               photo(word, size: 112),
               Text(
-                word.display,
+                label(word),
                 style: theme.textTheme.titleLarge,
                 textAlign: TextAlign.center,
               ),
-              Text('${pair.bn} · ${pair.es}', textAlign: TextAlign.center),
+              Text(switch (direction.target) {
+                'bn' => '${word.display} · ${pair.es}',
+                'es' => '${word.display} · ${pair.bn}',
+                _ => '${pair.bn} · ${pair.es}',
+              }, textAlign: TextAlign.center),
             ],
           ),
         ),
@@ -190,7 +247,7 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
   Widget prompt(AppLocalizations l) {
     final theme = Theme.of(context);
     final title = Text(
-      word.display,
+      label(word),
       textAlign: TextAlign.center,
       style: theme.textTheme.headlineSmall,
     );
@@ -204,11 +261,11 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
             Text(l.practicePick, textAlign: TextAlign.center),
             const SizedBox(height: 10),
             _Hunt(
-              key: ValueKey(word.id),
+              key: ValueKey((round, word.id)),
               images: widget.images,
               word: word,
               shown: shown,
-              onPick: (id) => select(widget.repo.word(id)?.display),
+              onPick: (id) => select(catalog.term(id)?.label),
             ),
           ],
         );
@@ -224,8 +281,8 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: OutlinedButton(
                     key: ValueKey('practice-option:$i'),
-                    onPressed: () => select(w.display),
-                    child: Text(w.display),
+                    onPressed: () => select(label(w)),
+                    child: Text(label(w)),
                   ),
                 ),
           ],
@@ -251,7 +308,7 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
                         borderRadius: BorderRadius.circular(18),
                         child: InkWell(
                           key: ValueKey('practice-option:$i'),
-                          onTap: () => select(w.display),
+                          onTap: () => select(label(w)),
                           child: SizedBox.square(
                             dimension: (MediaQuery.sizeOf(context).width * .39)
                                 .clamp(96, 180)
@@ -291,7 +348,7 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
             photo(word),
             const SizedBox(height: 10),
             Text(
-              caption.display,
+              label(caption),
               style: theme.textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
@@ -342,14 +399,30 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: SingleChildScrollView(
-              key: ValueKey('practice:$index:$done'),
+              key: ValueKey('practice:$round:$index:$done'),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    l.previewArtNote,
+                    l.previewLanguageNote,
                     style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(l.studyChooseDirection),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (final mode in StudyVisualCatalog.directions)
+                        ChoiceChip(
+                          key: ValueKey('practice-direction:${mode.name}'),
+                          label: Text(mode.title(l)),
+                          selected: mode == direction,
+                          onSelected: (_) => chooseDirection(mode),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 10),
                   if (done) ...[
@@ -360,7 +433,11 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      seconds == 0 ? l.practiceTime : l.practiceComplete,
+                      deck.isEmpty
+                          ? l.ui126
+                          : seconds == 0
+                          ? l.practiceTime
+                          : l.practiceComplete,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
@@ -375,8 +452,10 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
                     ),
                   ] else if (widget.game == StudyGame.memory)
                     _Pairs(
+                      key: ValueKey(round),
                       words: deck,
                       images: widget.images,
+                      labels: {for (final w in deck) w.id: label(w)},
                       onFinish: () => setState(() => index = deck.length),
                     )
                   else if (paused)
@@ -423,6 +502,7 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
                       FilledButton(
                         key: const ValueKey('practice-advance'),
                         onPressed: () => setState(() {
+                          speechTicket++;
                           unawaited(widget.voice.stop());
                           index++;
                           if (index < deck.length) prepare();
@@ -551,12 +631,15 @@ typedef _Face = ({Word word, bool picture});
 
 class _Pairs extends StatefulWidget {
   const _Pairs({
+    super.key,
     required this.words,
     required this.images,
+    required this.labels,
     required this.onFinish,
   });
   final List<Word> words;
   final GeneratedWordImages images;
+  final Map<String, String> labels;
   final VoidCallback onFinish;
   @override
   State<_Pairs> createState() => _PairsState();
@@ -657,7 +740,7 @@ class _PairsState extends State<_Pairs> with WidgetsBindingObserver {
                     ),
                   ),
                 )
-              : Text(card.word.display, textAlign: TextAlign.center),
+              : Text(widget.labels[card.word.id]!, textAlign: TextAlign.center),
         ),
       ),
     );
