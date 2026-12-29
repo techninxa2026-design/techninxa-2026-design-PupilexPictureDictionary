@@ -8,6 +8,7 @@ import '../guided/guided_learning.dart';
 import 'course_engine.dart';
 import 'course_lightning_screen.dart';
 import 'course_visual_question.dart';
+import 'course_speech_picker.dart';
 
 enum ReviewedPracticeMode {
   guided,
@@ -15,6 +16,7 @@ enum ReviewedPracticeMode {
   listening,
   tiles,
   typing,
+  speaking,
   pictureQuiz,
   findPicture,
   scene,
@@ -56,6 +58,12 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
     ReviewedPracticeMode.listening: focused(GuidedFocusMode.listening),
     ReviewedPracticeMode.tiles: focused(GuidedFocusMode.tiles),
     ReviewedPracticeMode.typing: focused(GuidedFocusMode.typing),
+    ReviewedPracticeMode.speaking: reviewedSpeechWords(
+      engine,
+      courseId,
+      progress: const [],
+      now: 0,
+    ).length,
     ReviewedPracticeMode.pictureQuiz: images.length,
     ReviewedPracticeMode.findPicture: words.length,
     ReviewedPracticeMode.scene: engine
@@ -95,6 +103,7 @@ class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
       ReviewedPracticeMode.listening => uiText(context, 'Listen & pick'),
       ReviewedPracticeMode.tiles => uiText(context, 'Letter tiles'),
       ReviewedPracticeMode.typing => uiText(context, 'Type it'),
+      ReviewedPracticeMode.speaking => uiText(context, 'Speak it'),
       ReviewedPracticeMode.pictureQuiz => uiText(context, 'Picture quiz'),
       ReviewedPracticeMode.findPicture => uiText(context, 'Find the picture'),
       ReviewedPracticeMode.scene => uiText(context, 'Scene hunt'),
@@ -109,6 +118,7 @@ class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
     ReviewedPracticeMode.listening => Icons.headphones_outlined,
     ReviewedPracticeMode.tiles => Icons.abc,
     ReviewedPracticeMode.typing => Icons.keyboard_outlined,
+    ReviewedPracticeMode.speaking => Icons.mic_outlined,
     ReviewedPracticeMode.pictureQuiz => Icons.photo_library_outlined,
     ReviewedPracticeMode.findPicture => Icons.image_search_outlined,
     ReviewedPracticeMode.scene => Icons.auto_stories_outlined,

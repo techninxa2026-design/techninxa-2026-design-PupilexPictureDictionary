@@ -37,6 +37,7 @@ import 'course_visual_question.dart';
 import 'reviewed_course_home.dart';
 import 'course_flashcard_picker.dart';
 import 'course_practice_hub.dart';
+import 'course_speech_picker.dart';
 import '../guided/focused_practice_picker.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
@@ -313,6 +314,10 @@ Future<void> _openReviewedPracticeHub(BuildContext context,MultilingualEngine en
                             ReviewedPracticeMode.tiles=>GuidedFocusMode.tiles,
                             _=>GuidedFocusMode.typing,
                           }),
+                      ReviewedPracticeMode.speaking=>CourseSpeechPicker(engine:engine,database:database,profileId:_profileId,courseId:courseId,
+                        onOpenWord:(ctx,word)=>Navigator.of(ctx).push(MaterialPageRoute<void>(builder:(_)=>
+                          CourseWordScreen(engine:engine,database:database,course:engine.courses[courseId]!,word:word,
+                            initialPracticeSkill:Skill.speech)))),
                       ReviewedPracticeMode.scene=>CourseScenePickerScreen(engine:engine,database:database,
                         profileId:_profileId,courseId:courseId),
                       _=>CourseVisualPickerScreen(engine:engine,database:database,profileId:_profileId,
@@ -487,7 +492,8 @@ class CourseWordScreen extends StatefulWidget {
   final CourseWord word;
   final SpeechRecognition? recognition;
   final CourseSpeech? speechService;
-  const CourseWordScreen({super.key,required this.engine,required this.database,required this.course,required this.word,this.recognition,this.speechService});
+  final Skill? initialPracticeSkill;
+  const CourseWordScreen({super.key,required this.engine,required this.database,required this.course,required this.word,this.recognition,this.speechService,this.initialPracticeSkill});
   @override
   State<CourseWordScreen> createState()=>_CourseWordScreenState();
 }
@@ -498,6 +504,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
   int _recognitionTicket=0;
   bool listening=false;
   bool speechAnswer=false;
+  bool speechOnly=false,typingFallback=false;
   final session='course-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1<<30)}';
   bool busy=false,revealed=false,practice=false,rewarded=true;
   bool savingWord=false, savedLoadFailed=false, savingReminder=false;
@@ -554,9 +561,10 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
       if(mounted)setState(()=>savingReminder=false);
     }
   }
-  bool get canType => widget.engine.directRecallAvailable(
+  bool get productionApproved => widget.engine.directRecallAvailable(
     widget.course.id, widget.word.senseId, Skill.production);
-  bool get canSpeak => widget.engine.directRecallAvailable(
+  bool get canType => !speechOnly&&productionApproved;
+  bool get canSpeak => !typingFallback&&widget.engine.directRecallAvailable(
     widget.course.id, widget.word.senseId, Skill.speech);
   bool get canSubmit => speechAnswer ? canSpeak : canType;
   Outcome? outcome;
@@ -567,6 +575,10 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     speech=widget.speechService ?? CourseSpeech(TtsLocaleVoice(context.read<ProgressStore>()));
+    if(widget.initialPracticeSkill==Skill.speech&&canSpeak) {
+      practice=true;
+      speechOnly=true;
+    }
     unawaited(_loadSavedWord());
   }
   @override
@@ -642,7 +654,8 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     final word=widget.word;
     final picture=widget.engine.pictures[widget.course.id]?[word.senseId];
     final scene=widget.engine.sceneFor(widget.course.id,word.senseId);
-    return Scaffold(appBar:AppBar(title:Text(l.practice)),body:SafeArea(child:ListView(
+    return Scaffold(appBar:AppBar(title:widget.initialPracticeSkill==Skill.speech&&!typingFallback?
+      const UiText('Speak it'):Text(l.practice)),body:SafeArea(child:ListView(
       padding:const EdgeInsets.all(20),children:[
         if ((!practice || revealed) && picture != null)
           VerifiedCoursePicture(
@@ -707,6 +720,10 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
           if(canSpeak) Text(l.recognitionNote),
           if(speechAnswer) const UiText('Review the recognized text, then check your answer.'),
           if(canSpeak) OutlinedButton.icon(onPressed:busy||pendingAnswer!=null?null:listening?_cancelRecognition:_recognize,icon:Icon(listening?Icons.stop:Icons.mic),label:Text(listening?l.stopListening:l.startMicrophone)),
+          if(speechOnly&&productionApproved) TextButton(key:const ValueKey('course-speech-type-fallback'),
+            onPressed:busy||listening||pendingAnswer!=null?null:()=>setState((){
+              speechOnly=false;typingFallback=true;speechAnswer=false;answer.clear();
+            }),child:const UiText('Type it')),
           TextButton(onPressed:busy||listening||pendingAnswer!=null?null:()=>setState(()=>revealed=true),child:Text(l.showAnswer)),
         ],
         if(outcome!=null) Text(outcome==Outcome.correct?l.correctAnswer:l.wrongAnswer),

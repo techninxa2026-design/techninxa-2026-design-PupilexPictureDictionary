@@ -618,3 +618,19 @@ flashcard reminders, grades and bookmarks. A confirmed course reset removes
 only its own checkpoints. Synthetic tests cover progress isolation,
 real resume after reopening, unavailable/early exercises, and v1/v2/v3
 migration. These checks do not approve actual translations or device voice.
+
+## Dedicated reviewed speaking
+
+Speak it is available from the same Practice menu when the reviewed course
+contains unambiguous, speech-capable source prompts. The saved/due/lesson
+picker counts and opens only eligible fresh or due speech exercises without
+showing the target answer; other skill history cannot make a speech task
+due. The word route opens with the target hidden, read-only transcript and
+matching-locale microphone. The learner explicitly confirms a recognized
+transcript before scoring; a failed or cancelled microphone is never an
+answer. An explicit Type it fallback is shown only when approved production
+is available, clears the transcript and uses the separate typing skill.
+Reveal remains an ungraded option. Synthetic tests cover saved scope,
+confirmed recognized speech, unavailable microphone with typed fallback and
+remaining-word ordering. Actual Android permission and microphone acceptance
+still require physical verification.

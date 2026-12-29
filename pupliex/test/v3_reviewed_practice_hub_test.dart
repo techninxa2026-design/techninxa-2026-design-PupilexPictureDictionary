@@ -135,7 +135,13 @@ void main() {
       await t.tap(entry);
       await t.pumpAndSettle();
       final picture = find.byKey(const ValueKey('reviewed-mode:pictureQuiz'));
+      await t.scrollUntilVisible(
+        picture,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await t.ensureVisible(picture);
+      await t.pumpAndSettle();
       await t.tap(picture);
       await t.pump();
       final start = find.byKey(const ValueKey('reviewed-visual-start'));
