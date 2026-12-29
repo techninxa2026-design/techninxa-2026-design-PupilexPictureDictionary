@@ -31,6 +31,8 @@ import 'course_progress.dart';
 import 'course_speech.dart';
 import 'course_scene_screen.dart';
 import 'course_scene_picker.dart';
+import 'course_visual_picker.dart';
+import 'course_visual_question.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
 import 'bundled_course_bootstrap.dart';
@@ -355,6 +357,14 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
                 _refreshMastery();
               },
               icon:const Icon(Icons.insights),label:Text(l.courseProgress)),
+            if(widget.engine.pictures[widget.course.id]?.isNotEmpty==true)
+              OutlinedButton.icon(key:const ValueKey('course-visual-practice'),icon:const Icon(Icons.photo_library_outlined),
+                label:const UiText('Picture quiz'),onPressed:() async {
+                  await Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder:(_)=>CourseVisualPickerScreen(engine:widget.engine,database:widget.database,
+                      profileId:_profileId,courseId:widget.course.id,initialMode:ReviewedVisualMode.pictureToWord)));
+                  _refreshMastery();
+                }),
             if(widget.engine.words(widget.course.id).any((w)=>widget.engine.sceneFor(widget.course.id,w.senseId)!=null))
               OutlinedButton.icon(key:const ValueKey('course-scene-practice'),
                 icon:const Icon(Icons.image_search),label:Text(l.courseScene),

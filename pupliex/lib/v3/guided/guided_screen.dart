@@ -421,7 +421,8 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
 class VerifiedCoursePicture extends StatefulWidget {
   final CoursePicture picture;
   final ValueChanged<bool> onReady;
-  const VerifiedCoursePicture({super.key,required this.picture,required this.onReady});
+  final double height;
+  const VerifiedCoursePicture({super.key,required this.picture,required this.onReady,this.height=220});
   @override
   State<VerifiedCoursePicture> createState()=>_VerifiedPictureState();
 }
@@ -451,7 +452,7 @@ class _VerifiedPictureState extends State<VerifiedCoursePicture> {
       return const UiText('Reviewed picture unavailable.');
     }
     if(!snapshot.hasData) return const Center(child:CircularProgressIndicator());
-    return Image.memory(snapshot.data!,height:220,fit:BoxFit.contain,excludeFromSemantics:true,cacheWidth:768,
+    return Image.memory(snapshot.data!,height:widget.height,fit:BoxFit.contain,excludeFromSemantics:true,cacheWidth:768,
       frameBuilder:(context,child,frame,sync) {
         if(frame!=null||sync) _report(true);
         return child;

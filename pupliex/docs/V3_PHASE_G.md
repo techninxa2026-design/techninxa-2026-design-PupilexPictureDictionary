@@ -483,3 +483,21 @@ eligible counts, course lesson scope, due-only and saved-word filters.
 Due scenes sort first, then unattempted words, then not-yet-due self-checks.
 The picker refreshes after each exercise and cannot introduce unsigned or
 ambiguous scene cues. This is independent of unapproved private images.
+
+## Reviewed picture quiz and find-the-picture practice
+
+The reviewed course header opens a shared visual-recognition practice setup
+with exact available counts, curriculum lesson scope, due-only and saved-word
+filters. It deliberately does not expose the next answer in the scope picker.
+Pictures must come from the course's verified active signed image dependencies.
+Both modes require four distinct target-language choices; image identity
+collisions and ambiguous word prompts are withheld rather than guessed.
+Picture-to-word uses a verified image prompt and four distinct accepted
+target-label options; word-to-picture uses a unique target-language prompt,
+optional matching-locale speech, and four distinct verified image cues.
+All displayed cues must decode and pass their exact asset hash before the
+answer controls are enabled. Missing or failed cues support a penalty-free
+skip. First attempts share the per-course recognition skill's due-date/XP
+rules across the two modes so revisiting them cannot farm rewards. The
+implementation is tested with synthetic reviewed fixtures and does not
+approve any actual Pupilex lexical or visual asset.
