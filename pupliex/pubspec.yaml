@@ -36,6 +36,7 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/brand/
     - assets/ui_emoji/
     - assets/data/
     - assets/generated_words/

@@ -88,7 +88,7 @@ String uiText(BuildContext context,String source) {
     "Choose your avatar" => l.ui49,
     "No account required. Your learning data stays on your device." => l.ui50,
     "Explore vocabulary by listening to words." => l.ui51,
-    "Listen to a sample word. Pictures appear when reviewed content is installed." => l.ui52,
+    "Tap a word to hear it." => l.ui52,
     "Practice your vocabulary" => l.ui53,
     "Reviewed scene unavailable. Vocabulary and audio remain available." => l.ui54,
     "Reviewed scene unavailable. Use Words or Practice." => l.ui55,
