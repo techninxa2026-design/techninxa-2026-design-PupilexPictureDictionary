@@ -23,7 +23,7 @@
   "startMicrophone": "Start microphone",
   "stopListening": "Stop listening",
   "recognitionUnavailable": "Recognition unavailable. Try again or type the answer.",
-  "recognitionNote": "Offline recognition compares recognized text, not pronunciation quality.",
+  "recognitionNote": "On-device recognition requires Android 12 or later and an installed local language model. It compares recognized text, not pronunciation quality.",
   "appInterfaceLanguage": "Interface language",
   "navHome": "Home",
   "navLibrary": "Library",
