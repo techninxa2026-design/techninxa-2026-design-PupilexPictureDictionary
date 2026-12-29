@@ -8,6 +8,10 @@ on:
       - 'pupliex/scripts/test_v3_phase_g_*.py'
       - 'pupliex/scripts/v3_phase_i_release_gate.py'
       - 'pupliex/scripts/test_v3_phase_i_release_gate.py'
+      - 'pupliex/scripts/v3_compact_offline.py'
+      - 'pupliex/scripts/v3_adaptive_scene_variants.py'
+      - 'pupliex/scripts/test_v3_adaptive_scene_variants.py'
+      - 'pupliex/scripts/v3_offline_android.sh'
       - 'pupliex/assets/generated_words/bundled/**'
       - 'pupliex/content/v3_pilot/**'
       - 'pupliex/docs/v3/content_scope.json'
@@ -27,7 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install Pillow==11.3.0 cryptography==45.0.7
+      - run: python -m pip install Pillow==11.3.0 cryptography==45.0.7 numpy==2.3.5
       - name: Verify private content stays out of source control
         run: |
           test ! -e assets/data/pupilex.json
@@ -37,6 +41,8 @@ jobs:
           test ! -e android/release_approval.json
       - name: Synthetic review safeguards
         run: python -m unittest discover -s scripts -p 'test_v3_phase_g_*.py' -v
+      - name: Validate disposable runtime scene variants
+        run: python -m unittest discover -s scripts -p test_v3_adaptive_scene_variants.py -v
       - name: Validate release preflight safeguards
         run: python -m unittest discover -s scripts -p test_v3_phase_i_release_gate.py -v
       - name: Report release readiness without building
