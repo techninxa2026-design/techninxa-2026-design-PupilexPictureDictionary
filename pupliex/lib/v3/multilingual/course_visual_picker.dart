@@ -13,6 +13,7 @@ import 'course_engine.dart';
 import 'course_speech.dart';
 import 'course_visual_question.dart';
 import 'course_visual_screen.dart';
+import 'course_memory_screen.dart';
 import 'tts_locale_voice.dart';
 
 class CourseVisualPickerScreen extends StatefulWidget {
@@ -131,6 +132,48 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
     }
   }
 
+  Future<void> _openMemory(CourseMemoryDeck deck) async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    try {
+      final session =
+          'memory-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1 << 30)}';
+      final times = <String, int>{};
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CourseMemoryScreen(
+            deck: deck,
+            pictures: widget.engine.pictures[widget.courseId]!,
+            onMatch: (a, b, ready) {
+              final sense = deck.tiles[a].word.senseId;
+              return _planner.recordMemoryMatch(
+                widget.database,
+                deck: deck,
+                first: a,
+                second: b,
+                allCuesReady: ready,
+                profileId: widget.profileId,
+                eventId: '$session-$sense',
+                sessionId: session,
+                timestamp: times.putIfAbsent(
+                  sense,
+                  () => DateTime.now().millisecondsSinceEpoch,
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _opening = false;
+          _load = _read();
+        });
+      }
+    }
+  }
+
   String _all(BuildContext context) =>
       switch (Localizations.localeOf(context).languageCode) {
         'bn' => 'সব পাঠ',
@@ -167,6 +210,18 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
               saved: _saved ? data.saved : null,
               dueOnly: _due,
             );
+            final memoryScope = _mode == ReviewedVisualMode.wordToPicture
+                ? questions
+                : _planner.reviewQuestions(
+                    ReviewedVisualMode.wordToPicture,
+                    progress: data.history,
+                    now: DateTime.now().millisecondsSinceEpoch,
+                    seed: _seed,
+                    lessonId: _lesson.isEmpty ? null : _lesson,
+                    saved: _saved ? data.saved : null,
+                    dueOnly: _due,
+                  );
+            final deck = _planner.memoryDeck(memoryScope, Random(_seed));
             return Column(
               children: [
                 Padding(
@@ -254,17 +309,21 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                   ),
                 ),
                 Expanded(
-                  child: Center(
-                    child: questions.isEmpty
-                        ? const UiText('No questions available')
-                        : FilledButton.icon(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (questions.isEmpty)
+                          const UiText('No questions available')
+                        else
+                          FilledButton.icon(
                             key: const ValueKey('reviewed-visual-start'),
                             icon: const Icon(Icons.play_arrow),
                             label: Text(l.practice),
                             onPressed: _opening
                                 ? null
                                 : () {
-                                    // Do not reveal the answer in the scope picker.
                                     final next = questions
                                         .where(
                                           (q) => !_visited.contains(
@@ -276,6 +335,28 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                                     _open(next ?? questions.first);
                                   },
                           ),
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          key: const ValueKey('reviewed-memory-start'),
+                          icon: const Icon(Icons.grid_view),
+                          label: const UiText('Memory match'),
+                          onPressed: _opening || deck == null
+                              ? null
+                              : () => _openMemory(
+                                  _planner.memoryDeck(
+                                        memoryScope,
+                                        Random.secure(),
+                                      ) ??
+                                      deck,
+                                ),
+                        ),
+                        if (deck == null)
+                          const UiText(
+                            'Memory match needs six distinct approved illustrations.',
+                            textAlign: TextAlign.center,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],

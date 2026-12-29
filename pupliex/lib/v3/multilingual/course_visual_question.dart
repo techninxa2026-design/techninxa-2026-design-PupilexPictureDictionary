@@ -20,6 +20,21 @@ final class CourseVisualQuestion {
   ) : options = List.unmodifiable(options);
 }
 
+final class CourseMemoryTile {
+  final CourseWord word;
+  final bool picture;
+  const CourseMemoryTile(this.word, this.picture);
+  bool matches(CourseMemoryTile other) =>
+      word.senseId == other.word.senseId && picture != other.picture;
+}
+
+final class CourseMemoryDeck {
+  final CourseVisualPlanner _planner;
+  final List<CourseMemoryTile> tiles;
+  CourseMemoryDeck._(this._planner, List<CourseMemoryTile> tiles)
+    : tiles = List.unmodifiable(tiles);
+}
+
 /// Four choices, distinct accepted target forms and independently reviewed
 /// pictures only. No fallback to private draft tiles or generic icons.
 final class CourseVisualPlanner {
@@ -160,6 +175,70 @@ final class CourseVisualPlanner {
       if (!dueOnly) ...fresh,
       if (!dueOnly) ...later,
     ]);
+  }
+
+  /// Six reviewed word-picture pairs, selected from the already scoped
+  /// eligible word-to-picture questions. No partial or duplicate deck.
+  CourseMemoryDeck? memoryDeck(
+    Iterable<CourseVisualQuestion> scope,
+    Random rng,
+  ) {
+    final selected = <CourseWord>[], seen = <String>{};
+    for (final q in scope) {
+      if (!identical(q._planner, this) ||
+          q.mode != ReviewedVisualMode.wordToPicture) {
+        continue;
+      }
+      if (!seen.add(q.word.senseId)) continue;
+      selected.add(q.word);
+      if (selected.length == 6) break;
+    }
+    if (selected.length != 6) return null;
+    final tiles = [
+      for (final word in selected) ...[
+        CourseMemoryTile(word, false),
+        CourseMemoryTile(word, true),
+      ],
+    ]..shuffle(rng);
+    return CourseMemoryDeck._(this, tiles);
+  }
+
+  Future<bool> recordMemoryMatch(
+    V3Repository db, {
+    required CourseMemoryDeck deck,
+    required int first,
+    required int second,
+    required bool allCuesReady,
+    required String profileId,
+    required String eventId,
+    required String sessionId,
+    required int timestamp,
+  }) async {
+    requireData(
+      identical(deck._planner, this) &&
+          allCuesReady &&
+          first >= 0 &&
+          first < deck.tiles.length &&
+          second >= 0 &&
+          second < deck.tiles.length &&
+          first != second &&
+          deck.tiles[first].matches(deck.tiles[second]),
+      'Unready reviewed deck or invalid picture-word match',
+    );
+    return db.recordEvent(
+      LearningEvent(
+        id: eventId,
+        profileId: profileId,
+        courseId: courseId,
+        senseId: deck.tiles[first].word.senseId,
+        sessionId: sessionId,
+        skill: Skill.recognition,
+        outcome: Outcome.correct,
+        firstAttempt: true,
+        timestamp: timestamp,
+        earnedXp: 10,
+      ),
+    );
   }
 
   Future<bool> recordAnswer(

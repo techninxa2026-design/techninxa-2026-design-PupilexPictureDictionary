@@ -10,6 +10,9 @@ import 'package:pupliex/v3/multilingual/course_speech.dart';
 import 'package:pupliex/v3/multilingual/course_visual_picker.dart';
 import 'package:pupliex/v3/multilingual/course_visual_question.dart';
 import 'package:pupliex/v3/multilingual/course_visual_screen.dart';
+import 'package:pupliex/v3/multilingual/course_memory_screen.dart';
+
+import 'v3_course_memory_test.dart' show memoryFixture;
 
 import 'v3_course_visual_question_test.dart' show visualFixture, visualEngine;
 
@@ -109,6 +112,75 @@ void main() {
       final question = (t.widget<CourseVisualQuestionScreen>(route)).question;
       expect(question.word.senseId, 'bank-finance');
       expect(question.mode, ReviewedVisualMode.pictureToWord);
+      await t.pumpWidget(const SizedBox.shrink());
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Memory option only opens when six distinct reviewed scopes are eligible',
+    (t) async {
+      sqfliteFfiInit();
+      late Directory dir;
+      late V3Database db;
+      late MultilingualEngine engine;
+      await t.runAsync(() async {
+        dir = await Directory.systemTemp.createTemp('memory-picker');
+        db = await V3Database.open(
+          databaseFactoryFfi,
+          '${dir.path}/test.sqlite',
+        );
+        final catalog = memoryFixture();
+        engine = visualEngine(catalog);
+        await db.importCatalog(catalog);
+        await db.createProfile('fixture-profile');
+      });
+      addTearDown(() async {
+        await db.close();
+        await dir.delete(recursive: true);
+      });
+      await t.runAsync(
+        () => t.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: CourseVisualPickerScreen(
+              engine: engine,
+              database: db,
+              profileId: 'fixture-profile',
+              courseId: 'en-bn',
+              initialMode: ReviewedVisualMode.pictureToWord,
+              speechService: CourseSpeech(_Voice()),
+            ),
+          ),
+        ),
+      );
+      final memory = find.byKey(const ValueKey('reviewed-memory-start'));
+      for (var i = 0; i < 50 && memory.evaluate().isEmpty; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await t.pump(const Duration(milliseconds: 40));
+      }
+      expect(t.widget<OutlinedButton>(memory).onPressed, isNotNull);
+      await t.tap(find.byKey(const ValueKey('reviewed-visual-due')));
+      await t.pumpAndSettle();
+      expect(t.widget<OutlinedButton>(memory).onPressed, isNull);
+      await t.tap(find.byKey(const ValueKey('reviewed-visual-due')));
+      await t.pumpAndSettle();
+      await t.runAsync(() => t.tap(memory));
+      await t.pump();
+      for (
+        var i = 0;
+        i < 20 && find.byType(CourseMemoryScreen).evaluate().isEmpty;
+        i++
+      ) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await t.pump(const Duration(milliseconds: 40));
+      }
+      expect(find.byType(CourseMemoryScreen), findsOneWidget);
       await t.pumpWidget(const SizedBox.shrink());
       expect(t.takeException(), isNull);
     },

@@ -501,3 +501,17 @@ skip. First attempts share the per-course recognition skill's due-date/XP
 rules across the two modes so revisiting them cannot farm rewards. The
 implementation is tested with synthetic reviewed fixtures and does not
 approve any actual Pupilex lexical or visual asset.
+
+
+## Reviewed six-pair memory matching
+
+The visual-practice scope offers Memory match only if six distinct eligible
+reviewed word-to-picture targets are available under its lesson/due/saved
+filters. Each pair has one target-language label card and one verified picture
+card, with twelve shuffled, face-down cards. Before the first move all six
+signed picture byte hashes and bounded single-frame image decodes are checked.
+Matching locks each pair, incorrect selections flip back, and moves/time and
+completion are displayed. Each correct pair uses the same recognition skill's
+first-attempt and due-date reward safeguard; failed or incomplete assets do
+not award progress and can be skipped. Synthetic six-pair and corrupt-cue
+tests establish the engineering path, not actual content approval.
