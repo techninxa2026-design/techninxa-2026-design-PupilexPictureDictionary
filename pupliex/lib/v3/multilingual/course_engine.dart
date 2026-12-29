@@ -220,6 +220,45 @@ final class MultilingualEngine {
   CourseScenePrompt? sceneFor(String courseId,String senseId) =>
       _scenePrompts[courseId]?[senseId];
 
+  /// Display only real available reviewed scene exercises. Due reviews come
+  /// first, then unattempted words, then due-later self-checks, with the
+  /// curriculum order stable within each group.
+  List<CourseWord> sceneReviewWords(String courseId,{
+    required List<Json> progress,required int now,String? lessonId,
+    Set<String>? saved,bool dueOnly=false,
+  }) {
+    final courseWords=words(courseId);
+    Set<String>? scope;
+    if(lessonId!=null) {
+      final lesson=lessons[courseId]!.where((l)=>l.id==lessonId).firstOrNull;
+      requireData(lesson!=null,'Lesson not in available course');
+      scope=lesson!.senseIds.toSet();
+    }
+    final history={for(final row in progress)
+      if(row['skill']==Skill.scene.name) row['sense_id']:row};
+    final due=<({CourseWord word,int at,int rank})>[];
+    final fresh=<CourseWord>[],later=<CourseWord>[];
+    for(var i=0;i<courseWords.length;i++) {
+      final word=courseWords[i],id=word.senseId;
+      if(sceneFor(courseId,id)==null||(scope!=null&&!scope.contains(id))||
+        (saved!=null&&!saved.contains(id))) {continue;}
+      final row=history[id];
+      if(row==null||((row['correct'] as int)+(row['wrong'] as int))==0) {
+        fresh.add(word);
+      } else if((row['due_at'] as int)<=now) {
+        due.add((word:word,at:row['due_at'] as int,rank:i));
+      } else {
+        later.add(word);
+      }
+    }
+    due.sort((a,b){
+      final cmp=a.at.compareTo(b.at);
+      return cmp==0?a.rank.compareTo(b.rank):cmp;
+    });
+    return List.unmodifiable([for(final item in due)item.word,
+      if(!dueOnly)...fresh,if(!dueOnly)...later]);
+  }
+
   Future<bool> recordScene(V3Repository repository,{
     required String profileId,required String courseId,required String senseId,
     required String eventId,required String sessionId,required Offset point,

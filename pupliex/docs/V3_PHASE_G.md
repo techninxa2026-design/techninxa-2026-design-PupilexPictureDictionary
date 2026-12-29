@@ -476,3 +476,10 @@ language direction with first-attempt/due-date safeguards and updates
 eligible per-word mastery. Synthetic fixtures verify the engineering path,
 not actual approved artwork, content rights, native translations or device
 performance. No release or grading authorization is implied.
+
+
+The reviewed course header also opens a scene-practice picker with actual
+eligible counts, course lesson scope, due-only and saved-word filters.
+Due scenes sort first, then unattempted words, then not-yet-due self-checks.
+The picker refreshes after each exercise and cannot introduce unsigned or
+ambiguous scene cues. This is independent of unapproved private images.

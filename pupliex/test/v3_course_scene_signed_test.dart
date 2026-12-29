@@ -246,6 +246,66 @@ void main() {
         ),
         isFalse,
       );
+      final history = await db.courseProgress('fixture-profile', 'en-bn');
+      final first = engine.sceneReviewWords(
+        'en-bn',
+        progress: history,
+        now: 1001,
+      );
+      expect(first.map((w) => w.senseId), ['bank-river', 'bank-finance']);
+      expect(
+        engine.sceneReviewWords(
+          'en-bn',
+          progress: history,
+          now: 1001,
+          dueOnly: true,
+        ),
+        isEmpty,
+      );
+      expect(
+        engine
+            .sceneReviewWords(
+              'en-bn',
+              progress: history,
+              now: 1001 + 86400000,
+              dueOnly: true,
+            )
+            .map((w) => w.senseId),
+        ['bank-finance'],
+      );
+      expect(
+        engine
+            .sceneReviewWords(
+              'en-bn',
+              progress: history,
+              now: 1001,
+              saved: {'bank-finance'},
+            )
+            .map((w) => w.senseId),
+        ['bank-finance'],
+      );
+      expect(
+        engine.sceneReviewWords('bn-en', progress: const [], now: 1001),
+        isEmpty,
+      );
+      expect(
+        engine.sceneReviewWords(
+          'en-bn',
+          progress: history,
+          now: 1001,
+          lessonId: 'en-bn-lesson',
+        ),
+        hasLength(2),
+      );
+      expect(
+        () => engine.sceneReviewWords(
+          'en-bn',
+          progress: history,
+          now: 1001,
+          lessonId: 'en-es-lesson',
+        ),
+        throwsA(isA<DataViolation>()),
+      );
       final media = records(raw, 'media').single;
       media['gradedReview'] = 'pending';
       media['gradedCapabilities'] = <String>[];

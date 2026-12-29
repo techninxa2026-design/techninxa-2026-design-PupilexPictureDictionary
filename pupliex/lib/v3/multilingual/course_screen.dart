@@ -30,6 +30,7 @@ import 'course_progress_screen.dart';
 import 'course_progress.dart';
 import 'course_speech.dart';
 import 'course_scene_screen.dart';
+import 'course_scene_picker.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
 import 'bundled_course_bootstrap.dart';
@@ -354,6 +355,15 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
                 _refreshMastery();
               },
               icon:const Icon(Icons.insights),label:Text(l.courseProgress)),
+            if(widget.engine.words(widget.course.id).any((w)=>widget.engine.sceneFor(widget.course.id,w.senseId)!=null))
+              OutlinedButton.icon(key:const ValueKey('course-scene-practice'),
+                icon:const Icon(Icons.image_search),label:Text(l.courseScene),
+                onPressed:() async {
+                  await Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder:(_)=>CourseScenePickerScreen(engine:widget.engine,database:widget.database,
+                      profileId:_profileId,courseId:widget.course.id)));
+                  _refreshMastery();
+                }),
             FilterChip(label:Text(l.courseSavedWords),selected:savedOnly,
               onSelected:loadingSaved?null:_setSavedOnly),
           ])),
