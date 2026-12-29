@@ -283,7 +283,7 @@ void main() {
         s=await learning.advance(s);
       }
     }
-    expect(s.xp,50);
+    expect(s.xp,75);
     expect(s.correct,5);
     final finished=s.id;
     expect((await learning.start())!.id,finished);
@@ -443,6 +443,8 @@ void main() {
     final event=LearningEvent(id:'before-upgrade',profileId:profile,courseId:course,senseId:'bank-finance',
       sessionId:'original',skill:Skill.production,outcome:Outcome.correct,firstAttempt:true,timestamp:now,earnedXp:10);
     await db.recordEvent(event);
+    await db.db.execute('DROP TABLE reviewed_bonus_events');
+    await db.db.execute('DROP TABLE reviewed_round_results');
     await db.db.execute('DROP TABLE reviewed_goal_preferences');
     await db.db.execute('DROP TABLE course_goal_days');
     await db.db.execute('DROP INDEX reviewed_events_course_time');

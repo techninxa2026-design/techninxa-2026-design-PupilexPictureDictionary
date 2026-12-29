@@ -768,3 +768,27 @@ lesson/mode checkpoints keep their existing scope keys. Synthetic tests
 cover actual due/weak distinction, single-sense review, filtered saved/weak
 lists, exact progress action and home due/resume routing. Content and actual
 Android acceptance remain separate.
+
+## Reviewed guided round rewards
+
+Reviewed guided, focused, mixed and daily rounds retain the original
+first-attempt reward formula without mixing bonuses into skill mastery:
+10 base XP for an eligible first correct response, 5 additional XP on each
+third consecutive first correct response, and 20 for a perfect completed
+round of at least five graded questions. Incorrect or skipped initial
+prompts break the combo; retries never earn another reward. The session
+checkpoint persists the combo and exact resulting XP, with the current
+combo visible and final summary including the earned total.
+
+Schema 6 records separately keyed combo/perfect bonus events and actual
+completed reviewed round metadata. A reward claim is independently checked
+against the previous CAS checkpoint and actual distinct first-attempt
+events inside the same database transaction. A replay cannot award XP
+again; a perfect bonus requires all planned graded questions to have
+eligible earned attempts, not just a UI success counter. XP totals, calendar,
+daily goal crossings and scoped progress export/reset include the earned
+bonus ledger without altering recall boxes. Migration preserves existing
+scores and goals, creates no historical bonus/session result, and defaults
+old checkpoints to a fresh combo. Synthetic tests cover concurrent third
+answers, perfect-round bonus, broken combo and retry, migration and the
+original guided course regression. Actual content/device acceptance remains.

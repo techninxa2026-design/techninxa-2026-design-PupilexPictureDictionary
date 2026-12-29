@@ -366,6 +366,10 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
       children=[
         LinearProgressIndicator(value:s.cursor/s.tasks.length),
         Text(l.guidedPosition(s.cursor+1,s.tasks.length)),
+        if(s.xp>0) Text('${s.xp} XP · ${switch(Localizations.localeOf(context).languageCode){
+          'bn'=>'কম্বো',_=>'Combo',
+        }} ×${s.combo}',key:const ValueKey('guided-combo-status')),
+
         if(teach) Text(l.guidedTeach,style:Theme.of(context).textTheme.titleMedium),
         if(s.stage==GuidedStage.retry) Text(l.guidedRetry),
         if(!showTarget) Text(switch(task.kind) {

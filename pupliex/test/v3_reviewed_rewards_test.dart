@@ -162,13 +162,15 @@ void main() {
 
   test('Schema four migration preserves old reward events without inventing old goals', () async {
     await award('old', course, 'bank-finance', Skill.production, day1);
+    await db.db.execute('DROP TABLE reviewed_bonus_events');
+    await db.db.execute('DROP TABLE reviewed_round_results');
     await db.db.execute('DROP TABLE reviewed_goal_preferences');
     await db.db.execute('DROP TABLE course_goal_days');
     await db.db.execute('DROP INDEX reviewed_events_course_time');
     await db.db.execute('PRAGMA user_version=4');
     await db.close();
     db = await open();
-    expect(await db.db.getVersion(), 5);
+    expect(await db.db.getVersion(), V3Database.version);
     final rewards = await CourseRewards.load(db, profile, course, now: day2);
     expect(rewards.totalXp, 10);
     expect(rewards.todayXp, 0);

@@ -329,13 +329,13 @@ final class GuidedPlanner {
 
 final class GuidedSession {
   final String id;
-  final int revision, cursor, xp, correct, skipped;
+  final int revision, cursor, xp, correct, skipped,combo;
   final List<GuidedTask> tasks;
   final GuidedStage stage;
   final Outcome? feedback;
 
   GuidedSession({required this.id,required this.revision,required List<GuidedTask> tasks,
-    this.cursor=0,this.stage=GuidedStage.prompt,this.feedback,this.xp=0,this.correct=0,this.skipped=0})
+    this.cursor=0,this.stage=GuidedStage.prompt,this.feedback,this.xp=0,this.correct=0,this.skipped=0,this.combo=0})
     : tasks=List.unmodifiable(tasks) {
     requireData(tasks.isNotEmpty && cursor>=0 && cursor<=tasks.length &&
       (stage==GuidedStage.complete)==(cursor==tasks.length),
@@ -347,7 +347,7 @@ final class GuidedSession {
   int get questions => tasks.where((t)=>t.kind!=GuidedKind.teach).length;
   Json toJson()=> {'version':1,'tasks':tasks.map((t)=>t.toJson()).toList(),
     'cursor':cursor,'stage':stage.name,'feedback':feedback?.name,
-    'xp':xp,'correct':correct,'skipped':skipped};
+    'xp':xp,'correct':correct,'skipped':skipped,'combo':combo};
   factory GuidedSession.fromRow(Json row) {
     final j=jsonMap(jsonDecode(row['payload'] as String));
     requireData(j['version']==1,'Unsupported guided checkpoint');
@@ -355,7 +355,7 @@ final class GuidedSession {
       tasks:records(j,'tasks').map(GuidedTask.fromJson).toList(),
       cursor:nonnegative(j['cursor'],'cursor'),stage:GuidedStage.values.byName(j['stage'] as String),
       feedback:j['feedback']==null?null:Outcome.values.byName(j['feedback'] as String),
-      xp:nonnegative(j['xp'],'xp'),correct:nonnegative(j['correct'],'correct'),skipped:nonnegative(j['skipped'],'skipped'));
+      xp:nonnegative(j['xp'],'xp'),correct:nonnegative(j['correct'],'correct'),skipped:nonnegative(j['skipped'],'skipped'),combo:nonnegative(j['combo']??0,'combo'));
   }
 }
 
@@ -410,15 +410,20 @@ final class GuidedLearning {
 
   Future<GuidedSession> _write(GuidedSession old, {
     required GuidedStage stage,int? cursor,Outcome? feedback,
-    int xp=0,int correct=0,int skipped=0,LearningEvent? event,String? exposure,
+    int xp=0,int correct=0,int skipped=0,int? combo,int comboBonus=0,LearningEvent? event,String? exposure,
   }) async {
-    final index=cursor??old.cursor;
+    final index=cursor??old.cursor,complete=index==old.tasks.length;
+    final totalCorrect=old.correct+correct,totalSkipped=old.skipped+skipped;
+    final perfectBonus=complete&&old.questions>=5&&totalCorrect==old.questions&&totalSkipped==0?20:0;
     final state=GuidedSession(id:old.id,revision:old.revision+1,tasks:old.tasks,
-      cursor:index,stage:index==old.tasks.length?GuidedStage.complete:stage,
-      feedback:feedback,xp:old.xp+xp,correct:old.correct+correct,skipped:old.skipped+skipped);
+      cursor:index,stage:complete?GuidedStage.complete:stage,
+      feedback:feedback,xp:old.xp+xp+comboBonus+perfectBonus,correct:totalCorrect,skipped:totalSkipped,
+      combo:combo??old.combo);
     await database.writeGuidedCheckpoint(profile:profileId,course:courseId,session:old.id,
       expectedRevision:old.revision,payload:state.toJson(),event:event,exposure:exposure,
-      exposureAt:exposure==null?null:clock(),scope:_scopeKey);
+      exposureAt:exposure==null?null:clock(),scope:_scopeKey,
+      reward:GuidedRewardClaim(mode:dailyDate!=null?'daily':focus?.mode.name??'guided',
+        comboBonus:comboBonus,perfectBonus:perfectBonus,completedAt:complete?clock():null));
     return (await load())!;
   }
 
@@ -438,7 +443,8 @@ final class GuidedLearning {
     requireData(!s.complete&&s.current.kind!=GuidedKind.teach&&
       (s.stage==GuidedStage.prompt||s.stage==GuidedStage.retry),'Cannot skip exposure or feedback');
     return _write(s,stage:GuidedStage.prompt,cursor:s.cursor+1,
-      skipped:s.stage==GuidedStage.prompt&&s.current.kind!=GuidedKind.teach?1:0);
+      skipped:s.stage==GuidedStage.prompt&&s.current.kind!=GuidedKind.teach?1:0,
+      combo:s.stage==GuidedStage.prompt?0:s.combo);
   }
 
   Future<GuidedSession> answer(GuidedSession s,String response,{bool cueReady=false}) async {
@@ -459,11 +465,13 @@ final class GuidedLearning {
     final first=s.stage==GuidedStage.prompt;
     final outcome=correct?Outcome.correct:Outcome.incorrect;
     final xp=first&&correct?10:0;
+    final combo=first?(correct?s.combo+1:0):s.combo;
+    final bonus=first&&correct&&combo%3==0?5:0;
     final event=LearningEvent(id:'${s.id}-${s.cursor}-${first?1:2}',profileId:profileId,
       courseId:courseId,senseId:task.senseId,sessionId:s.id,skill:task.skill,outcome:outcome,
       firstAttempt:first,timestamp:clock(),earnedXp:xp);
     return _write(s,stage:first?GuidedStage.feedback:GuidedStage.retryFeedback,
-      feedback:outcome,xp:xp,correct:first&&correct?1:0,event:event);
+      feedback:outcome,xp:xp,combo:combo,comboBonus:bonus,correct:first&&correct?1:0,event:event);
   }
 }
 

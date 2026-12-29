@@ -9,6 +9,15 @@ import 'models.dart';
 
 typedef TransactionHook = Future<void> Function();
 
+/// Reward metadata is committed in the same CAS as the reviewed event and
+/// is independently checked against the old checkpoint and actual events.
+final class GuidedRewardClaim {
+  final int comboBonus,perfectBonus;
+  final int? completedAt;
+  final String mode;
+  const GuidedRewardClaim({required this.mode,this.comboBonus=0,this.perfectBonus=0,this.completedAt});
+}
+
 abstract interface class V3Repository {
   Future<void> importCatalog(Catalog catalog);
   Future<List<Json>> lexemesFor(
@@ -41,7 +50,7 @@ abstract interface class FlashcardRepository {
 }
 
 final class V3Database implements V3Repository,FlashcardRepository {
-  static const version = 5;
+  static const version = 6;
   static const defaultReviewedGoal = 50;
   static const legacyCourse = 'legacy-en';
   final Database db;
@@ -79,6 +88,11 @@ final class V3Database implements V3Repository,FlashcardRepository {
           }
           if(oldVersion<5) {
             for(final sql in _reviewedRewardSchema) {
+              await db.execute(sql);
+            }
+          }
+          if(oldVersion<6) {
+            for(final sql in _reviewedRoundSchema) {
               await db.execute(sql);
             }
           }
@@ -122,6 +136,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
     ..._flashcardSchema,
     _focusedGuidedSchema,
     ..._reviewedRewardSchema,
+    ..._reviewedRoundSchema,
   ];
 
   static const _guidedSchema = [
@@ -136,6 +151,12 @@ final class V3Database implements V3Repository,FlashcardRepository {
     'CREATE TABLE reviewed_goal_preferences(profile_id TEXT PRIMARY KEY REFERENCES profiles(id),daily_goal INTEGER NOT NULL CHECK(daily_goal BETWEEN 1 AND 1000))',
     'CREATE TABLE course_goal_days(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),day TEXT NOT NULL,goal_xp INTEGER NOT NULL CHECK(goal_xp BETWEEN 1 AND 1000),reached_at INTEGER NOT NULL CHECK(reached_at>=0),PRIMARY KEY(profile_id,course_id,day))',
     'CREATE INDEX reviewed_events_course_time ON events(profile_id,course_id,timestamp)',
+  ];
+
+  static const _reviewedRoundSchema=[
+    "CREATE TABLE reviewed_bonus_events(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),session_id TEXT NOT NULL,award_key TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('combo','perfect')),earned_xp INTEGER NOT NULL CHECK(earned_xp IN (5,20)),timestamp INTEGER NOT NULL CHECK(timestamp>=0),PRIMARY KEY(profile_id,course_id,session_id,award_key))",
+    'CREATE INDEX reviewed_bonus_course_time ON reviewed_bonus_events(profile_id,course_id,timestamp)',
+    'CREATE TABLE reviewed_round_results(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),session_id TEXT NOT NULL,mode TEXT NOT NULL,planned INTEGER NOT NULL CHECK(planned>0),attempted INTEGER NOT NULL CHECK(attempted>0),correct INTEGER NOT NULL CHECK(correct>=0),skipped INTEGER NOT NULL CHECK(skipped>=0),perfect INTEGER NOT NULL CHECK(perfect IN (0,1)),completed_at INTEGER NOT NULL CHECK(completed_at>=0),PRIMARY KEY(profile_id,course_id,session_id))',
   ];
 
   static String _dayKey(DateTime date)=>date.toIso8601String().substring(0,10);
@@ -153,7 +174,10 @@ final class V3Database implements V3Repository,FlashcardRepository {
     final rows=await tx.rawQuery('SELECT COALESCE(SUM(earned_xp),0) AS xp FROM events '
       'WHERE profile_id=? AND course_id=? AND timestamp>=? AND timestamp<=?',
       [profile,course,start,timestamp]);
-    return rows.single['xp'] as int;
+    final bonus=await tx.rawQuery('SELECT COALESCE(SUM(earned_xp),0) AS xp FROM reviewed_bonus_events '
+      'WHERE profile_id=? AND course_id=? AND timestamp>=? AND timestamp<=?',
+      [profile,course,start,timestamp]);
+    return (rows.single['xp'] as int)+(bonus.single['xp'] as int);
   }
 
   Future<void> _markReviewedGoal(DatabaseExecutor tx,String profile,String course,int timestamp,int goal) async {
@@ -192,9 +216,14 @@ final class V3Database implements V3Repository,FlashcardRepository {
       final date=now.toLocal(),start=DateTime(date.year,date.month,date.day-13);
       final total=await tx.rawQuery('SELECT COALESCE(SUM(earned_xp),0) AS xp FROM events '
         'WHERE profile_id=? AND course_id=?',[profile,course]);
-      final recent=await tx.query('events',columns:['timestamp','earned_xp'],
-        where:'profile_id=? AND course_id=? AND timestamp>=? AND timestamp<=?',
-        whereArgs:[profile,course,start.millisecondsSinceEpoch,date.millisecondsSinceEpoch]);
+      final bonusTotal=await tx.rawQuery('SELECT COALESCE(SUM(earned_xp),0) AS xp FROM reviewed_bonus_events '
+        'WHERE profile_id=? AND course_id=?',[profile,course]);
+      final recent=[
+        for(final table in ['events','reviewed_bonus_events'])
+          ...await tx.query(table,columns:['timestamp','earned_xp'],
+            where:'profile_id=? AND course_id=? AND timestamp>=? AND timestamp<=?',
+            whereArgs:[profile,course,start.millisecondsSinceEpoch,date.millisecondsSinceEpoch]),
+      ];
       final xp=<String,int>{};
       for(final row in recent) {
         final day=_dayKey(DateTime.fromMillisecondsSinceEpoch(row['timestamp'] as int));
@@ -203,7 +232,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
       final activities=await tx.query('activity',columns:['day'],where:'profile_id=?',whereArgs:[profile]);
       final goals=await tx.query('course_goal_days',columns:['day'],
         where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
-      return (goal:await _reviewedGoal(tx,profile),totalXp:total.single['xp'] as int,
+      return (goal:await _reviewedGoal(tx,profile),totalXp:(total.single['xp'] as int)+(bonusTotal.single['xp'] as int),
         xpByDay:Map<String,int>.unmodifiable(xp),
         activeDays:Set<String>.unmodifiable(activities.map((r)=>r['day'] as String)),
         goalDays:Set<String>.unmodifiable(goals.map((r)=>r['day'] as String)));
@@ -299,6 +328,8 @@ final class V3Database implements V3Repository,FlashcardRepository {
         'flashcardReviews':await scoped('flashcard_reviews',columns:['sense_id','box','due_at','last_at'],orderBy:'sense_id'),
         'dailyGoal':await _reviewedGoal(tx,profile),
         'goalDays':await scoped('course_goal_days',columns:['day','goal_xp','reached_at'],orderBy:'day'),
+        'bonusRewards':await scoped('reviewed_bonus_events',columns:['kind','earned_xp','timestamp'],orderBy:'timestamp'),
+        'rounds':await scoped('reviewed_round_results',columns:['mode','planned','attempted','correct','skipped','perfect','completed_at'],orderBy:'completed_at'),
       };
     });
 
@@ -311,10 +342,71 @@ final class V3Database implements V3Repository,FlashcardRepository {
         whereArgs:[course])).isNotEmpty,'Unknown course');
       requireData((await tx.query('profiles',columns:['id'],where:'id=?',
         whereArgs:[profile])).isNotEmpty,'Unknown profile');
-      for (final table in ['guided_sessions','focused_guided_sessions','guided_exposure','flashcard_reviews','course_goal_days','saved','events','progress']) {
+      for (final table in ['guided_sessions','focused_guided_sessions','guided_exposure','flashcard_reviews','course_goal_days','reviewed_bonus_events','reviewed_round_results','saved','events','progress']) {
         await tx.delete(table,where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
       }
     });
+
+  Future<void> _insertRoundBonus(DatabaseExecutor tx,String profile,String course,String session,
+    String key,String kind,int xp,int timestamp) async {
+    requireData((kind=='combo'&&xp==5)||(kind=='perfect'&&xp==20),'Invalid round bonus');
+    final existing=await tx.query('reviewed_bonus_events',columns:['award_key'],
+      where:'profile_id=? AND course_id=? AND session_id=? AND award_key=?',
+      whereArgs:[profile,course,session,key]);
+    requireData(existing.isEmpty,'Round bonus already awarded');
+    await tx.insert('reviewed_bonus_events',{'profile_id':profile,'course_id':course,
+      'session_id':session,'award_key':key,'kind':kind,'earned_xp':xp,'timestamp':timestamp});
+    await _markReviewedGoal(tx,profile,course,timestamp,await _reviewedGoal(tx,profile));
+  }
+
+  Future<void> _recordGuidedRewards(DatabaseExecutor tx,String profile,String course,String session,
+    Json previous,Json next,LearningEvent? event,GuidedRewardClaim reward) async {
+    requireData({'guided','daily','mixed','listening','typing','tiles'}.contains(reward.mode),'Invalid guided reward mode');
+    final before=nonnegative(previous['combo']??0,'previous combo');
+    final oldCursor=nonnegative(previous['cursor'],'previous cursor');
+    final cursor=nonnegative(next['cursor'],'cursor');
+    final priorTasks=records(previous,'tasks');
+    final skippedPrompt=event==null&&previous['stage']=='prompt'&&cursor>oldCursor&&
+      oldCursor<priorTasks.length&&priorTasks[oldCursor]['kind']!='teach';
+    final combo=event?.firstAttempt==true?(event!.outcome==Outcome.correct?before+1:0)
+      :(skippedPrompt?0:before);
+    final expectedCombo=event?.firstAttempt==true&&event!.outcome==Outcome.correct&&combo%3==0?5:0;
+    requireData(nonnegative(next['combo']??0,'combo')==combo&&reward.comboBonus==expectedCombo,
+      'Invalid reviewed combo reward');
+    if(expectedCombo>0) {
+      requireData(event!.earnedXp==10,'Combo requires an earned first-attempt recall');
+      await _insertRoundBonus(tx,profile,course,session,'combo-$oldCursor','combo',expectedCombo,event.timestamp);
+    }
+    var perfectBonus=0;
+    if(next['stage']=='complete') {
+      final completed=reward.completedAt;
+      requireData(completed!=null&&completed>=0&&cursor==priorTasks.length,'Invalid completion time or cursor');
+      final tasks=priorTasks.where((task)=>task['kind']!='teach').toList();
+      final rows=await tx.query('events',columns:['sense_id','skill','payload','earned_xp'],
+        where:'profile_id=? AND course_id=? AND session_id=? AND first_attempt=1',whereArgs:[profile,course,session]);
+      requireData(rows.length<=tasks.length&&rows.every((row)=>tasks.any((task)=>
+        task['sense']==row['sense_id']&&task['kind']==row['skill'])),'Round contains unexpected attempts');
+      final correct=rows.where((row)=>jsonMap(jsonDecode(row['payload'] as String))['correctness']=='correct').length;
+      final skipped=tasks.length-rows.length;
+      requireData(correct==next['correct']&&skipped==next['skipped'],'Invalid reviewed round result');
+      final perfect=tasks.isNotEmpty&&correct==tasks.length&&skipped==0;
+      perfectBonus=perfect&&tasks.length>=5?20:0;
+      requireData(reward.perfectBonus==perfectBonus,'Invalid perfect round bonus');
+      if(rows.isNotEmpty) {
+        await tx.insert('reviewed_round_results',{'profile_id':profile,'course_id':course,
+          'session_id':session,'mode':reward.mode,'planned':tasks.length,'attempted':rows.length,
+          'correct':correct,'skipped':skipped,'perfect':perfect?1:0,'completed_at':completed});
+      }
+      if(perfectBonus>0) {
+        requireData(rows.every((row)=>row['earned_xp']==10),'Perfect bonus requires earned first attempts');
+        await _insertRoundBonus(tx,profile,course,session,'perfect','perfect',perfectBonus,completed!);
+      }
+    } else {
+      requireData(reward.completedAt==null&&reward.perfectBonus==0,'Round is not complete');
+    }
+    requireData(nonnegative(next['xp'],'xp')==nonnegative(previous['xp'],'previous xp')+
+      (event?.earnedXp??0)+expectedCombo+perfectBonus,'Invalid reviewed round XP');
+  }
 
   /// A checkpoint and its optional event/exposure commit as one transaction.
   /// A stale UI or another open route cannot replay an answer or replace a
@@ -323,7 +415,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
     required String profile, required String course, required String session,
     required int? expectedRevision, required Json payload,
     LearningEvent? event, String? exposure, int? exposureAt,
-    String? scope, TransactionHook? beforeCommit,
+    String? scope, GuidedRewardClaim? reward, TransactionHook? beforeCommit,
   }) => db.transaction((tx) async {
     requireData(scope==null||(scope.isNotEmpty&&scope.length<=1024),'Invalid focused practice scope');
     final table=scope==null?'guided_sessions':'focused_guided_sessions';
@@ -353,6 +445,10 @@ final class V3Database implements V3Repository,FlashcardRepository {
       final day=DateTime.fromMillisecondsSinceEpoch(timestamp!).toIso8601String().substring(0,10);
       await tx.insert('activity',{'profile_id':profile,'day':day},
         conflictAlgorithm:ConflictAlgorithm.ignore);
+    }
+    if(reward!=null) {
+      requireData(prior!=null&&prior['session_id']==session,'Missing round checkpoint');
+      await _recordGuidedRewards(tx,profile,course,session,jsonMap(jsonDecode(prior!['payload'] as String)),payload,event,reward);
     }
     await tx.insert(table, {'profile_id': profile,
       'course_id': course, if(scope!=null) 'scope_key': scope, 'session_id': session,

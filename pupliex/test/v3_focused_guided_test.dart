@@ -109,6 +109,8 @@ void main() {
         know: true,
         timestamp: now,
       );
+      await db.db.execute('DROP TABLE reviewed_bonus_events');
+      await db.db.execute('DROP TABLE reviewed_round_results');
       await db.db.execute('DROP TABLE reviewed_goal_preferences');
       await db.db.execute('DROP TABLE course_goal_days');
       await db.db.execute('DROP INDEX reviewed_events_course_time');
