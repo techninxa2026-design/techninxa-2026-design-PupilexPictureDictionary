@@ -35,6 +35,8 @@ import 'session_screen.dart';
 import 'flashcards_screen.dart';
 import 'memory_match_screen.dart';
 import 'speak_screen.dart';
+import 'text_study_screen.dart';
+import '../v3/preview/picture_study.dart' show StudyDirection;
 
 /// Local editorial approval, not automatic hotspot detection. Each approved ID
 /// must have an accurate crop AND answer-free full scene at the displayed scale.
@@ -312,6 +314,55 @@ Future<void> launchPractice(
     }
     final initial = kind.questions(engine, pool);
     if (initial.isEmpty) {
+      // No usable cue may ever become a guessed or scored question.
+      // Give the learner an explicit self-study route instead, preserving
+      // the original scope and any existing due-review schedule.
+      const textKinds = {
+        PracticeKind.mixed, PracticeKind.daily, PracticeKind.review,
+        PracticeKind.listen, PracticeKind.tiles, PracticeKind.typing,
+      };
+      if (!engine.audioAvailable && textKinds.contains(kind)) {
+        final due = store.dueWords(repo, limit: repo.wordCount);
+        final weak = store.weakWords(repo, limit: repo.wordCount);
+        final fresh = repo.allWords.where((w) => (store.progressOf(w.id)?.seen ?? 0) == 0);
+        final fallback = <Word>[], ids = <String>{}, labels = <String>{};
+        final cap = kind == PracticeKind.tiles || kind == PracticeKind.typing ? 8 : 10;
+        void add(Iterable<Word> words, int quota) {
+          var added = 0;
+          for (final w in words) {
+            if (fallback.length >= cap || added >= quota) break;
+            final label = normalizedText(w.text);
+            if (ids.contains(w.id) || labels.contains(label)) continue;
+            ids.add(w.id);
+            labels.add(label);
+            fallback.add(w);
+            added++;
+          }
+        }
+        if (kind == PracticeKind.review) {
+          add(due, cap);
+        } else if (kind == PracticeKind.daily) {
+          add(due, 5);
+          add(weak, 2);
+          add(fresh, 3);
+          add([...due, ...weak, ...fresh], cap);
+        } else {
+          add(pool, cap);
+        }
+        if (fallback.isNotEmpty && !fallback.any(engine.visual)) {
+          final direction = StudyDirection.values.firstWhere(
+            (d) => d.target != null && d.name == store.readingDirection,
+            orElse: () => StudyDirection.englishBengali,
+          );
+          final privateProduction = reviewed == null && preview?.glossary != null &&
+              StudyProductionCatalog.build(fallback, preview!.glossary!, direction, tiles: false).isNotEmpty;
+          await nav.push(MaterialPageRoute<void>(builder: (_) => privateProduction
+            ? StudyProduction(images: preview, pool: fallback, tiles: false,
+                initialDirection: direction.name, fallback: true)
+            : TextStudyScreen(words: fallback)));
+          return;
+        }
+      }
       showSnack(
         context,
         kind == PracticeKind.review && store.dueWords(repo, limit: 1).isEmpty

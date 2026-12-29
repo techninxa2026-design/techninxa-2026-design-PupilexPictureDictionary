@@ -42,6 +42,11 @@ class _StudyVoice extends WorldVoice {
   }
 }
 
+class _NoStudyVoice extends _StudyVoice {
+  _NoStudyVoice(super.store) { available=false; }
+  @override Future<void> init() async {available=false;}
+}
+
 class _ListeningVoice extends _StudyVoice {
   _ListeningVoice(super.store);
   bool translationAvailable = true;
@@ -1148,6 +1153,37 @@ void main() {
     expect(store.readingPosition('englishSpanish'),'box');
     expect(t.takeException(),isNull);
     await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Private mixed quiz with no graded cues offers multilingual ungraded text study',(t) async {
+    glossaryFixture();
+    final images=(await t.runAsync(()=>GeneratedWordImages.load(repo,bundle:bundle)))!;
+    final store=await freshStudyProgress();addTearDown(store.dispose);
+    await store.bookmarkReading('englishSpanish','box');
+    final voice=_NoStudyVoice(store);
+    await t.pumpWidget(MultiProvider(providers:[
+      Provider<Repository>.value(value:repo),
+      Provider<Speaker>.value(value:voice),
+      Provider<GeneratedWordImages?>.value(value:images),
+      Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
+      ChangeNotifierProvider<ProgressStore>.value(value:store),
+    ],child:MaterialApp(
+      supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:AppLocalizations.localizationsDelegates,
+      home:Builder(builder:(context)=>Scaffold(body:FilledButton(
+        onPressed:()=>launchPractice(context,PracticeKind.mixed,words:[repo.word('box')!]),
+        child:const Text('Open no-cue mixed'),
+      ))),
+    )));
+    await t.tap(find.text('Open no-cue mixed'));await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('study-fallback-note')),findsOneWidget);
+    expect(t.widget<ChoiceChip>(find.byKey(const ValueKey('production-direction:englishSpanish'))).selected,isTrue);
+    expect(find.text('caja'),findsNothing);
+    final reveal=find.byKey(const ValueKey('production-reveal'));
+    await t.ensureVisible(reveal);await t.tap(reveal);await t.pumpAndSettle();
+    expect(find.descendant(of:find.byKey(const ValueKey('production-comparison')),matching:find.text('caja')),findsOneWidget);
+    expect(store.xp,0);expect(store.sessions,0);expect(store.progressOf('box'),isNull);
+    expect(t.takeException(),isNull);await t.pumpWidget(const SizedBox());
   });
 
   testWidgets(

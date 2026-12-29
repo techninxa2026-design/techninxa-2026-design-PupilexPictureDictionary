@@ -635,5 +635,9 @@
   "draftReviewSpeech": "Hablar y repetir",
   "draftReviewSource": "Recuerda el significado.",
   "draftReviewVoiceRequired": "Escucha la palabra antes de valorar esta tarjeta.",
-  "draftReviewLegacy": "Repaso de inglés (progreso anterior)"
+  "draftReviewLegacy": "Repaso de inglés (progreso anterior)",
+  "textStudyTitle": "Práctica personal con texto",
+  "textStudyFallbackNote": "No hay voz utilizable ni pistas visuales aprobadas para este cuestionario. Estudia las palabras sin notas ni XP.",
+  "textStudyPrompt": "Lee la palabra y luego intenta escribirla de memoria.",
+  "textStudyHide": "Ocultar y recordar"
 }

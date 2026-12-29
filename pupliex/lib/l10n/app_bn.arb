@@ -635,5 +635,9 @@
   "draftReviewSpeech": "বলুন ও পুনরাবৃত্তি করুন",
   "draftReviewSource": "অর্থটি মনে করুন।",
   "draftReviewVoiceRequired": "শোনার কার্ড মূল্যায়নের আগে লক্ষ্য ভাষার শব্দ শুনুন।",
-  "draftReviewLegacy": "ইংরেজি রিভিউ (আগের অগ্রগতি)"
+  "draftReviewLegacy": "ইংরেজি রিভিউ (আগের অগ্রগতি)",
+  "textStudyTitle": "শুধু লেখা দিয়ে অনুশীলন",
+  "textStudyFallbackNote": "এই কুইজের জন্য ব্যবহারযোগ্য ভয়েস বা অনুমোদিত ছবির সংকেত নেই। স্কোর বা XP ছাড়া শব্দ অনুশীলন করুন।",
+  "textStudyPrompt": "শব্দটি পড়ুন, তারপর মনে করে লিখুন।",
+  "textStudyHide": "লুকিয়ে মনে করুন"
 }

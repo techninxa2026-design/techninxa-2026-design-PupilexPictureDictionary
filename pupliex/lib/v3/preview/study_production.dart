@@ -82,12 +82,14 @@ class StudyProduction extends StatefulWidget {
     required this.pool,
     required this.tiles,
     this.initialDirection,
+    this.fallback = false,
   });
 
   final GeneratedWordImages images;
   final List<Word> pool;
   final bool tiles;
   final String? initialDirection;
+  final bool fallback;
 
   @override
   State<StudyProduction> createState() => _StudyProductionState();
@@ -190,6 +192,14 @@ class _StudyProductionState extends State<StudyProduction> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (widget.fallback)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        l.textStudyFallbackNote,
+                        key: const ValueKey('study-fallback-note'),
+                      ),
+                    ),
                   Text(l.previewLanguageNote, style: theme.textTheme.bodySmall),
                   const SizedBox(height: 12),
                   Text(

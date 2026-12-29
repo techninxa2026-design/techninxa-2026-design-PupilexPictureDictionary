@@ -1112,5 +1112,9 @@
   "draftReviewSource": "Recall the meaning.",
   "draftReviewVoiceRequired": "Play the target voice before rating this listening card.",
   "draftReviewLegacy": "English review (existing progress)",
-  "@draftReviewCounts": {"placeholders": {"due": {"type": "int"}, "fresh": {"type": "int"}, "scheduled": {"type": "int"}}}
+  "@draftReviewCounts": {"placeholders": {"due": {"type": "int"}, "fresh": {"type": "int"}, "scheduled": {"type": "int"}}},
+  "textStudyTitle": "Text-only self-study",
+  "textStudyFallbackNote": "No usable voice or approved picture cues are available for this quiz. Study the words without grades or XP.",
+  "textStudyPrompt": "Read the word, then try writing it from memory.",
+  "textStudyHide": "Hide and recall"
 }
