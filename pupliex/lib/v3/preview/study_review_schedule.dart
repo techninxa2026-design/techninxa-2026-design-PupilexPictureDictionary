@@ -121,6 +121,13 @@ final class StudyReviewSchedule {
     return _revisions[id] == _revision(prompt) ? _entryById(id) : null;
   }
 
+  /// Read-only snapshot of valid current revisions, without rehashing every
+  /// prompt on row rendering. Stale or out-of-scope ratings are excluded.
+  Map<String, StudyReviewEntry> get validEntries => Map.unmodifiable({
+    for (final prompt in _prompts)
+      if (_entryById(prompt.word.id) case final entry?) prompt.word.id: entry,
+  });
+
   int get totalCount => _prompts.length;
 
   List<StudyProductionPrompt> get newWords =>

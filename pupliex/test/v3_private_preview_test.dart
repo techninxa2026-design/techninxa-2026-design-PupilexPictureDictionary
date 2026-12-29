@@ -14,6 +14,11 @@ import 'package:pupliex/core/audio.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/topic_screen.dart';
+import 'package:pupliex/screens/progress_screen.dart';
+import 'package:pupliex/v3/preview/picture_study.dart';
+import 'package:pupliex/v3/preview/study_production.dart';
+import 'package:pupliex/v3/preview/study_review_schedule.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupliex/screens/speak_screen.dart' show SpeechRecognition;
 import 'v3_phase_d_recognition_test.dart' show FakeRecognition;
 import 'package:pupliex/v3/preview/private_scenes.dart';
@@ -1153,6 +1158,64 @@ void main() {
     expect(store.readingPosition('englishSpanish'),'box');
     expect(t.takeException(),isNull);
     await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Private word rows and progress show course reminders without claiming mastery', (t) async {
+    glossaryFixture();
+    final images=(await t.runAsync(()=>GeneratedWordImages.load(repo,bundle:bundle)))!;
+    final store=await freshStudyProgress(); addTearDown(store.dispose);
+    await store.bookmarkReading('englishSpanish','box');
+    final prefs=await SharedPreferences.getInstance();
+    final prompts=StudyProductionCatalog.build(repo.allWords,images.glossary!,
+      StudyDirection.englishSpanish,tiles:false);
+    for(final skill in [StudyReviewSkill.recognition,StudyReviewSkill.production]) {
+      final schedule=await StudyReviewSchedule.open(prefs,direction:StudyDirection.englishSpanish,
+        skill:skill,prompts:prompts);
+      expect(await schedule.rate(prompts.singleWhere((p)=>p.word.id=='box'),remembered:true),isTrue);
+    }
+    await t.binding.setSurfaceSize(const Size(412,915));
+    addTearDown(()=>t.binding.setSurfaceSize(null));
+    await t.pumpWidget(MultiProvider(providers:[
+      Provider<Repository>.value(value:repo),
+      Provider<Speaker>.value(value:_StudyVoice(store)),
+      Provider<GeneratedWordImages?>.value(value:images),
+      Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
+      ChangeNotifierProvider<ProgressStore>.value(value:store),
+    ], child:MaterialApp(
+      supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:AppLocalizations.localizationsDelegates,
+      builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),
+      home:Builder(builder:(context)=>Scaffold(body:Column(children:[
+        TextButton(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>TopicScreen(topic:repo.topics.single))),child:const Text('Open topic')),
+        TextButton(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const Scaffold(body:ProgressScreen()))),child:const Text('Open progress')),
+      ]))),
+    )));
+    Future<void> eventually(Finder finder) async {
+      for(var i=0;i<100&&finder.evaluate().isEmpty;i++) {
+        await t.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:20)));
+        await t.pump(const Duration(milliseconds:40));
+      }
+      expect(finder, findsWidgets);
+    }
+    Future<void> tap(Finder finder) async {
+      await eventually(finder); await t.ensureVisible(finder); await t.tap(finder); await t.pump(); await t.pump(const Duration(milliseconds:350));
+    }
+    await tap(find.text('Open topic'));
+    await tap(find.text('Words'));
+    final row=find.byWidgetPredicate((w)=>w is VocabularyRow && w.word.id=='box');
+    final reminders=find.descendant(of:row,matching:find.text('Self-check reminders: 2/4'));
+    await eventually(reminders);
+    await t.pageBack(); await t.pumpAndSettle();
+    await tap(find.text('Open progress'));
+    await tap(find.byKey(const ValueKey('draft-course-stats')));
+    final counts=find.byKey(const ValueKey('draft-stats:production'));
+    await eventually(counts);
+    expect(find.descendant(of:counts,matching:find.text('0 due · 1 new · 1 scheduled')),findsOneWidget);
+    await tap(find.byKey(const ValueKey('draft-stats-direction:englishBengali')));
+    await eventually(counts);
+    expect(find.descendant(of:counts,matching:find.text('0 due · 2 new · 0 scheduled')),findsOneWidget);
+    expect(store.xp,0); expect(store.progressOf('box'),isNull);
+    expect(t.takeException(),isNull); await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('Private mixed quiz with no graded cues offers multilingual ungraded text study',(t) async {

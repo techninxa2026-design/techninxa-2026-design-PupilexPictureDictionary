@@ -4,6 +4,8 @@ import '../v3/preview/study_listening.dart';
 import '../v3/preview/study_production.dart';
 import '../v3/preview/study_speaking.dart';
 import '../v3/preview/study_review.dart';
+import '../v3/preview/study_review_stats.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
@@ -471,6 +473,9 @@ class _TopicScreenState extends State<TopicScreen> {
   int _speechTicket = 0;
   int _previewFocusRequest = 0;
   String? _previewFocusWordId;
+  Future<StudyReviewOverview>? _draftReminders;
+  StudyDirection? _reminderDirection;
+
   Topic get topic => widget.topic;
   @override
   void initState() {
@@ -589,6 +594,7 @@ class _TopicScreenState extends State<TopicScreen> {
     transform.value = Matrix4.identity();
     setState(() {
       tab = value;
+      if (tab == 1) _draftReminders = null;
       if (tab == 2 && selected == null && topic.words.isNotEmpty) {
         selected = topic.words.first;
       }
@@ -1011,6 +1017,26 @@ class _TopicScreenState extends State<TopicScreen> {
         ),
       );
     }
+    final images = context.watch<GeneratedWordImages?>();
+    final privateStudy = context.watch<Reviewed2DTransition?>() == null && images?.glossary != null;
+    if (!privateStudy) return _vocabularyList();
+    final direction = draftCourseDirection(context.watch<ProgressStore>().readingDirection);
+    if (_draftReminders == null || _reminderDirection != direction) {
+      _reminderDirection = direction;
+      _draftReminders = StudyReviewOverview.load(words:topic.words,
+        glossary:images!.glossary!,direction:direction);
+    }
+    final l = AppLocalizations.of(context);
+    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),
+        child:Text('${direction.title(l)} · ${l.draftCourseStats}')),
+      Expanded(child:FutureBuilder<StudyReviewOverview>(
+        future:_draftReminders,builder:(context,snapshot)=>_vocabularyList(
+          draft:true,reminders:snapshot.connectionState==ConnectionState.done?snapshot.data:null))),
+    ]);
+  }
+
+  Widget _vocabularyList({bool draft=false,StudyReviewOverview? reminders}) {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
         PxTokens.s16,
@@ -1032,6 +1058,8 @@ class _TopicScreenState extends State<TopicScreen> {
           child: VocabularyRow(
             word: w,
             topic: topic,
+            draftReminders:draft,
+            reminderCount:reminders?.countFor(w.id),
             onOpen: () => unawaited(_openVocabularyRow(w)),
           ),
         );
@@ -1211,13 +1239,16 @@ class VocabularyRow extends StatelessWidget {
   final Word word;
   final Topic topic;
   final VoidCallback onOpen;
-  final bool showTopic;
+  final bool showTopic, draftReminders;
+  final int? reminderCount;
   const VocabularyRow({
     super.key,
     required this.word,
     required this.topic,
     required this.onOpen,
     this.showTopic = false,
+    this.draftReminders = false,
+    this.reminderCount,
   });
   @override
   Widget build(BuildContext context) {
@@ -1255,7 +1286,11 @@ class VocabularyRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    MasteryPips(box: p.boxOf(word.id)),
+                    if (draftReminders) ...[
+                      if (reminderCount != null)
+                        Text(AppLocalizations.of(context).draftReminderWordCount(
+                          reminderCount!,4),style:PxText.label.copyWith(color:PxTokens.secondary(b))),
+                    ] else MasteryPips(box: p.boxOf(word.id)),
                   ],
                 ),
               ),

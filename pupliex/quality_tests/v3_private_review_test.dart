@@ -7,6 +7,7 @@ import 'package:pupliex/v3/preview/picture_study.dart';
 import 'package:pupliex/v3/preview/study_production.dart';
 import 'package:pupliex/v3/preview/study_review.dart';
 import 'package:pupliex/v3/preview/study_review_schedule.dart';
+import 'package:pupliex/v3/preview/study_review_stats.dart';
 import 'package:pupliex/v3/transition/generated_word_images.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -57,6 +58,68 @@ void main() {
       }
     }
   });
+  test('Private progress snapshot includes all words and isolates language and skill reminders', () async {
+    final repo = await Repository.load();
+    final images = (await GeneratedWordImages.load(repo))!;
+    final store = await freshStudyProgress();
+    addTearDown(store.dispose);
+    final prefs = await SharedPreferences.getInstance();
+    const now = 1000000;
+    for (final (direction, skill, remembered) in [
+      (StudyDirection.englishBengali, StudyReviewSkill.recognition, true),
+      (StudyDirection.englishSpanish, StudyReviewSkill.production, false),
+    ]) {
+      final prompts = StudyProductionCatalog.build(
+        repo.allWords,
+        images.glossary!,
+        direction,
+        tiles: false,
+      );
+      final schedule = await StudyReviewSchedule.open(
+        prefs,
+        direction: direction,
+        skill: skill,
+        prompts: prompts,
+        clock: () => now,
+      );
+      expect(
+        await schedule.rate(prompts.first, remembered: remembered),
+        isTrue,
+      );
+    }
+    final first = repo.allWords.first.id;
+    for (final direction in draftCourseDirections) {
+      final data = await StudyReviewOverview.load(
+        words: repo.allWords,
+        glossary: images.glossary!,
+        direction: direction,
+        asOf: now + 600000,
+      );
+      expect(data.eligibleIds, hasLength(3347));
+      final rated = direction == StudyDirection.bengaliEnglish ? 0 : 1;
+      expect(data.countFor(first), rated);
+      expect(data.remindersByWord, hasLength(rated));
+      for (final skill in StudyReviewSkill.values) {
+        final c = data.skills[skill]!;
+        expect(c.due + c.fresh + c.scheduled, 3347);
+        final expectedDue =
+            direction == StudyDirection.englishSpanish &&
+                skill == StudyReviewSkill.production
+            ? 1
+            : 0;
+        final expectedScheduled =
+            direction == StudyDirection.englishBengali &&
+                skill == StudyReviewSkill.recognition
+            ? 1
+            : 0;
+        expect(c.due, expectedDue);
+        expect(c.scheduled, expectedScheduled);
+      }
+    }
+    expect(store.xp, 0);
+    expect(store.wordsSeen, 0);
+  });
+
   testWidgets(
     'Full Home and Practice use the same persisted private course reminder schedule',
     (t) async {

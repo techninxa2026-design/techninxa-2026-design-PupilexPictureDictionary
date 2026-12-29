@@ -110,6 +110,8 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
         final data=snapshot.data!;
         return ListView(padding:const EdgeInsets.all(20),children:[
           Text('${l.courseExposed}: ${data.exposed}/${data.words}'),
+          Text('${l.courseLearnedAny}: ${data.learnedWords}/${data.words}'),
+          Text('${l.courseMasteredAll}: ${data.masteredWords}/${data.words}'),
           Text('${l.courseSavedWords}: ${data.saved}'),
           Text('${l.courseDue}: ${data.actionableDue}'),
           if(data.blockedDue>0) Text('${l.courseBlockedDue}: ${data.blockedDue}'),
@@ -119,7 +121,9 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
             if(skill.eligible==0) Text(l.courseSkillUnavailable) else ...[
               Text('${l.courseRecalled}: ${skill.recalled}/${skill.eligible}'),
               LinearProgressIndicator(value:skill.recalled/skill.eligible,
-                semanticsLabel:l.courseRecalled,semanticsValue:'${skill.recalled}/${skill.eligible}'),
+                semanticsLabel:l.courseRecalled),
+              Text('${l.courseMet}: ${skill.met}/${skill.eligible}'),
+              Text('${l.courseLearned}: ${skill.learned}/${skill.eligible} · ${l.courseMastered}: ${skill.mastered}/${skill.eligible}'),
               Text('${l.courseAttempted}: ${skill.attempted} · ${l.courseDue}: ${skill.due}'),
             ],
             const SizedBox(height:20),

@@ -16,6 +16,10 @@ import '../widgets/px_button.dart';
 import 'topic_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
+import '../v3/preview/study_review_stats.dart';
+import '../v3/transition/generated_word_images.dart';
+import '../v3/transition/reviewed_bindings.dart';
+import '../l10n/generated/app_localizations.dart';
 
 List<DateTime> recentDays(DateTime now, {int count = 14}) => [
   for (var i = count - 1; i >= 0; i--)
@@ -28,6 +32,9 @@ class ProgressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<ProgressStore>(), repo = context.read<Repository>();
+    final glossary = context.watch<Reviewed2DTransition?>()==null
+      ?context.watch<GeneratedWordImages?>()?.glossary:null;
+    final l=glossary==null?null:AppLocalizations.of(context);
     final allWeak = p.weakWords(repo, limit: repo.wordCount),
         weak = allWeak.take(10).toList(),
         saved = p.starredWords(repo),
@@ -192,6 +199,18 @@ class ProgressScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if(glossary!=null&&l!=null) ...[
+                      OutlinedButton.icon(key:const ValueKey('draft-course-stats'),
+                        icon:const Icon(Icons.insights),
+                        onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder:(_)=>StudyReviewStatsScreen(words:repo.allWords,
+                            glossary:glossary,initialDirection:p.readingDirection))),
+                        label:Text(l.draftCourseStats)),
+                      Text(l.draftReviewNote,style:PxText.label.copyWith(color:PxTokens.secondary(b))),
+                      const SizedBox(height:16),
+                      Text(l.legacyEnglishProgress,style:PxText.titleM.copyWith(color:ink)),
+                      const SizedBox(height:8),
+                    ],
                     LayoutBuilder(
                       builder: (context, c) {
                         final wide =

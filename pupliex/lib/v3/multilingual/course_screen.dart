@@ -26,6 +26,7 @@ import '../data/packs.dart';
 import '../transition/reviewed_startup.dart';
 import 'course_engine.dart';
 import 'course_progress_screen.dart';
+import 'course_progress.dart';
 import 'course_speech.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
@@ -240,6 +241,34 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
   final words=<CourseWord>[];
   bool hasMore=false, savedOnly=false, loadingSaved=false;
   Set<String> savedIds={};
+  late Future<CourseProgressSummary> _mastery = _loadMastery();
+
+  Future<CourseProgressSummary> _loadMastery() async {
+    final db=widget.database, course=widget.course.id;
+    return CourseProgressSummary.calculate(widget.engine,course,
+      progress:await db.courseProgress(_profileId,course),
+      exposures:await db.guidedExposures(_profileId,course),
+      saved:const {}, now:DateTime.now().millisecondsSinceEpoch);
+  }
+
+  void _refreshMastery() {
+    if (mounted) setState(()=>_mastery=_loadMastery());
+  }
+
+  String _skillLabel(AppLocalizations l, Skill skill) => switch(skill) {
+    Skill.recognition=>l.courseRecognition,
+    Skill.listening=>l.courseListening,
+    Skill.production=>l.courseProduction,
+    Skill.speech=>l.courseSpeech,
+    Skill.scene=>l.courseScene,
+    Skill.legacyComposite=>l.courseProgress,
+  };
+  String _skillStatus(AppLocalizations l, ReviewedSkillStatus status) => switch(status) {
+    ReviewedSkillStatus.notLearned=>l.courseNotLearned,
+    ReviewedSkillStatus.learned=>l.courseLearned,
+    ReviewedSkillStatus.mastered=>l.courseMastered,
+  };
+
   @override
   void initState() {
     super.initState();
@@ -279,17 +308,23 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
         Padding(padding:const EdgeInsets.fromLTRB(16,16,16,0),
           child: SizedBox(width:double.infinity,child:FilledButton.icon(
             key:const ValueKey('open-guided-learning'),
-            onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-              builder:(_)=>GuidedPathScreen(learning:GuidedLearning(
-                database:widget.database,engine:widget.engine,profileId:_profileId,courseId:widget.course.id)))),
+            onPressed:() async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(
+                builder:(_)=>GuidedPathScreen(learning:GuidedLearning(
+                  database:widget.database,engine:widget.engine,profileId:_profileId,courseId:widget.course.id))));
+              _refreshMastery();
+            },
             icon:const Icon(Icons.school),label:Text(l.guidedPath)))),
         Padding(padding:const EdgeInsets.fromLTRB(16,8,16,0),child:Wrap(
           spacing:8,runSpacing:8,children:[
             OutlinedButton.icon(
               key:const ValueKey('course-progress'),
-              onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-                builder:(_)=>CourseProgressScreen(database:widget.database,engine:widget.engine,
-                  profileId:_profileId,courseId:widget.course.id))),
+              onPressed:() async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder:(_)=>CourseProgressScreen(database:widget.database,engine:widget.engine,
+                    profileId:_profileId,courseId:widget.course.id)));
+                _refreshMastery();
+              },
               icon:const Icon(Icons.insights),label:Text(l.courseProgress)),
             FilterChip(label:Text(l.courseSavedWords),selected:savedOnly,
               onSelected:loadingSaved?null:_setSavedOnly),
@@ -298,19 +333,28 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
           decoration:InputDecoration(labelText:l.searchWords,prefixIcon:const Icon(Icons.search)),
           onChanged:(value)=>setState((){query=value;words.clear();_loadNext();}),
         )),
-        Expanded(child:words.isEmpty?Center(child:Text(l.courseNoMatches)):ListView.builder(itemCount:words.length+(hasMore?1:0),itemBuilder:(context,i){
+        Expanded(child:FutureBuilder<CourseProgressSummary>(future:_mastery,
+          builder:(context, snapshot)=>words.isEmpty?Center(child:Text(l.courseNoMatches)):ListView.builder(itemCount:words.length+(hasMore?1:0),itemBuilder:(context,i){
           if(i==words.length) return TextButton(onPressed:()=>setState(_loadNext),child:Text(l.nextWords));
           final word=words[i];
           return ListTile(
             title:LexemeText(word.target),
-            subtitle:LexemeText(word.source),
+            subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+              LexemeText(word.source),
+              if (snapshot.connectionState==ConnectionState.done && snapshot.hasData)
+                for (final skill in snapshot.data!.statusFor(word.senseId).entries)
+                  Text('${_skillLabel(l,skill.key)}: ${_skillStatus(l,skill.value)}'),
+              if (snapshot.hasError)
+                Text(l.courseSkillUnavailable),
+            ]),
             onTap:() async {
               await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
                 CourseWordScreen(engine:widget.engine,database:widget.database,course:widget.course,word:word)));
               if(mounted&&savedOnly) await _setSavedOnly(true);
+              _refreshMastery();
             },
           );
-        })),
+        }))),
       ])));
   }
 }
