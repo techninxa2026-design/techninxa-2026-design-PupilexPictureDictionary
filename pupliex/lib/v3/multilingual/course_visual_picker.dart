@@ -25,7 +25,7 @@ class CourseVisualPickerScreen extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final String profileId, courseId;
-  final String? initialLessonId;
+  final String? initialLessonId, initialCategoryId;
   final ReviewedVisualMode initialMode;
   final ReviewedVisualActivity activity;
   final CourseSpeech? speechService;
@@ -36,6 +36,7 @@ class CourseVisualPickerScreen extends StatefulWidget {
     required this.profileId,
     required this.courseId,
     this.initialLessonId,
+    this.initialCategoryId,
     required this.initialMode,
     this.activity = ReviewedVisualActivity.all,
     this.speechService,
@@ -354,6 +355,7 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                     now: DateTime.now().millisecondsSinceEpoch,
                     seed: _seed,
                     lessonId: _lesson.isEmpty ? null : _lesson,
+                    categoryId: widget.initialCategoryId,
                     saved: _saved ? data.saved : null,
                     dueOnly: _due,
                   );
@@ -367,6 +369,7 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                     now: DateTime.now().millisecondsSinceEpoch,
                     seed: _seed,
                     lessonId: _lesson.isEmpty ? null : _lesson,
+                    categoryId: widget.initialCategoryId,
                     saved: _saved ? data.saved : null,
                     dueOnly: _due,
                   );
@@ -378,6 +381,7 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                     now: DateTime.now().millisecondsSinceEpoch,
                     seed: _seed,
                     lessonId: _lesson.isEmpty ? null : _lesson,
+                    categoryId: widget.initialCategoryId,
                     saved: _saved ? data.saved : null,
                     dueOnly: _due,
                   );
@@ -420,10 +424,22 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                         items: [
                           DropdownMenuItem(
                             value: '',
-                            child: Text(_all(context)),
+                            child: Text(
+                              widget.initialCategoryId == null
+                                  ? _all(context)
+                                  : uiText(
+                                      context,
+                                      widget.engine.categoryTitle(
+                                        widget.courseId,
+                                        widget.initialCategoryId!,
+                                      ),
+                                    ),
+                            ),
                           ),
-                          for (final lesson
-                              in widget.engine.lessons[widget.courseId]!)
+                          for (final lesson in widget.engine.lessonsForScope(
+                            widget.courseId,
+                            categoryId: widget.initialCategoryId,
+                          ))
                             DropdownMenuItem(
                               value: lesson.id,
                               child: Text(

@@ -22,17 +22,15 @@ List<CourseWord> planReviewedFlashcards(
   required List<Json> reviews,
   required int now,
   String? lessonId,
+  String? categoryId,
   Set<String>? saved,
   bool dueOnly = false,
 }) {
-  Set<String>? scope;
-  if (lessonId != null) {
-    final lesson = engine.lessons[courseId]
-        ?.where((item) => item.id == lessonId)
-        .firstOrNull;
-    requireData(lesson != null, 'Lesson not in available course');
-    scope = lesson!.senseIds.toSet();
-  }
+  final scope = engine.scopeIds(
+    courseId,
+    lessonId: lessonId,
+    categoryId: categoryId,
+  );
   final history = {for (final row in reviews) row['sense_id']: row};
   final due = <({CourseWord word, int at, int rank})>[];
   final fresh = <CourseWord>[], later = <CourseWord>[];

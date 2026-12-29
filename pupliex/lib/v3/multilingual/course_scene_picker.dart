@@ -22,7 +22,7 @@ class CourseScenePickerScreen extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final String profileId, courseId;
-  final String? initialLessonId;
+  final String? initialLessonId, initialCategoryId;
   final CourseSpeech? speechService;
   const CourseScenePickerScreen({
     super.key,
@@ -31,6 +31,7 @@ class CourseScenePickerScreen extends StatefulWidget {
     required this.profileId,
     required this.courseId,
     this.initialLessonId,
+    this.initialCategoryId,
     this.speechService,
   });
   @override
@@ -165,7 +166,10 @@ class _CourseScenePickerState extends State<CourseScenePickerScreen>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final lessons = widget.engine.lessons[widget.courseId]!;
+    final lessons = widget.engine.lessonsForScope(
+      widget.courseId,
+      categoryId: widget.initialCategoryId,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l.courseScene)),
       body: SafeArea(
@@ -189,6 +193,7 @@ class _CourseScenePickerState extends State<CourseScenePickerScreen>
               progress: data.progress,
               now: DateTime.now().millisecondsSinceEpoch,
               lessonId: _lesson.isEmpty ? null : _lesson,
+              categoryId: widget.initialCategoryId,
               saved: _saved ? data.saved : null,
               dueOnly: _due,
             );
@@ -206,7 +211,17 @@ class _CourseScenePickerState extends State<CourseScenePickerScreen>
                         items: [
                           DropdownMenuItem(
                             value: '',
-                            child: Text(_all(context)),
+                            child: Text(
+                              widget.initialCategoryId == null
+                                  ? _all(context)
+                                  : uiText(
+                                      context,
+                                      widget.engine.categoryTitle(
+                                        widget.courseId,
+                                        widget.initialCategoryId!,
+                                      ),
+                                    ),
+                            ),
                           ),
                           for (final lesson in lessons)
                             DropdownMenuItem(

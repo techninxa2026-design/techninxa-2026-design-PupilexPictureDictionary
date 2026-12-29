@@ -131,7 +131,7 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
     selectedTiles.clear();
     productionTiles=[];
     tileOrder=[];
-    if(state==null||state.complete||state.current.kind!=GuidedKind.production) return;
+    if(state==null||state.complete||!widget.learning.taskAvailable(state.current)||state.current.kind!=GuidedKind.production) return;
     final target=widget.learning.engine.word(widget.learning.courseId,state.current.senseId).target;
     productionTiles=graphemeTiles(target.headword);
     if(productionTiles.length>40) return;
@@ -270,6 +270,7 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
     // answer; the learner can replay manually or skip without penalty.
     if (state == null ||
         state.complete ||
+        !widget.learning.taskAvailable(state.current) ||
         (state.stage != GuidedStage.prompt && state.stage != GuidedStage.retry) ||
         state.current.kind != GuidedKind.listening) {
       return;
@@ -369,6 +370,13 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
         if(widget.learning.dailyDate==null)
           FilledButton(onPressed:busy?null:()=>_load(next:true),child:Text(l.guidedNextLesson)),
         TextButton(onPressed:busy?null:()=>Navigator.of(context).pop(),child:Text(l.guidedBack)),
+      ];
+    } else if(!widget.learning.taskAvailable(s.current)) {
+      children=[
+        Text(l.courseSkillUnavailable),
+        FilledButton(key:const ValueKey('guided-skip-unavailable'),
+          onPressed:busy?null:()=>_change(()=>widget.learning.skipUnavailable(s)),
+          child:const UiText('Skip without penalty')),
       ];
     } else {
       final task=s.current;

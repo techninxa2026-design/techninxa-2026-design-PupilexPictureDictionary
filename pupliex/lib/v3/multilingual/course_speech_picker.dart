@@ -14,17 +14,15 @@ List<CourseWord> reviewedSpeechWords(
   required List<Json> progress,
   required int now,
   String? lessonId,
+  String? categoryId,
   Set<String>? saved,
   bool dueOnly = false,
 }) {
-  Set<String>? scope;
-  if (lessonId != null) {
-    final lesson = engine.lessons[courseId]
-        ?.where((l) => l.id == lessonId)
-        .firstOrNull;
-    requireData(lesson != null, 'Lesson not in available course');
-    scope = lesson!.senseIds.toSet();
-  }
+  final scope = engine.scopeIds(
+    courseId,
+    lessonId: lessonId,
+    categoryId: categoryId,
+  );
   final rows = {
     for (final p in progress)
       if (p['skill'] == Skill.speech.name) p['sense_id']: p,
@@ -60,7 +58,7 @@ class CourseSpeechPicker extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final String profileId, courseId;
-  final String? initialLessonId;
+  final String? initialLessonId, initialCategoryId;
   final Future<void> Function(BuildContext, CourseWord) onOpenWord;
   const CourseSpeechPicker({
     super.key,
@@ -69,6 +67,7 @@ class CourseSpeechPicker extends StatefulWidget {
     required this.profileId,
     required this.courseId,
     this.initialLessonId,
+    this.initialCategoryId,
     required this.onOpenWord,
   });
 
@@ -99,6 +98,7 @@ class _CourseSpeechPickerState extends State<CourseSpeechPicker> {
       progress: history,
       now: DateTime.now().millisecondsSinceEpoch,
       lessonId: lesson.isEmpty ? null : lesson,
+      categoryId: widget.initialCategoryId,
       saved: savedIds,
       dueOnly: due,
     );
@@ -155,10 +155,24 @@ class _CourseSpeechPickerState extends State<CourseSpeechPicker> {
               isExpanded: true,
               value: _lesson,
               items: [
-                DropdownMenuItem(value: '', child: Text(_all(context))),
-                for (final lesson
-                    in widget.engine.lessons[widget.courseId] ??
-                        const <CourseLesson>[])
+                DropdownMenuItem(
+                  value: '',
+                  child: Text(
+                    widget.initialCategoryId == null
+                        ? _all(context)
+                        : uiText(
+                            context,
+                            widget.engine.categoryTitle(
+                              widget.courseId,
+                              widget.initialCategoryId!,
+                            ),
+                          ),
+                  ),
+                ),
+                for (final lesson in widget.engine.lessonsForScope(
+                  widget.courseId,
+                  categoryId: widget.initialCategoryId,
+                ))
                   DropdownMenuItem(
                     value: lesson.id,
                     child: Text(

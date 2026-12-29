@@ -30,14 +30,14 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
   MultilingualEngine engine,
   String courseId, {
   String? lessonId,
+  String? categoryId,
 }) {
   final courseWords = engine.words(courseId);
-  final scope = lessonId == null
-      ? null
-      : engine.lessons[courseId]!
-            .firstWhere((l) => l.id == lessonId)
-            .senseIds
-            .toSet();
+  final scope = engine.scopeIds(
+    courseId,
+    lessonId: lessonId,
+    categoryId: categoryId,
+  );
   final count = courseWords
       .where((w) => scope == null || scope.contains(w.senseId))
       .length;
@@ -45,7 +45,7 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
   final guided = GuidedPlanner(engine, courseId);
   int focused(GuidedFocusMode mode) => guided
       .focusedPlan(
-        GuidedFocus(mode, lessonId: lessonId),
+        GuidedFocus(mode, lessonId: lessonId, categoryId: categoryId),
         progress: const [],
         saved: const {},
         now: 0,
@@ -58,6 +58,7 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
     now: 0,
     seed: 1,
     lessonId: lessonId,
+    categoryId: categoryId,
   );
   final words = planner.reviewQuestions(
     ReviewedVisualMode.wordToPicture,
@@ -65,6 +66,7 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
     now: 0,
     seed: 1,
     lessonId: lessonId,
+    categoryId: categoryId,
   );
   final deck = planner.memoryDeck(words, Random(1));
   return Map.unmodifiable({
@@ -80,6 +82,7 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
       progress: const [],
       now: 0,
       lessonId: lessonId,
+      categoryId: categoryId,
     ).length,
     ReviewedPracticeMode.pictureQuiz: images.length,
     ReviewedPracticeMode.findPicture: words.length,
@@ -89,6 +92,7 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
           progress: const [],
           now: 0,
           lessonId: lessonId,
+          categoryId: categoryId,
         )
         .length,
     ReviewedPracticeMode.memory: deck == null ? 0 : deck.tiles.length ~/ 2,
@@ -106,7 +110,7 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
 class CoursePracticeHubScreen extends StatefulWidget {
   final MultilingualEngine engine;
   final String courseId;
-  final String? lessonId;
+  final String? lessonId, categoryId;
   final Future<void> Function(BuildContext, ReviewedPracticeMode) onOpenMode;
   const CoursePracticeHubScreen({
     super.key,
@@ -114,6 +118,7 @@ class CoursePracticeHubScreen extends StatefulWidget {
     required this.courseId,
     required this.onOpenMode,
     this.lessonId,
+    this.categoryId,
   });
   @override
   State<CoursePracticeHubScreen> createState() => _CoursePracticeHubState();
@@ -124,6 +129,7 @@ class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
     widget.engine,
     widget.courseId,
     lessonId: widget.lessonId,
+    categoryId: widget.categoryId,
   );
   bool _opening = false;
   String _name(BuildContext context, ReviewedPracticeMode mode) {
@@ -178,6 +184,17 @@ class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.categoryId != null)
+              Text(
+                uiText(
+                  context,
+                  widget.engine.categoryTitle(
+                    widget.courseId,
+                    widget.categoryId!,
+                  ),
+                ),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             if (widget.lessonId != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),

@@ -27,7 +27,7 @@ String _pageTitle(BuildContext context, int index, int total) =>
 class CourseStudySceneList extends StatefulWidget {
   final MultilingualEngine engine;
   final String courseId;
-  final String? initialLessonId;
+  final String? initialLessonId, initialCategoryId;
   final Future<void> Function(BuildContext, CourseWord) onOpenWord;
   const CourseStudySceneList({
     super.key,
@@ -35,6 +35,7 @@ class CourseStudySceneList extends StatefulWidget {
     required this.courseId,
     required this.onOpenWord,
     this.initialLessonId,
+    this.initialCategoryId,
   });
   @override
   State<CourseStudySceneList> createState() => _CourseStudySceneListState();
@@ -84,10 +85,15 @@ class _CourseStudySceneListState extends State<CourseStudySceneList> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final lessons = widget.engine.lessons[widget.courseId]!;
-    final scope = _lesson.isEmpty
-        ? null
-        : lessons.firstWhere((lesson) => lesson.id == _lesson).senseIds.toSet();
+    final lessons = widget.engine.lessonsForScope(
+      widget.courseId,
+      categoryId: widget.initialCategoryId,
+    );
+    final scope = widget.engine.scopeIds(
+      widget.courseId,
+      lessonId: _lesson.isEmpty ? null : _lesson,
+      categoryId: widget.initialCategoryId,
+    );
     final sourceQuery = searchKey(_query, _course.sourceLocale),
         targetQuery = searchKey(_query, _course.targetLocale);
     final matches = <int>[];
@@ -96,7 +102,32 @@ class _CourseStudySceneListState extends State<CourseStudySceneList> {
       if (scope != null && !words.any((w) => scope.contains(w.senseId))) {
         continue;
       }
-      final terms = _index[id]!;
+      final terms = scope == null
+          ? _index[id]!
+          : (
+              source: {
+                for (final w in words.where((w) => scope.contains(w.senseId)))
+                  for (final value in [
+                    w.source.headword,
+                    ...w.source.variants,
+                    if (w.source.plural != null) w.source.plural!,
+                    if (w.source.transliteration != null)
+                      w.source.transliteration!,
+                  ])
+                    searchKey(value, _course.sourceLocale),
+              },
+              target: {
+                for (final w in words.where((w) => scope.contains(w.senseId)))
+                  for (final value in [
+                    w.target.headword,
+                    ...w.target.variants,
+                    if (w.target.plural != null) w.target.plural!,
+                    if (w.target.transliteration != null)
+                      w.target.transliteration!,
+                  ])
+                    searchKey(value, _course.targetLocale),
+              },
+            );
       if ((sourceQuery.isNotEmpty || targetQuery.isNotEmpty) &&
           !terms.source.any(
             (word) => sourceQuery.isNotEmpty && word.contains(sourceQuery),
@@ -130,7 +161,20 @@ class _CourseStudySceneListState extends State<CourseStudySceneList> {
                     key: const ValueKey('reviewed-dictionary-lesson'),
                     value: _lesson,
                     items: [
-                      DropdownMenuItem(value: '', child: Text(_all(context))),
+                      DropdownMenuItem(
+                        value: '',
+                        child: Text(
+                          widget.initialCategoryId == null
+                              ? _all(context)
+                              : uiText(
+                                  context,
+                                  widget.engine.categoryTitle(
+                                    widget.courseId,
+                                    widget.initialCategoryId!,
+                                  ),
+                                ),
+                        ),
+                      ),
                       for (final lesson in lessons)
                         DropdownMenuItem(
                           value: lesson.id,

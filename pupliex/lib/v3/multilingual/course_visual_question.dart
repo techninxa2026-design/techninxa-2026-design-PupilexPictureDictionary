@@ -127,17 +127,15 @@ final class CourseVisualPlanner {
     required int now,
     required int seed,
     String? lessonId,
+    String? categoryId,
     Set<String>? saved,
     bool dueOnly = false,
   }) {
-    Set<String>? scope;
-    if (lessonId != null) {
-      final lesson = engine.lessons[courseId]!
-          .where((l) => l.id == lessonId)
-          .firstOrNull;
-      requireData(lesson != null, 'Lesson not in available course');
-      scope = lesson!.senseIds.toSet();
-    }
+    final scope = engine.scopeIds(
+      courseId,
+      lessonId: lessonId,
+      categoryId: categoryId,
+    );
     final history = {
       for (final row in progress)
         if (row['skill'] == Skill.recognition.name) row['sense_id']: row,
@@ -184,6 +182,7 @@ final class CourseVisualPlanner {
     required int now,
     required int seed,
     String? lessonId,
+    String? categoryId,
     Set<String>? saved,
     bool dueOnly = false,
     int maxQuestions = 20,
@@ -198,6 +197,7 @@ final class CourseVisualPlanner {
       now: now,
       seed: seed,
       lessonId: lessonId,
+      categoryId: categoryId,
       saved: saved,
       dueOnly: dueOnly,
     );
@@ -207,6 +207,7 @@ final class CourseVisualPlanner {
       now: now,
       seed: seed ^ 12345,
       lessonId: lessonId,
+      categoryId: categoryId,
       saved: saved,
       dueOnly: dueOnly,
     );

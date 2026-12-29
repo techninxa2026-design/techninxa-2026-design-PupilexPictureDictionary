@@ -15,9 +15,9 @@ enum GuidedFocusMode { listening, typing, tiles, mixed }
 /// while the available words are re-planned from current course progress.
 final class GuidedFocus {
   final GuidedFocusMode mode;
-  final String? lessonId,senseId;
+  final String? lessonId,senseId,categoryId;
   final bool savedOnly,dueOnly;
-  const GuidedFocus(this.mode,{this.lessonId,this.senseId,this.savedOnly=false,this.dueOnly=false});
+  const GuidedFocus(this.mode,{this.lessonId,this.senseId,this.categoryId,this.savedOnly=false,this.dueOnly=false});
 
   GuidedKind get kind => switch(mode) {
     GuidedFocusMode.listening=>GuidedKind.listening,
@@ -25,7 +25,7 @@ final class GuidedFocus {
     GuidedFocusMode.mixed=>throw StateError('Mixed round has multiple skills'),
   };
   String get key => canonicalJson({'mode':mode.name,'lesson':lessonId,'saved':savedOnly,'due':dueOnly,
-    if(senseId!=null)'sense':senseId});
+    if(senseId!=null)'sense':senseId,if(categoryId!=null)'category':categoryId});
 }
 
 final class GuidedTask {
@@ -144,13 +144,8 @@ final class GuidedPlanner {
   /// Select one eligible prompt per sense, oldest due tasks first, then
   /// rotate through safe unattempted skills for an explicitly short mixed round.
   List<GuidedTask> mixedPlan({required List<Json> progress,required int now,required int seed,
-    String? lessonId,String? senseId,Set<String>? saved,bool dueOnly=false}) {
-    Set<String>? scope;
-    if(lessonId!=null) {
-      final lesson=engine.lessons[courseId]?.where((l)=>l.id==lessonId).firstOrNull;
-      requireData(lesson!=null,'Lesson not in available course');
-      scope=lesson!.senseIds.toSet();
-    }
+    String? lessonId,String? senseId,String? categoryId,Set<String>? saved,bool dueOnly=false}) {
+    final scope=engine.scopeIds(courseId,lessonId:lessonId,categoryId:categoryId);
     final kinds=[GuidedKind.recognition,GuidedKind.listening,GuidedKind.production];
     final rows={for(final p in progress)(p['sense_id'],p['skill']):p};
     final rng=Random(seed);
@@ -205,15 +200,10 @@ final class GuidedPlanner {
   List<GuidedTask> focusedPlan(GuidedFocus focus,{required List<Json> progress,
     required Set<String> saved,required int now,required int seed}) {
     if(focus.mode==GuidedFocusMode.mixed) {
-      return mixedPlan(progress:progress,now:now,seed:seed,lessonId:focus.lessonId,senseId:focus.senseId,
+      return mixedPlan(progress:progress,now:now,seed:seed,lessonId:focus.lessonId,senseId:focus.senseId,categoryId:focus.categoryId,
         saved:focus.savedOnly?saved:null,dueOnly:focus.dueOnly);
     }
-    Set<String>? scope;
-    if(focus.lessonId!=null) {
-      final lesson=engine.lessons[courseId]?.where((l)=>l.id==focus.lessonId).firstOrNull;
-      requireData(lesson!=null,'Lesson not in available course');
-      scope=lesson!.senseIds.toSet();
-    }
+    final scope=engine.scopeIds(courseId,lessonId:focus.lessonId,categoryId:focus.categoryId);
     final rows={for(final p in progress) if(p['skill']==focus.kind.name) p['sense_id']:p};
     final due=<({GuidedTask task,int at,int rank})>[], fresh=<GuidedTask>[];
     final rng=Random(seed);
@@ -245,13 +235,8 @@ final class GuidedPlanner {
   }
 
   List<GuidedTask> plan({required List<Json> progress, required Set<String> exposures,
-    required int now, required int seed,String? lessonId}) {
-    Set<String>? scope;
-    if(lessonId!=null) {
-      final lesson=engine.lessons[courseId]?.where((l)=>l.id==lessonId).firstOrNull;
-      requireData(lesson!=null,'Lesson not in available course');
-      scope=lesson!.senseIds.toSet();
-    }
+    required int now, required int seed,String? lessonId,String? categoryId}) {
+    final scope=engine.scopeIds(courseId,lessonId:lessonId,categoryId:categoryId);
     final rng = Random(seed);
     final rows = {for (final p in progress) (p['sense_id'], p['skill']): p};
     final rank = {for (var i=0;i<words.length;i++) words[i].senseId:i};
@@ -370,14 +355,14 @@ final class GuidedLearning {
   final Random random;
   final GuidedFocus? focus;
   final DateTime? dailyDate;
-  final String? guidedLessonId;
+  final String? guidedLessonId,guidedCategoryId;
   late final _planner=GuidedPlanner(engine,courseId);
   GuidedLearning({required this.database,required this.engine,required this.profileId,required this.courseId,
-    int Function()? clock,Random? random,this.focus,this.dailyDate,this.guidedLessonId})
-    : assert([focus,dailyDate,guidedLessonId].where((v)=>v!=null).length<=1),clock=clock??(()=>DateTime.now().millisecondsSinceEpoch),random=random??Random.secure();
+    int Function()? clock,Random? random,this.focus,this.dailyDate,this.guidedLessonId,this.guidedCategoryId})
+    : assert([focus,dailyDate,if(guidedLessonId!=null||guidedCategoryId!=null)1].where((v)=>v!=null).length<=1),clock=clock??(()=>DateTime.now().millisecondsSinceEpoch),random=random??Random.secure();
 
   String? get _scopeKey => dailyDate==null?(focus?.key??
-    (guidedLessonId==null?null:canonicalJson({'guidedLesson':guidedLessonId}))):canonicalJson({
+    (guidedLessonId==null&&guidedCategoryId==null?null:canonicalJson({if(guidedLessonId!=null)'guidedLesson':guidedLessonId,if(guidedCategoryId!=null)'guidedCategory':guidedCategoryId}))):canonicalJson({
     'daily':dailyDate!.toLocal().toIso8601String().substring(0,10),
   });
   int get _dailySeed => '$courseId:${_scopeKey!}'.codeUnits.fold<int>(1,(value,code)=>(value*31+code)&0x7fffffff);
@@ -387,7 +372,21 @@ final class GuidedLearning {
     return row==null?null:GuidedSession.fromRow(row);
   }
 
+  Set<String>? get _currentScope=>engine.scopeIds(courseId,
+    lessonId:focus?.lessonId??guidedLessonId,categoryId:focus?.categoryId??guidedCategoryId);
+
+  /// Scope and cue validity are checked again after a signed catalog change.
+  /// Never grade a stale saved prompt merely because its checkpoint exists.
+  bool taskAvailable(GuidedTask task) {
+    final scope=_currentScope;
+    if(!engine.hasWord(courseId,task.senseId)||(scope!=null&&!scope.contains(task.senseId))||
+      (focus?.senseId!=null&&focus!.senseId!=task.senseId)) {return false;}
+    return task.kind==GuidedKind.teach||_planner.taskAllowed(task);
+  }
+
   Future<GuidedSession?> start({bool next=false}) async {
+    // Fail closed if an old signed category/lesson is no longer in the course.
+    _currentScope;
     final current=await load();
     if(current!=null&&(dailyDate!=null||!current.complete||!next)) return current;
     final planner=_planner;
@@ -396,7 +395,7 @@ final class GuidedLearning {
     final tasks=dailyDate!=null?planner.mixedPlan(progress:progress,now:clock(),seed:_dailySeed)
       .take(10).toList():selection==null?planner.plan(
       progress:progress,exposures:await database.guidedExposures(profileId,courseId),
-      now:clock(),seed:random.nextInt(1<<31),lessonId:guidedLessonId):planner.focusedPlan(selection,
+      now:clock(),seed:random.nextInt(1<<31),lessonId:guidedLessonId,categoryId:guidedCategoryId):planner.focusedPlan(selection,
       progress:progress,saved:selection.savedOnly
         ?(await database.savedSenses(profileId,courseId)).toSet():const {},
       now:clock(),seed:random.nextInt(1<<31)).take(10).toList();
@@ -430,6 +429,7 @@ final class GuidedLearning {
   Future<GuidedSession> advance(GuidedSession s) {
     requireData(!s.complete,'Lesson is complete');
     if(s.current.kind==GuidedKind.teach && s.stage==GuidedStage.prompt) {
+      requireData(taskAvailable(s.current),'Reviewed prompt no longer available; skip without penalty');
       return _write(s,stage:GuidedStage.prompt,cursor:s.cursor+1,exposure:s.current.senseId);
     }
     requireData(s.stage==GuidedStage.feedback||s.stage==GuidedStage.retryFeedback,'Answer not checked');
@@ -437,6 +437,13 @@ final class GuidedLearning {
       return _write(s,stage:GuidedStage.retry);
     }
     return _write(s,stage:GuidedStage.prompt,cursor:s.cursor+1);
+  }
+
+  Future<GuidedSession> skipUnavailable(GuidedSession s) {
+    requireData(!s.complete&&!taskAvailable(s.current),'Prompt is still available');
+    final ungraded=s.stage==GuidedStage.prompt&&s.current.kind!=GuidedKind.teach;
+    return _write(s,stage:GuidedStage.prompt,cursor:s.cursor+1,
+      skipped:ungraded?1:0,combo:ungraded?0:s.combo);
   }
 
   Future<GuidedSession> skip(GuidedSession s) {
@@ -452,7 +459,7 @@ final class GuidedLearning {
     final task=s.current;
     requireData(task.kind!=GuidedKind.teach,'Exposure cannot be graded');
     requireData(!task.picture&&task.kind!=GuidedKind.listening||cueReady,'Required cue unavailable');
-    requireData(_planner.taskAllowed(task),'Reviewed prompt no longer available; skip without penalty');
+    requireData(taskAvailable(task),'Reviewed prompt no longer available; skip without penalty');
     final word=engine.word(courseId,task.senseId);
     final bool correct;
     if(task.choice) {

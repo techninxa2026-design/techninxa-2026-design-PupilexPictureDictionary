@@ -17,7 +17,7 @@ class CourseFlashcardPicker extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final String profileId, courseId;
-  final String? initialLessonId;
+  final String? initialLessonId, initialCategoryId;
   final CourseSpeech? speechService;
   const CourseFlashcardPicker({
     super.key,
@@ -26,6 +26,7 @@ class CourseFlashcardPicker extends StatefulWidget {
     required this.profileId,
     required this.courseId,
     this.initialLessonId,
+    this.initialCategoryId,
     this.speechService,
   });
   @override
@@ -148,6 +149,7 @@ class _FlashcardPickerState extends State<CourseFlashcardPicker>
               reviews: data.reviews,
               now: now,
               lessonId: _lesson.isEmpty ? null : _lesson,
+              categoryId: widget.initialCategoryId,
               saved: _saved ? data.saved : null,
               dueOnly: _due,
             );
@@ -162,9 +164,24 @@ class _FlashcardPickerState extends State<CourseFlashcardPicker>
                   isExpanded: true,
                   value: _lesson,
                   items: [
-                    DropdownMenuItem(value: '', child: Text(_all(context))),
-                    for (final lesson
-                        in widget.engine.lessons[widget.courseId]!)
+                    DropdownMenuItem(
+                      value: '',
+                      child: Text(
+                        widget.initialCategoryId == null
+                            ? _all(context)
+                            : uiText(
+                                context,
+                                widget.engine.categoryTitle(
+                                  widget.courseId,
+                                  widget.initialCategoryId!,
+                                ),
+                              ),
+                      ),
+                    ),
+                    for (final lesson in widget.engine.lessonsForScope(
+                      widget.courseId,
+                      categoryId: widget.initialCategoryId,
+                    ))
                       DropdownMenuItem(
                         value: lesson.id,
                         child: Text(

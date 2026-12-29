@@ -20,6 +20,13 @@ final class CourseUnit {
   CourseUnit(this.id,this.titleKey,this.order,Set<String> senses):senseIds=Set.unmodifiable(senses);
 }
 
+final class CourseTopic {
+  final String id,titleKey,unitId;
+  final int order;
+  final Set<String> senseIds;
+  CourseTopic(this.id,this.titleKey,this.unitId,this.order,Set<String> senses):senseIds=Set.unmodifiable(senses);
+}
+
 final class CourseLesson {
   final String id;
   final List<String> senseIds, objectives;
@@ -43,6 +50,7 @@ final class MultilingualEngine {
   final Map<String,List<CourseLesson>> lessons;
   final Map<String,List<CourseUnit>> _units;
   final Map<String,Map<String,String>> _topics;
+  final Map<String,List<CourseTopic>> _topicGroups;
   final Map<String,Map<String,CourseScenePrompt>> _scenePrompts;
   final Map<String,List<CourseSceneAsset>> _studyScenes;
   // Normalization of approved lexeme forms is a one-time cost, not a
@@ -101,7 +109,7 @@ final class MultilingualEngine {
     ]) searchKey(value, word.locale),
   });
 
-  MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons,this._scenePrompts,this._studyScenes,this._units,this._topics);
+  MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons,this._scenePrompts,this._studyScenes,this._units,this._topics,this._topicGroups);
 
   factory MultilingualEngine.fromCatalog(Catalog catalog, {
     required Set<String> verifiedActivePacks,
@@ -199,9 +207,10 @@ final class MultilingualEngine {
     // Only signed, approved category ancestry may be surfaced as curriculum.
     // Do not invent units, or infer a topic from legacy dictionary page IDs.
     final categories={for(final row in records(catalog.source,'categories')) row['categoryId'] as String:row};
-    final units=<String,List<CourseUnit>>{}, topics=<String,Map<String,String>>{};
+    final units=<String,List<CourseUnit>>{}, topics=<String,Map<String,String>>{},topicGroups=<String,List<CourseTopic>>{};
     for(final course in courses.values) {
       final rootSenses=<String,Set<String>>{}, leafBySense=<String,String>{};
+      final leafSenses=<String,Set<String>>{},rootByLeaf=<String,String>{};
       for(final word in words[course.id]!) {
         final concept=catalog.concepts[catalog.senses[word.senseId]!.conceptId]!;
         if(rights[concept.rightsId]?['reviewStatus']!='approved')continue;
@@ -219,6 +228,8 @@ final class MultilingualEngine {
         }
         if(!approved)continue;
         leafBySense[word.senseId]=leaf;
+        leafSenses.putIfAbsent(leaf,()=>{}).add(word.senseId);
+        rootByLeaf[leaf]=id;
         rootSenses.putIfAbsent(id,()=>{}).add(word.senseId);
       }
       final groups=[for(final entry in rootSenses.entries)
@@ -227,16 +238,54 @@ final class MultilingualEngine {
         ..sort((a,b){final order=a.order.compareTo(b.order);return order!=0?order:a.id.compareTo(b.id);});
       units[course.id]=List.unmodifiable(groups);
       topics[course.id]=Map.unmodifiable(leafBySense);
+      final leaves=[for(final entry in leafSenses.entries)
+        CourseTopic(entry.key,categories[entry.key]!['titleKey'] as String,rootByLeaf[entry.key]!,
+          categories[entry.key]!['order'] as int,entry.value)]
+        ..sort((a,b){final order=a.order.compareTo(b.order);return order!=0?order:a.id.compareTo(b.id);});
+      topicGroups[course.id]=List.unmodifiable(leaves);
     }
     return MultilingualEngine._(Map.unmodifiable(courses),Map.unmodifiable(words),
       Map.unmodifiable({for (final e in verifiedPictures.entries)
         if(courses.containsKey(e.key)) e.key: Map<String, CoursePicture>.unmodifiable(e.value)}),
       Map.unmodifiable({for(final course in courses.values)
-        course.id:List<CourseLesson>.unmodifiable(course.lessonIds.map((id)=>CourseLesson(lessons[id]!)))}),Map.unmodifiable(prompts),Map.unmodifiable(study),Map.unmodifiable(units),Map.unmodifiable(topics));
+        course.id:List<CourseLesson>.unmodifiable(course.lessonIds.map((id)=>CourseLesson(lessons[id]!)))}),Map.unmodifiable(prompts),Map.unmodifiable(study),Map.unmodifiable(units),Map.unmodifiable(topics),Map.unmodifiable(topicGroups));
   }
 
   List<CourseUnit> units(String courseId) => _units[courseId]??const [];
   Map<String,String> topicBySense(String courseId)=>_topics[courseId]??const {};
+  List<CourseTopic> topics(String courseId,String unitId)=>List.unmodifiable(
+    (_topicGroups[courseId]??const <CourseTopic>[]).where((topic)=>topic.unitId==unitId));
+  String categoryTitle(String courseId,String categoryId) {
+    final root=units(courseId).where((unit)=>unit.id==categoryId).firstOrNull;
+    if(root!=null)return root.titleKey;
+    final topic=(_topicGroups[courseId]??const <CourseTopic>[]).where((topic)=>topic.id==categoryId).firstOrNull;
+    requireData(topic!=null,'Category not in approved course');
+    return topic!.titleKey;
+  }
+  /// Category filters are real signed taxonomy, distinct from lesson IDs.
+  /// Intersect them when both are selected; never expand outside a topic.
+  Set<String>? scopeIds(String courseId,{String? lessonId,String? categoryId}) {
+    requireData(courses.containsKey(courseId),'Course is not available');
+    Set<String>? scope;
+    if(lessonId!=null) {
+      final lesson=lessons[courseId]!.where((item)=>item.id==lessonId).firstOrNull;
+      requireData(lesson!=null,'Lesson not in available course');
+      scope=lesson!.senseIds.toSet();
+    }
+    if(categoryId!=null) {
+      final root=units(courseId).where((item)=>item.id==categoryId).firstOrNull;
+      final leaf=(_topicGroups[courseId]??const <CourseTopic>[]).where((item)=>item.id==categoryId).firstOrNull;
+      final ids=root?.senseIds??leaf?.senseIds;
+      requireData(ids!=null,'Category not in approved course');
+      scope=scope==null?ids:scope.intersection(ids!);
+    }
+    return scope==null?null:Set.unmodifiable(scope);
+  }
+  List<CourseLesson> lessonsForScope(String courseId,{String? categoryId}) {
+    final scope=scopeIds(courseId,categoryId:categoryId);
+    return List.unmodifiable(lessons[courseId]!.where((lesson)=>scope==null||lesson.senseIds.any(scope.contains)));
+  }
+
 
   List<CourseWord> words(String courseId) {
     requireData(courses.containsKey(courseId),'Course is not available');
@@ -267,6 +316,8 @@ final class MultilingualEngine {
     }
     return List.unmodifiable(found);
   }
+
+  bool hasWord(String courseId,String senseId)=>_senseIndex[courseId]?.containsKey(senseId)??false;
 
   CourseWord word(String courseId,String senseId) {
     requireData(courses.containsKey(courseId), 'Course is not available');
@@ -299,16 +350,11 @@ final class MultilingualEngine {
   /// first, then unattempted words, then due-later self-checks, with the
   /// curriculum order stable within each group.
   List<CourseWord> sceneReviewWords(String courseId,{
-    required List<Json> progress,required int now,String? lessonId,
+    required List<Json> progress,required int now,String? lessonId,String? categoryId,
     Set<String>? saved,bool dueOnly=false,
   }) {
     final courseWords=words(courseId);
-    Set<String>? scope;
-    if(lessonId!=null) {
-      final lesson=lessons[courseId]!.where((l)=>l.id==lessonId).firstOrNull;
-      requireData(lesson!=null,'Lesson not in available course');
-      scope=lesson!.senseIds.toSet();
-    }
+    final scope=scopeIds(courseId,lessonId:lessonId,categoryId:categoryId);
     final history={for(final row in progress)
       if(row['skill']==Skill.scene.name) row['sense_id']:row};
     final due=<({CourseWord word,int at,int rank})>[];

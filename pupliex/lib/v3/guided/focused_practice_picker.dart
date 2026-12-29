@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../../l10n/ui_text.dart';
 import '../data/database.dart';
 import '../multilingual/course_engine.dart';
 import '../multilingual/course_speech.dart';
@@ -12,7 +13,7 @@ class FocusedPracticePicker extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final String profileId, courseId;
-  final String? initialLessonId;
+  final String? initialLessonId, initialCategoryId;
   final GuidedFocusMode mode;
   final CourseSpeech? speechService;
   const FocusedPracticePicker({
@@ -22,6 +23,7 @@ class FocusedPracticePicker extends StatefulWidget {
     required this.profileId,
     required this.courseId,
     this.initialLessonId,
+    this.initialCategoryId,
     required this.mode,
     this.speechService,
   });
@@ -37,6 +39,7 @@ class _FocusedPracticePickerState extends State<FocusedPracticePicker> {
   GuidedFocus get _focus => GuidedFocus(
     widget.mode,
     lessonId: _lesson.isEmpty ? null : _lesson,
+    categoryId: widget.initialCategoryId,
     savedOnly: _saved,
     dueOnly: _due,
   );
@@ -129,10 +132,24 @@ class _FocusedPracticePickerState extends State<FocusedPracticePicker> {
               isExpanded: true,
               value: _lesson,
               items: [
-                DropdownMenuItem(value: '', child: Text(_all(context))),
-                for (final lesson
-                    in widget.engine.lessons[widget.courseId] ??
-                        const <CourseLesson>[])
+                DropdownMenuItem(
+                  value: '',
+                  child: Text(
+                    widget.initialCategoryId == null
+                        ? _all(context)
+                        : uiText(
+                            context,
+                            widget.engine.categoryTitle(
+                              widget.courseId,
+                              widget.initialCategoryId!,
+                            ),
+                          ),
+                  ),
+                ),
+                for (final lesson in widget.engine.lessonsForScope(
+                  widget.courseId,
+                  categoryId: widget.initialCategoryId,
+                ))
                   DropdownMenuItem(
                     value: lesson.id,
                     child: Text(

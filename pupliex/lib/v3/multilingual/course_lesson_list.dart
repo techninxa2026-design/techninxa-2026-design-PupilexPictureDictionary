@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import 'course_unit_browse.dart';
 import '../data/database.dart';
 import '../guided/guided_screen.dart';
 import 'course_engine.dart';
@@ -29,6 +30,7 @@ class CourseLessonListScreen extends StatefulWidget {
   final V3Database database;
   final String profileId, courseId;
   final Future<void> Function(BuildContext, CourseLesson) onOpenLesson;
+  final Future<void> Function(BuildContext, String)? onOpenCategory;
   const CourseLessonListScreen({
     super.key,
     required this.engine,
@@ -36,6 +38,7 @@ class CourseLessonListScreen extends StatefulWidget {
     required this.profileId,
     required this.courseId,
     required this.onOpenLesson,
+    this.onOpenCategory,
   });
 
   @override
@@ -114,6 +117,31 @@ class _CourseLessonListState extends State<CourseLessonListScreen> {
     }
   }
 
+  Future<void> _browseUnits() async {
+    if (_opening || widget.onOpenCategory == null) return;
+    setState(() => _opening = true);
+    try {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CourseUnitBrowseScreen(
+            engine: widget.engine,
+            database: widget.database,
+            profileId: widget.profileId,
+            courseId: widget.courseId,
+            onOpenCategory: widget.onOpenCategory!,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _opening = false;
+          _load = _read();
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -135,11 +163,29 @@ class _CourseLessonListState extends State<CourseLessonListScreen> {
               );
             }
             final lessons = snapshot.data!;
+            final browse =
+                widget.onOpenCategory != null &&
+                widget.engine.units(widget.courseId).isNotEmpty;
             return ListView.builder(
               padding: const EdgeInsets.all(12),
-              itemCount: lessons.length,
+              itemCount: lessons.length + (browse ? 1 : 0),
               itemBuilder: (ctx, i) {
-                final data = lessons[i], picture = data.picture;
+                if (browse && i == 0) {
+                  return Card(
+                    child: ListTile(
+                      key: const ValueKey('reviewed-browse-units'),
+                      leading: const Icon(Icons.grid_view_rounded),
+                      title: Text(reviewedUnitsTitle(context)),
+                      subtitle: Text(
+                        '${widget.engine.units(widget.courseId).length}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _opening ? null : _browseUnits,
+                    ),
+                  );
+                }
+                final data = lessons[i - (browse ? 1 : 0)],
+                    picture = data.picture;
                 return Card(
                   child: ListTile(
                     key: ValueKey('reviewed-lesson:${data.lesson.id}'),
