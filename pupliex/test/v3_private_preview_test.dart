@@ -588,7 +588,12 @@ void main() {
       await t.pumpAndSettle();
       await t.pageBack();
       await t.pumpAndSettle();
-      await tap('study-library');
+      expect(k('home:reading-resume'), findsOneWidget);
+      await tap('home:reading-resume');
+      expect(find.text('Box'), findsOneWidget);
+      expect(k('study-reveal'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
       expect(t.widget<ChoiceChip>(k('path:englishSpanish')).selected, isTrue);
       expect(k('study-resume'), findsOneWidget);
       await tap('path:bengaliEnglish');
@@ -605,6 +610,10 @@ void main() {
       await tap('study-next');
       await tap('study-close');
       expect(store.readingPosition('englishSpanish'), isNull);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(k('home:reading-resume'), findsNothing);
+      expect(k('study-library'), findsOneWidget);
       expect(store.sessions, 0);
       expect(store.xp, 0);
       expect(store.progressOf(wordId), isNull);

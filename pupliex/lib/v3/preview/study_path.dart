@@ -28,8 +28,31 @@ List<StudySet> dictionarySets(Repository repo) => [
       ),
 ];
 
-class StudyPathButton extends StatelessWidget {
+class StudyPathButton extends StatefulWidget {
   const StudyPathButton({super.key});
+  @override
+  State<StudyPathButton> createState() => _StudyPathButtonState();
+}
+
+class _StudyPathButtonState extends State<StudyPathButton> {
+  bool opening = false;
+
+  Future<void> open(GeneratedWordImages images, {bool resume = false}) async {
+    if (opening) return;
+    setState(() => opening = true);
+    try {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => StudyPath(images: images, resumeOnOpen: resume),
+        ),
+      );
+    } finally {
+      // Reading bookmarks are separate from scored progress. Refresh this
+      // Home shortcut after the learner returns from the library.
+      if (mounted) setState(() => opening = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final images = context.watch<GeneratedWordImages?>();
@@ -37,50 +60,91 @@ class StudyPathButton extends StatelessWidget {
         context.watch<Reviewed2DTransition?>() != null) {
       return const SizedBox.shrink();
     }
+    final progress = context.watch<ProgressStore>();
+    final mode = StudyDirection.values
+        .where((candidate) => candidate.name == progress.readingDirection)
+        .firstOrNull;
+    final mark = mode == null ? null : progress.readingPosition(mode.name);
+    final canResume =
+        mark != null && context.read<Repository>().word(mark) != null;
     final l = AppLocalizations.of(context);
     final b = Theme.of(context).brightness;
-    final count = NumberFormat.decimalPattern(l.localeName).format(images!.count);
+    final count = NumberFormat.decimalPattern(l.localeName)
+        .format(images!.count);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: PxTokens.surface(b),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: PxTokens.outline(b)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: const ValueKey('study-library'),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => StudyPath(images: images)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                const CircleAvatar(
-                  radius: 21,
-                  backgroundColor: Color(0xffffedc3),
-                  child: Icon(Icons.auto_stories_rounded, color: Color(0xff985300), size: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Material(
+            color: PxTokens.surface(b),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(color: PxTokens.outline(b)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: const ValueKey('study-library'),
+              onTap: opening ? null : () => unawaited(open(images)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l.fullDictionary,
-                        style: PxText.titleM.copyWith(fontSize: 16, color: PxTokens.ink(b))),
-                      Text(l.format8(count),
-                        style: PxText.label.copyWith(color: PxTokens.secondary(b))),
-                    ],
-                  ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 21,
+                      backgroundColor: Color(0xffffedc3),
+                      child: Icon(
+                        Icons.auto_stories_rounded,
+                        color: Color(0xff985300),
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.fullDictionary,
+                            style: PxText.titleM.copyWith(
+                              fontSize: 16,
+                              color: PxTokens.ink(b),
+                            ),
+                          ),
+                          Text(
+                            l.format8(count),
+                            style: PxText.label.copyWith(
+                              color: PxTokens.secondary(b),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: PxTokens.accent(b),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 4),
-                Icon(Icons.chevron_right_rounded, color: PxTokens.accent(b)),
-              ],
+              ),
             ),
           ),
-        ),
+          if (canResume && mode != null) ...[
+            const SizedBox(height: 8),
+            FilledButton.tonalIcon(
+              key: const ValueKey('home:reading-resume'),
+              onPressed: opening
+                  ? null
+                  : () => unawaited(open(images, resume: true)),
+              icon: const Icon(Icons.bookmark_rounded),
+              label: Text('${l.studyResume} · ${mode.title(l)}'),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -89,8 +153,9 @@ class StudyPathButton extends StatelessWidget {
 /// Reading practice only. Each direction remembers a single word ID. The
 /// direction and reading position are independent of interface language.
 class StudyPath extends StatefulWidget {
-  const StudyPath({super.key, required this.images});
+  const StudyPath({super.key, required this.images, this.resumeOnOpen = false});
   final GeneratedWordImages images;
+  final bool resumeOnOpen;
   @override
   State<StudyPath> createState() => _StudyPathState();
 }
@@ -107,6 +172,22 @@ class _StudyPathState extends State<StudyPath> {
   String query = '';
   bool savedOnly = false;
   bool opening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.resumeOnOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        final bookmark = store.readingPosition(direction.name);
+        if (bookmark == null) return;
+        final marked = sets.indexWhere(
+          (deck) => deck.words.any((word) => word.id == bookmark),
+        );
+        if (marked >= 0) unawaited(open(sets, marked, from: bookmark));
+      });
+    }
+  }
 
   @override
   void dispose() {
