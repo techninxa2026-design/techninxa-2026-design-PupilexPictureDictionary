@@ -14,6 +14,7 @@ import '../../theme/haptic_prefs.dart';
 import '../../core/audio.dart';
 import '../../screens/speak_screen.dart' show DeviceSpeechRecognition, SpeechRecognition;
 import 'course_recognition.dart';
+import 'course_badges.dart';
 import '../../core/progress_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../data/database.dart';
@@ -718,6 +719,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
       final recorded=await widget.engine.recordProduction(widget.database,profileId:_profileId,
         courseId:widget.course.id,senseId:widget.word.senseId,eventId:'$session-answer',
         sessionId:session,answer:pendingAnswer!,timestamp:pendingTime!,firstAttempt:true,skill:speechAnswer?Skill.speech:Skill.production);
+      if(recorded)unawaited(CourseBadges.afterRecordedDrill(widget.database,widget.engine,_profileId,widget.course.id));
       if(mounted) {
         HapticPrefs.play(context,result==Outcome.correct?PxHaptic.light:PxHaptic.medium);
         setState((){outcome=result;revealed=true;rewarded=recorded;});
@@ -810,10 +812,14 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
               await Navigator.of(context).push(MaterialPageRoute<void>(
                 builder:(_)=>CourseScenePracticeScreen(prompt:scene,
                   onListen:()=>_speak(word.target),
-                  onRecord:(point)=>widget.engine.recordScene(widget.database,
-                    profileId:_profileId,courseId:widget.course.id,senseId:word.senseId,
-                    eventId:sceneSession,sessionId:sceneSession,point:point,
-                    timestamp:timestamp??=DateTime.now().millisecondsSinceEpoch))));
+                  onRecord:(point) async {
+                    final recorded=await widget.engine.recordScene(widget.database,
+                      profileId:_profileId,courseId:widget.course.id,senseId:word.senseId,
+                      eventId:sceneSession,sessionId:sceneSession,point:point,
+                      timestamp:timestamp??=DateTime.now().millisecondsSinceEpoch);
+                    if(recorded)unawaited(CourseBadges.afterRecordedDrill(widget.database,widget.engine,_profileId,widget.course.id));
+                    return recorded;
+                  })));
               await speech.stop();
             }),
         if(!practice && !canType && !canSpeak && scene==null) Text(l.directRecallUnavailable),

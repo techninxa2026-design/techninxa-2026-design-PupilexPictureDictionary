@@ -469,7 +469,8 @@ final class GuidedLearning {
     final bonus=first&&correct&&combo%3==0?5:0;
     final event=LearningEvent(id:'${s.id}-${s.cursor}-${first?1:2}',profileId:profileId,
       courseId:courseId,senseId:task.senseId,sessionId:s.id,skill:task.skill,outcome:outcome,
-      firstAttempt:first,timestamp:clock(),earnedXp:xp);
+      firstAttempt:first,timestamp:clock(),earnedXp:xp,
+      cueKind:task.kind==GuidedKind.recognition&&task.picture?'picture':null);
     return _write(s,stage:first?GuidedStage.feedback:GuidedStage.retryFeedback,
       feedback:outcome,xp:xp,combo:combo,comboBonus:bonus,correct:first&&correct?1:0,event:event);
   }

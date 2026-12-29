@@ -10,11 +10,13 @@ import '../../l10n/ui_text.dart';
 import '../data/database.dart';
 import '../data/models.dart';
 import 'course_engine.dart';
+import 'course_badges.dart';
 import 'course_speech.dart';
 import 'course_visual_question.dart';
 import 'course_visual_screen.dart';
 import 'course_memory_screen.dart';
 import 'course_lightning_screen.dart';
+import 'course_result_celebration.dart';
 import 'tts_locale_voice.dart';
 
 enum ReviewedVisualActivity { all, questions, memory, lightning }
@@ -115,16 +117,29 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                 );
               }
             },
-            onRecord: (choice, ready) => _planner.recordAnswer(
-              widget.database,
-              question: question,
-              profileId: widget.profileId,
-              selectedSenseId: choice,
-              cuesReady: ready,
-              eventId: session,
-              sessionId: session,
-              timestamp: time ??= DateTime.now().millisecondsSinceEpoch,
-            ),
+            onRecord: (choice, ready) async {
+              final recorded = await _planner.recordAnswer(
+                widget.database,
+                question: question,
+                profileId: widget.profileId,
+                selectedSenseId: choice,
+                cuesReady: ready,
+                eventId: session,
+                sessionId: session,
+                timestamp: time ??= DateTime.now().millisecondsSinceEpoch,
+              );
+              if (recorded) {
+                unawaited(
+                  CourseBadges.afterRecordedDrill(
+                    widget.database,
+                    widget.engine,
+                    widget.profileId,
+                    widget.courseId,
+                  ),
+                );
+              }
+              return recorded;
+            },
           ),
         ),
       );
@@ -150,6 +165,14 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
         MaterialPageRoute<void>(
           builder: (_) => CourseLightningScreen(
             questions: questions,
+            onDetails: () => CourseRoundDetails.load(
+              widget.database,
+              widget.engine,
+              widget.profileId,
+              widget.courseId,
+              session,
+              now: DateTime.now(),
+            ),
             pictures: widget.engine.pictures[widget.courseId]!,
             onListen: (q) async {
               final ok = await _voice.say(
@@ -227,6 +250,14 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
         MaterialPageRoute<void>(
           builder: (_) => CourseMemoryScreen(
             deck: deck,
+            onDetails: () => CourseRoundDetails.load(
+              widget.database,
+              widget.engine,
+              widget.profileId,
+              widget.courseId,
+              session,
+              now: DateTime.now(),
+            ),
             pictures: widget.engine.pictures[widget.courseId]!,
             onCompleted: (moves) async {
               await widget.database.recordReviewedMemoryCompletion(

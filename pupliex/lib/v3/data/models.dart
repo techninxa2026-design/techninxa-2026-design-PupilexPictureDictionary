@@ -194,7 +194,7 @@ final class LearningEvent {
   final Outcome outcome;
   final bool firstAttempt;
   final int timestamp, earnedXp;
-  final String? response;
+  final String? response, cueKind;
   LearningEvent({
     required this.id,
     required this.profileId,
@@ -207,12 +207,17 @@ final class LearningEvent {
     required this.timestamp,
     required this.earnedXp,
     this.response,
+    this.cueKind,
   }) {
     for (final v in [id, profileId, courseId, senseId, sessionId]) {
       stableId(v);
     }
     nonnegative(timestamp, 'timestamp');
     nonnegative(earnedXp, 'earnedXp');
+    requireData(
+      cueKind == null || (cueKind == 'picture' && skill == Skill.recognition),
+      'Invalid reviewed cue classification',
+    );
     requireData(
       skill != Skill.legacyComposite && courseId != 'legacy-en',
       'Legacy course is import only',
@@ -234,5 +239,6 @@ final class LearningEvent {
     'timestamp': timestamp,
     'earnedXp': earnedXp,
     'response': response,
+    if (cueKind != null) 'cueKind': cueKind,
   };
 }

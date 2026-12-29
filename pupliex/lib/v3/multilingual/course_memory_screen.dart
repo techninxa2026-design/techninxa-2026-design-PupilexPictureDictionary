@@ -14,6 +14,7 @@ import '../data/models.dart';
 import 'course_engine.dart';
 import 'course_visual_question.dart';
 import 'course_session_exit.dart';
+import 'course_result_celebration.dart';
 import 'language_rules.dart';
 
 class CourseMemoryScreen extends StatefulWidget {
@@ -21,12 +22,14 @@ class CourseMemoryScreen extends StatefulWidget {
   final Map<String, CoursePicture> pictures;
   final Future<bool> Function(int, int, bool) onMatch;
   final Future<void> Function(int)? onCompleted;
+  final Future<CourseRoundDetails> Function()? onDetails;
   const CourseMemoryScreen({
     super.key,
     required this.deck,
     required this.pictures,
     required this.onMatch,
     this.onCompleted,
+    this.onDetails,
   });
   @override
   State<CourseMemoryScreen> createState() => _CourseMemoryState();
@@ -43,6 +46,11 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
   bool _busy = false, _retry = false, _started = false, _assetError = false;
   bool _completionSaved = false, _completionRetry = false;
   bool _confirming = false, _active = true;
+  Future<CourseRoundDetails>? _details;
+  void _loadDetails() {
+    final load = widget.onDetails;
+    if (load != null) _details = CourseRoundDetails.observe(load());
+  }
 
   @override
   void initState() {
@@ -206,7 +214,12 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
     }
     try {
       await widget.onCompleted?.call(_moves);
-      if (mounted) setState(() => _completionSaved = true);
+      if (mounted) {
+        setState(() {
+          _completionSaved = true;
+          _loadDetails();
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _completionRetry = true);
     } finally {
@@ -381,6 +394,14 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
                     ),
                   ],
                   Center(child: Text('XP: $_xp')),
+                  if (_completionSaved)
+                    CourseRoundDetailsPanel(
+                      correct: 0,
+                      attempted: 0,
+                      memoryCompleted: true,
+                      details: _details,
+                      retry: () => setState(_loadDetails),
+                    ),
                 ],
                 TextButton(
                   onPressed:

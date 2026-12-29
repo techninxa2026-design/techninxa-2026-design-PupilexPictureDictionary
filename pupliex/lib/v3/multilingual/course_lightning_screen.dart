@@ -7,6 +7,7 @@ import '../../l10n/ui_text.dart';
 import 'course_engine.dart';
 import 'course_lightning_clock.dart';
 import 'course_session_exit.dart';
+import 'course_result_celebration.dart';
 import 'course_visual_question.dart';
 import 'course_visual_screen.dart';
 
@@ -30,6 +31,7 @@ class CourseLightningScreen extends StatefulWidget {
   onAward;
   final Future<void> Function(int, CourseVisualQuestion)? onSkip;
   final Future<int> Function(bool)? onFinished;
+  final Future<CourseRoundDetails> Function()? onDetails;
   final Future<void> Function(CourseVisualQuestion)? onListen;
   final Duration Function()? clockNow;
   const CourseLightningScreen({
@@ -40,6 +42,7 @@ class CourseLightningScreen extends StatefulWidget {
     this.onAward,
     this.onSkip,
     this.onFinished,
+    this.onDetails,
     this.onListen,
     this.clockNow,
   }) : assert(onRecord != null || onAward != null);
@@ -67,6 +70,12 @@ class _CourseLightningState extends State<CourseLightningScreen>
       _finalizing = false,
       _rewardComplete = false,
       _confirming = false;
+  Future<CourseRoundDetails>? _details;
+  void _loadDetails() {
+    final load = widget.onDetails;
+    if (load != null) _details = CourseRoundDetails.observe(load());
+  }
+
   Duration get _now => widget.clockNow?.call() ?? _monotonic.elapsed;
 
   @override
@@ -253,6 +262,7 @@ class _CourseLightningState extends State<CourseLightningScreen>
         setState(() {
           _xp += bonus;
           _rewardComplete = true;
+          _loadDetails();
         });
       }
     } catch (_) {
@@ -303,16 +313,27 @@ class _CourseLightningState extends State<CourseLightningScreen>
     if (_finished) {
       return Scaffold(
         appBar: AppBar(title: Text(lightningTitle(context))),
-        body: Center(
-          child: Column(
+        body: SafeArea(
+          child: ListView(
             key: const ValueKey('lightning-result'),
-            mainAxisSize: MainAxisSize.min,
+            padding: const EdgeInsets.all(20),
             children: [
               if (_timedOut)
                 const UiText('Time is up!')
               else
                 Text(l.guidedComplete),
               Text(l.guidedResult(_correct, _attempts, _skipped, _xp)),
+              if (_timedOut)
+                Text(
+                  '${uiText(context, "Unanswered questions")}: ${widget.questions.length - _attempts - _skipped}',
+                ),
+              if (_rewardComplete)
+                CourseRoundDetailsPanel(
+                  correct: _correct,
+                  attempted: _attempts,
+                  details: _details,
+                  retry: () => setState(_loadDetails),
+                ),
               if (_finalizing) const CircularProgressIndicator(),
               if (!_finalizing && !_rewardComplete) ...[
                 Text(l.saveFailed),

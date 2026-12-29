@@ -14,6 +14,7 @@ import '../../theme/motion_prefs.dart';
 import '../../theme/haptic_prefs.dart';
 import '../data/models.dart';
 import '../multilingual/course_engine.dart';
+import '../multilingual/course_result_celebration.dart';
 import '../multilingual/course_speech.dart';
 import '../multilingual/language_rules.dart';
 import '../multilingual/tts_locale_voice.dart';
@@ -114,6 +115,9 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
   final answer=TextEditingController();
   late final CourseSpeech speech;
   GuidedSession? session;
+  String? _resultSession;
+  bool _celebrateResult=false;
+  Future<CourseRoundDetails>? _resultDetails;
   bool busy=true, failed=false, cueReady=false, playing=false;
   int cueTicket=0;
   bool tileMode=false, productionHint=false;
@@ -243,11 +247,23 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
     super.dispose();
   }
 
+  Future<CourseRoundDetails> _detailsFor(String sessionId) {
+    final learning=widget.learning;
+    return CourseRoundDetails.observe(CourseRoundDetails.load(learning.database,learning.engine,
+      learning.profileId,learning.courseId,sessionId,now:DateTime.fromMillisecondsSinceEpoch(learning.clock())));
+  }
+
   void _apply(GuidedSession? state) {
     cueTicket++;
     unawaited(speech.stop());
     answer.clear();
     _resetProduction(state);
+    if(state?.complete==true&&_resultSession!=state!.id) {
+      _celebrateResult=session!=null&&!session!.complete&&session!.id==state.id;
+      _resultSession=state.id;
+      _resultDetails=_detailsFor(state.id);
+    }
+    if(state?.complete!=true) {_resultSession=null;_resultDetails=null;}
     setState(() {session=state;busy=false;failed=false;cueReady=false;playing=false;});
     // Listening prompts pronounce the reviewed target term, respecting the
     // same autoplay preference as discovery. A failed voice never enables an
@@ -346,7 +362,8 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
         Text(l.guidedNoTasks),TextButton(onPressed:()=>_load(next:true),child:Text(l.retry))];
     } else if(s.complete) {
       children=[
-        Icon(Icons.check_circle_outline,size:56,color:Theme.of(context).colorScheme.primary),
+        CourseRoundDetailsPanel(key:ValueKey('guided-result:${s.id}'),correct:s.correct,attempted:s.questions-s.skipped,
+          details:_resultDetails,showRecovery:true,celebrate:_celebrateResult,retry:()=>setState(()=>_resultDetails=_detailsFor(s.id))),
         Text(l.guidedComplete,style:Theme.of(context).textTheme.headlineSmall),
         Text(l.guidedResult(s.correct,s.questions,s.skipped,s.xp)),
         if(widget.learning.dailyDate==null)

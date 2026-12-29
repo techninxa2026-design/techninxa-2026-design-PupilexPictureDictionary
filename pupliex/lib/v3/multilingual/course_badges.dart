@@ -50,9 +50,8 @@ final class CourseBadgeProgress {
       if (row['first_attempt'] != 1) continue;
       final id = row['sense_id'] as String;
       if (!currentSenses.contains(id)) continue;
-      final outcome = jsonMap(
-        jsonDecode(row['payload'] as String),
-      )['correctness'];
+      final payload = jsonMap(jsonDecode(row['payload'] as String));
+      final outcome = payload['correctness'];
       if (outcome != 'correct' && outcome != 'incorrect') continue;
       attempted.add(id);
       final topic = topicBySense[id];
@@ -62,7 +61,8 @@ final class CourseBadgeProgress {
       if (skill == 'scene' ||
           (skill == 'recognition' &&
               (session.startsWith('visual-') ||
-                  session.startsWith('lightning-')))) {
+                  session.startsWith('lightning-') ||
+                  payload['cueKind'] == 'picture'))) {
         visual++;
       }
       if (skill == 'listening') listening++;
@@ -179,4 +179,75 @@ final class CourseBadges {
       );
     },
   );
+
+  /// Result surfaces need only newly earned badges. Avoid solving the entire
+  /// mastery model until a thousand distinct high-box senses could qualify.
+  static Future<List<BadgeDef>> refresh(
+    V3Database db,
+    MultilingualEngine engine,
+    String profile,
+    String course, {
+    required DateTime now,
+  }) => db.evaluateReviewedBadges(
+    profile,
+    course,
+    now: now,
+    evaluate: (evidence) {
+      final candidates = {
+        for (final row in evidence.progress)
+          if ((row['box'] as int) >= 4 && (row['correct'] as int) > 0)
+            row['sense_id'] as String,
+      };
+      final mastered =
+          candidates.length < 1000 ||
+              evidence.unlocked.contains('vocabulary_legend')
+          ? 0
+          : CourseProgressSummary.calculate(
+              engine,
+              course,
+              progress: evidence.progress,
+              exposures: evidence.exposed,
+              saved: evidence.saved,
+              now: now.millisecondsSinceEpoch,
+            ).masteredWords;
+      final badges = CourseBadgeProgress.calculate(
+        events: evidence.events,
+        rounds: evidence.rounds,
+        currentSenses: engine.words(course).map((word) => word.senseId).toSet(),
+        topicBySense: engine.topicBySense(course),
+        goalDays: evidence.goals,
+        masteredWords: mastered,
+        alreadyUnlocked: evidence.unlocked,
+      );
+      final earned = {
+        for (final badge in badges)
+          if (badge.unlocked) badge.definition.id,
+      };
+      return (
+        result: List<BadgeDef>.unmodifiable([
+          for (final badge in badges)
+            if (earned.contains(badge.definition.id) &&
+                !evidence.unlocked.contains(badge.definition.id))
+              badge.definition,
+        ]),
+        earned: earned,
+      );
+    },
+  );
+
+  /// Single drills have no result-round screen. Persist their achievements
+  /// without ever treating a badge refresh failure as a failed graded answer.
+  static Future<void> afterRecordedDrill(
+    V3Repository db,
+    MultilingualEngine engine,
+    String profile,
+    String course,
+  ) async {
+    if (db is! V3Database) return;
+    try {
+      await refresh(db, engine, profile, course, now: DateTime.now());
+    } catch (_) {
+      /* The progress page can recalculate from durable events. */
+    }
+  }
 }

@@ -10,6 +10,7 @@ import '../../l10n/ui_text.dart';
 import '../data/database.dart';
 import '../data/models.dart';
 import 'course_engine.dart';
+import 'course_badges.dart';
 import 'course_scene_screen.dart';
 import 'course_speech.dart';
 import 'language_rules.dart';
@@ -102,16 +103,29 @@ class _CourseScenePickerState extends State<CourseScenePickerScreen>
                 );
               }
             },
-            onRecord: (point) => widget.engine.recordScene(
-              widget.database,
-              profileId: widget.profileId,
-              courseId: widget.courseId,
-              senseId: word.senseId,
-              eventId: session,
-              sessionId: session,
-              point: point,
-              timestamp: timestamp ??= DateTime.now().millisecondsSinceEpoch,
-            ),
+            onRecord: (point) async {
+              final recorded = await widget.engine.recordScene(
+                widget.database,
+                profileId: widget.profileId,
+                courseId: widget.courseId,
+                senseId: word.senseId,
+                eventId: session,
+                sessionId: session,
+                point: point,
+                timestamp: timestamp ??= DateTime.now().millisecondsSinceEpoch,
+              );
+              if (recorded) {
+                unawaited(
+                  CourseBadges.afterRecordedDrill(
+                    widget.database,
+                    widget.engine,
+                    widget.profileId,
+                    widget.courseId,
+                  ),
+                );
+              }
+              return recorded;
+            },
           ),
         ),
       );

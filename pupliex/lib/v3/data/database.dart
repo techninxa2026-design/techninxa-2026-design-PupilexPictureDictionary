@@ -313,6 +313,20 @@ final class V3Database implements V3Repository,FlashcardRepository {
     db.query('progress', where: 'profile_id=? AND course_id=?',
       whereArgs: [profile, course]);
 
+  /// Count actual successful retries only when a matching first attempt was wrong.
+  Future<int> reviewedRoundRecovered(String profile,String course,String session) async {
+    final rows=await db.query('events',columns:['sense_id','skill','payload','first_attempt'],
+      where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:[profile,course,session]);
+    final wrong=<({String sense,String skill})>{},recovered=<({String sense,String skill})>{};
+    for(final row in rows) {
+      final id=(sense:row['sense_id'] as String,skill:row['skill'] as String);
+      final outcome=jsonMap(jsonDecode(row['payload'] as String))['correctness'];
+      if(row['first_attempt']==1&&outcome=='incorrect')wrong.add(id);
+      if(row['first_attempt']==0&&outcome=='correct')recovered.add(id);
+    }
+    return recovered.intersection(wrong).length;
+  }
+
   /// Evaluate and persist earned achievements against a single scoped snapshot.
   /// A concurrent reset cannot reinsert stale badge claims after the reset.
   Future<T> evaluateReviewedBadges<T>(String profile,String course,{required DateTime now,
@@ -421,7 +435,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
     requireData(session.startsWith('lightning-')&&ordinal>=0&&ordinal<60&&timestamp>=0,'Invalid Lightning step');
     if(event!=null) {
       requireData(event.profileId==profile&&event.courseId==course&&event.sessionId==session&&event.senseId==senseId&&
-        event.timestamp==timestamp&&event.skill==Skill.recognition&&event.firstAttempt&&
+        event.timestamp==timestamp&&event.skill==Skill.recognition&&event.firstAttempt&&event.cueKind==null&&
         event.outcome!=Outcome.ungraded&&event.earnedXp==(event.outcome==Outcome.correct?10:0),'Invalid Lightning event');
     }
     final key=[profile,course,session];
@@ -486,7 +500,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
   /// Persist the verified match even if recall is not yet due for XP.
   Future<bool> recordReviewedMemoryMatch(LearningEvent event)=>db.transaction((tx) async {
     requireData(event.sessionId.startsWith('memory-')&&event.skill==Skill.recognition&&
-      event.firstAttempt&&event.outcome==Outcome.correct&&event.earnedXp==10,'Invalid memory match');
+      event.firstAttempt&&event.outcome==Outcome.correct&&event.earnedXp==10&&event.cueKind==null,'Invalid memory match');
     final key=[event.profileId,event.courseId,event.sessionId];
     final payload=canonicalJson(event.toJson());
     final prior=await tx.query('reviewed_memory_matches',where:'profile_id=? AND course_id=? AND session_id=? AND sense_id=?',
@@ -599,6 +613,14 @@ final class V3Database implements V3Repository,FlashcardRepository {
       requireData(event.profileId == profile && event.courseId == course &&
         event.sessionId == session && event.outcome != Outcome.ungraded,
         'Event does not belong to guided checkpoint');
+      if(event.cueKind!=null) {
+        requireData(prior!=null&&prior['session_id']==session,'Missing reviewed picture checkpoint');
+        final old=jsonMap(jsonDecode(prior!['payload'] as String)),tasks=records(old,'tasks');
+        final index=nonnegative(old['cursor'],'cursor');
+        requireData(index<tasks.length&&tasks[index]['picture']==true&&
+          tasks[index]['kind']=='recognition'&&tasks[index]['sense']==event.senseId,
+          'Picture cue does not belong to reviewed checkpoint');
+      }
       requireData(await _recordEvent(tx, event),
         'Guided task is no longer due; skip without penalty');
     }
@@ -884,7 +906,10 @@ final class V3Database implements V3Repository,FlashcardRepository {
   }
 
   @override
-  Future<bool> recordEvent(LearningEvent e) => db.transaction((tx) => _recordEvent(tx, e));
+  Future<bool> recordEvent(LearningEvent e) {
+    requireData(e.cueKind==null,'Picture cue classification requires reviewed checkpoint');
+    return db.transaction((tx) => _recordEvent(tx, e));
+  }
 
   Future<bool> _recordEvent(DatabaseExecutor tx, LearningEvent e) async {
     final payload = canonicalJson(e.toJson());
