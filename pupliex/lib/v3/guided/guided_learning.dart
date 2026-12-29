@@ -15,16 +15,17 @@ enum GuidedFocusMode { listening, typing, tiles, mixed }
 /// while the available words are re-planned from current course progress.
 final class GuidedFocus {
   final GuidedFocusMode mode;
-  final String? lessonId;
+  final String? lessonId,senseId;
   final bool savedOnly,dueOnly;
-  const GuidedFocus(this.mode,{this.lessonId,this.savedOnly=false,this.dueOnly=false});
+  const GuidedFocus(this.mode,{this.lessonId,this.senseId,this.savedOnly=false,this.dueOnly=false});
 
   GuidedKind get kind => switch(mode) {
     GuidedFocusMode.listening=>GuidedKind.listening,
     GuidedFocusMode.typing||GuidedFocusMode.tiles=>GuidedKind.production,
     GuidedFocusMode.mixed=>throw StateError('Mixed round has multiple skills'),
   };
-  String get key => canonicalJson({'mode':mode.name,'lesson':lessonId,'saved':savedOnly,'due':dueOnly});
+  String get key => canonicalJson({'mode':mode.name,'lesson':lessonId,'saved':savedOnly,'due':dueOnly,
+    if(senseId!=null)'sense':senseId});
 }
 
 final class GuidedTask {
@@ -143,7 +144,7 @@ final class GuidedPlanner {
   /// Select one eligible prompt per sense, oldest due tasks first, then
   /// rotate through safe unattempted skills for an explicitly short mixed round.
   List<GuidedTask> mixedPlan({required List<Json> progress,required int now,required int seed,
-    String? lessonId,Set<String>? saved,bool dueOnly=false}) {
+    String? lessonId,String? senseId,Set<String>? saved,bool dueOnly=false}) {
     Set<String>? scope;
     if(lessonId!=null) {
       final lesson=engine.lessons[courseId]?.where((l)=>l.id==lessonId).firstOrNull;
@@ -157,7 +158,8 @@ final class GuidedPlanner {
     final fresh={for(final kind in kinds)kind:<GuidedTask>[]};
     for(var i=0;i<words.length;i++) {
       final word=words[i];
-      if((scope!=null&&!scope.contains(word.senseId))||(saved!=null&&!saved.contains(word.senseId)))continue;
+      if((scope!=null&&!scope.contains(word.senseId))||(saved!=null&&!saved.contains(word.senseId))||
+        (senseId!=null&&word.senseId!=senseId)) {continue;}
       for(final kind in kinds) {
         final row=rows[(word.senseId,kind.name)];
         if(row!=null&&(row['due_at'] as int)>now)continue;
@@ -203,7 +205,7 @@ final class GuidedPlanner {
   List<GuidedTask> focusedPlan(GuidedFocus focus,{required List<Json> progress,
     required Set<String> saved,required int now,required int seed}) {
     if(focus.mode==GuidedFocusMode.mixed) {
-      return mixedPlan(progress:progress,now:now,seed:seed,lessonId:focus.lessonId,
+      return mixedPlan(progress:progress,now:now,seed:seed,lessonId:focus.lessonId,senseId:focus.senseId,
         saved:focus.savedOnly?saved:null,dueOnly:focus.dueOnly);
     }
     Set<String>? scope;
@@ -217,7 +219,8 @@ final class GuidedPlanner {
     final rng=Random(seed);
     for(var i=0;i<words.length;i++) {
       final w=words[i];
-      if((scope!=null&&!scope.contains(w.senseId))||(focus.savedOnly&&!saved.contains(w.senseId))) continue;
+      if((scope!=null&&!scope.contains(w.senseId))||(focus.savedOnly&&!saved.contains(w.senseId))||
+        (focus.senseId!=null&&w.senseId!=focus.senseId)) {continue;}
       final row=rows[w.senseId];
       if(row!=null&&(row['due_at'] as int)>now) continue;
       final attempted=row!=null&&((row['correct'] as int)+(row['wrong'] as int))>0;

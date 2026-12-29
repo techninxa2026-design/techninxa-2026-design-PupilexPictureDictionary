@@ -44,7 +44,15 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'pupilex-reviewed-direction': 'en-es',
       });
-      String? opened, browsed, practiced, settings, daily, dailyRound, lessons;
+      String? opened,
+          browsed,
+          practiced,
+          settings,
+          daily,
+          dailyRound,
+          lessons,
+          review,
+          resume;
       await t.pumpWidget(
         MaterialApp(
           theme: pupilexTheme(Brightness.light),
@@ -66,6 +74,18 @@ void main() {
                     practiced = c.id;
                   },
                   onProgress: (_) async {},
+                  onLoadReview: (_) async => (
+                    dueSkills: 3,
+                    dueWords: 2,
+                    blockedDue: 1,
+                    resumable: true,
+                  ),
+                  onReview: (c) async {
+                    review = c.id;
+                  },
+                  onResume: (c) async {
+                    resume = c.id;
+                  },
                   onLessons: (c) async {
                     lessons = c.id;
                   },
@@ -106,6 +126,24 @@ void main() {
       await t.tap(lessonButton);
       await t.pumpAndSettle();
       expect(lessons, 'en-es');
+      final reviewButton = find.byKey(const ValueKey('reviewed-home-review'));
+      await t.scrollUntilVisible(
+        reviewButton,
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.ensureVisible(reviewButton);
+      await t.pumpAndSettle();
+      await t.tap(reviewButton);
+      await t.pumpAndSettle();
+      expect(review, 'en-es');
+      final resumeButton = find.byKey(const ValueKey('reviewed-home-resume'));
+      await t.ensureVisible(resumeButton);
+      await t.pumpAndSettle();
+      await t.tap(resumeButton);
+      await t.pumpAndSettle();
+      expect(resume, 'en-es');
+
       final gear = find.byKey(const ValueKey('reviewed-home-settings'));
       await t.ensureVisible(gear);
       await t.pumpAndSettle();

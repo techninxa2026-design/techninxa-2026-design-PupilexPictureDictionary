@@ -13,6 +13,7 @@ import '../../widgets/pip_mascot.dart';
 import '../data/models.dart';
 import 'course_engine.dart';
 import 'course_rewards.dart';
+import 'course_progress.dart';
 import 'course_rewards_widgets.dart';
 import 'course_daily_word.dart';
 import 'course_lesson_list.dart';
@@ -26,6 +27,8 @@ class ReviewedCourseHome extends StatefulWidget {
   final Future<void> Function(Course)? onSettings;
   final Future<void> Function(Course)? onLessons;
   final Future<CourseRewards> Function(Course)? onLoadRewards;
+  final Future<ReviewedHomeReview> Function(Course)? onLoadReview;
+  final Future<void> Function(Course)? onReview, onResume;
   final Future<void> Function(Course, CourseWord)? onDailyWord;
   final Future<void> Function(Course, DateTime)? onDailyChallenge;
   const ReviewedCourseHome({
@@ -39,6 +42,9 @@ class ReviewedCourseHome extends StatefulWidget {
     this.onSettings,
     this.onLessons,
     this.onLoadRewards,
+    this.onLoadReview,
+    this.onReview,
+    this.onResume,
     this.onDailyWord,
     this.onDailyChallenge,
   });
@@ -52,6 +58,7 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome>
   String? _selected;
   bool _touched = false, _opening = false;
   Future<CourseRewards>? _rewardLoad;
+  Future<ReviewedHomeReview>? _reviewLoad;
   DateTime _now = DateTime.now();
   Timer? _dayTimer;
   bool get _hasDaily =>
@@ -103,6 +110,7 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome>
     _rewardLoad = selected == null
         ? null
         : widget.onLoadRewards?.call(selected);
+    _reviewLoad = selected == null ? null : widget.onLoadReview?.call(selected);
   }
 
   @override
@@ -419,6 +427,59 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome>
                 );
               }
               return CourseRewardsCard(rewards: snapshot.data!, compact: true);
+            },
+          ),
+        ],
+        if (_reviewLoad != null) ...[
+          const SizedBox(height: 12),
+          FutureBuilder(
+            future: _reviewLoad,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const LinearProgressIndicator();
+              }
+              if (snapshot.hasError || !snapshot.hasData) {
+                return TextButton(
+                  onPressed: () => setState(_refreshRewards),
+                  child: Text(l.retry),
+                );
+              }
+              final data = snapshot.data!;
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        '${l.courseDue}: ${data.dueSkills} · ${l.ui142}: ${data.dueWords}',
+                        key: const ValueKey('reviewed-home-due-count'),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      if (data.blockedDue > 0)
+                        Text('${l.courseBlockedDue}: ${data.blockedDue}'),
+                      if (widget.onReview != null)
+                        OutlinedButton.icon(
+                          key: const ValueKey('reviewed-home-review'),
+                          icon: const Icon(Icons.replay),
+                          label: Text(l.courseDue),
+                          onPressed: _opening || data.dueWords == 0
+                              ? null
+                              : () => _launch(course, widget.onReview!),
+                        ),
+                      if (data.resumable && widget.onResume != null)
+                        FilledButton.icon(
+                          key: const ValueKey('reviewed-home-resume'),
+                          icon: const Icon(Icons.play_arrow),
+                          label: Text(l.guidedResume),
+                          onPressed: _opening
+                              ? null
+                              : () => _launch(course, widget.onResume!),
+                        ),
+                    ],
+                  ),
+                ),
+              );
             },
           ),
         ],

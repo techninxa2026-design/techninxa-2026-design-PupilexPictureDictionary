@@ -30,6 +30,15 @@ final class CourseSkillSummary {
 /// A current reviewed skill state, not a self-rating or a historical success.
 enum ReviewedSkillStatus { notLearned, learned, mastered }
 
+enum ReviewedWordFilter { all, saved, weak, due }
+
+typedef ReviewedHomeReview = ({
+  int dueSkills,
+  int dueWords,
+  int blockedDue,
+  bool resumable,
+});
+
 final class CourseProgressSummary {
   final int words,
       exposed,
@@ -40,6 +49,8 @@ final class CourseProgressSummary {
       blockedDue;
   final List<CourseSkillSummary> skills;
   final Map<String, Map<Skill, ReviewedSkillStatus>> wordSkills;
+  final Map<String, Set<Skill>> dueSkills;
+  final Set<String> dueSenseIds, weakSenseIds;
   const CourseProgressSummary(
     this.words,
     this.exposed,
@@ -50,6 +61,9 @@ final class CourseProgressSummary {
     this.blockedDue,
     this.skills,
     this.wordSkills,
+    this.dueSkills,
+    this.dueSenseIds,
+    this.weakSenseIds,
   );
 
   Map<Skill, ReviewedSkillStatus> statusFor(String senseId) =>
@@ -113,6 +127,7 @@ final class CourseProgressSummary {
         },
     };
     var actionable = 0, blocked = 0;
+    final dueSkills = <String, Set<Skill>>{}, weak = <String>{};
     for (final skill in progressSkills) {
       final scope = allowed[skill]!;
       var met = 0,
@@ -144,7 +159,11 @@ final class CourseProgressSummary {
         }
         attempted++;
         if ((row['correct'] as int) > 0) recalled++;
-        if (isDue) due++;
+        if ((row['wrong'] as int) > 0 && box <= 1) weak.add(id);
+        if (isDue) {
+          due++;
+          dueSkills.putIfAbsent(id, () => <Skill>{}).add(skill);
+        }
       }
       actionable += due;
       result.add(
@@ -186,6 +205,12 @@ final class CourseProgressSummary {
         for (final row in statuses.entries)
           row.key: Map<Skill, ReviewedSkillStatus>.unmodifiable(row.value),
       }),
+      Map<String, Set<Skill>>.unmodifiable({
+        for (final e in dueSkills.entries)
+          e.key: Set<Skill>.unmodifiable(e.value),
+      }),
+      Set<String>.unmodifiable(dueSkills.keys),
+      Set<String>.unmodifiable(weak),
     );
   }
 }

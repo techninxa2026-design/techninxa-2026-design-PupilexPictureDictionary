@@ -747,3 +747,24 @@ The Lightning count is the exact bounded union of eligible distinct visual
 questions without planning the same set twice. Synthetic split-lesson tests
 verify actual mode counts, exact lesson navigation, scoped Words and the
 selected practice picker. Taxonomy/content acceptance is not implied.
+
+## Actionable reviewed due, weak and saved lists
+
+Course progress exposes exact eligible due-skill rows and their distinct
+sense IDs, independently from weak (wrong history with a low current box)
+and saved words. Unavailable reviewed capability is still counted as
+blocked rather than offered as a score. Home presents actual due skills and
+words, a direct due-list action, and resumes the existing incomplete mixed
+guided session instead of replacing it. The zero-due action is disabled;
+blocked due counts remain visible. Progress links actual saved/weak/due lists
+and refreshes after returning.
+
+Words can filter to actual stored saved or reviewed weak/due senses, intersect
+the selected signed lesson, search and paginate, keep the header scrollable
+on compact screens, and use verified thumbnails. A due-word practice action
+opens a resumable mixed exercise explicitly scoped to that sense and due
+skill, or the approved speech/word/scene path when appropriate. Previous
+lesson/mode checkpoints keep their existing scope keys. Synthetic tests
+cover actual due/weak distinction, single-sense review, filtered saved/weak
+lists, exact progress action and home due/resume routing. Content and actual
+Android acceptance remain separate.

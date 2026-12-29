@@ -292,8 +292,7 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
                 await _openReviewedPracticeHub(context,engine,db,course.id);
               },
               onProgress:(course) async {
-                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
-                  CourseProgressScreen(database:db,engine:engine,profileId:_profileId,courseId:course.id)));
+                await _openReviewedCourseProgress(context,engine,db,course);
               },
               onLessons:(course) async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
@@ -302,6 +301,23 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
                       CourseVocabularyScreen(engine:engine,database:db,course:course,lessonId:lesson.id))))));
               },
               onLoadRewards:(course)=>CourseRewards.load(db,_profileId,course.id,now:DateTime.now()),
+              onLoadReview:(course) async {
+                final summary=CourseProgressSummary.calculate(engine,course.id,
+                  progress:await db.courseProgress(_profileId,course.id),
+                  exposures:const {},saved:const {},now:DateTime.now().millisecondsSinceEpoch);
+                final guided=await GuidedLearning(database:db,engine:engine,profileId:_profileId,courseId:course.id).load();
+                return (dueSkills:summary.actionableDue,dueWords:summary.dueSenseIds.length,
+                  blockedDue:summary.blockedDue,resumable:guided!=null&&!guided.complete);
+              },
+              onReview:(course) async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  CourseVocabularyScreen(engine:engine,database:db,course:course,initialFilter:ReviewedWordFilter.due)));
+              },
+              onResume:(course) async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  GuidedLearningScreen(learning:GuidedLearning(database:db,engine:engine,
+                    profileId:_profileId,courseId:course.id))));
+              },
               onDailyWord:(course,word) async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
                   CourseWordScreen(engine:engine,database:db,course:course,word:word)));
@@ -369,152 +385,197 @@ Future<void> _openReviewedPracticeHub(BuildContext context,MultilingualEngine en
                   })));
 }
 
+Future<void> _openReviewedCourseProgress(BuildContext context,MultilingualEngine engine,
+  V3Database database,Course course) async {
+  await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+    CourseProgressScreen(database:database,engine:engine,profileId:_profileId,courseId:course.id,
+      onOpenWords:(ctx,filter)=>Navigator.of(ctx).push(MaterialPageRoute<void>(builder:(_)=>
+        CourseVocabularyScreen(engine:engine,database:database,course:course,initialFilter:filter))))));
+}
+
 class CourseVocabularyScreen extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final Course course;
   final String? lessonId;
-  const CourseVocabularyScreen({super.key,required this.engine,required this.database,required this.course,this.lessonId});
+  final ReviewedWordFilter initialFilter;
+  const CourseVocabularyScreen({super.key,required this.engine,required this.database,required this.course,
+    this.lessonId,this.initialFilter=ReviewedWordFilter.all});
   @override
   State<CourseVocabularyScreen> createState()=>_CourseVocabularyScreenState();
 }
+
 class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
-  String query='';
+  final _search=TextEditingController();
   final words=<CourseWord>[];
-  bool hasMore=false, savedOnly=false, loadingSaved=false;
-  Set<String> savedIds={};
+  bool hasMore=false,loadingFilter=false;
+  late ReviewedWordFilter _filter=widget.initialFilter;
+  Set<String> _filterIds={};
   late final CourseLesson? _lesson=widget.lessonId==null?null:
     widget.engine.lessons[widget.course.id]!.firstWhere((l)=>l.id==widget.lessonId);
   late final Set<String>? _lessonIds=_lesson?.senseIds.toSet();
-  late Future<CourseProgressSummary> _mastery = _loadMastery();
+  late Future<CourseProgressSummary> _mastery=_loadMastery();
 
   Future<CourseProgressSummary> _loadMastery() async {
-    final db=widget.database, course=widget.course.id;
+    final db=widget.database,course=widget.course.id;
     return CourseProgressSummary.calculate(widget.engine,course,
       progress:await db.courseProgress(_profileId,course),
       exposures:await db.guidedExposures(_profileId,course),
-      saved:const {}, now:DateTime.now().millisecondsSinceEpoch);
+      saved:const {},now:DateTime.now().millisecondsSinceEpoch);
   }
 
-  void _refreshMastery() {
-    if (mounted) setState(()=>_mastery=_loadMastery());
+  Future<void> _refresh() async {
+    if(!mounted)return;
+    setState(()=>_mastery=_loadMastery());
+    if(_filter!=ReviewedWordFilter.all)await _setFilter(_filter);
   }
-
-  String _skillLabel(AppLocalizations l, Skill skill) => switch(skill) {
-    Skill.recognition=>l.courseRecognition,
-    Skill.listening=>l.courseListening,
-    Skill.production=>l.courseProduction,
-    Skill.speech=>l.courseSpeech,
-    Skill.scene=>l.courseScene,
-    Skill.legacyComposite=>l.courseProgress,
-  };
-  String _skillStatus(AppLocalizations l, ReviewedSkillStatus status) => switch(status) {
-    ReviewedSkillStatus.notLearned=>l.courseNotLearned,
-    ReviewedSkillStatus.learned=>l.courseLearned,
-    ReviewedSkillStatus.mastered=>l.courseMastered,
-  };
 
   @override
   void initState() {
     super.initState();
-    _loadNext();
+    if(_filter==ReviewedWordFilter.all) {
+      _loadNext();
+    } else {
+      unawaited(_setFilter(_filter));
+    }
   }
-  Future<void> _setSavedOnly(bool value) async {
-    if(loadingSaved) return;
-    setState(()=>loadingSaved=true);
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _setFilter(ReviewedWordFilter value) async {
+    if(loadingFilter)return;
+    setState(()=>loadingFilter=true);
     try {
-      final ids=value ? (await widget.database.savedSenses(_profileId,widget.course.id)).toSet() : <String>{};
+      Set<String> ids;
+      if(value==ReviewedWordFilter.all) {
+        ids={};
+      } else if(value==ReviewedWordFilter.saved) {
+        ids=(await widget.database.savedSenses(_profileId,widget.course.id)).toSet();
+      } else {
+        final summary=await _loadMastery();
+        ids=value==ReviewedWordFilter.due?summary.dueSenseIds:summary.weakSenseIds;
+      }
       if(mounted) {
-        setState((){
-          savedOnly=value;
-          savedIds=ids;
-          words.clear();
-          _loadNext();
-        });
+        setState((){_filter=value;_filterIds=ids;words.clear();_loadNext();});
       }
     } catch (_) {
       if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
     } finally {
-      if(mounted) setState(()=>loadingSaved=false);
+      if(mounted)setState(()=>loadingFilter=false);
     }
   }
+
   void _loadNext() {
-    // One lookahead row determines whether another page exists. Existing
-    // pages are retained rather than searched again on each rebuild.
-    final scope=_lessonIds==null?(savedOnly?savedIds:null):
-      (savedOnly?_lessonIds.intersection(savedIds):_lessonIds);
-    final page=widget.engine.search(widget.course.id,query,limit:51,offset:words.length,senseIds:scope);
+    final all=_filter==ReviewedWordFilter.all;
+    final scope=_lessonIds==null?(all?null:_filterIds):(all?_lessonIds:_lessonIds.intersection(_filterIds));
+    final page=widget.engine.search(widget.course.id,_search.text,limit:51,offset:words.length,senseIds:scope);
     hasMore=page.length>50;
     words.addAll(page.take(50));
   }
+
+  String _skillLabel(AppLocalizations l,Skill skill)=>switch(skill){
+    Skill.recognition=>l.courseRecognition,Skill.listening=>l.courseListening,Skill.production=>l.courseProduction,
+    Skill.speech=>l.courseSpeech,Skill.scene=>l.courseScene,Skill.legacyComposite=>l.courseProgress,
+  };
+  String _skillStatus(AppLocalizations l,ReviewedSkillStatus status)=>switch(status){
+    ReviewedSkillStatus.notLearned=>l.courseNotLearned,ReviewedSkillStatus.learned=>l.courseLearned,
+    ReviewedSkillStatus.mastered=>l.courseMastered,
+  };
+
+  Future<void> _openWord(CourseWord word,{Skill? initialSkill}) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+      CourseWordScreen(engine:widget.engine,database:widget.database,course:widget.course,
+        word:word,initialPracticeSkill:initialSkill)));
+    await _refresh();
+  }
+
+  Future<void> _reviewWord(CourseWord word,CourseProgressSummary overview) async {
+    final due=overview.dueSkills[word.senseId]??const <Skill>{};
+    if(due.any((skill)=>[Skill.recognition,Skill.listening,Skill.production].contains(skill))) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+        GuidedLearningScreen(learning:GuidedLearning(database:widget.database,engine:widget.engine,
+          profileId:_profileId,courseId:widget.course.id,focus:GuidedFocus(GuidedFocusMode.mixed,
+            lessonId:widget.lessonId,senseId:word.senseId,dueOnly:true)),startNext:true)));
+      await _refresh();
+    } else {
+      await _openWord(word,initialSkill:due.contains(Skill.speech)?Skill.speech:null);
+    }
+  }
+
+  Widget _header(AppLocalizations l) => Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+    Padding(padding:const EdgeInsets.fromLTRB(16,16,16,0),child:FilledButton.icon(
+      key:const ValueKey('open-reviewed-practice-hub'),
+      onPressed:() async {
+        await _openReviewedPracticeHub(context,widget.engine,widget.database,widget.course.id,lessonId:widget.lessonId);
+        await _refresh();
+      },icon:const Icon(Icons.school),label:Text(l.practice))),
+    Padding(padding:const EdgeInsets.fromLTRB(16,8,16,0),child:Wrap(spacing:8,runSpacing:8,children:[
+      OutlinedButton.icon(key:const ValueKey('course-progress'),icon:const Icon(Icons.insights),label:Text(l.courseProgress),
+        onPressed:()async {
+          await _openReviewedCourseProgress(context,widget.engine,widget.database,widget.course);
+          await _refresh();
+        }),
+      if(widget.engine.studyScenes(widget.course.id).isNotEmpty)
+        OutlinedButton.icon(key:const ValueKey('reviewed-picture-dictionary'),
+          icon:const Icon(Icons.auto_stories_outlined),label:Text(l.starterScenes),
+          onPressed:()async{
+            await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+              CourseStudySceneList(engine:widget.engine,courseId:widget.course.id,initialLessonId:widget.lessonId,
+                onOpenWord:(ctx,word)=>Navigator.of(ctx).push(MaterialPageRoute<void>(builder:(_)=>
+                  CourseWordScreen(engine:widget.engine,database:widget.database,course:widget.course,word:word))))));
+            await _refresh();
+          }),
+    ])),
+    Padding(padding:const EdgeInsets.fromLTRB(16,8,16,0),child:Wrap(spacing:8,runSpacing:4,children:[
+      for(final filter in [ReviewedWordFilter.saved,ReviewedWordFilter.weak,ReviewedWordFilter.due])
+        FilterChip(key:ValueKey('reviewed-words-${filter.name}'),
+          label:Text(switch(filter){
+            ReviewedWordFilter.saved=>l.courseSavedWords,
+            ReviewedWordFilter.weak=>uiText(context,'Weak words'),
+            _=>l.courseDue,
+          }),selected:_filter==filter,onSelected:loadingFilter?null:(value)=>_setFilter(value?filter:ReviewedWordFilter.all)),
+    ])),
+    Padding(padding:const EdgeInsets.all(16),child:TextField(controller:_search,
+      decoration:InputDecoration(labelText:l.searchWords,prefixIcon:const Icon(Icons.search)),
+      onChanged:(_){if(!loadingFilter)setState((){words.clear();_loadNext();});})),
+  ]);
+
   @override
   Widget build(BuildContext context) {
     final l=AppLocalizations.of(context);
     return Scaffold(appBar:AppBar(title:Text(_lesson?.objectives.first??'${languageName(widget.course.sourceLocale)} → ${languageName(widget.course.targetLocale)}',maxLines:1,overflow:TextOverflow.ellipsis)),
-      body:SafeArea(child:Column(children:[
-        Padding(padding:const EdgeInsets.fromLTRB(16,16,16,0),
-          child: SizedBox(width:double.infinity,child:FilledButton.icon(
-            key:const ValueKey('open-reviewed-practice-hub'),
-            onPressed:() async {
-              await _openReviewedPracticeHub(context,widget.engine,widget.database,widget.course.id,lessonId:widget.lessonId);
-              _refreshMastery();
-            },
-            icon:const Icon(Icons.school),label:Text(l.practice)))),
-        Padding(padding:const EdgeInsets.fromLTRB(16,8,16,0),child:Wrap(
-          spacing:8,runSpacing:8,children:[
-            OutlinedButton.icon(
-              key:const ValueKey('course-progress'),
-              onPressed:() async {
-                await Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder:(_)=>CourseProgressScreen(database:widget.database,engine:widget.engine,
-                    profileId:_profileId,courseId:widget.course.id)));
-                _refreshMastery();
-              },
-              icon:const Icon(Icons.insights),label:Text(l.courseProgress)),
-            if(widget.engine.studyScenes(widget.course.id).isNotEmpty)
-              OutlinedButton.icon(key:const ValueKey('reviewed-picture-dictionary'),
-                icon:const Icon(Icons.auto_stories_outlined),label:Text(l.starterScenes),
-                onPressed:() async {
-                  await Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder:(_)=>CourseStudySceneList(engine:widget.engine,courseId:widget.course.id,initialLessonId:widget.lessonId,
-                      onOpenWord:(ctx,word)=>Navigator.of(ctx).push(MaterialPageRoute<void>(
-                        builder:(_)=>CourseWordScreen(engine:widget.engine,database:widget.database,
-                          course:widget.course,word:word))))));
-                  _refreshMastery();
-                }),
-            FilterChip(label:Text(l.courseSavedWords),selected:savedOnly,
-              onSelected:loadingSaved?null:_setSavedOnly),
-          ])),
-        Padding(padding:const EdgeInsets.all(16),child:TextField(
-          decoration:InputDecoration(labelText:l.searchWords,prefixIcon:const Icon(Icons.search)),
-          onChanged:(value)=>setState((){query=value;words.clear();_loadNext();}),
-        )),
-        Expanded(child:FutureBuilder<CourseProgressSummary>(future:_mastery,
-          builder:(context, snapshot)=>words.isEmpty?Center(child:Text(l.courseNoMatches)):ListView.builder(itemCount:words.length+(hasMore?1:0),itemBuilder:(context,i){
-          if(i==words.length) return TextButton(onPressed:()=>setState(_loadNext),child:Text(l.nextWords));
-          final word=words[i];
-          final picture=widget.engine.pictures[widget.course.id]?[word.senseId];
+      body:SafeArea(child:FutureBuilder<CourseProgressSummary>(future:_mastery,builder:(context,snapshot){
+        final summary=snapshot.connectionState==ConnectionState.done?snapshot.data:null;
+        final rows=loadingFilter||words.isEmpty?1:words.length+(hasMore?1:0);
+        return ListView.builder(itemCount:rows+1,itemBuilder:(context,index){
+          if(index==0)return _header(l);
+          if(loadingFilter)return const Center(child:CircularProgressIndicator());
+          if(words.isEmpty)return Center(child:Text(l.courseNoMatches));
+          final i=index-1;
+          if(i==words.length)return TextButton(onPressed:()=>setState(_loadNext),child:Text(l.nextWords));
+          final word=words[i],picture=widget.engine.pictures[widget.course.id]?[word.senseId];
           return ListTile(
             leading:picture==null?null:SizedBox(width:56,height:56,child:VerifiedCoursePicture(
               key:ValueKey(picture.sha256),picture:picture,onReady:(_){},height:56,cacheWidth:160)),
             title:LexemeText(word.target),
             subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
               LexemeText(word.source),
-              if (snapshot.connectionState==ConnectionState.done && snapshot.hasData)
-                for (final skill in snapshot.data!.statusFor(word.senseId).entries)
+              if(summary!=null)
+                for(final skill in summary.statusFor(word.senseId).entries)
                   Text('${_skillLabel(l,skill.key)}: ${_skillStatus(l,skill.value)}'),
-              if (snapshot.hasError)
-                Text(l.courseSkillUnavailable),
+              if(snapshot.hasError)Text(l.courseSkillUnavailable),
             ]),
-            onTap:() async {
-              await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
-                CourseWordScreen(engine:widget.engine,database:widget.database,course:widget.course,word:word)));
-              if(mounted&&savedOnly) await _setSavedOnly(true);
-              _refreshMastery();
-            },
+            trailing:summary!=null&&(_filter==ReviewedWordFilter.due||_filter==ReviewedWordFilter.weak)&&
+              summary.dueSenseIds.contains(word.senseId)?IconButton(key:ValueKey('review-word:${word.senseId}'),
+                tooltip:l.practice,icon:const Icon(Icons.play_arrow),onPressed:()=>_reviewWord(word,summary)):null,
+            onTap:()=>_openWord(word),
           );
-        }))),
-      ])));
+        });
+      })));
   }
 }
 

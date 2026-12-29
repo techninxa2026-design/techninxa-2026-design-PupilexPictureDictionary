@@ -18,15 +18,16 @@ class CourseProgressScreen extends StatefulWidget {
   final MultilingualEngine engine;
   final String profileId, courseId;
   final DateTime Function()? now;
+  final Future<void> Function(BuildContext,ReviewedWordFilter)? onOpenWords;
   const CourseProgressScreen({super.key,required this.database,required this.engine,
-    required this.profileId,required this.courseId,this.now});
+    required this.profileId,required this.courseId,this.now,this.onOpenWords});
   @override
   State<CourseProgressScreen> createState()=>_CourseProgressScreenState();
 }
 
 class _CourseProgressScreenState extends State<CourseProgressScreen> {
   late Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated,CourseRewards rewards})> summary=_load();
-  bool exporting=false, resetting=false;
+  bool exporting=false, resetting=false,openingWords=false;
   Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated,CourseRewards rewards})> _load() async {
     final db=widget.database,profile=widget.profileId,course=widget.courseId,
       currentTime=widget.now?.call()??DateTime.now();
@@ -40,6 +41,13 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
       flashcardDue:reviews.where((row)=>(row['due_at'] as int)<=now).length,
       flashcardRated:reviews.length,
       rewards:await CourseRewards.load(db,profile,course,now:currentTime));
+  }
+
+  Future<void> _openWords(ReviewedWordFilter filter) async {
+    if(openingWords||widget.onOpenWords==null)return;
+    setState(()=>openingWords=true);
+    try {await widget.onOpenWords!(context,filter);}
+    finally {if(mounted)setState((){openingWords=false;summary=_load();});}
   }
 
   Future<void> _export() async {
@@ -126,6 +134,13 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
           Text('${l.courseMasteredAll}: ${data.masteredWords}/${data.words}'),
           Text('${l.courseSavedWords}: ${data.saved}'),
           Text('${l.courseDue}: ${data.actionableDue}'),
+          Text('${uiText(context,'Weak words')}: ${data.weakSenseIds.length}'),
+          if(widget.onOpenWords!=null) Wrap(spacing:8,runSpacing:4,children:[
+            OutlinedButton(key:const ValueKey('progress-open-saved'),onPressed:openingWords||data.saved==0?null:()=>_openWords(ReviewedWordFilter.saved),child:Text(l.courseSavedWords)),
+            OutlinedButton(key:const ValueKey('progress-open-weak'),onPressed:openingWords||data.weakSenseIds.isEmpty?null:()=>_openWords(ReviewedWordFilter.weak),child:const UiText('Weak words')),
+            OutlinedButton(key:const ValueKey('progress-open-due'),onPressed:openingWords||data.dueSenseIds.isEmpty?null:()=>_openWords(ReviewedWordFilter.due),child:Text(l.courseDue)),
+          ]),
+
           if(data.blockedDue>0) Text('${l.courseBlockedDue}: ${data.blockedDue}'),
           Text('${uiText(context,'Flashcards')} · ${l.courseDue}: ${result.flashcardDue}/${result.flashcardRated}',
             key:const ValueKey('course-flashcard-due-count')),
