@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:pupliex/l10n/generated/app_localizations.dart';
+import 'package:pupliex/screens/session_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupliex/core/audio.dart';
@@ -109,6 +112,44 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump();
     await cleanup();
+  }
+
+  for(final limited in [true,false]) {
+    testWidgets('Mixed quiz discloses only shorter eligible decks: $limited',(t) async {
+      await setup();
+      await t.binding.setSurfaceSize(const Size(360,640));
+      addTearDown(()=>t.binding.setSurfaceSize(null));
+      // A duplicate English label must not fill the requested 10 slots.
+      final pool=limited?[repo.word('w0')!,repo.word('dup')!,repo.word('w1')!]:repo.allWords;
+      await t.pumpWidget(MultiProvider(
+        providers:[
+          Provider<Repository>.value(value:repo),
+          Provider<Speaker>.value(value:voice),
+          Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
+          ChangeNotifierProvider<ProgressStore>.value(value:store),
+        ],
+        child:MaterialApp(
+          supportedLocales:AppLocalizations.supportedLocales,
+          localizationsDelegates:AppLocalizations.localizationsDelegates,
+          builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(disableAnimations:true,textScaler:const TextScaler.linear(2)),child:child!),
+          home:Builder(builder:(context)=>Scaffold(body:FilledButton(
+            onPressed:()=>launchPractice(context,PracticeKind.mixed,words:pool),
+            child:const Text('Open mixed quiz'),
+          ))),
+        ),
+      ));
+      await t.tap(find.text('Open mixed quiz'));
+      await t.pumpAndSettle();
+      expect(find.byType(SessionScreen),findsOneWidget);
+      final notice=find.byKey(const ValueKey('short-mixed-quiz'));
+      expect(notice,limited?findsOneWidget:findsNothing);
+      if(limited) {
+        expect(find.text('2 of 10 questions: not enough distinct eligible words or learning resources.'),findsOneWidget);
+      }
+      expect(store.xp,0);
+      expect(t.takeException(),isNull);
+      await unmount(t);
+    });
   }
 
   testWidgets('Tablet rail keeps all destinations and learning available', (t) async {

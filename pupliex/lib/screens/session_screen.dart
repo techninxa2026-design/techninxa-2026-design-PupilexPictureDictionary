@@ -1,4 +1,5 @@
 import '../l10n/ui_text.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -32,6 +33,7 @@ class SessionScreen extends StatefulWidget {
   final bool timed;
   final Duration timeLimit;
   final DateTime Function()? clock;
+  final int? requestedQuestions;
   const SessionScreen({
     super.key,
     required this.builder,
@@ -40,6 +42,7 @@ class SessionScreen extends StatefulWidget {
     this.timed = false,
     this.timeLimit = const Duration(seconds: 60),
     this.clock,
+    this.requestedQuestions,
   });
   @override
   State<SessionScreen> createState() => _SessionScreenState();
@@ -398,6 +401,20 @@ class _SessionScreenState extends State<SessionScreen>
                       ],
                     ),
                   ),
+                  if (widget.requestedQuestions != null &&
+                      run.initialCount > 0 &&
+                      run.initialCount < widget.requestedQuestions!)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: PxTokens.s20, vertical: 4),
+                      child: Text(
+                        AppLocalizations.of(context).shortMixedQuiz(
+                          run.initialCount, widget.requestedQuestions!,
+                        ),
+                        key: const ValueKey('short-mixed-quiz'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   Expanded(
                     child: finishing
                         ? const Center(child: CircularProgressIndicator())

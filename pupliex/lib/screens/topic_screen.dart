@@ -321,6 +321,7 @@ Future<void> launchPractice(
           questions: factory,
           title: kind.title,
           timed: kind == PracticeKind.lightning,
+          requestedQuestions: kind == PracticeKind.mixed ? 10 : null,
         ),
       ),
     );

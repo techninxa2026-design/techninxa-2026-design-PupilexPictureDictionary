@@ -618,5 +618,6 @@
   "productionCompare": "Revelar y comparar",
   "speakingPrompt": "Di la palabra en voz alta.",
   "speakingTranscript": "Texto reconocido",
-  "speakingTyped": "Tu respuesta escrita"
+  "speakingTyped": "Tu respuesta escrita",
+  "shortMixedQuiz": "{actual} de {requested} preguntas: no hay suficientes palabras aptas distintas o recursos de aprendizaje."
 }

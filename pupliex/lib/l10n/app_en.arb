@@ -1093,5 +1093,7 @@
   "productionCompare": "Reveal and compare",
   "speakingPrompt": "Say the target word aloud.",
   "speakingTranscript": "Recognized text",
-  "speakingTyped": "Your typed comparison"
+  "speakingTyped": "Your typed comparison",
+  "shortMixedQuiz": "{actual} of {requested} questions: not enough distinct eligible words or learning resources.",
+  "@shortMixedQuiz": {"placeholders": {"actual": {"type": "int"}, "requested": {"type": "int"}}}
 }

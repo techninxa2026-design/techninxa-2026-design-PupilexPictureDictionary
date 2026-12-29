@@ -618,5 +618,6 @@
   "productionCompare": "উত্তর দেখে মিলিয়ে নিন",
   "speakingPrompt": "লক্ষ্য ভাষার শব্দটি জোরে বলুন।",
   "speakingTranscript": "শনাক্ত করা লেখা",
-  "speakingTyped": "আপনার টাইপ করা উত্তর"
+  "speakingTyped": "আপনার টাইপ করা উত্তর",
+  "shortMixedQuiz": "{requested}টির মধ্যে {actual}টি প্রশ্ন: যথেষ্ট স্বতন্ত্র উপযুক্ত শব্দ বা শেখার উপকরণ নেই।"
 }
