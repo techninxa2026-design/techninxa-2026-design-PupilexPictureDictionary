@@ -9,6 +9,8 @@ import '../../l10n/ui_text.dart';
 import '../data/database.dart';
 import '../data/models.dart';
 import 'course_engine.dart';
+import 'course_badges.dart';
+import 'course_achievement_widgets.dart';
 import 'course_progress.dart';
 import 'course_rewards.dart';
 import 'course_rewards_widgets.dart';
@@ -26,18 +28,16 @@ class CourseProgressScreen extends StatefulWidget {
 }
 
 class _CourseProgressScreenState extends State<CourseProgressScreen> {
-  late Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated,CourseRewards rewards})> summary=_load();
+  late Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated,CourseRewards rewards,List<CourseBadgeProgress> badges})> summary=_load();
   bool exporting=false, resetting=false,openingWords=false;
-  Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated,CourseRewards rewards})> _load() async {
+  Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated,CourseRewards rewards,List<CourseBadgeProgress> badges})> _load() async {
     final db=widget.database,profile=widget.profileId,course=widget.courseId,
       currentTime=widget.now?.call()??DateTime.now();
     final now=currentTime.millisecondsSinceEpoch;
     final current={for(final word in widget.engine.words(course))word.senseId};
     final reviews=(await db.flashcardReviews(profile,course)).where((row)=>current.contains(row['sense_id'])).toList();
-    return (graded:CourseProgressSummary.calculate(widget.engine,course,
-      progress:await db.courseProgress(profile,course),
-      exposures:await db.guidedExposures(profile,course),
-      saved:(await db.savedSenses(profile,course)).toSet(),now:now),
+    final achievements=await CourseBadges.load(db,widget.engine,profile,course,now:currentTime);
+    return (graded:achievements.progress,badges:achievements.badges,
       flashcardDue:reviews.where((row)=>(row['due_at'] as int)<=now).length,
       flashcardRated:reviews.length,
       rewards:await CourseRewards.load(db,profile,course,now:currentTime));
@@ -158,6 +158,10 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
             const SizedBox(height:20),
           ],
           CourseRewardsCalendar(rewards:result.rewards),
+          const SizedBox(height:16),
+          CourseUnitProgressPanel(units:data.unitProgress(widget.engine,widget.courseId)),
+          const SizedBox(height:16),
+          CourseAchievementsPanel(badges:result.badges),
           const SizedBox(height:16),
           Text(l.courseExportDescription),
           const SizedBox(height:8),

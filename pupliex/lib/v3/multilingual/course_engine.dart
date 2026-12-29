@@ -13,6 +13,13 @@ final class CourseWord {
   const CourseWord(this.senseId,this.source,this.target, {this.capabilities = const {}});
 }
 
+final class CourseUnit {
+  final String id, titleKey;
+  final int order;
+  final Set<String> senseIds;
+  CourseUnit(this.id,this.titleKey,this.order,Set<String> senses):senseIds=Set.unmodifiable(senses);
+}
+
 final class CourseLesson {
   final String id;
   final List<String> senseIds, objectives;
@@ -34,6 +41,8 @@ final class MultilingualEngine {
   final Map<String,List<CourseWord>> _words;
   final Map<String, Map<String, CoursePicture>> pictures;
   final Map<String,List<CourseLesson>> lessons;
+  final Map<String,List<CourseUnit>> _units;
+  final Map<String,Map<String,String>> _topics;
   final Map<String,Map<String,CourseScenePrompt>> _scenePrompts;
   final Map<String,List<CourseSceneAsset>> _studyScenes;
   // Normalization of approved lexeme forms is a one-time cost, not a
@@ -92,7 +101,7 @@ final class MultilingualEngine {
     ]) searchKey(value, word.locale),
   });
 
-  MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons,this._scenePrompts,this._studyScenes);
+  MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons,this._scenePrompts,this._studyScenes,this._units,this._topics);
 
   factory MultilingualEngine.fromCatalog(Catalog catalog, {
     required Set<String> verifiedActivePacks,
@@ -187,12 +196,47 @@ final class MultilingualEngine {
       // Preserve the approved catalog's signed page order globally.
       study[course.id]=List.unmodifiable(browse.values);
     }
+    // Only signed, approved category ancestry may be surfaced as curriculum.
+    // Do not invent units, or infer a topic from legacy dictionary page IDs.
+    final categories={for(final row in records(catalog.source,'categories')) row['categoryId'] as String:row};
+    final units=<String,List<CourseUnit>>{}, topics=<String,Map<String,String>>{};
+    for(final course in courses.values) {
+      final rootSenses=<String,Set<String>>{}, leafBySense=<String,String>{};
+      for(final word in words[course.id]!) {
+        final concept=catalog.concepts[catalog.senses[word.senseId]!.conceptId]!;
+        if(rights[concept.rightsId]?['reviewStatus']!='approved')continue;
+        final leaf=concept.categoryId;
+        var id=leaf;
+        var approved=true;
+        while(true) {
+          final category=categories[id]!;
+          if(rights[category['rightsId']]?['reviewStatus']!='approved') {
+            approved=false;break;
+          }
+          final parent=category['parentId'] as String?;
+          if(parent==null)break;
+          id=parent;
+        }
+        if(!approved)continue;
+        leafBySense[word.senseId]=leaf;
+        rootSenses.putIfAbsent(id,()=>{}).add(word.senseId);
+      }
+      final groups=[for(final entry in rootSenses.entries)
+        CourseUnit(entry.key,categories[entry.key]!['titleKey'] as String,
+          categories[entry.key]!['order'] as int,entry.value)]
+        ..sort((a,b){final order=a.order.compareTo(b.order);return order!=0?order:a.id.compareTo(b.id);});
+      units[course.id]=List.unmodifiable(groups);
+      topics[course.id]=Map.unmodifiable(leafBySense);
+    }
     return MultilingualEngine._(Map.unmodifiable(courses),Map.unmodifiable(words),
       Map.unmodifiable({for (final e in verifiedPictures.entries)
         if(courses.containsKey(e.key)) e.key: Map<String, CoursePicture>.unmodifiable(e.value)}),
       Map.unmodifiable({for(final course in courses.values)
-        course.id:List<CourseLesson>.unmodifiable(course.lessonIds.map((id)=>CourseLesson(lessons[id]!)))}),Map.unmodifiable(prompts),Map.unmodifiable(study));
+        course.id:List<CourseLesson>.unmodifiable(course.lessonIds.map((id)=>CourseLesson(lessons[id]!)))}),Map.unmodifiable(prompts),Map.unmodifiable(study),Map.unmodifiable(units),Map.unmodifiable(topics));
   }
+
+  List<CourseUnit> units(String courseId) => _units[courseId]??const [];
+  Map<String,String> topicBySense(String courseId)=>_topics[courseId]??const {};
 
   List<CourseWord> words(String courseId) {
     requireData(courses.containsKey(courseId),'Course is not available');

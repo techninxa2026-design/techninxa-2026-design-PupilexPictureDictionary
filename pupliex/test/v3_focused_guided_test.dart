@@ -109,6 +109,7 @@ void main() {
         know: true,
         timestamp: now,
       );
+      await db.db.execute('DROP TABLE reviewed_badges');
       await db.db.execute('DROP TABLE reviewed_memory_matches');
       await db.db.execute('DROP TABLE reviewed_lightning_steps');
     await db.db.execute('DROP TABLE reviewed_bonus_events');

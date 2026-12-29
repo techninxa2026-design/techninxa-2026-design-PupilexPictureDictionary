@@ -8,6 +8,8 @@ import 'catalog.dart';
 import 'models.dart';
 
 typedef TransactionHook = Future<void> Function();
+typedef ReviewedBadgeEvidence=({List<Json> events,List<Json> rounds,List<Json> progress,
+  Set<String> exposed,Set<String> saved,Set<String> goals,Set<String> unlocked});
 
 /// Reward metadata is committed in the same CAS as the reviewed event and
 /// is independently checked against the old checkpoint and actual events.
@@ -50,7 +52,7 @@ abstract interface class FlashcardRepository {
 }
 
 final class V3Database implements V3Repository,FlashcardRepository {
-  static const version = 7;
+  static const version = 8;
   static const defaultReviewedGoal = 50;
   static const legacyCourse = 'legacy-en';
   final Database db;
@@ -100,6 +102,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
             await db.execute(_lightningStepSchema);
             await db.execute(_memoryMatchSchema);
           }
+          if(oldVersion<8) await db.execute(_badgeSchema);
         },
         onDowngrade: (db, oldVersion, newVersion) async {
           throw const DataViolation('Unsupported database downgrade');
@@ -143,6 +146,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
     ..._reviewedRoundSchema,
     _lightningStepSchema,
     _memoryMatchSchema,
+    _badgeSchema,
   ];
 
   static const _guidedSchema = [
@@ -170,6 +174,11 @@ final class V3Database implements V3Repository,FlashcardRepository {
 
   static const _memoryMatchSchema=
     'CREATE TABLE reviewed_memory_matches(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),session_id TEXT NOT NULL,sense_id TEXT NOT NULL REFERENCES senses(id),event_payload TEXT NOT NULL,recorded INTEGER NOT NULL CHECK(recorded IN (0,1)),PRIMARY KEY(profile_id,course_id,session_id,sense_id))';
+
+  static const _badgeSchema=
+    'CREATE TABLE reviewed_badges(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),badge_id TEXT NOT NULL,unlocked_at INTEGER NOT NULL CHECK(unlocked_at>=0),PRIMARY KEY(profile_id,course_id,badge_id))';
+  static const _badgeIds={'first_steps','bookworm','explorer','eagle_eye','good_listener','spelling_bee',
+    'confident_voice','memory_master','lightning_fast','on_fire','unstoppable','perfectionist','vocabulary_legend'};
 
   static String _dayKey(DateTime date)=>date.toIso8601String().substring(0,10);
   static DateTime _dayStart(DateTime date)=>DateTime(date.year,date.month,date.day);
@@ -304,6 +313,37 @@ final class V3Database implements V3Repository,FlashcardRepository {
     db.query('progress', where: 'profile_id=? AND course_id=?',
       whereArgs: [profile, course]);
 
+  /// Evaluate and persist earned achievements against a single scoped snapshot.
+  /// A concurrent reset cannot reinsert stale badge claims after the reset.
+  Future<T> evaluateReviewedBadges<T>(String profile,String course,{required DateTime now,
+    required ({T result,Set<String> earned}) Function(ReviewedBadgeEvidence evidence) evaluate})=>db.transaction((tx) async {
+    final courseRows=await tx.query('courses',columns:['payload'],where:'id=?',whereArgs:[course]);
+    requireData(course!=legacyCourse&&courseRows.isNotEmpty&&
+      Course.fromJson(jsonMap(jsonDecode(courseRows.single['payload'] as String))).reviewStatus=='approved','Reviewed course required');
+    requireData((await tx.query('profiles',columns:['id'],where:'id=?',whereArgs:[profile])).isNotEmpty,'Unknown profile');
+    final key=[profile,course], stamp=now.millisecondsSinceEpoch;
+    requireData(stamp>=0,'Invalid achievement time');
+    Future<List<Json>> rows(String table,{List<String>? columns,String suffix='',List<Object?> extra=const []})=>
+      tx.query(table,columns:columns,where:'profile_id=? AND course_id=?$suffix',whereArgs:[...key,...extra]);
+    Future<Set<String>> values(String table,String column,{String suffix='',List<Object?> extra=const []}) async =>
+      (await rows(table,columns:[column],suffix:suffix,extra:extra)).map((r)=>r[column] as String).toSet();
+    final evidence=(events:await rows('events',columns:['sense_id','session_id','skill','first_attempt','earned_xp','payload'],
+      suffix:' AND first_attempt=1 AND timestamp<=?',extra:[stamp]),
+      rounds:await rows('reviewed_round_results',suffix:' AND completed_at<=?',extra:[stamp]),
+      progress:await rows('progress'),
+      exposed:await values('guided_exposure','sense_id'),
+      saved:await values('saved','sense_id'),
+      goals:await values('course_goal_days','day',suffix:' AND day<=?',extra:[_dayKey(now.toLocal())]),
+      unlocked:await values('reviewed_badges','badge_id'));
+    final result=evaluate(evidence);
+    requireData(result.earned.every(_badgeIds.contains),'Unknown achievement');
+    for(final badge in result.earned.difference(evidence.unlocked)) {
+      await tx.insert('reviewed_badges',{'profile_id':profile,'course_id':course,
+        'badge_id':badge,'unlocked_at':stamp},conflictAlgorithm:ConflictAlgorithm.ignore);
+    }
+    return result.result;
+  });
+
   /// Read-only, single-transaction local report. Raw answers, content
   /// lexemes, rights records, signing keys and profile metadata are excluded.
   /// This is an activity report, not a restorative database backup.
@@ -342,6 +382,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
         'goalDays':await scoped('course_goal_days',columns:['day','goal_xp','reached_at'],orderBy:'day'),
         'bonusRewards':await scoped('reviewed_bonus_events',columns:['kind','earned_xp','timestamp'],orderBy:'timestamp'),
         'rounds':await scoped('reviewed_round_results',columns:['mode','planned','attempted','correct','skipped','perfect','completed_at'],orderBy:'completed_at'),
+        'badges':await scoped('reviewed_badges',columns:['badge_id','unlocked_at'],orderBy:'unlocked_at,badge_id'),
       };
     });
 
@@ -354,7 +395,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
         whereArgs:[course])).isNotEmpty,'Unknown course');
       requireData((await tx.query('profiles',columns:['id'],where:'id=?',
         whereArgs:[profile])).isNotEmpty,'Unknown profile');
-      for (final table in ['guided_sessions','focused_guided_sessions','guided_exposure','flashcard_reviews','course_goal_days','reviewed_lightning_steps','reviewed_memory_matches','reviewed_bonus_events','reviewed_round_results','saved','events','progress']) {
+      for (final table in ['guided_sessions','focused_guided_sessions','guided_exposure','flashcard_reviews','course_goal_days','reviewed_badges','reviewed_lightning_steps','reviewed_memory_matches','reviewed_bonus_events','reviewed_round_results','saved','events','progress']) {
         await tx.delete(table,where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
       }
     });

@@ -39,6 +39,13 @@ typedef ReviewedHomeReview = ({
   bool resumable,
 });
 
+final class CourseUnitProgress {
+  final CourseUnit unit;
+  final int words, learned, mastered;
+  const CourseUnitProgress(this.unit, this.words, this.learned, this.mastered);
+  double get fraction => words == 0 ? 0 : learned / words;
+}
+
 final class CourseProgressSummary {
   final int words,
       exposed,
@@ -65,6 +72,32 @@ final class CourseProgressSummary {
     this.dueSenseIds,
     this.weakSenseIds,
   );
+
+  List<CourseUnitProgress> unitProgress(
+    MultilingualEngine engine,
+    String course,
+  ) => [
+    for (final unit in engine.units(course))
+      CourseUnitProgress(
+        unit,
+        unit.senseIds.length,
+        unit.senseIds
+            .where(
+              (id) =>
+                  statusFor(id).values
+                      .any((s) => s != ReviewedSkillStatus.notLearned),
+            )
+            .length,
+        unit.senseIds
+            .where(
+              (id) =>
+                  statusFor(id).isNotEmpty &&
+                  statusFor(id).values
+                      .every((s) => s == ReviewedSkillStatus.mastered),
+            )
+            .length,
+      ),
+  ];
 
   Map<Skill, ReviewedSkillStatus> statusFor(String senseId) =>
       wordSkills[senseId] ?? const {};
