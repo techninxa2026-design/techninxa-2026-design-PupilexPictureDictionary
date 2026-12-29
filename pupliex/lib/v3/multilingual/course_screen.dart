@@ -29,6 +29,7 @@ import 'course_engine.dart';
 import 'course_progress_screen.dart';
 import 'course_progress.dart';
 import 'course_speech.dart';
+import 'course_scene_screen.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
 import 'bundled_course_bootstrap.dart';
@@ -533,6 +534,7 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     final l=AppLocalizations.of(context);
     final word=widget.word;
     final picture=widget.engine.pictures[widget.course.id]?[word.senseId];
+    final scene=widget.engine.sceneFor(widget.course.id,word.senseId);
     return Scaffold(appBar:AppBar(title:Text(l.practice)),body:SafeArea(child:ListView(
       padding:const EdgeInsets.all(20),children:[
         if ((!practice || revealed) && picture != null)
@@ -561,7 +563,23 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
         ],
         if(!practice && (canType || canSpeak))
           FilledButton(onPressed:()=>setState(()=>practice=true),child:Text(l.practice)),
-        if(!practice && !canType && !canSpeak) Text(l.directRecallUnavailable),
+        if(!practice && scene!=null)
+          OutlinedButton.icon(key:const ValueKey('open-course-scene'),icon:const Icon(Icons.image_search),
+            label:Text(l.courseScene),onPressed:() async {
+              await speech.stop();
+              if(!context.mounted) return;
+              final sceneSession='scene-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1<<30)}';
+              int? timestamp;
+              await Navigator.of(context).push(MaterialPageRoute<void>(
+                builder:(_)=>CourseScenePracticeScreen(prompt:scene,
+                  onListen:()=>_speak(word.target),
+                  onRecord:(point)=>widget.engine.recordScene(widget.database,
+                    profileId:_profileId,courseId:widget.course.id,senseId:word.senseId,
+                    eventId:sceneSession,sessionId:sceneSession,point:point,
+                    timestamp:timestamp??=DateTime.now().millisecondsSinceEpoch))));
+              await speech.stop();
+            }),
+        if(!practice && !canType && !canSpeak && scene==null) Text(l.directRecallUnavailable),
         if(practice&&!revealed) ...[
           TextField(controller:answer,readOnly:!canType,enabled:!busy&&!listening&&pendingAnswer==null,
             textDirection:localeIsRtl(word.target.locale)?TextDirection.rtl:TextDirection.ltr,

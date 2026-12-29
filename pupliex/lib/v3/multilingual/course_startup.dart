@@ -5,6 +5,8 @@ import '../data/catalog.dart';
 import '../data/models.dart';
 import '../data/packs.dart';
 import 'course_engine.dart';
+import 'course_scene.dart';
+import '../pilot/pilot_catalog.dart';
 
 /// Owner-installed signed catalog, separate from the content packs referenced
 /// inside it. No embedded trust root, automatic approval or remote fallback.
@@ -63,6 +65,7 @@ Future<({Catalog catalog, MultilingualEngine engine})> validateMultilingualCatal
   // Media must come from an exact, verified dependency of this course.
   // Never fall back to the bundled debug generation or an unsigned path.
   final pictures=<String,Map<String,CoursePicture>>{};
+  final scenes=<String,List<CourseSceneAsset>>{};
   for(final course in catalog.courses.values) {
     final available=<String,CoursePicture>{};
     final ambiguous=<String>{};
@@ -98,8 +101,50 @@ Future<({Catalog catalog, MultilingualEngine engine})> validateMultilingualCatal
     }
     for(final sense in ambiguous) {available.remove(sense);}
     pictures[course.id]=available;
+    final sceneAssets=<CourseSceneAsset>[];
+    final mediaById={for(final row in records(catalog.source,'media')) row['assetId']:row};
+    for(final row in records(catalog.source,'scenes')) {
+      final media=mediaById[row['assetId']];
+      if(media==null||media['type']!='scene'||media['gradedReview']!='approved'||
+          !stringList(media['gradedCapabilities'],'media capabilities').contains('scene')||
+          row['imageRevision']!=media['revision']||row['referenceOnly']==true||
+          (media['locale']!=null&&media['locale']!=course.targetLocale)) { continue; }
+      // Validate stricter geometry, including duplicates, intersecting edges
+      // and overlaps. The signed catalog remains usable for text study if a
+      // scene cannot meet the graded interaction rules.
+      final PilotScene scene;
+      try {
+        scene=PilotScene.fromJson({...row,'hotspots':[
+          for(final hotspot in records(row,'hotspots'))
+            {...hotspot,'label':hotspot['senseId']}
+        ]});
+      } on DataViolation {
+        continue;
+      }
+      final variants=records(media,'variants').where((v)=>
+        (v['path'] as String).endsWith('.webp')&&(v['width'] as int)<=1600&&
+        (v['height'] as int)<=1600&&(v['bytes'] as int)<=4*1024*1024).toList()
+        ..sort((a,b)=>((b['width'] as int)*(b['height'] as int)).compareTo(
+          (a['width'] as int)*(a['height'] as int)));
+      for(final variant in variants) {
+        final matches=<String>[];
+        for(final ref in course.packVersions) {
+          final key="${ref['packId']}@${ref['version']}";
+          final signed=manifests[key];
+          if(signed==null||!signed.rightsIds.contains(media['rightsId'])) continue;
+          if(signed.files.any((f)=>f.path==variant['path']&&
+              f.sha256==variant['sha256']&&f.bytes==variant['bytes'])) { matches.add(key); }
+        }
+        if(matches.length!=1) continue;
+        final path='${installer.root.path}${Platform.pathSeparator}${matches.single}${Platform.pathSeparator}${variant['path']}';
+        sceneAssets.add(CourseSceneAsset(scene,path,variant['sha256'] as String,
+          variant['bytes'] as int,variant['width'] as int,variant['height'] as int));
+        break;
+      }
+    }
+    scenes[course.id]=sceneAssets;
   }
-  final engine=MultilingualEngine.fromCatalog(catalog,verifiedActivePacks:active,verifiedPictures:pictures);
+  final engine=MultilingualEngine.fromCatalog(catalog,verifiedActivePacks:active,verifiedPictures:pictures,verifiedScenes:scenes);
   return (catalog: catalog, engine: engine);
 }
 

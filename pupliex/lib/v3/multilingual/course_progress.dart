@@ -92,8 +92,9 @@ final class CourseProgressSummary {
       if (engine.directRecallAvailable(courseId, word.senseId, Skill.speech)) {
         allowed[Skill.speech]!.add(word.senseId);
       }
-      // Scene capability requires an actual multilingual scene exercise
-      // implementation. Do not present a catalog declaration as usable.
+      if (engine.sceneFor(courseId, word.senseId) != null) {
+        allowed[Skill.scene]!.add(word.senseId);
+      }
     }
     final rows = progress.where((r) => ids.contains(r['sense_id'])).toList();
     final encountered = {

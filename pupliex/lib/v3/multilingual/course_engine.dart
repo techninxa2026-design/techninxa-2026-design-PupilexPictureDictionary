@@ -1,7 +1,10 @@
+import 'package:material_ui/material_ui.dart' show Offset;
+
 import '../data/catalog.dart';
 import '../data/database.dart';
 import '../data/models.dart';
 import 'language_rules.dart';
+import 'course_scene.dart';
 
 final class CourseWord {
   final String senseId;
@@ -31,6 +34,7 @@ final class MultilingualEngine {
   final Map<String,List<CourseWord>> _words;
   final Map<String, Map<String, CoursePicture>> pictures;
   final Map<String,List<CourseLesson>> lessons;
+  final Map<String,Map<String,CourseScenePrompt>> _scenePrompts;
   // Normalization of approved lexeme forms is a one-time cost, not a
   // repeated cost per keystroke or page. Separate search and grade semantics.
   late final Map<String, List<({CourseWord word, List<String> source, List<String> target})>> _searchIndex = {
@@ -87,11 +91,12 @@ final class MultilingualEngine {
     ]) searchKey(value, word.locale),
   });
 
-  MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons);
+  MultilingualEngine._(this.courses,this._words,this.pictures,this.lessons,this._scenePrompts);
 
   factory MultilingualEngine.fromCatalog(Catalog catalog, {
     required Set<String> verifiedActivePacks,
     Map<String, Map<String, CoursePicture>> verifiedPictures = const {},
+    Map<String, List<CourseSceneAsset>> verifiedScenes = const {},
   }) {
     final courses=<String,Course>{}, words=<String,List<CourseWord>>{};
     final rights={for(final r in records(catalog.source,'rights')) r['rightsId']:r};
@@ -139,11 +144,40 @@ final class MultilingualEngine {
         words[course.id]=List.unmodifiable(pairs);
       }
     }
+    final prompts=<String,Map<String,CourseScenePrompt>>{};
+    for(final course in courses.values) {
+      final byId={for(final word in words[course.id]!) word.senseId:word};
+      final available=<String,CourseScenePrompt>{};
+      for(final scene in verifiedScenes[course.id]??const <CourseSceneAsset>[]) {
+        final regions=scene.scene.regions;
+        if(scene.scene.referenceOnly || regions.length<2 ||
+            regions.any((r)=>!byId.containsKey(r.senseId))) { continue; }
+        // Ambiguity must be resolved against all visible registered objects,
+        // not just the ones selected for this particular lesson.
+        final answers=<String,Set<String>>{
+          for(final region in regions)
+            region.senseId:{for(final form in [
+              byId[region.senseId]!.target.headword,
+              ...byId[region.senseId]!.target.variants]) answerKey(form)}
+        };
+        final counts=<String,int>{};
+        for(final forms in answers.values) {
+          for(final form in forms) { counts[form]=(counts[form]??0)+1; }
+        }
+        for(final r in regions) {
+          final word=byId[r.senseId]!;
+          if(!word.capabilities.contains('scene') ||
+              answers[r.senseId]!.any((key)=>key.isEmpty||counts[key]!=1)) { continue; }
+          available.putIfAbsent(r.senseId,()=>CourseScenePrompt(scene,word.target));
+        }
+      }
+      prompts[course.id]=Map.unmodifiable(available);
+    }
     return MultilingualEngine._(Map.unmodifiable(courses),Map.unmodifiable(words),
       Map.unmodifiable({for (final e in verifiedPictures.entries)
         if(courses.containsKey(e.key)) e.key: Map<String, CoursePicture>.unmodifiable(e.value)}),
       Map.unmodifiable({for(final course in courses.values)
-        course.id:List<CourseLesson>.unmodifiable(course.lessonIds.map((id)=>CourseLesson(lessons[id]!)))}));
+        course.id:List<CourseLesson>.unmodifiable(course.lessonIds.map((id)=>CourseLesson(lessons[id]!)))}),Map.unmodifiable(prompts));
   }
 
   List<CourseWord> words(String courseId) {
@@ -181,6 +215,26 @@ final class MultilingualEngine {
     final hit=_senseIndex[courseId]![senseId];
     requireData(hit!=null,'Sense not in available course');
     return hit!;
+  }
+
+  CourseScenePrompt? sceneFor(String courseId,String senseId) =>
+      _scenePrompts[courseId]?[senseId];
+
+  Future<bool> recordScene(V3Repository repository,{
+    required String profileId,required String courseId,required String senseId,
+    required String eventId,required String sessionId,required Offset point,
+    required int timestamp,
+  }) {
+    final prompt=sceneFor(courseId,senseId);
+    requireData(prompt!=null,'Reviewed scene is missing or ambiguous');
+    final grade=gradeScenePoint(prompt!.asset.scene,senseId,point);
+    // A missing or ambiguous touch is a penalty-free non-attempt.
+    if(grade==Outcome.ungraded) return Future.value(false);
+    return repository.recordEvent(LearningEvent(
+      id:eventId,profileId:profileId,courseId:courseId,senseId:senseId,
+      sessionId:sessionId,skill:Skill.scene,outcome:grade,firstAttempt:true,
+      timestamp:timestamp,earnedXp:grade==Outcome.correct?10:0,
+    ));
   }
 
   /// Production recall uses the target lexeme only. Source text and search

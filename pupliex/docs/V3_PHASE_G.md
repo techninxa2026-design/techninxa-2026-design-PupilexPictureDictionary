@@ -456,3 +456,23 @@ fallback. A new required physical-device receipt check,
 automatic access to the complete approved scope. The manual owner/development
 test path remains separate. This implementation is not approval of the
 corpus or a release receipt.
+
+
+## Reviewed multilingual scene practice
+
+The reviewed course route now resolves 2D scene variants only from an exact
+signed active dependency whose rights ID and file digest match the catalog.
+The scene asset must explicitly approve scene grading, retain its image
+revision, and pass strict non-overlapping polygon validation. The requested
+target-language term must be unambiguous among the registered objects; all
+scene regions must be represented by approved course lexemes. References,
+pending assets, missing or ambiguous dependencies and homographs remain
+ungraded. Word cards expose the scene exercise when the above requirements
+are satisfied. It checks the exact image digest, single-frame decode and
+dimensions, supports zoom/tap, and allows skipping or refusing ambiguous hits
+without scoring. Exact polygons take priority over the unique 7% normalized
+edge tolerance. The exercise records the scene skill separately for each
+language direction with first-attempt/due-date safeguards and updates
+eligible per-word mastery. Synthetic fixtures verify the engineering path,
+not actual approved artwork, content rights, native translations or device
+performance. No release or grading authorization is implied.
