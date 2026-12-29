@@ -142,112 +142,124 @@ class _StudyStartState extends State<StudyStart> {
             final l = AppLocalizations.of(context);
             final t = Theme.of(context);
             final c = t.colorScheme;
+            final enlarged = MediaQuery.textScalerOf(context).scale(16) > 21;
             return Scaffold(
               body: OpeningCanvas(
                 child: SafeArea(
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 540),
-                      child: ListView(
-                        shrinkWrap: true,
+                      child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-                        children: [
-                          Row(
-                            children: [
-                              const Expanded(
-                                child: Align(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: FittedBox(fit: BoxFit.scaleDown, child: PupilexWordmark()),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              if (MediaQuery.textScalerOf(context).scale(16) > 21)
-                                const InterfaceLanguagePicker()
-                              else
-                                const Flexible(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                const Expanded(
                                   child: Align(
-                                    alignment: AlignmentDirectional.centerEnd,
-                                    child: InterfaceLanguagePicker(showName: true),
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: FittedBox(fit: BoxFit.scaleDown, child: PupilexWordmark()),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
+                                if (enlarged)
+                                  const InterfaceLanguagePicker()
+                                else
+                                  const Flexible(
+                                    child: Align(
+                                      alignment: AlignmentDirectional.centerEnd,
+                                      child: InterfaceLanguagePicker(showName: true),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            SizedBox(height: enlarged ? 8 : 20),
+                            WelcomeArt(
+                              height: enlarged ? 96 : (MediaQuery.sizeOf(context).height * .25).clamp(110.0, 236.0),
+                            ),
+                            SizedBox(height: enlarged ? 8 : 16),
+                            Text(
+                              l.starterTitle,
+                              textAlign: TextAlign.center,
+                              style: t.textTheme.headlineMedium?.copyWith(
+                                color: c.onSurface,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            if (enlarged) ...[
+                              const SizedBox(height: 12),
+                              const SampleLessonsButton(),
                             ],
-                          ),
-                          const SizedBox(height: 20),
-                          WelcomeArt(height: (MediaQuery.sizeOf(context).height * .25).clamp(110.0, 236.0)),
-                          const SizedBox(height: 16),
-                          Text(
-                            l.starterTitle,
-                            textAlign: TextAlign.center,
-                            style: t.textTheme.headlineMedium?.copyWith(
-                              color: c.onSurface,
-                              fontWeight: FontWeight.w800,
+                            const SizedBox(height: 8),
+                            Text(
+                              l.starterCaption,
+                              textAlign: TextAlign.center,
+                              style: t.textTheme.bodyLarge?.copyWith(color: c.onSurfaceVariant),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l.starterCaption,
-                            textAlign: TextAlign.center,
-                            style: t.textTheme.bodyLarge?.copyWith(color: c.onSurfaceVariant),
-                          ),
-                          const SizedBox(height: 18),
-                          const SampleLessonsButton(),
-                          const SizedBox(height: 6),
-                          TextButton.icon(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(builder: (_) => const PilotPreviewScreen()),
-                            ),
-                            icon: const Icon(Icons.landscape_outlined),
-                            label: Text(l.starterScenes),
-                          ),
-                          const Divider(height: 36),
-                          Text(l.fullDictionary, style: t.textTheme.titleLarge),
-                          const SizedBox(height: 8),
-                          Text(l.studyFileHint, style: t.textTheme.bodyMedium),
-                          const SizedBox(height: 16),
-                          if (busy) ...[
-                            LinearProgressIndicator(
-                              value: ratio == 1 ? null : ratio,
-                            ),
-                            const SizedBox(height: 10),
-                            Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                ratio == 1 ? l.studyVerifying : l.studyLoading,
+                            if (!enlarged) ...[
+                              const SizedBox(height: 18),
+                              const SampleLessonsButton(),
+                            ],
+                            const SizedBox(height: 6),
+                            TextButton.icon(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(builder: (_) => const PilotPreviewScreen()),
                               ),
+                              icon: const Icon(Icons.landscape_outlined),
+                              label: Text(l.starterScenes),
                             ),
-                            TextButton(
-                              onPressed: cancelling
-                                  ? null
-                                  : () => setState(() => cancelling = true),
-                              child: Text(
-                                MaterialLocalizations.of(context)
-                                    .cancelButtonLabel,
+                            const Divider(height: 36),
+                            Text(l.fullDictionary, style: t.textTheme.titleLarge),
+                            const SizedBox(height: 8),
+                            Text(l.studyFileHint, style: t.textTheme.bodyMedium),
+                            const SizedBox(height: 16),
+                            if (busy) ...[
+                              LinearProgressIndicator(
+                                value: ratio == 1 ? null : ratio,
                               ),
-                            ),
-                          ] else
-                            OutlinedButton.icon(
-                              key: const ValueKey('import-study'),
-                              onPressed: install,
-                              icon: const Icon(Icons.file_open_outlined),
-                              label: Text(l.importStudy),
-                            ),
-                          if (failed)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 10),
-                              child: Semantics(
+                              const SizedBox(height: 10),
+                              Semantics(
                                 liveRegion: true,
                                 child: Text(
-                                  l.studyInvalid,
-                                  style: TextStyle(color: c.error),
+                                  ratio == 1 ? l.studyVerifying : l.studyLoading,
                                 ),
                               ),
+                              TextButton(
+                                onPressed: cancelling
+                                    ? null
+                                    : () => setState(() => cancelling = true),
+                                child: Text(
+                                  MaterialLocalizations.of(context)
+                                      .cancelButtonLabel,
+                                ),
+                              ),
+                            ] else
+                              OutlinedButton.icon(
+                                key: const ValueKey('import-study'),
+                                onPressed: install,
+                                icon: const Icon(Icons.file_open_outlined),
+                                label: Text(l.importStudy),
+                              ),
+                            if (failed)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: Semantics(
+                                  liveRegion: true,
+                                  child: Text(
+                                    l.studyInvalid,
+                                    style: TextStyle(color: c.error),
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 8),
+                            Text(
+                              l.previewLanguageNote,
+                              style: t.textTheme.bodySmall,
                             ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l.previewLanguageNote,
-                            style: t.textTheme.bodySmall,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
