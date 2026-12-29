@@ -598,3 +598,23 @@ mode opens its own lesson/due/saved picker, without unrelated game buttons.
 The reviewed picture dictionary remains independently accessible for study.
 Synthetic fixtures check absent scenes, insufficient memory pairs, available
 visual choices, actual route wiring and small-screen 200% text accessibility.
+
+## Dedicated reviewed listening, typing and letter-tile rounds
+
+The reviewed home and Words screen now share the Practice menu. Listening,
+Type it and Letter tiles open separate lesson/due/saved review pickers and
+resumable short rounds of up to ten eligible tasks. Each mode uses the
+existing reviewed exercise planner, unique prompts and atomic guided
+checkpoint/event validation. Listening requires successful target-locale
+playback before an answer can be graded; typing respects target IME
+composition and accepted variants; letter tiles use shuffled graphemes,
+undo and correction and omit words with unusable tile arrangements.
+Typing and tiles share production mastery and due scheduling, not duplicate
+XP. A learner can skip unavailable cues without penalty.
+
+Schema 4 adds a scoped checkpoint table, keyed by profile, course and
+selected mode/lesson/filter. It preserves mixed guided sessions and prior
+flashcard reminders, grades and bookmarks. A confirmed course reset removes
+only its own checkpoints. Synthetic tests cover progress isolation,
+real resume after reopening, unavailable/early exercises, and v1/v2/v3
+migration. These checks do not approve actual translations or device voice.

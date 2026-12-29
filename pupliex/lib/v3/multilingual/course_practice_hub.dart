@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
+import '../guided/guided_learning.dart';
 import 'course_engine.dart';
 import 'course_lightning_screen.dart';
 import 'course_visual_question.dart';
@@ -11,6 +12,9 @@ import 'course_visual_question.dart';
 enum ReviewedPracticeMode {
   guided,
   flashcards,
+  listening,
+  tiles,
+  typing,
   pictureQuiz,
   findPicture,
   scene,
@@ -23,6 +27,16 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
   String courseId,
 ) {
   final planner = CourseVisualPlanner(engine, courseId);
+  final guided = GuidedPlanner(engine, courseId);
+  int focused(GuidedFocusMode mode) => guided
+      .focusedPlan(
+        GuidedFocus(mode),
+        progress: const [],
+        saved: const {},
+        now: 0,
+        seed: 1,
+      )
+      .length;
   final images = planner.reviewQuestions(
     ReviewedVisualMode.pictureToWord,
     progress: const [],
@@ -39,6 +53,9 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
   return Map.unmodifiable({
     ReviewedPracticeMode.guided: engine.words(courseId).length,
     ReviewedPracticeMode.flashcards: engine.words(courseId).length,
+    ReviewedPracticeMode.listening: focused(GuidedFocusMode.listening),
+    ReviewedPracticeMode.tiles: focused(GuidedFocusMode.tiles),
+    ReviewedPracticeMode.typing: focused(GuidedFocusMode.typing),
     ReviewedPracticeMode.pictureQuiz: images.length,
     ReviewedPracticeMode.findPicture: words.length,
     ReviewedPracticeMode.scene: engine
@@ -75,6 +92,9 @@ class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
     return switch (mode) {
       ReviewedPracticeMode.guided => l.guidedPath,
       ReviewedPracticeMode.flashcards => uiText(context, 'Flashcards'),
+      ReviewedPracticeMode.listening => uiText(context, 'Listen & pick'),
+      ReviewedPracticeMode.tiles => uiText(context, 'Letter tiles'),
+      ReviewedPracticeMode.typing => uiText(context, 'Type it'),
       ReviewedPracticeMode.pictureQuiz => uiText(context, 'Picture quiz'),
       ReviewedPracticeMode.findPicture => uiText(context, 'Find the picture'),
       ReviewedPracticeMode.scene => uiText(context, 'Scene hunt'),
@@ -86,6 +106,9 @@ class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
   IconData _icon(ReviewedPracticeMode mode) => switch (mode) {
     ReviewedPracticeMode.guided => Icons.school_outlined,
     ReviewedPracticeMode.flashcards => Icons.style_outlined,
+    ReviewedPracticeMode.listening => Icons.headphones_outlined,
+    ReviewedPracticeMode.tiles => Icons.abc,
+    ReviewedPracticeMode.typing => Icons.keyboard_outlined,
     ReviewedPracticeMode.pictureQuiz => Icons.photo_library_outlined,
     ReviewedPracticeMode.findPicture => Icons.image_search_outlined,
     ReviewedPracticeMode.scene => Icons.auto_stories_outlined,

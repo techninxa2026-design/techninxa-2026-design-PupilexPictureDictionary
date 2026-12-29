@@ -37,6 +37,7 @@ import 'course_visual_question.dart';
 import 'reviewed_course_home.dart';
 import 'course_flashcard_picker.dart';
 import 'course_practice_hub.dart';
+import '../guided/focused_practice_picker.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
 import 'bundled_course_bootstrap.dart';
@@ -277,9 +278,7 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
                   })));
               },
               onGuided:(course) async {
-                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
-                  GuidedPathScreen(learning:GuidedLearning(database:db,engine:engine,
-                    profileId:_profileId,courseId:course.id))));
+                await _openReviewedPracticeHub(context,engine,db,course.id);
               },
               onProgress:(course) async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
@@ -295,6 +294,39 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
         ]),
       ));
   }
+}
+
+Future<void> _openReviewedPracticeHub(BuildContext context,MultilingualEngine engine,
+  V3Database database,String courseId) async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(
+                builder:(_)=>CoursePracticeHubScreen(engine:engine,courseId:courseId,
+                  onOpenMode:(ctx,mode) async {
+                    final Widget target=switch(mode){
+                      ReviewedPracticeMode.guided=>GuidedPathScreen(learning:GuidedLearning(
+                        database:database,engine:engine,profileId:_profileId,courseId:courseId)),
+                      ReviewedPracticeMode.flashcards=>CourseFlashcardPicker(engine:engine,database:database,
+                        profileId:_profileId,courseId:courseId),
+                      ReviewedPracticeMode.listening||ReviewedPracticeMode.tiles||ReviewedPracticeMode.typing=>
+                        FocusedPracticePicker(engine:engine,database:database,profileId:_profileId,courseId:courseId,
+                          mode:switch(mode){
+                            ReviewedPracticeMode.listening=>GuidedFocusMode.listening,
+                            ReviewedPracticeMode.tiles=>GuidedFocusMode.tiles,
+                            _=>GuidedFocusMode.typing,
+                          }),
+                      ReviewedPracticeMode.scene=>CourseScenePickerScreen(engine:engine,database:database,
+                        profileId:_profileId,courseId:courseId),
+                      _=>CourseVisualPickerScreen(engine:engine,database:database,profileId:_profileId,
+                        courseId:courseId,
+                        initialMode:mode==ReviewedPracticeMode.findPicture||mode==ReviewedPracticeMode.memory?
+                          ReviewedVisualMode.wordToPicture:ReviewedVisualMode.pictureToWord,
+                        activity:switch(mode){
+                          ReviewedPracticeMode.memory=>ReviewedVisualActivity.memory,
+                          ReviewedPracticeMode.lightning=>ReviewedVisualActivity.lightning,
+                          _=>ReviewedVisualActivity.questions,
+                        }),
+                    };
+                    await Navigator.of(ctx).push(MaterialPageRoute<void>(builder:(_)=>target));
+                  })));
 }
 
 class CourseVocabularyScreen extends StatefulWidget {
@@ -378,28 +410,7 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
           child: SizedBox(width:double.infinity,child:FilledButton.icon(
             key:const ValueKey('open-reviewed-practice-hub'),
             onPressed:() async {
-              await Navigator.of(context).push(MaterialPageRoute<void>(
-                builder:(_)=>CoursePracticeHubScreen(engine:widget.engine,courseId:widget.course.id,
-                  onOpenMode:(ctx,mode) async {
-                    final Widget target=switch(mode){
-                      ReviewedPracticeMode.guided=>GuidedPathScreen(learning:GuidedLearning(
-                        database:widget.database,engine:widget.engine,profileId:_profileId,courseId:widget.course.id)),
-                      ReviewedPracticeMode.flashcards=>CourseFlashcardPicker(engine:widget.engine,database:widget.database,
-                        profileId:_profileId,courseId:widget.course.id),
-                      ReviewedPracticeMode.scene=>CourseScenePickerScreen(engine:widget.engine,database:widget.database,
-                        profileId:_profileId,courseId:widget.course.id),
-                      _=>CourseVisualPickerScreen(engine:widget.engine,database:widget.database,profileId:_profileId,
-                        courseId:widget.course.id,
-                        initialMode:mode==ReviewedPracticeMode.findPicture||mode==ReviewedPracticeMode.memory?
-                          ReviewedVisualMode.wordToPicture:ReviewedVisualMode.pictureToWord,
-                        activity:switch(mode){
-                          ReviewedPracticeMode.memory=>ReviewedVisualActivity.memory,
-                          ReviewedPracticeMode.lightning=>ReviewedVisualActivity.lightning,
-                          _=>ReviewedVisualActivity.questions,
-                        }),
-                    };
-                    await Navigator.of(ctx).push(MaterialPageRoute<void>(builder:(_)=>target));
-                  })));
+              await _openReviewedPracticeHub(context,widget.engine,widget.database,widget.course.id);
               _refreshMastery();
             },
             icon:const Icon(Icons.school),label:Text(l.practice)))),

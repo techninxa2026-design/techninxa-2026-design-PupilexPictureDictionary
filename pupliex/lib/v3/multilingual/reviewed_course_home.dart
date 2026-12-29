@@ -257,12 +257,12 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
                   label: const UiText('Words'),
                 ),
                 OutlinedButton.icon(
-                  key: const ValueKey('reviewed-home-guided'),
+                  key: const ValueKey('reviewed-home-practice'),
                   onPressed: _opening
                       ? null
                       : () => _launch(course, widget.onGuided),
                   icon: const Icon(Icons.school_outlined),
-                  label: Text(l.guidedPath),
+                  label: Text(l.practice),
                 ),
                 TextButton.icon(
                   key: const ValueKey('reviewed-home-progress'),

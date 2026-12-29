@@ -443,6 +443,7 @@ void main() {
     final event=LearningEvent(id:'before-upgrade',profileId:profile,courseId:course,senseId:'bank-finance',
       sessionId:'original',skill:Skill.production,outcome:Outcome.correct,firstAttempt:true,timestamp:now,earnedXp:10);
     await db.recordEvent(event);
+    await db.db.execute('DROP TABLE focused_guided_sessions');
     await db.db.execute('DROP TABLE flashcard_reviews');
     await db.db.execute('DROP TABLE guided_exposure');
     await db.db.execute('DROP TABLE guided_sessions');

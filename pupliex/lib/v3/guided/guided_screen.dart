@@ -18,6 +18,12 @@ import '../multilingual/language_rules.dart';
 import '../multilingual/tts_locale_voice.dart';
 import 'guided_learning.dart';
 
+String guidedFocusTitle(BuildContext context,GuidedFocusMode mode)=>uiText(context,switch(mode) {
+  GuidedFocusMode.listening=>'Listen & pick',
+  GuidedFocusMode.typing=>'Type it',
+  GuidedFocusMode.tiles=>'Letter tiles',
+});
+
 /// The course curriculum is a recommendation, not a paywall or a mastery
 /// gate. Each lesson shows demonstrated recall separately from exposure.
 class GuidedPathScreen extends StatefulWidget {
@@ -95,7 +101,8 @@ class _GuidedPathScreenState extends State<GuidedPathScreen> {
 class GuidedLearningScreen extends StatefulWidget {
   final GuidedLearning learning;
   final CourseSpeech? speechService;
-  const GuidedLearningScreen({super.key,required this.learning,this.speechService});
+  final bool startNext;
+  const GuidedLearningScreen({super.key,required this.learning,this.speechService,this.startNext=false});
 
   @override
   State<GuidedLearningScreen> createState()=>_GuidedLearningScreenState();
@@ -123,6 +130,7 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
     productionTiles=graphemeTiles(target.headword);
     if(productionTiles.length>40) return;
     tileOrder=List.generate(productionTiles.length,(i)=>i)..shuffle(Random.secure());
+    tileMode=widget.learning.focus?.mode==GuidedFocusMode.tiles&&tileOrder.isNotEmpty;
     if(tileOrder.length>1&&tileOrder.map((i)=>productionTiles[i]).join()==productionTiles.join()) {
       final other=tileOrder.indexWhere((i)=>productionTiles[i]!=productionTiles[tileOrder.first]);
       if(other>0) {
@@ -145,7 +153,7 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
   Widget _production(GuidedSession s,Lexeme target,bool canAnswer,AppLocalizations l) {
     final rtl=localeIsRtl(target.locale)?TextDirection.rtl:TextDirection.ltr;
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      if(tileOrder.isNotEmpty)
+      if(tileOrder.isNotEmpty&&widget.learning.focus==null)
         Wrap(spacing:8,runSpacing:4,children:[
           ChoiceChip(key:const ValueKey('guided-production-type'),selected:!tileMode,label:Text(l.ui184),
             onSelected:busy?null:(_) {
@@ -212,7 +220,7 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     speech=widget.speechService??CourseSpeech(TtsLocaleVoice(context.read<ProgressStore>()));
-    unawaited(_load());
+    unawaited(_load(next:widget.startNext));
   }
 
   @override
@@ -406,7 +414,8 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
         if(busy||playing) const Center(child:CircularProgressIndicator()),
       ];
     }
-    return Scaffold(appBar:AppBar(title:Text(l.guidedTitle)),body:SafeArea(child:SingleChildScrollView(
+    return Scaffold(appBar:AppBar(title:Text(widget.learning.focus==null?l.guidedTitle:
+      guidedFocusTitle(context,widget.learning.focus!.mode))),body:SafeArea(child:SingleChildScrollView(
       key:ValueKey((s?.id,s?.cursor,s?.stage)),
       padding:const EdgeInsets.all(20),
       child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,

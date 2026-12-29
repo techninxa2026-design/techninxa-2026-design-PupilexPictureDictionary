@@ -88,7 +88,7 @@ void main() {
     expect(await db.flashcardReviews('fixture-profile', 'en-bn'), isEmpty);
   });
 
-  test('Schema two upgrades to three without changing existing graded progress or bookmarks', () async {
+  test('Schema two upgrades to current without changing existing graded progress or bookmarks', () async {
     await db.importCatalog(Catalog.parse(approvedDirectFixture()));
     await db.createProfile('fixture-profile');
     await db.saveSense(
@@ -112,11 +112,12 @@ void main() {
         earnedXp: 10,
       ),
     );
+    await db.db.execute('DROP TABLE focused_guided_sessions');
     await db.db.execute('DROP TABLE flashcard_reviews');
     await db.db.execute('PRAGMA user_version=2');
     await db.close();
     db = await open();
-    expect(await db.db.getVersion(), 3);
+    expect(await db.db.getVersion(), V3Database.version);
     expect(
       (await db.progress(
         'fixture-profile',

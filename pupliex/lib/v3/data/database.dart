@@ -41,7 +41,7 @@ abstract interface class FlashcardRepository {
 }
 
 final class V3Database implements V3Repository,FlashcardRepository {
-  static const version = 3;
+  static const version = 4;
   static const legacyCourse = 'legacy-en';
   final Database db;
   V3Database._(this.db);
@@ -72,6 +72,9 @@ final class V3Database implements V3Repository,FlashcardRepository {
             for(final sql in _flashcardSchema) {
               await db.execute(sql);
             }
+          }
+          if(oldVersion<4) {
+            await db.execute(_focusedGuidedSchema);
           }
         },
         onDowngrade: (db, oldVersion, newVersion) async {
@@ -111,12 +114,16 @@ final class V3Database implements V3Repository,FlashcardRepository {
     'CREATE TABLE active_packs(id TEXT PRIMARY KEY,version TEXT NOT NULL,FOREIGN KEY(id,version) REFERENCES installed_packs(id,version))',
     ..._guidedSchema,
     ..._flashcardSchema,
+    _focusedGuidedSchema,
   ];
 
   static const _guidedSchema = [
     'CREATE TABLE guided_sessions(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),revision INTEGER NOT NULL,session_id TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(profile_id,course_id))',
     'CREATE TABLE guided_exposure(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL,sense_id TEXT NOT NULL,PRIMARY KEY(profile_id,course_id,sense_id),FOREIGN KEY(course_id,sense_id) REFERENCES course_senses(course_id,sense_id))',
   ];
+
+  static const _focusedGuidedSchema =
+    'CREATE TABLE focused_guided_sessions(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),scope_key TEXT NOT NULL,revision INTEGER NOT NULL,session_id TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(profile_id,course_id,scope_key))';
 
   static const _flashcardSchema=[
     'CREATE TABLE flashcard_reviews(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL,sense_id TEXT NOT NULL,box INTEGER NOT NULL CHECK(box BETWEEN 0 AND 5),due_at INTEGER NOT NULL CHECK(due_at>=0),last_at INTEGER NOT NULL CHECK(last_at>=0),PRIMARY KEY(profile_id,course_id,sense_id),FOREIGN KEY(course_id,sense_id) REFERENCES course_senses(course_id,sense_id))',
@@ -153,9 +160,10 @@ final class V3Database implements V3Repository,FlashcardRepository {
     return true;
   });
 
-  Future<Json?> guidedCheckpoint(String profile, String course) async {
-    final rows = await db.query('guided_sessions',
-      where: 'profile_id=? AND course_id=?', whereArgs: [profile, course]);
+  Future<Json?> guidedCheckpoint(String profile, String course, {String? scope}) async {
+    final rows = await db.query(scope==null?'guided_sessions':'focused_guided_sessions',
+      where: scope==null?'profile_id=? AND course_id=?':'profile_id=? AND course_id=? AND scope_key=?',
+      whereArgs: [profile, course, if(scope!=null) scope]);
     return rows.isEmpty ? null : rows.single;
   }
 
@@ -214,7 +222,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
         whereArgs:[course])).isNotEmpty,'Unknown course');
       requireData((await tx.query('profiles',columns:['id'],where:'id=?',
         whereArgs:[profile])).isNotEmpty,'Unknown profile');
-      for (final table in ['guided_sessions','guided_exposure','flashcard_reviews','saved','events','progress']) {
+      for (final table in ['guided_sessions','focused_guided_sessions','guided_exposure','flashcard_reviews','saved','events','progress']) {
         await tx.delete(table,where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
       }
     });
@@ -226,10 +234,13 @@ final class V3Database implements V3Repository,FlashcardRepository {
     required String profile, required String course, required String session,
     required int? expectedRevision, required Json payload,
     LearningEvent? event, String? exposure, int? exposureAt,
-    TransactionHook? beforeCommit,
+    String? scope, TransactionHook? beforeCommit,
   }) => db.transaction((tx) async {
-    final rows = await tx.query('guided_sessions',
-      where: 'profile_id=? AND course_id=?', whereArgs: [profile, course]);
+    requireData(scope==null||(scope.isNotEmpty&&scope.length<=1024),'Invalid focused practice scope');
+    final table=scope==null?'guided_sessions':'focused_guided_sessions';
+    final rows = await tx.query(table,
+      where: scope==null?'profile_id=? AND course_id=?':'profile_id=? AND course_id=? AND scope_key=?',
+      whereArgs: [profile, course, if(scope!=null) scope]);
     final prior = rows.firstOrNull;
     if (prior?['revision'] != expectedRevision) return false;
     if (prior != null && prior['session_id'] != session) {
@@ -254,8 +265,8 @@ final class V3Database implements V3Repository,FlashcardRepository {
       await tx.insert('activity',{'profile_id':profile,'day':day},
         conflictAlgorithm:ConflictAlgorithm.ignore);
     }
-    await tx.insert('guided_sessions', {'profile_id': profile,
-      'course_id': course, 'session_id': session,
+    await tx.insert(table, {'profile_id': profile,
+      'course_id': course, if(scope!=null) 'scope_key': scope, 'session_id': session,
       'revision': (expectedRevision ?? -1) + 1, 'payload': canonicalJson(payload)},
       conflictAlgorithm: ConflictAlgorithm.replace);
     if (beforeCommit != null) await beforeCommit();
