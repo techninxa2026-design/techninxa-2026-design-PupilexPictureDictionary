@@ -6,6 +6,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
 import 'course_engine.dart';
 import 'course_lightning_clock.dart';
+import 'course_session_exit.dart';
 import 'course_visual_question.dart';
 import 'course_visual_screen.dart';
 
@@ -64,7 +65,8 @@ class _CourseLightningState extends State<CourseLightningScreen>
       _finished = false,
       _timedOut = false,
       _finalizing = false,
-      _rewardComplete = false;
+      _rewardComplete = false,
+      _confirming = false;
   Duration get _now => widget.clockNow?.call() ?? _monotonic.elapsed;
 
   @override
@@ -99,7 +101,11 @@ class _CourseLightningState extends State<CourseLightningScreen>
     }
     if (!_active) {
       _clock.pause(_now);
-    } else if (_ready && !_answered && !_recording && !_finished) {
+    } else if (_ready &&
+        !_answered &&
+        !_recording &&
+        !_finished &&
+        !_confirming) {
       _clock.resume(_now);
     }
   }
@@ -111,7 +117,7 @@ class _CourseLightningState extends State<CourseLightningScreen>
       _finish(timedOut: true);
       return;
     }
-    if (ready && _active && !_answered && !_recording) {
+    if (ready && _active && !_answered && !_recording && !_confirming) {
       _clock.resume(_now);
     } else {
       _clock.pause(_now);
@@ -129,6 +135,7 @@ class _CourseLightningState extends State<CourseLightningScreen>
         index != _index ||
         _answered ||
         _recording ||
+        _confirming ||
         !ready ||
         !_active) {
       return false;
@@ -150,12 +157,16 @@ class _CourseLightningState extends State<CourseLightningScreen>
       final recorded = award.recorded;
       if (mounted && !_finished && index == _index) {
         _answered = true;
-        _attempts++;
         _combo = award.combo;
         _xp += award.bonus;
-        if (choice == q.word.senseId) {
-          _correct++;
-          if (recorded) _xp += 10;
+        if (recorded) {
+          _attempts++;
+          if (choice == q.word.senseId) {
+            _correct++;
+            _xp += 10;
+          }
+        } else {
+          _skipped++;
         }
       }
       return recorded;
@@ -165,7 +176,7 @@ class _CourseLightningState extends State<CourseLightningScreen>
   }
 
   void _resolved(int index) {
-    if (_finished || index != _index || !_answered) return;
+    if (_finished || index != _index || !_answered || _confirming) return;
     _advanceTimer?.cancel();
     _advanceTimer = Timer(
       const Duration(milliseconds: 180),
@@ -174,7 +185,9 @@ class _CourseLightningState extends State<CourseLightningScreen>
   }
 
   Future<void> _skip(int index) async {
-    if (!mounted || _finished || index != _index || _recording) return;
+    if (!mounted || _finished || index != _index || _recording || _confirming) {
+      return;
+    }
     if (_answered) {
       _advance(index);
       return;
@@ -198,7 +211,9 @@ class _CourseLightningState extends State<CourseLightningScreen>
   }
 
   void _advance(int index, {bool skip = false}) {
-    if (!mounted || _finished || index != _index || _recording) return;
+    if (!mounted || _finished || index != _index || _recording || _confirming) {
+      return;
+    }
     _advanceTimer?.cancel();
     _clock.pause(_now);
     if (skip && !_answered) _skipped++;
@@ -247,8 +262,37 @@ class _CourseLightningState extends State<CourseLightningScreen>
     }
   }
 
+  Future<void> _leave() async {
+    if (_confirming || _recording || _finalizing) return;
+    _clock.pause(_now);
+    _advanceTimer?.cancel();
+    setState(() => _confirming = true);
+    final leave = await confirmReviewedSessionExit(context);
+    if (!mounted) return;
+    setState(() => _confirming = false);
+    if (leave) {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (!_finished) {
+      if (_answered) {
+        _resolved(_index);
+      } else if (_active && _ready) {
+        _clock.resume(_now);
+      }
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PopScope<void>(
+    canPop: widget.questions.isEmpty || (_finished && _rewardComplete),
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) unawaited(_leave());
+    },
+    child: _content(context),
+  );
+
+  Widget _content(BuildContext context) {
     final l = AppLocalizations.of(context);
     if (widget.questions.isEmpty) {
       return Scaffold(

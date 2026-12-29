@@ -101,7 +101,15 @@ void main() {
       await waitFor(find.byKey(const ValueKey('lightning-question:1')));
       await waitFor(find.byKey(const ValueKey('visual-cues-ready')));
       expect(calls, 1);
-      now = const Duration(seconds: 61);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('Keep going?'), findsOneWidget);
+      now = const Duration(seconds: 62);
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.byKey(const ValueKey('lightning-result')), findsNothing);
+      await t.tap(find.text('Keep learning'));
+      await t.pumpAndSettle();
+      now = const Duration(seconds: 121);
       await t.pump(const Duration(milliseconds: 200));
       await waitFor(find.byKey(const ValueKey('lightning-result')));
       expect(find.text('Time is up!'), findsOneWidget);

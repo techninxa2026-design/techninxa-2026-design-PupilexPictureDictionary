@@ -124,6 +124,12 @@ void main() {
       await t.pumpAndSettle();
       expect(calls, 1);
       expect(t.widget<OutlinedButton>(card(a)).onPressed, isNull);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('Keep going?'), findsOneWidget);
+      await t.tap(find.text('Keep learning'));
+      await t.pumpAndSettle();
+      expect(t.widget<OutlinedButton>(card(a)).onPressed, isNull);
       final done = {a, b};
       for (var i = 0; i < 12; i++) {
         if (done.contains(i)) continue;
@@ -139,6 +145,60 @@ void main() {
       await t.pumpWidget(const SizedBox.shrink());
     },
   );
+  testWidgets(
+    'Confirmed game exit preserves a recorded match and returns to its picker',
+    (t) async {
+      var matches = 0, completions = 0;
+      await t.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CourseMemoryScreen(
+                      deck: deck,
+                      pictures: pictures,
+                      onMatch: (a, b, ready) async {
+                        matches++;
+                        return true;
+                      },
+                      onCompleted: (moves) async {
+                        completions++;
+                      },
+                    ),
+                  ),
+                ),
+                child: const Text('Start game'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('Start game'));
+      await t.pump();
+      await settle(t, find.byKey(const ValueKey('course-memory-ready')));
+      expect(find.byKey(const ValueKey('course-memory-ready')), findsOneWidget);
+      final partner = deck.tiles.indexWhere(
+        (tile) => deck.tiles[0].matches(tile),
+      );
+      await pick(t, 0);
+      await pick(t, partner);
+      await t.pumpAndSettle();
+      expect(matches, 1);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('Keep going?'), findsOneWidget);
+      await t.tap(find.text('Leave'));
+      await t.pumpAndSettle();
+      expect(find.text('Start game'), findsOneWidget);
+      expect(matches, 1);
+      expect(completions, 0);
+    },
+  );
+
   testWidgets('Corrupt reviewed memory picture prevents any match credit', (
     t,
   ) async {

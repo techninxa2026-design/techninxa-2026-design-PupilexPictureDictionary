@@ -13,6 +13,7 @@ import '../../theme/haptic_prefs.dart';
 import '../data/models.dart';
 import 'course_engine.dart';
 import 'course_visual_question.dart';
+import 'course_session_exit.dart';
 import 'language_rules.dart';
 
 class CourseMemoryScreen extends StatefulWidget {
@@ -41,6 +42,7 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
   int _moves = 0, _xp = 0;
   bool _busy = false, _retry = false, _started = false, _assetError = false;
   bool _completionSaved = false, _completionRetry = false;
+  bool _confirming = false, _active = true;
 
   @override
   void initState() {
@@ -50,8 +52,11 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      if (_started && !_assetError && _matched.length < 12) _watch.start();
+    _active = state == AppLifecycleState.resumed;
+    if (_active) {
+      if (_started && !_assetError && _matched.length < 12 && !_confirming) {
+        _watch.start();
+      }
     } else {
       _watch.stop();
     }
@@ -123,6 +128,7 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
 
   void _pick(int index) {
     if (_busy ||
+        _confirming ||
         _assetError ||
         _retry ||
         _second != null ||
@@ -248,8 +254,32 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
     );
   }
 
+  Future<void> _leave() async {
+    if (_busy || _confirming) return;
+    _watch.stop();
+    setState(() => _confirming = true);
+    final leave = await confirmReviewedSessionExit(context);
+    if (!mounted) return;
+    setState(() => _confirming = false);
+    if (leave) {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (_active && _started && !_assetError && _matched.length < 12) {
+      _watch.start();
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PopScope<void>(
+    canPop: !_busy && (!_started || _completionSaved),
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) unawaited(_leave());
+    },
+    child: _content(context),
+  );
+
+  Widget _content(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: const UiText('Memory match')),
