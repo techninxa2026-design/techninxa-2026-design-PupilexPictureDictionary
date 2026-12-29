@@ -44,7 +44,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'pupilex-reviewed-direction': 'en-es',
       });
-      String? opened, browsed, practiced, settings;
+      String? opened, browsed, practiced, settings, daily, dailyRound;
       await t.pumpWidget(
         MaterialApp(
           theme: pupilexTheme(Brightness.light),
@@ -69,6 +69,12 @@ void main() {
                   onSettings: (c) async {
                     settings = c.id;
                   },
+                  onDailyWord: (c, w) async {
+                    daily = c.id;
+                  },
+                  onDailyChallenge: (c, date) async {
+                    dailyRound = c.id;
+                  },
                 ),
               ],
             ),
@@ -86,16 +92,46 @@ void main() {
       expect(opened, 'en-es');
       final practice = find.byKey(const ValueKey('reviewed-home-practice'));
       await t.ensureVisible(practice);
+      await t.pumpAndSettle();
+      expect(practice.hitTestable(), findsOneWidget);
       await t.tap(practice);
       await t.pumpAndSettle();
       expect(practiced, 'en-es');
       final gear = find.byKey(const ValueKey('reviewed-home-settings'));
       await t.ensureVisible(gear);
+      await t.pumpAndSettle();
+      expect(gear.hitTestable(), findsOneWidget);
       await t.tap(gear);
       await t.pumpAndSettle();
       expect(settings, 'en-es');
+      final dailyWord = find.byKey(const ValueKey('reviewed-daily-word-open'));
+      await t.scrollUntilVisible(
+        dailyWord,
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.ensureVisible(dailyWord);
+      await t.pumpAndSettle();
+      await t.tap(dailyWord);
+      await t.pumpAndSettle();
+      expect(daily, 'en-es');
+      final challenge = find.byKey(
+        const ValueKey('reviewed-home-daily-challenge'),
+      );
+      await t.scrollUntilVisible(
+        challenge,
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.ensureVisible(challenge);
+      await t.pumpAndSettle();
+      await t.tap(challenge);
+      await t.pumpAndSettle();
+      expect(dailyRound, 'en-es');
       final bn = find.byKey(const ValueKey('reviewed-home-course:en-bn'));
       await t.ensureVisible(bn);
+      await t.pumpAndSettle();
+      expect(bn.hitTestable(), findsOneWidget);
       await t.tap(bn);
       await t.pumpAndSettle();
       expect(
@@ -104,6 +140,8 @@ void main() {
       );
       final browse = find.byKey(const ValueKey('reviewed-home-browse'));
       await t.ensureVisible(browse);
+      await t.pumpAndSettle();
+      expect(browse.hitTestable(), findsOneWidget);
       await t.tap(browse);
       await t.pumpAndSettle();
       expect(browsed, 'en-bn');
@@ -113,6 +151,7 @@ void main() {
         ),
         'en-bn',
       );
+      await t.pumpWidget(const SizedBox.shrink());
     },
   );
   testWidgets(

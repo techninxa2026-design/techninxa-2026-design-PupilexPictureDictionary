@@ -295,6 +295,15 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
                   CourseProgressScreen(database:db,engine:engine,profileId:_profileId,courseId:course.id)));
               },
               onLoadRewards:(course)=>CourseRewards.load(db,_profileId,course.id,now:DateTime.now()),
+              onDailyWord:(course,word) async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  CourseWordScreen(engine:engine,database:db,course:course,word:word)));
+              },
+              onDailyChallenge:(course,date) async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  GuidedLearningScreen(learning:GuidedLearning(database:db,engine:engine,
+                    profileId:_profileId,courseId:course.id,dailyDate:date))));
+              },
               onSettings:(course) async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
                   ReviewedCourseSettings(engine:engine,courseId:course.id,
@@ -323,11 +332,12 @@ Future<void> _openReviewedPracticeHub(BuildContext context,MultilingualEngine en
                         database:database,engine:engine,profileId:_profileId,courseId:courseId)),
                       ReviewedPracticeMode.flashcards=>CourseFlashcardPicker(engine:engine,database:database,
                         profileId:_profileId,courseId:courseId),
-                      ReviewedPracticeMode.listening||ReviewedPracticeMode.tiles||ReviewedPracticeMode.typing=>
+                      ReviewedPracticeMode.listening||ReviewedPracticeMode.tiles||ReviewedPracticeMode.typing||ReviewedPracticeMode.mixed=>
                         FocusedPracticePicker(engine:engine,database:database,profileId:_profileId,courseId:courseId,
                           mode:switch(mode){
                             ReviewedPracticeMode.listening=>GuidedFocusMode.listening,
                             ReviewedPracticeMode.tiles=>GuidedFocusMode.tiles,
+                            ReviewedPracticeMode.mixed=>GuidedFocusMode.mixed,
                             _=>GuidedFocusMode.typing,
                           }),
                       ReviewedPracticeMode.speaking=>CourseSpeechPicker(engine:engine,database:database,profileId:_profileId,courseId:courseId,

@@ -14,6 +14,7 @@ import '../data/models.dart';
 import 'course_engine.dart';
 import 'course_rewards.dart';
 import 'course_rewards_widgets.dart';
+import 'course_daily_word.dart';
 
 /// Reviewed home uses only the currently verified course inventory. Counts
 /// never include candidate or missing dictionary pages.
@@ -23,6 +24,8 @@ class ReviewedCourseHome extends StatefulWidget {
   final Future<void> Function(Course) onWords, onBrowse, onGuided, onProgress;
   final Future<void> Function(Course)? onSettings;
   final Future<CourseRewards> Function(Course)? onLoadRewards;
+  final Future<void> Function(Course, CourseWord)? onDailyWord;
+  final Future<void> Function(Course, DateTime)? onDailyChallenge;
   const ReviewedCourseHome({
     super.key,
     required this.engine,
@@ -33,16 +36,60 @@ class ReviewedCourseHome extends StatefulWidget {
     required this.onProgress,
     this.onSettings,
     this.onLoadRewards,
+    this.onDailyWord,
+    this.onDailyChallenge,
   });
   @override
   State<ReviewedCourseHome> createState() => _ReviewedCourseHomeState();
 }
 
-class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
+class _ReviewedCourseHomeState extends State<ReviewedCourseHome>
+    with WidgetsBindingObserver {
   static const _preference = 'pupilex-reviewed-direction';
   String? _selected;
   bool _touched = false, _opening = false;
   Future<CourseRewards>? _rewardLoad;
+  DateTime _now = DateTime.now();
+  Timer? _dayTimer;
+  bool get _hasDaily =>
+      widget.onDailyWord != null || widget.onDailyChallenge != null;
+
+  void _scheduleDayTick() {
+    _dayTimer?.cancel();
+    if (!_hasDaily) return;
+    final now = DateTime.now(),
+        next = DateTime(now.year, now.month, now.day + 1);
+    _dayTimer = Timer(next.difference(now), () {
+      if (!mounted) return;
+      setState(() {
+        _now = DateTime.now();
+        _refreshRewards();
+      });
+      _scheduleDayTick();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_hasDaily || !mounted) return;
+    if (state == AppLifecycleState.resumed) {
+      setState(() {
+        _now = DateTime.now();
+        _refreshRewards();
+      });
+      _scheduleDayTick();
+    } else {
+      _dayTimer?.cancel();
+    }
+  }
+
+  @override
+  void dispose() {
+    _dayTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   Course? get _currentCourse =>
       widget.engine.courses[_selected] ??
       widget.engine.courses['en-bn'] ??
@@ -59,6 +106,10 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
   void initState() {
     super.initState();
     _refreshRewards();
+    if (_hasDaily) {
+      WidgetsBinding.instance.addObserver(this);
+      _scheduleDayTick();
+    }
     unawaited(_restore());
   }
 
@@ -112,6 +163,7 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
       if (mounted) {
         setState(() {
           _opening = false;
+          _now = DateTime.now();
           _refreshRewards();
         });
       }
@@ -356,6 +408,29 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
               }
               return CourseRewardsCard(rewards: snapshot.data!, compact: true);
             },
+          ),
+        ],
+        if (widget.onDailyWord != null) ...[
+          const SizedBox(height: 12),
+          CourseDailyWordCard(
+            key: ValueKey((course.id, _now.year, _now.month, _now.day)),
+            engine: widget.engine,
+            courseId: course.id,
+            now: _now,
+            onOpenWord: (_, word) =>
+                _launch(course, (c) => widget.onDailyWord!(c, word)),
+          ),
+        ],
+        if (widget.onDailyChallenge != null) ...[
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            key: const ValueKey('reviewed-home-daily-challenge'),
+            icon: const Icon(Icons.event_available_outlined),
+            label: const UiText('Daily challenge'),
+            onPressed: _opening
+                ? null
+                : () =>
+                      _launch(course, (c) => widget.onDailyChallenge!(c, _now)),
           ),
         ],
         const SizedBox(height: 20),

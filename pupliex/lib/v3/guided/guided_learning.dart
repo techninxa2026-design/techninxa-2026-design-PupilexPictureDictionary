@@ -9,7 +9,7 @@ import '../multilingual/language_rules.dart';
 enum GuidedKind { teach, recognition, listening, production }
 enum GuidedStage { prompt, feedback, retry, retryFeedback, complete }
 
-enum GuidedFocusMode { listening, typing, tiles }
+enum GuidedFocusMode { listening, typing, tiles, mixed }
 
 /// A distinct, resumable skill-specific round. Selection is a stable scope
 /// while the available words are re-planned from current course progress.
@@ -19,7 +19,11 @@ final class GuidedFocus {
   final bool savedOnly,dueOnly;
   const GuidedFocus(this.mode,{this.lessonId,this.savedOnly=false,this.dueOnly=false});
 
-  GuidedKind get kind => mode==GuidedFocusMode.listening?GuidedKind.listening:GuidedKind.production;
+  GuidedKind get kind => switch(mode) {
+    GuidedFocusMode.listening=>GuidedKind.listening,
+    GuidedFocusMode.typing||GuidedFocusMode.tiles=>GuidedKind.production,
+    GuidedFocusMode.mixed=>throw StateError('Mixed round has multiple skills'),
+  };
   String get key => canonicalJson({'mode':mode.name,'lesson':lessonId,'saved':savedOnly,'due':dueOnly});
 }
 
@@ -96,8 +100,72 @@ final class GuidedPlanner {
       options: picks.map((w) => w.senseId).toList()..shuffle(rng), picture: picture);
   }
 
+  /// Select one eligible prompt per sense, oldest due tasks first, then
+  /// rotate through safe unattempted skills for an explicitly short mixed round.
+  List<GuidedTask> mixedPlan({required List<Json> progress,required int now,required int seed,
+    String? lessonId,Set<String>? saved,bool dueOnly=false}) {
+    Set<String>? scope;
+    if(lessonId!=null) {
+      final lesson=engine.lessons[courseId]?.where((l)=>l.id==lessonId).firstOrNull;
+      requireData(lesson!=null,'Lesson not in available course');
+      scope=lesson!.senseIds.toSet();
+    }
+    final kinds=[GuidedKind.recognition,GuidedKind.listening,GuidedKind.production];
+    final rows={for(final p in progress)(p['sense_id'],p['skill']):p};
+    final rng=Random(seed);
+    final due=<({GuidedTask task,int at,int rank})>[];
+    final fresh={for(final kind in kinds)kind:<GuidedTask>[]};
+    for(var i=0;i<words.length;i++) {
+      final word=words[i];
+      if((scope!=null&&!scope.contains(word.senseId))||(saved!=null&&!saved.contains(word.senseId)))continue;
+      for(final kind in kinds) {
+        final row=rows[(word.senseId,kind.name)];
+        if(row!=null&&(row['due_at'] as int)>now)continue;
+        final attempted=row!=null&&((row['correct'] as int)+(row['wrong'] as int))>0;
+        if(dueOnly&&!attempted)continue;
+        final task=exercise(word,kind,rng);
+        if(task==null)continue;
+        if(attempted) {
+          due.add((task:task,at:row['due_at'] as int,rank:i));
+        } else {
+          fresh[kind]!.add(task);
+        }
+      }
+    }
+    due.sort((a,b){
+      var cmp=a.at.compareTo(b.at);
+      if(cmp==0)cmp=a.rank.compareTo(b.rank);
+      if(cmp==0)cmp=a.task.kind.index.compareTo(b.task.kind.index);
+      return cmp;
+    });
+    final result=<GuidedTask>[],used=<String>{};
+    for(final row in due) {
+      if(used.add(row.task.senseId))result.add(row.task);
+    }
+    final cursors={for(final kind in kinds)kind:0};
+    var remaining=true;
+    while(remaining) {
+      remaining=false;
+      for(final kind in kinds) {
+        final pool=fresh[kind]!;
+        var cursor=cursors[kind]!;
+        while(cursor<pool.length&&!used.add(pool[cursor].senseId)) {cursor++;}
+        if(cursor<pool.length) {
+          result.add(pool[cursor++]);
+          remaining=true;
+        }
+        cursors[kind]=cursor;
+      }
+    }
+    return List.unmodifiable(result);
+  }
+
   List<GuidedTask> focusedPlan(GuidedFocus focus,{required List<Json> progress,
     required Set<String> saved,required int now,required int seed}) {
+    if(focus.mode==GuidedFocusMode.mixed) {
+      return mixedPlan(progress:progress,now:now,seed:seed,lessonId:focus.lessonId,
+        saved:focus.savedOnly?saved:null,dueOnly:focus.dueOnly);
+    }
     Set<String>? scope;
     if(focus.lessonId!=null) {
       final lesson=engine.lessons[courseId]?.where((l)=>l.id==focus.lessonId).firstOrNull;
@@ -251,22 +319,29 @@ final class GuidedLearning {
   final int Function() clock;
   final Random random;
   final GuidedFocus? focus;
+  final DateTime? dailyDate;
   GuidedLearning({required this.database,required this.engine,required this.profileId,required this.courseId,
-    int Function()? clock,Random? random,this.focus})
-    : clock=clock??(()=>DateTime.now().millisecondsSinceEpoch),random=random??Random.secure();
+    int Function()? clock,Random? random,this.focus,this.dailyDate})
+    : assert(focus==null||dailyDate==null),clock=clock??(()=>DateTime.now().millisecondsSinceEpoch),random=random??Random.secure();
+
+  String? get _scopeKey => dailyDate==null?focus?.key:canonicalJson({
+    'daily':dailyDate!.toLocal().toIso8601String().substring(0,10),
+  });
+  int get _dailySeed => '$courseId:${_scopeKey!}'.codeUnits.fold<int>(1,(value,code)=>(value*31+code)&0x7fffffff);
 
   Future<GuidedSession?> load() async {
-    final row=await database.guidedCheckpoint(profileId,courseId,scope:focus?.key);
+    final row=await database.guidedCheckpoint(profileId,courseId,scope:_scopeKey);
     return row==null?null:GuidedSession.fromRow(row);
   }
 
   Future<GuidedSession?> start({bool next=false}) async {
     final current=await load();
-    if(current!=null&&(!current.complete||!next)) return current;
+    if(current!=null&&(dailyDate!=null||!current.complete||!next)) return current;
     final planner=GuidedPlanner(engine,courseId);
     final progress=await database.courseProgress(profileId,courseId);
     final selection=focus;
-    final tasks=selection==null?planner.plan(
+    final tasks=dailyDate!=null?planner.mixedPlan(progress:progress,now:clock(),seed:_dailySeed)
+      .take(10).toList():selection==null?planner.plan(
       progress:progress,exposures:await database.guidedExposures(profileId,courseId),
       now:clock(),seed:random.nextInt(1<<31)):planner.focusedPlan(selection,
       progress:progress,saved:selection.savedOnly
@@ -276,7 +351,7 @@ final class GuidedLearning {
     final id='guided-${clock()}-${random.nextInt(1<<31)}-${random.nextInt(1<<31)}';
     final session=GuidedSession(id:id,revision:(current?.revision??-1)+1,tasks:tasks);
     await database.writeGuidedCheckpoint(profile:profileId,course:courseId,session:id,
-      expectedRevision:current?.revision,payload:session.toJson(),scope:selection?.key);
+      expectedRevision:current?.revision,payload:session.toJson(),scope:_scopeKey);
     return load();
   }
 
@@ -290,7 +365,7 @@ final class GuidedLearning {
       feedback:feedback,xp:old.xp+xp,correct:old.correct+correct,skipped:old.skipped+skipped);
     await database.writeGuidedCheckpoint(profile:profileId,course:courseId,session:old.id,
       expectedRevision:old.revision,payload:state.toJson(),event:event,exposure:exposure,
-      exposureAt:exposure==null?null:clock(),scope:focus?.key);
+      exposureAt:exposure==null?null:clock(),scope:_scopeKey);
     return (await load())!;
   }
 

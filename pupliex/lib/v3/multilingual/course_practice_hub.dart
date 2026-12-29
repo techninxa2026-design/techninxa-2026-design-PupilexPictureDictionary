@@ -13,6 +13,7 @@ import 'course_speech_picker.dart';
 
 enum ReviewedPracticeMode {
   guided,
+  mixed,
   flashcards,
   listening,
   tiles,
@@ -55,6 +56,7 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
   final deck = planner.memoryDeck(words, Random(1));
   return Map.unmodifiable({
     ReviewedPracticeMode.guided: engine.words(courseId).length,
+    ReviewedPracticeMode.mixed: focused(GuidedFocusMode.mixed),
     ReviewedPracticeMode.flashcards: engine.words(courseId).length,
     ReviewedPracticeMode.listening: focused(GuidedFocusMode.listening),
     ReviewedPracticeMode.tiles: focused(GuidedFocusMode.tiles),
@@ -100,6 +102,7 @@ class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
     final l = AppLocalizations.of(context);
     return switch (mode) {
       ReviewedPracticeMode.guided => l.guidedPath,
+      ReviewedPracticeMode.mixed => uiText(context, 'Mixed practice'),
       ReviewedPracticeMode.flashcards => uiText(context, 'Flashcards'),
       ReviewedPracticeMode.listening => uiText(context, 'Listen & pick'),
       ReviewedPracticeMode.tiles => uiText(context, 'Letter tiles'),
@@ -115,6 +118,7 @@ class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
 
   IconData _icon(ReviewedPracticeMode mode) => switch (mode) {
     ReviewedPracticeMode.guided => Icons.school_outlined,
+    ReviewedPracticeMode.mixed => Icons.shuffle_outlined,
     ReviewedPracticeMode.flashcards => Icons.style_outlined,
     ReviewedPracticeMode.listening => Icons.headphones_outlined,
     ReviewedPracticeMode.tiles => Icons.abc,

@@ -693,3 +693,24 @@ with today marked, and scoped export/reset. Synthetic tests cover goal change,
 course isolation, migration, self-rated activity without XP, course-switch
 display and settings persistence. Actual Android clock, installed voice,
 content approval and device acceptance are still required.
+
+## Reviewed daily word, daily challenge and mixed lesson rounds
+
+The home presents a stable word of the local calendar day, rotating through
+each signed course's actual approved word order without borrowing unreviewed
+terms. Its verified thumbnail when available, exact source/target terms,
+matching-locale speaker and word card are independent of grades. The home
+refreshes at local midnight or when brought back to the foreground. No
+speech cue is played without an explicit speaker action.
+
+Daily challenge selects at most ten unique eligible reviewed senses across
+recognition, listening and production, giving oldest due tasks priority then
+rotating through valid fresh skills. A smaller course produces an explicit
+shorter round instead of fabricated or duplicate questions. Each daily
+round has its own local-day checkpoint, separate from mixed guidance, other
+focused modes and other courses. Once completed it cannot be restarted for
+repeated rewards that same day. Mixed practice also supports the lesson,
+saved and due filters in the practice hub. Synthetic tests cover local-day
+rotation, actual target voice and word route, course home action wiring,
+unique mixed round and persisted daily checkpoint. Real content approvals
+and physical-device clock/voice checks still apply.

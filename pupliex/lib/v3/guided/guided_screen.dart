@@ -23,6 +23,7 @@ String guidedFocusTitle(BuildContext context,GuidedFocusMode mode)=>uiText(conte
   GuidedFocusMode.listening=>'Listen & pick',
   GuidedFocusMode.typing=>'Type it',
   GuidedFocusMode.tiles=>'Letter tiles',
+  GuidedFocusMode.mixed=>'Mixed practice',
 });
 
 /// The course curriculum is a recommendation, not a paywall or a mastery
@@ -154,7 +155,7 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
   Widget _production(GuidedSession s,Lexeme target,bool canAnswer,AppLocalizations l) {
     final rtl=localeIsRtl(target.locale)?TextDirection.rtl:TextDirection.ltr;
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      if(tileOrder.isNotEmpty&&widget.learning.focus==null)
+      if(tileOrder.isNotEmpty&&(widget.learning.focus==null||widget.learning.focus?.mode==GuidedFocusMode.mixed))
         Wrap(spacing:8,runSpacing:4,children:[
           ChoiceChip(key:const ValueKey('guided-production-type'),selected:!tileMode,label:Text(l.ui184),
             onSelected:busy?null:(_) {
@@ -346,7 +347,8 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
         Icon(Icons.check_circle_outline,size:56,color:Theme.of(context).colorScheme.primary),
         Text(l.guidedComplete,style:Theme.of(context).textTheme.headlineSmall),
         Text(l.guidedResult(s.correct,s.questions,s.skipped,s.xp)),
-        FilledButton(onPressed:busy?null:()=>_load(next:true),child:Text(l.guidedNextLesson)),
+        if(widget.learning.dailyDate==null)
+          FilledButton(onPressed:busy?null:()=>_load(next:true),child:Text(l.guidedNextLesson)),
         TextButton(onPressed:busy?null:()=>Navigator.of(context).pop(),child:Text(l.guidedBack)),
       ];
     } else {
@@ -421,7 +423,7 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
         if(busy||playing) const Center(child:CircularProgressIndicator()),
       ];
     }
-    return Scaffold(appBar:AppBar(title:Text(widget.learning.focus==null?l.guidedTitle:
+    return Scaffold(appBar:AppBar(title:Text(widget.learning.dailyDate!=null?uiText(context,'Daily challenge'):widget.learning.focus==null?l.guidedTitle:
       guidedFocusTitle(context,widget.learning.focus!.mode))),body:SafeArea(child:SingleChildScrollView(
       key:ValueKey((s?.id,s?.cursor,s?.stage)),
       padding:const EdgeInsets.all(20),
