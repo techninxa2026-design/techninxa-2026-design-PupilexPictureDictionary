@@ -429,3 +429,30 @@ The private review desk supports local original-master selection, visual/keyboar
 - Added a separate independent Gregorian month sequence proposal for all 12 month names in three languages, with text/listening/sequence review suggestions and picture-only grading explicitly disabled. These are not added to the 100-concept course or accepted for grading; preserve the 12 existing needs-revision decisions.
 - The protected owner-local checkpoint contains every page draft, component revision, updated ledger, prior decision archive and original reference masters. No private page data or candidate images are committed. Review against the owner's licensed source remains necessary.
 - Remaining work: author actual original contextual artwork for all 166 word pages, confirm history gallery objectives, independent semantic/rights/native reviews, signed production scope and packs, and physical Android QA/release approval. No merge, signing, APK/AAB publication or release authorization is implied.
+
+## Automatic offline reviewed-course setup
+
+Production is now designed to contain the complete explicitly approved signed
+course bundle, not require users to download or choose vocabulary files.
+In a private isolated release staging checkout place already independently
+reviewed and signed canonical PXPK1 transports in
+`assets/reviewed_courses/` named `<packId>.<version>.pxpack`.
+Run `python scripts/v3_bundle_reviewed_courses.py <media packs in dependency order> <signed catalog last>`
+with the actual paths; this checks exact transport/payload bytes and creates
+`index.json`. It never signs or approves content. Declare only
+`assets/reviewed_courses/` in the reviewed-course asset staging pubspec (in
+addition to ordinary approved UI assets); do not include unapproved private
+content. The private owner receipt must also contain
+`bundledCourseIndexSha256` matching the generated index, and the exact
+catalog manifest SHA-256. The build requires the same index pin using
+`--dart-define=PUPILEX_BUNDLED_COURSE_INDEX_SHA256=<digest>`,
+`--dart-define=PUPILEX_COURSE_ONLY=true`, and the trusted owner Ed25519 key ID
+and public key defines. On first launch the app verifies the pin, signed
+pack identities and dependency sequence and automatically installs the
+included packs; it verifies and reuses exact active packs on restart.
+An incomplete or invalid bundle fails closed without a manual-import
+fallback. A new required physical-device receipt check,
+`offline-bundled-course-setup`, must demonstrate fresh offline setup and
+automatic access to the complete approved scope. The manual owner/development
+test path remains separate. This implementation is not approval of the
+corpus or a release receipt.

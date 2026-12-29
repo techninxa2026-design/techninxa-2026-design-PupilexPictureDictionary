@@ -84,3 +84,6 @@ app.*.map.json
 
 # Private offline test packages
 *.pxstudy
+
+# Private release-staged reviewed course transports and index.
+/assets/reviewed_courses/

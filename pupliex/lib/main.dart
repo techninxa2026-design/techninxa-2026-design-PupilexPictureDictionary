@@ -59,7 +59,7 @@ Future<void> main() async {
       return false;
     }
   }
-  if (courseOnly) {
+  if (courseOnly || const String.fromEnvironment('PUPILEX_BUNDLED_COURSE_INDEX_SHA256').isNotEmpty) {
     if (await startCourseOnly()) return;
     final locale = await UiLocaleController.load().catchError((_) => 'en');
     runApp(ResourceSetup(initialLocale: locale));
@@ -273,7 +273,7 @@ class ResourceSetup extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
-                if (kDebugMode) ...[
+                if (kDebugMode && const String.fromEnvironment('PUPILEX_BUNDLED_COURSE_INDEX_SHA256').isEmpty) ...[
                   const SizedBox(height: 20),
                   const SampleLessonsButton(),
                   const SizedBox(height: 8),

@@ -20,7 +20,13 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(LanguageCoursesScreen),findsOneWidget);
     expect(find.text('Language courses'),findsOneWidget);
-    expect(find.text('No reviewed language course is installed.'),findsOneWidget);
+    const configuredBundle = String.fromEnvironment('PUPILEX_BUNDLED_COURSE_INDEX_SHA256') != '';
+    if (configuredBundle) {
+      expect(find.text('No reviewed language course is installed.'),findsNothing);
+      expect(find.text('Retry'),findsOneWidget);
+    } else {
+      expect(find.text('No reviewed language course is installed.'),findsOneWidget);
+    }
     expect(find.byKey(const ValueKey('import-signed-course-pack')),findsNothing);
     expect(find.text('This build has no trusted course signing key.'),findsOneWidget);
     expect(store.onboarded,isFalse);

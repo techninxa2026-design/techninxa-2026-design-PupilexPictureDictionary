@@ -1,6 +1,8 @@
 import java.util.Properties
 import java.util.Base64
 import java.security.MessageDigest
+import java.nio.file.Files
+import java.io.DataInputStream
 import groovy.json.JsonSlurper
 
 plugins {
@@ -154,6 +156,68 @@ val verifyReleaseContent = tasks.register("verifyReleaseContent") {
             (receipt["exactHeadCiEvidence"] as? String)?.isNotBlank() == true) {
             "Pupilex release blocked: exact scope, assets or signed catalog approval missing."
         }
+        // A production install must contain the exact owner-reviewed signed
+        // transports. The app verifies the pinned index and each signature
+        // before activating the catalog; no manual file import is required.
+        val defines = providers.gradleProperty("dart-defines").orNull.orEmpty()
+            .split(",").filter { it.isNotBlank() }.map { String(Base64.getDecoder().decode(it)) }
+        fun define(name: String): String? = defines.filter { it.startsWith("$name=") }
+            .singleOrNull()?.substringAfter("=")
+        val bundleDir = projectRoot.resolve("assets/reviewed_courses")
+        val indexFile = bundleDir.resolve("index.json")
+        val pin = receipt["bundledCourseIndexSha256"] as? String
+        check(define("PUPILEX_COURSE_ONLY") == "true" &&
+            define("PUPILEX_COURSE_KEY_ID")?.isNotBlank() == true &&
+            runCatching { Base64.getDecoder().decode(define("PUPILEX_COURSE_PUBLIC_KEY")).size == 32 }.getOrDefault(false) &&
+            pin?.matches(Regex("[0-9a-f]{64}")) == true &&
+            define("PUPILEX_BUNDLED_COURSE_INDEX_SHA256") == pin &&
+            pubspecFile.readLines().any { it.trim() == "- assets/reviewed_courses/" } &&
+            bundleDir.isDirectory && !Files.isSymbolicLink(bundleDir.toPath()) &&
+            indexFile.isFile && !Files.isSymbolicLink(indexFile.toPath()) &&
+            indexFile.length() in 1L..65536L && hash(indexFile) == pin) {
+            "Pupilex release blocked: exact bundled course index or pinned trust missing."
+        }
+        val index = record(indexFile)
+        val packs = index["packs"] as? List<*> ?: error("Invalid bundled course index")
+        check(index.keys == setOf("format", "packs") && index["format"] == "pupilex-bundled-courses-v1" &&
+            packs.size in 1..32) { "Invalid bundled course index" }
+        val ids = mutableSetOf<String>()
+        val filenames = mutableSetOf("index.json")
+        var total = 0L
+        for ((i, raw) in packs.withIndex()) {
+            val pack = raw as? Map<*, *> ?: error("Invalid pack descriptor")
+            val id = pack["packId"] as? String ?: error("Missing bundled pack identity")
+            val ver = pack["version"] as? String ?: error("Missing bundled pack version")
+            val name = "$id.$ver.pxpack"
+            check(pack.keys == setOf("packId", "version", "asset", "bytes", "sha256", "manifestSha256") &&
+                id.matches(Regex("[a-z0-9][a-z0-9._-]{0,79}")) && !id.endsWith(".") &&
+                ver.matches(Regex("(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)")) &&
+                ver.split(".").all { it.toIntOrNull()?.let { n -> n <= 1000000 } == true } &&
+                ids.add(id) && filenames.add(name) && pack["asset"] == "assets/reviewed_courses/$name" &&
+                (id == "pupilex-course-catalog") == (i == packs.lastIndex)) {
+                "Invalid bundled pack identity or catalog order"
+            }
+            val path = bundleDir.resolve(name)
+            val size = (pack["bytes"] as? Number)?.toLong() ?: error("Invalid bundled pack size")
+            check(size in 13L..(32L * 1024 * 1024) && path.isFile &&
+                !Files.isSymbolicLink(path.toPath()) && path.length() == size &&
+                pack["sha256"] == hash(path)) { "Bundled pack bytes differ from approved index" }
+            total += size
+            check(total <= 256L * 1024 * 1024) { "Bundled course size limit exceeded" }
+            val manifestSha = DataInputStream(path.inputStream().buffered()).use { stream ->
+                val magic = ByteArray(8).also { stream.readFully(it) }
+                check(magic.contentEquals(byteArrayOf(80, 88, 80, 75, 49, 13, 10, 0))) { "Invalid pack transport" }
+                val len = stream.readInt()
+                check(len in 1..(8 * 1024 * 1024) && len.toLong()+12 < size) { "Invalid bundled manifest length" }
+                val manifest = ByteArray(len).also { stream.readFully(it) }
+                MessageDigest.getInstance("SHA-256").digest(manifest).joinToString("") { "%02x".format(it) }
+            }
+            check(pack["manifestSha256"] == manifestSha &&
+                (i != packs.lastIndex || receipt["signedCatalogManifestSha256"] == manifestSha)) {
+                "Bundled manifest differs from approved index or catalog receipt"
+            }
+        }
+        check(bundleDir.list()?.toSet() == filenames) { "Unexpected file in bundled reviewed assets" }
         val ui = record(visualFile)
         val expected = listOf("light", "dark").flatMap { theme ->
             listOf("home", "topic", "correct", "wrong", "result", "progress").map { screen ->
@@ -171,7 +235,7 @@ val verifyReleaseContent = tasks.register("verifyReleaseContent") {
             "Pupilex release blocked: approved screenshot bytes changed."
         }
         val deviceChecks = receipt["deviceChecks"] as? Map<*, *> ?: emptyMap<Any, Any>()
-        val requiredDeviceChecks = listOf("fresh-install", "offline-course-import", "offline-learning",
+        val requiredDeviceChecks = listOf("fresh-install", "offline-course-import", "offline-bundled-course-setup", "offline-learning",
             "tts-en", "tts-bn", "tts-es", "speech-permission-denied", "talkback", "large-text",
             "rotation", "process-death-resume", "upgrade-keeps-progress", "startup-frame-memory-profile")
         check(requiredDeviceChecks.all { name ->

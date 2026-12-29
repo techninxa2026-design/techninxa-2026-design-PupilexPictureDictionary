@@ -8,6 +8,7 @@ const bundledStudy =
     offlineIndexHash != '' &&
     !bool.fromEnvironment('PUPILEX_DEVICE_TEST') &&
     !bool.fromEnvironment('PUPILEX_COURSE_ONLY') &&
+    String.fromEnvironment('PUPILEX_BUNDLED_COURSE_INDEX_SHA256') == '' &&
     !bool.fromEnvironment('PUPILEX_REQUIRE_REVIEWED_2D') &&
     String.fromEnvironment('PUPILEX_COURSE_KEY_ID') == '' &&
     String.fromEnvironment('PUPILEX_COURSE_PUBLIC_KEY') == '' &&

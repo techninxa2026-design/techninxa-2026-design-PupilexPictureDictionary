@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from v3_phase_i_release_gate import digest, report, DEVICE_CHECKS
+from v3_bundle_reviewed_courses import canonical, sha, make_index, MAGIC, CATALOG
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -20,7 +21,7 @@ class ReleaseGateTests(unittest.TestCase):
                 for a,b in [("en","bn"),("en","es"),("bn","en")]],
         }))
         self.pubspec=self.root/"pubspec.yaml"
-        self.pubspec.write_text("flutter:\n  assets:\n    - assets/ui_emoji/\n")
+        self.pubspec.write_text("flutter:\n  assets:\n    - assets/ui_emoji/\n    - assets/reviewed_courses/\n")
         goldens=self.root/"visual_tests/goldens"
         goldens.mkdir(parents=True)
         files=[]
@@ -31,12 +32,22 @@ class ReleaseGateTests(unittest.TestCase):
                 files.append({"path":"pupliex/"+f.relative_to(self.root).as_posix(),"sha256":digest(f)})
         self.visual=self.scope.parent/"phase_g_visual_approval.json"
         self.visual.write_text(json.dumps({"files":files}))
+        folder = self.root / "assets/reviewed_courses"
+        folder.mkdir(parents=True)
+        payload = b'{"synthetic":true}'
+        manifest = canonical({"packId":CATALOG,"version":"1.0.0","bytes":len(payload),
+            "files":[{"path":"catalog.json","bytes":len(payload),"sha256":sha(payload)}],
+            "dependencies":[],"signature":{"algorithm":"Ed25519","keyId":"test","value":"synthetic"}})
+        self.pack = folder / f"{CATALOG}.1.0.0.pxpack"
+        self.pack.write_bytes(MAGIC+len(manifest).to_bytes(4,"big")+manifest+payload)
+        self.index = folder / "index.json"
+        self.index.write_bytes(make_index([self.pack]))
         self.receipt=self.root/"private_approval.json"
         self.record={
             "status":"owner-approved-for-release","ownerReviewer":"synthetic",
             "contentScopeSha256":digest(self.scope),"pubspecSha256":digest(self.pubspec),
             "visualApprovalSha256":digest(self.visual),
-            "signedCatalogManifestSha256":"a"*64,"independentReviewEvidence":"synthetic",
+            "signedCatalogManifestSha256":sha(manifest),"bundledCourseIndexSha256":digest(self.index),"independentReviewEvidence":"synthetic",
             "engineeringCommit":"b"*40,"exactHeadCiEvidence":"synthetic",
             "deviceChecks":{k:{"status":"pass","evidence":"synthetic"} for k in DEVICE_CHECKS},
         }
@@ -75,3 +86,16 @@ class ReleaseGateTests(unittest.TestCase):
         blockers=report(self.root,self.receipt)["blockers"]
         self.assertIn("approved-ui-baseline-mismatch",blockers)
         self.assertIn("unapproved-legacy-asset",blockers)
+
+    def test_bundle_requires_exact_index_and_transport(self):
+        saved = self.pack.read_bytes()
+        self.pack.write_bytes(saved[:-1] + b"x")
+        self.assertIn("bundled-course-evidence-missing-or-stale", report(self.root,self.receipt)["blockers"])
+        self.pack.write_bytes(saved)
+        self.record.pop("bundledCourseIndexSha256")
+        self.receipt.write_text(json.dumps(self.record))
+        self.assertIn("bundled-course-evidence-missing-or-stale", report(self.root,self.receipt)["blockers"])
+
+    def test_extra_bundle_file_not_permitted(self):
+        (self.index.parent / "unreviewed.json").write_text("{}")
+        self.assertIn("bundled-course-evidence-missing-or-stale", report(self.root,self.receipt)["blockers"])

@@ -9,10 +9,11 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from v3_bundle_reviewed_courses import verify_index
 
 REQUIRED_PAIRS = {("en", "bn"), ("en", "es"), ("bn", "en")}
 DEVICE_CHECKS = {
-    "fresh-install", "offline-course-import", "offline-learning", "tts-en",
+    "fresh-install", "offline-course-import", "offline-bundled-course-setup", "offline-learning", "tts-en",
     "tts-bn", "tts-es", "speech-permission-denied", "talkback", "large-text",
     "rotation", "process-death-resume", "upgrade-keeps-progress",
     "startup-frame-memory-profile",
@@ -70,6 +71,10 @@ def report(root, receipt_path=None):
     declarations = pubspec.read_text(encoding="utf-8").splitlines()
     check(not any(re.match(r"\s*-\s*(?:assets/generated_words|content/v3_pilot)(?:/|$)", line) for line in declarations),
           "unapproved-preview-assets-in-release-bundle")
+    check(any(line.strip() == "- assets/reviewed_courses/" for line in declarations),
+          "bundled-course-assets-not-declared")
+    check((root / "assets/reviewed_courses/index.json").is_file(),
+          "bundled-course-index-missing")
     receipt = load(receipt_path) if receipt_path and Path(receipt_path).is_file() else None
     if not receipt:
         reasons.append("private-owner-release-receipt-missing")
@@ -81,6 +86,11 @@ def report(root, receipt_path=None):
         check(receipt.get("pubspecSha256") == digest(pubspec), "stale-release-asset-approval")
         check(receipt.get("visualApprovalSha256") == digest(ui_path), "stale-visual-approval")
         check(valid_hash(receipt.get("signedCatalogManifestSha256")), "signed-catalog-evidence-missing")
+        try:
+            verify_index(root, receipt.get("bundledCourseIndexSha256"),
+                         receipt.get("signedCatalogManifestSha256"))
+        except (ValueError, OSError, TypeError, KeyError, IndexError, AttributeError):
+            reasons.append("bundled-course-evidence-missing-or-stale")
         check(isinstance(receipt.get("independentReviewEvidence"), str)
               and bool(receipt["independentReviewEvidence"].strip()), "editorial-rights-evidence-missing")
         check(isinstance(receipt.get("engineeringCommit"), str)

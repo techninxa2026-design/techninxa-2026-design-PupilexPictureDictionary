@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/ui_locale.dart';
@@ -30,6 +31,7 @@ import 'course_progress.dart';
 import 'course_speech.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
+import 'bundled_course_bootstrap.dart';
 import '../data/pack_transport.dart';
 import 'language_rules.dart';
 import 'tts_locale_voice.dart';
@@ -62,6 +64,8 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
   static const _key = String.fromEnvironment('PUPILEX_COURSE_PUBLIC_KEY');
   static const _appVersion = String.fromEnvironment(
     'PUPILEX_APP_VERSION', defaultValue: '0.1.0');
+  static const _bundledPin = String.fromEnvironment('PUPILEX_BUNDLED_COURSE_INDEX_SHA256');
+  bool get _hasBundled => _bundledPin.isNotEmpty;
   bool _importing = false, _cancelImport = false;
   int _importedBytes = 0, _totalBytes = 0;
   bool get _hasTrust => _keyId.isNotEmpty && _key.isNotEmpty;
@@ -88,11 +92,27 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
   }
 
   Future<({MultilingualEngine? engine,V3Database? database})> _open() async {
-    if (_keyId.isEmpty && _key.isEmpty) return (engine:null,database:null);
+    if (_hasBundled) {
+      requireData(_hasTrust, 'Bundled courses require a trusted signing key');
+      _importedBytes = 0;
+      _totalBytes = 0;
+    } else if (_keyId.isEmpty && _key.isEmpty) {
+      return (engine:null,database:null);
+    }
     final installer = await _installer();
     final db = installer.database;
     final support = await getApplicationSupportDirectory();
+    if (_hasBundled) {
+      await installBundledCoursePacks(
+        installer: installer, bundle: rootBundle,
+        expectedIndexSha256: _bundledPin,
+        onProgress: (done, total) {
+          if (mounted) setState(() { _importedBytes = done; _totalBytes = total; });
+        },
+      );
+    }
     final installedVersion = await installer.activeVersion(courseCatalogPackId);
+    requireData(!_hasBundled || installedVersion != null, 'Bundled catalog unavailable');
     final MultilingualEngine engine;
     if (installedVersion != null) {
       final manifest = await installer.verifyActive(courseCatalogPackId, installedVersion);
@@ -117,6 +137,7 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
       'import': ['Import signed course pack', 'স্বাক্ষরিত কোর্স প্যাক আমদানি', 'Importar paquete de curso firmado'],
       'instructions': ['Import approved media packs first, then the signed course catalog (.pxpack). No internet is required.', 'প্রথমে অনুমোদিত মিডিয়া প্যাক, তারপর স্বাক্ষরিত কোর্স ক্যাটালগ (.pxpack) আমদানি করুন। ইন্টারনেটের প্রয়োজন নেই।', 'Importa primero los paquetes multimedia aprobados y después el catálogo firmado (.pxpack). No se necesita internet.'],
       'unconfigured': ['This build has no trusted course signing key.', 'এই বিল্ডে বিশ্বস্ত কোর্স স্বাক্ষর কী নেই।', 'Esta versión no tiene una clave de firma de cursos de confianza.'],
+      'bundledSetup': ['Verifying included dictionary…','অন্তর্ভুক্ত অভিধান যাচাই করা হচ্ছে…','Verificando el diccionario incluido…'],
       'running': ['Verifying and installing…','যাচাই ও ইনস্টল করা হচ্ছে…','Verificando e instalando…'],
       'cancel': ['Cancel import','আমদানি বাতিল করুন','Cancelar importación'],
       'done': ['Signed pack installed.','স্বাক্ষরিত প্যাক ইনস্টল হয়েছে।','Paquete firmado instalado.'],
@@ -127,7 +148,7 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
   }
 
   Future<void> _import() async {
-    if (_importing || !_hasTrust) return;
+    if (_importing || !_hasTrust || _hasBundled) return;
     setState(() {
       _importing = true;
       _cancelImport = false;
@@ -176,7 +197,7 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
             items:[for(final lang in ['en','bn','es']) DropdownMenuItem(value:lang,child:Text(languageName(lang)))],
             onChanged:locale.saving?null:(value) async {if(value!=null) await locale.choose(value);}),
           const SizedBox(height:16),
-          if (_hasTrust) ...[
+          if (_hasTrust && !_hasBundled) ...[
             Text(_importText('instructions')),
             const SizedBox(height: 8),
             OutlinedButton.icon(
@@ -192,10 +213,16 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
               TextButton(onPressed: _cancelImport ? null : () => setState(() => _cancelImport = true),
                 child: Text(_importText('cancel'))),
             ],
-          ] else if (!bundledStudy) Text(_importText('unconfigured')),
+          ] else if (!_hasTrust && !bundledStudy) Text(_importText('unconfigured')),
           if (!bundledStudy) const SizedBox(height:16),
           if (!bundledStudy) FutureBuilder(future:_load,builder:(context,snapshot){
             if(snapshot.connectionState!=ConnectionState.done) {
+              if (_hasBundled) {
+                return Column(children:[
+                  Text(_importText('bundledSetup')),
+                  LinearProgressIndicator(value: _totalBytes == 0 ? null : _importedBytes / _totalBytes),
+                ]);
+              }
               return const Center(child:CircularProgressIndicator());
             }
             if(snapshot.hasError) {
@@ -218,7 +245,7 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
                   ))),
             ]);
           }),
-          if (!_hasTrust) ...[
+          if (!_hasTrust && !_hasBundled) ...[
             const SizedBox(height: 16),
             const StudyPathButton(),
             const SampleLessonsButton(),
