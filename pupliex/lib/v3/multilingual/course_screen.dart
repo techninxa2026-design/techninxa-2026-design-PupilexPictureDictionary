@@ -34,6 +34,7 @@ import 'course_scene_picker.dart';
 import 'course_study_scene_screen.dart';
 import 'course_visual_picker.dart';
 import 'course_visual_question.dart';
+import 'reviewed_course_home.dart';
 import 'course_startup.dart';
 import 'course_import.dart';
 import 'bundled_course_bootstrap.dart';
@@ -195,13 +196,35 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
   Widget build(BuildContext context) {
       final locale=context.watch<UiLocaleController>();
       final l=AppLocalizations.of(context);
-      return Scaffold(appBar:AppBar(title:Text(l.courseTitle)),body:SafeArea(
+      final reviewedHome=_hasBundled&&_hasTrust;
+      String themeLabel(ThemeMode mode)=>switch((locale.locale.languageCode,mode)){
+        ('bn',ThemeMode.system)=>'সিস্টেম',('bn',ThemeMode.light)=>'হালকা',('bn',ThemeMode.dark)=>'গাঢ়',
+        ('es',ThemeMode.system)=>'Sistema',('es',ThemeMode.light)=>'Claro',('es',ThemeMode.dark)=>'Oscuro',
+        (_,ThemeMode.system)=>'System',(_,ThemeMode.light)=>'Light',(_,ThemeMode.dark)=>'Dark',
+      };
+      return Scaffold(appBar:AppBar(title:Text(reviewedHome?'Pupilex':l.courseTitle),actions:[
+        if(reviewedHome)...[
+          PopupMenuButton<String>(key:const ValueKey('reviewed-home-language'),tooltip:l.appInterfaceLanguage,
+            icon:const Icon(Icons.language),enabled:!locale.saving,initialValue:locale.locale.languageCode,
+            itemBuilder:(_)=>[for(final lang in ['en','bn','es'])PopupMenuItem(value:lang,child:Text(languageName(lang)))],
+            onSelected:locale.choose),
+          PopupMenuButton<ThemeMode>(key:const ValueKey('reviewed-home-theme'),tooltip:l.ui34,
+            icon:const Icon(Icons.brightness_6_outlined),
+            initialValue:context.read<ProgressStore>().themeMode,
+            itemBuilder:(_)=>[for(final mode in ThemeMode.values)PopupMenuItem(value:mode,child:Text(themeLabel(mode)))],
+            onSelected:(mode) async {
+              final store=context.read<ProgressStore>();store.updateSettings(theme:mode);await store.flush();
+            }),
+        ],
+      ]),body:SafeArea(
         child:ListView(padding:const EdgeInsets.all(16),children:[
-          Text(l.appInterfaceLanguage),
-          DropdownButton<String>(isExpanded:true,value:locale.locale.languageCode,
-            items:[for(final lang in ['en','bn','es']) DropdownMenuItem(value:lang,child:Text(languageName(lang)))],
-            onChanged:locale.saving?null:(value) async {if(value!=null) await locale.choose(value);}),
-          const SizedBox(height:16),
+          if(!reviewedHome)...[
+            Text(l.appInterfaceLanguage),
+            DropdownButton<String>(isExpanded:true,value:locale.locale.languageCode,
+              items:[for(final lang in ['en','bn','es']) DropdownMenuItem(value:lang,child:Text(languageName(lang)))],
+              onChanged:locale.saving?null:(value) async {if(value!=null) await locale.choose(value);}),
+            const SizedBox(height:16),
+          ],
           if (_hasTrust && !_hasBundled) ...[
             Text(_importText('instructions')),
             const SizedBox(height: 8),
@@ -239,16 +262,28 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
             final data=snapshot.data;
             final engine=data?.engine, db=data?.database;
             if(engine==null||db==null||engine.courses.isEmpty) return Text(l.noCourses);
-            return Column(children:[
-              for(final course in engine.courses.values)
-                ListTile(key:ValueKey('course:${course.id}'),
-                  title:Text('${languageName(course.sourceLocale)} → ${languageName(course.targetLocale)}'),
-                  subtitle:Text('${engine.words(course.id).length}'),
-                  trailing:const Icon(Icons.chevron_right),
-                  onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder:(_)=>CourseVocabularyScreen(engine:engine,database:db,course:course),
-                  ))),
-            ]);
+            return ReviewedCourseHome(engine:engine,languageName:languageName,
+              onWords:(course) async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  CourseVocabularyScreen(engine:engine,database:db,course:course)));
+              },
+              onBrowse:(course) async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  CourseStudySceneList(engine:engine,courseId:course.id,onOpenWord:(ctx,word) async {
+                    await Navigator.of(ctx).push(MaterialPageRoute<void>(builder:(_)=>
+                      CourseWordScreen(engine:engine,database:db,course:course,word:word)));
+                  })));
+              },
+              onGuided:(course) async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  GuidedPathScreen(learning:GuidedLearning(database:db,engine:engine,
+                    profileId:_profileId,courseId:course.id))));
+              },
+              onProgress:(course) async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  CourseProgressScreen(database:db,engine:engine,profileId:_profileId,courseId:course.id)));
+              },
+            );
           }),
           if (!_hasTrust && !_hasBundled) ...[
             const SizedBox(height: 16),

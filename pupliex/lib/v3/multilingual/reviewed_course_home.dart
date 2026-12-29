@@ -1,0 +1,312 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../l10n/generated/app_localizations.dart';
+import '../../l10n/ui_text.dart';
+import '../../widgets/pip_mascot.dart';
+import '../data/models.dart';
+import 'course_engine.dart';
+
+/// Reviewed home uses only the currently verified course inventory. Counts
+/// never include candidate or missing dictionary pages.
+class ReviewedCourseHome extends StatefulWidget {
+  final MultilingualEngine engine;
+  final String Function(String) languageName;
+  final Future<void> Function(Course) onWords, onBrowse, onGuided, onProgress;
+  const ReviewedCourseHome({
+    super.key,
+    required this.engine,
+    required this.languageName,
+    required this.onWords,
+    required this.onBrowse,
+    required this.onGuided,
+    required this.onProgress,
+  });
+  @override
+  State<ReviewedCourseHome> createState() => _ReviewedCourseHomeState();
+}
+
+class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
+  static const _preference = 'pupilex-reviewed-direction';
+  String? _selected;
+  bool _touched = false, _opening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_restore());
+  }
+
+  Future<void> _restore() async {
+    try {
+      final saved = (await SharedPreferences.getInstance()).getString(
+        _preference,
+      );
+      if (mounted && !_touched && widget.engine.courses.containsKey(saved)) {
+        setState(() => _selected = saved);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _remember(String courseId) async {
+    try {
+      await (await SharedPreferences.getInstance()).setString(
+        _preference,
+        courseId,
+      );
+    } catch (_) {}
+  }
+
+  void _choose(String courseId) {
+    if (_opening) return;
+    setState(() {
+      _selected = courseId;
+      _touched = true;
+    });
+    unawaited(_remember(courseId));
+  }
+
+  Future<void> _launch(
+    Course course,
+    Future<void> Function(Course) action,
+  ) async {
+    if (_opening) return;
+    setState(() {
+      _opening = true;
+      _touched = true;
+      _selected = course.id;
+    });
+    unawaited(_remember(course.id));
+    try {
+      await action(course);
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
+
+  Widget _direction(Course course, {TextStyle? style}) {
+    final font = (style ?? const TextStyle()).copyWith(
+      fontFamilyFallback: const ['Noto Sans Bengali', 'Roboto'],
+    );
+    return Wrap(
+      spacing: 6,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          widget.languageName(course.sourceLocale),
+          style: font,
+          locale: Locale(course.sourceLocale.split('-').first),
+        ),
+        Icon(Icons.arrow_forward_rounded, size: 18, color: style?.color),
+        Text(
+          widget.languageName(course.targetLocale),
+          style: font,
+          locale: Locale(course.targetLocale.split('-').first),
+        ),
+      ],
+    );
+  }
+
+  String _headline(BuildContext context) =>
+      switch (Localizations.localeOf(context).languageCode) {
+        'bn' => 'ছবির অভিধান',
+        'es' => 'Diccionario visual',
+        _ => 'Picture dictionary',
+      };
+  String _tagline(BuildContext context) =>
+      switch (Localizations.localeOf(context).languageCode) {
+        'bn' => 'ছবির সঙ্গে নতুন ভাষা শিখুন।',
+        'es' => 'Aprende un idioma, una imagen a la vez.',
+        _ => 'Learn a language, one picture at a time.',
+      };
+  String _pageCount(BuildContext context, int n) =>
+      switch (Localizations.localeOf(context).languageCode) {
+        'bn' => 'পৃষ্ঠা: $n',
+        'es' => 'Páginas: $n',
+        _ => 'Pages: $n',
+      };
+  Widget _stat(String text, IconData icon, Color color) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 18, color: color),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(text, style: TextStyle(color: color)),
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context),
+        theme = Theme.of(context),
+        scheme = theme.colorScheme;
+    final courses = widget.engine.courses;
+    if (courses.isEmpty) return Text(l.noCourses);
+    final course =
+        courses[_selected] ?? courses['en-bn'] ?? courses.values.first;
+    final words = widget.engine.words(course.id).length,
+        pages = widget.engine.studyScenes(course.id).length;
+    final browse = pages > 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(2, 8, 2, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _headline(context),
+                style: theme.textTheme.headlineLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(_tagline(context), style: theme.textTheme.bodyLarge),
+            ],
+          ),
+        ),
+        Card(
+          key: ValueKey('reviewed-home-selected:${course.id}'),
+          color: scheme.primaryContainer,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: scheme.surface,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const PipMascot(
+                        mood: PipMood.happy,
+                        size: 48,
+                        animate: false,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.courseTitle,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: scheme.onPrimaryContainer,
+                            ),
+                          ),
+                          _direction(
+                            course,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: scheme.onPrimaryContainer,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 18,
+                  runSpacing: 8,
+                  children: [
+                    _stat(
+                      '${l.ui142}: $words',
+                      Icons.library_books_outlined,
+                      scheme.onPrimaryContainer,
+                    ),
+                    _stat(
+                      _pageCount(context, pages),
+                      Icons.image_outlined,
+                      scheme.onPrimaryContainer,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                if (browse)
+                  FilledButton.icon(
+                    key: const ValueKey('reviewed-home-browse'),
+                    onPressed: _opening
+                        ? null
+                        : () => _launch(course, widget.onBrowse),
+                    icon: const Icon(Icons.collections_outlined),
+                    label: Text(l.starterScenes),
+                  ),
+                OutlinedButton.icon(
+                  key: const ValueKey('reviewed-home-words'),
+                  onPressed: _opening
+                      ? null
+                      : () => _launch(course, widget.onWords),
+                  icon: const Icon(Icons.menu_book),
+                  label: const UiText('Words'),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('reviewed-home-guided'),
+                  onPressed: _opening
+                      ? null
+                      : () => _launch(course, widget.onGuided),
+                  icon: const Icon(Icons.school_outlined),
+                  label: Text(l.guidedPath),
+                ),
+                TextButton.icon(
+                  key: const ValueKey('reviewed-home-progress'),
+                  onPressed: _opening
+                      ? null
+                      : () => _launch(course, widget.onProgress),
+                  icon: const Icon(Icons.insights_outlined),
+                  label: Text(l.courseProgress),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(l.courseTitle, style: theme.textTheme.titleLarge),
+        const SizedBox(height: 8),
+        for (final available in courses.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Card(
+              key: ValueKey('reviewed-home-course:${available.id}'),
+              child: ListTile(
+                selected: available.id == course.id,
+                selectedTileColor: scheme.primaryContainer,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                leading: Icon(
+                  available.id == course.id
+                      ? Icons.check_circle
+                      : Icons.language_outlined,
+                ),
+                title: _direction(available),
+                subtitle: Text(
+                  '${l.ui142}: ${widget.engine.words(available.id).length} · ${_pageCount(context, widget.engine.studyScenes(available.id).length)}',
+                ),
+                trailing: available.id == course.id
+                    ? null
+                    : const Icon(Icons.chevron_right),
+                onTap: _opening ? null : () => _choose(available.id),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

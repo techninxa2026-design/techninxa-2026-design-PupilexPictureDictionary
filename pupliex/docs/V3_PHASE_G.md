@@ -550,3 +550,16 @@ word card. If scene bytes fail validation the approved text list remains
 available, but the interactive map is withheld. Studying a page does not
 record a grade or XP. Synthetic signed, reference-only, and corrupt-asset
 fixtures verify the engineering; no actual content is approved by this work.
+
+## Reviewed offline opening experience
+
+The actual verified-course opening path now uses an ocean-theme Pupilex
+landing view with a clear selected language direction, exact approved word
+and available illustrated-page counts, a primary picture dictionary action
+(only when real reviewed pages exist), and direct Words, Guided learning and
+Progress actions. Course preference is remembered locally without changing
+learning progress. The bundled production configuration keeps language and
+appearance choices in the app bar rather than a manual-vocabulary setup
+form. Synthetic English/Bengali/Spanish course cards exercise direction
+selection, page availability and dark 200% text layout; no unapproved
+dictionary content or prior visual baselines are included or replaced.
