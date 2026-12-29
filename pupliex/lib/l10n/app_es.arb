@@ -611,5 +611,9 @@
   "glossaryResults": "{count} resultados",
   "glossarySaved": "Guardar {word}",
   "glossaryUnsave": "Quitar {word} de las palabras guardadas",
-  "reviewExcluded": "{a} entradas excluidas (duplicadas o sin pista disponible)"
+  "reviewExcluded": "{a} entradas excluidas (duplicadas o sin pista disponible)",
+  "productionUndo": "Deshacer última ficha",
+  "productionHint": "Mostrar la primera ficha",
+  "productionSpace": "Espacio",
+  "productionCompare": "Revelar y comparar"
 }

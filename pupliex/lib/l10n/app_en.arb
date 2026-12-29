@@ -1086,5 +1086,9 @@
   "glossarySaved": "Save word: {word}",
   "glossaryUnsave": "Remove saved word: {word}",
   "reviewExcluded": "{a} entries excluded (duplicate or unavailable cues)",
-  "@reviewExcluded": {"placeholders": {"a": {"type": "String"}}}
+  "@reviewExcluded": {"placeholders": {"a": {"type": "String"}}},
+  "productionUndo": "Undo last tile",
+  "productionHint": "Show first tile",
+  "productionSpace": "Space",
+  "productionCompare": "Reveal and compare"
 }

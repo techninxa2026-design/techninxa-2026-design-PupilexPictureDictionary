@@ -611,5 +611,9 @@
   "glossaryResults": "{count}টি ফলাফল",
   "glossarySaved": "{word} সংরক্ষণ করুন",
   "glossaryUnsave": "সংরক্ষিত শব্দ থেকে {word} সরান",
-  "reviewExcluded": "{a}টি শব্দ বাদ (পুনরাবৃত্তি বা অনুপলব্ধ সূত্র)"
+  "reviewExcluded": "{a}টি শব্দ বাদ (পুনরাবৃত্তি বা অনুপলব্ধ সূত্র)",
+  "productionUndo": "শেষ টাইলটি সরান",
+  "productionHint": "প্রথম টাইল দেখুন",
+  "productionSpace": "ফাঁক",
+  "productionCompare": "উত্তর দেখে মিলিয়ে নিন"
 }

@@ -877,6 +877,111 @@ void main() {
       },
     );
   }
+  for (final kind in [PracticeKind.tiles, PracticeKind.typing]) {
+    testWidgets('Private multilingual production is ungraded: ${kind.name}', (t) async {
+      glossaryFixture();
+      final images = (await t.runAsync(
+        () => GeneratedWordImages.load(repo, bundle: bundle),
+      ))!;
+      final store = await freshStudyProgress();
+      addTearDown(store.dispose);
+      await store.bookmarkReading('englishSpanish', 'box');
+      final voice = _StudyVoice(store);
+      await t.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(MultiProvider(
+        providers: [
+          Provider<Repository>.value(value: repo),
+          Provider<Speaker>.value(value: voice),
+          Provider<GeneratedWordImages?>.value(value: images),
+          Provider<PictureApprovals>.value(value: const PictureApprovals.empty()),
+          ChangeNotifierProvider<ProgressStore>.value(value: store),
+        ],
+        child: MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Builder(builder: (context) => Scaffold(body: TextButton(
+            key: const ValueKey('open-production'),
+            onPressed: () => launchPractice(context, kind, words: [repo.word('box')!]),
+            child: const Text('Open production'),
+          ))),
+        ),
+      ));
+      Finder k(String key) => find.byKey(ValueKey(key));
+      Future<void> tap(String key) async {
+        expect(k(key), findsOneWidget);
+        await t.ensureVisible(k(key));
+        await t.pumpAndSettle();
+        await t.tap(k(key));
+        await t.pumpAndSettle();
+      }
+      await tap('open-production');
+      expect(t.widget<ChoiceChip>(k('production-direction:englishSpanish')).selected, isTrue);
+      expect(find.text('caja'), findsNothing);
+      if (kind == PracticeKind.tiles) {
+        await tap('production-tile:1');
+        await tap('production-tile:3');
+        expect(find.text('aa'), findsOneWidget);
+        await tap('production-undo');
+        expect(find.text('aa'), findsNothing);
+        await tap('production-clear');
+        await tap('production-tile:0');
+        await tap('production-tile:1');
+        await tap('production-tile:2');
+        await tap('production-tile:3');
+      } else {
+        await t.ensureVisible(k('production-input'));
+        expect(t.widget<TextField>(k('production-input')).hintLocales, [const Locale('es')]);
+        await t.enterText(k('production-input'), 'caja');
+        await t.pumpAndSettle();
+        final controller = t.widget<TextField>(k('production-input')).controller!;
+        controller.value = const TextEditingValue(text: 'caja', selection: TextSelection.collapsed(offset: 4), composing: TextRange(start: 0, end: 4));
+        await t.pumpAndSettle();
+        expect(t.widget<FilledButton>(k('production-reveal')).onPressed, isNull);
+        controller.value = const TextEditingValue(text: 'caja', selection: TextSelection.collapsed(offset: 4));
+        await t.pumpAndSettle();
+      }
+      await tap('production-reveal');
+      expect(k('production-comparison'), findsOneWidget);
+      expect(find.descendant(of: k('production-comparison'), matching: find.text('caja')), findsWidgets);
+      await tap('production-direction:englishBengali');
+      expect(k('production-comparison'), findsNothing);
+      await tap('production-hint');
+      expect(k('production-hint-text'), findsOneWidget);
+      if (kind == PracticeKind.tiles) {
+        // 'বাক্স' is two grapheme clusters, not five UTF-16 units.
+        final tiles = find.byWidgetPredicate((w) => w is OutlinedButton && w.key.toString().contains('production-tile:'));
+        expect(tiles, findsNWidgets(2));
+        await tap('production-tile:0');
+        await tap('production-tile:1');
+      } else {
+        await t.ensureVisible(k('production-input'));
+        expect(t.widget<TextField>(k('production-input')).hintLocales, [const Locale('bn')]);
+        await t.enterText(k('production-input'), 'বাক্স');
+        await t.pumpAndSettle();
+      }
+      await tap('production-reveal');
+      expect(find.descendant(of: k('production-comparison'), matching: find.text('বাক্স')), findsWidgets);
+      await tap('production-direction:bengaliEnglish');
+      expect(find.text('বাক্স'), findsOneWidget);
+      await tap('production-reveal');
+      expect(find.descendant(of: k('production-comparison'), matching: find.text('box')), findsWidgets);
+      await tap('production-next');
+      expect(find.text('Practice complete'), findsOneWidget);
+      expect(store.xp, 0);
+      expect(store.sessions, 0);
+      expect(store.progressOf('box'), isNull);
+      expect(store.readingPosition('englishSpanish'), 'box');
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+      await store.flush();
+    });
+  }
+
   testWidgets(
     'Study one picture group in Bengali and repeat without recording progress',
     (t) async {

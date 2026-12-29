@@ -1,6 +1,7 @@
 import '../v3/preview/preview_explorer.dart';
 import '../v3/preview/study_games.dart';
 import '../v3/preview/study_listening.dart';
+import '../v3/preview/study_production.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
@@ -121,7 +122,7 @@ extension PracticeKindInfo on PracticeKind {
     PracticeKind.memory => StudyGame.memory,
     _ => null,
   };
-  bool get hasPrivatePreview => previewGame != null || this == PracticeKind.listen;
+  bool get hasPrivatePreview => previewGame != null || this == PracticeKind.listen || this == PracticeKind.tiles || this == PracticeKind.typing;
   bool get needsPictures => [
     PracticeKind.picture,
     PracticeKind.find,
@@ -183,6 +184,25 @@ Future<void> launchPractice(
           pool: pool,
           voice: speaker,
           autoSpeak: store.autoSpeak,
+          initialDirection: store.readingDirection,
+        ),
+      ));
+      return;
+    }
+    if (reviewed == null && preview?.glossary != null &&
+        (kind == PracticeKind.tiles || kind == PracticeKind.typing)) {
+      final pool = words ?? topic?.words ?? repo.allWords;
+      if (pool.isEmpty) {
+        showSnack(context, 'No words available in this topic.');
+        return;
+      }
+      await speaker.stop();
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => StudyProduction(
+          images: preview!,
+          pool: pool,
+          tiles: kind == PracticeKind.tiles,
           initialDirection: store.readingDirection,
         ),
       ));
@@ -959,7 +979,7 @@ class TopicPracticePanel extends StatelessWidget {
           PracticeKind.find ||
           PracticeKind.lightning => visual || preview,
           PracticeKind.tiles ||
-          PracticeKind.typing => topic.words.any((w) => w.spellable),
+          PracticeKind.typing => preview || topic.words.any((w) => w.spellable),
           _ => true,
         };
     final b = Theme.of(context).brightness;
