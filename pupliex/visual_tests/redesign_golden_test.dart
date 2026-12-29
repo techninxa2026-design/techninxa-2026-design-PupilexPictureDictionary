@@ -23,6 +23,7 @@ import 'package:pupliex/screens/topic_screen.dart' show PictureApprovals, TopicS
 import 'package:pupliex/theme/app_theme.dart';
 import 'package:pupliex/v3/transition/reviewed_bindings.dart';
 import '../test/support/reviewed_fixture.dart';
+import 'opening_review.dart';
 
 import '../test/phase3_engine_test.dart' show makeRepo;
 
@@ -55,6 +56,9 @@ void main() {
     await nunito.load();
     await icons.load();
   });
+  if (const bool.fromEnvironment('PUPILEX_PHASE_F_CANDIDATES')) {
+    openingReview();
+  }
   final fixed = DateTime(2026, 12, 11, 9);
   for (final brightness in Brightness.values) {
     for (final name in [
