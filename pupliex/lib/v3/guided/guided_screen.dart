@@ -298,10 +298,12 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
         }
         _apply(state);
       }
-    } catch (_) {
+    } catch (error) {
       if(mounted) {
+        final l=AppLocalizations.of(context);
         setState(()=>busy=false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(
+          error is DataViolation&&error.message.startsWith('Reviewed prompt')?l.courseSkillUnavailable:l.saveFailed)));
       }
     }
   }

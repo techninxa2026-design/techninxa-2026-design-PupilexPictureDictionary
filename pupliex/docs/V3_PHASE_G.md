@@ -714,3 +714,15 @@ saved and due filters in the practice hub. Synthetic tests cover local-day
 rotation, actual target voice and word route, course home action wiring,
 unique mixed round and persisted daily checkpoint. Real content approvals
 and physical-device clock/voice checks still apply.
+
+## Guided and mixed cue safety
+
+Guided, focused and daily recognition now require a digest unique among
+the actual approved senses before using a picture as a graded prompt.
+If a shared digest is detected, the planner may use unambiguous approved
+source text instead; if neither identifies one sense, no recognition task
+is generated. Existing saved checkpoints revalidate their exact cue and
+stored distinct answer choices before grading against the current reviewed
+catalog. A revoked/ambiguous prompt is skippable without penalty rather
+than recording a false score. Study access is unaffected. Synthetic duplicate
+digest and resumed checkpoint tests exercise both rejection and safe fallback.

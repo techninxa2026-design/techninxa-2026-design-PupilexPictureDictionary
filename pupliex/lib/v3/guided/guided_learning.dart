@@ -54,6 +54,15 @@ final class GuidedPlanner {
   final MultilingualEngine engine;
   final String courseId;
   late final List<CourseWord> words=engine.words(courseId);
+  late final _byId={for(final word in words)word.senseId:word};
+  late final Map<String,int> _pictureDigests=() {
+    final counts=<String,int>{};
+    for(final word in words) {
+      final picture=engine.pictures[courseId]?[word.senseId];
+      if(picture!=null)counts[picture.sha256]=(counts[picture.sha256]??0)+1;
+    }
+    return counts;
+  }();
   // Normalize each lexeme once, not once per distractor or skill. Reverse
   // indexes make homograph detection linear in installed course size.
   late final Map<String,Set<String>> _source={for(final w in words) w.senseId:_answers(w.source)};
@@ -72,25 +81,56 @@ final class GuidedPlanner {
   bool _unique(CourseWord word, bool target) {
     final keys=target?_target:_source;
     final counts=target?_targetCounts:_sourceCounts;
-    return keys[word.senseId]!.every((key)=>counts[key]==1);
+    return keys[word.senseId]!.every((key)=>key.isNotEmpty&&counts[key]==1);
+  }
+
+  bool _uniquePicture(CourseWord word) {
+    final picture=engine.pictures[courseId]?[word.senseId];
+    return picture!=null&&_pictureDigests[picture.sha256]==1;
+  }
+
+  /// A resumed prompt is still required to identify one approved sense,
+  /// including its exact stored alternatives. A catalog/media revision
+  /// cannot turn a formerly valid checkpoint into an ambiguous scored cue.
+  bool taskAllowed(GuidedTask task) {
+    final word=_byId[task.senseId];
+    if(word==null||task.kind==GuidedKind.teach||!word.capabilities.contains(task.kind.name))return false;
+    if(task.picture) {
+      if(task.kind!=GuidedKind.recognition||!_uniquePicture(word))return false;
+    } else if(!_unique(word,task.kind==GuidedKind.listening)) {
+      return false;
+    }
+    if(!task.choice)return !task.picture&&task.options.isEmpty;
+    if(task.options.length<2||task.options.length>4||
+      task.options.toSet().length!=task.options.length||!task.options.contains(task.senseId)) {
+      return false;
+    }
+    final keys=task.kind==GuidedKind.recognition?_target:_source;
+    final occupied=<String>{};
+    for(final id in task.options) {
+      final forms=keys[id];
+      if(forms==null||forms.isEmpty||forms.contains('')||forms.any(occupied.contains))return false;
+      occupied.addAll(forms);
+    }
+    return true;
   }
 
   GuidedTask? exercise(CourseWord word, GuidedKind kind, Random rng) {
     if (!word.capabilities.contains(kind.name) || kind == GuidedKind.teach) return null;
-    final picture = kind == GuidedKind.recognition &&
-        engine.pictures[courseId]?.containsKey(word.senseId) == true;
+    final picture = kind == GuidedKind.recognition && _uniquePicture(word);
     if (kind == GuidedKind.listening ? !_unique(word,true) : !picture && !_unique(word,false)) return null;
     if (kind == GuidedKind.production) return GuidedTask(word.senseId, kind);
     final target = kind == GuidedKind.recognition;
     final keys=target?_target:_source;
     final occupied={...keys[word.senseId]!};
+    if(occupied.contains(''))return null;
     final picks=<CourseWord>[word];
     final start=rng.nextInt(words.length);
     // A seeded circular scan needs only a few entries for ordinary lessons,
     // while still finding valid distractors in highly repetitive catalogs.
     for(var i=0;i<words.length;i++) {
       final w=words[(start+i)%words.length];
-      if(w.senseId==word.senseId||keys[w.senseId]!.any(occupied.contains)) continue;
+      if(w.senseId==word.senseId||keys[w.senseId]!.contains('')||keys[w.senseId]!.any(occupied.contains)) continue;
       picks.add(w);
       occupied.addAll(keys[w.senseId]!);
       if(picks.length==4) break;
@@ -320,6 +360,7 @@ final class GuidedLearning {
   final Random random;
   final GuidedFocus? focus;
   final DateTime? dailyDate;
+  late final _planner=GuidedPlanner(engine,courseId);
   GuidedLearning({required this.database,required this.engine,required this.profileId,required this.courseId,
     int Function()? clock,Random? random,this.focus,this.dailyDate})
     : assert(focus==null||dailyDate==null),clock=clock??(()=>DateTime.now().millisecondsSinceEpoch),random=random??Random.secure();
@@ -337,7 +378,7 @@ final class GuidedLearning {
   Future<GuidedSession?> start({bool next=false}) async {
     final current=await load();
     if(current!=null&&(dailyDate!=null||!current.complete||!next)) return current;
-    final planner=GuidedPlanner(engine,courseId);
+    final planner=_planner;
     final progress=await database.courseProgress(profileId,courseId);
     final selection=focus;
     final tasks=dailyDate!=null?planner.mixedPlan(progress:progress,now:clock(),seed:_dailySeed)
@@ -393,8 +434,8 @@ final class GuidedLearning {
     final task=s.current;
     requireData(task.kind!=GuidedKind.teach,'Exposure cannot be graded');
     requireData(!task.picture&&task.kind!=GuidedKind.listening||cueReady,'Required cue unavailable');
+    requireData(_planner.taskAllowed(task),'Reviewed prompt no longer available; skip without penalty');
     final word=engine.word(courseId,task.senseId);
-    requireData(word.capabilities.contains(task.kind.name),'Exercise no longer approved');
     final bool correct;
     if(task.choice) {
       requireData(task.options.contains(response),'Not an offered answer');
