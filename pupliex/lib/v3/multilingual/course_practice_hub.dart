@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
+import '../../theme/haptic_prefs.dart';
 import '../guided/guided_learning.dart';
 import 'course_engine.dart';
 import 'course_lightning_screen.dart';
@@ -127,6 +128,7 @@ class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
   };
   Future<void> _open(ReviewedPracticeMode mode) async {
     if (_opening || (_counts[mode] ?? 0) == 0) return;
+    HapticPrefs.play(context, PxHaptic.selection);
     setState(() => _opening = true);
     try {
       await widget.onOpenMode(context, mode);

@@ -90,6 +90,7 @@ class _FlashcardPickerState extends State<CourseFlashcardPicker>
                 );
               }
             },
+            onStop: _voice.stop,
             onRate: (word, know) => widget.database.rateFlashcard(
               widget.profileId,
               widget.courseId,

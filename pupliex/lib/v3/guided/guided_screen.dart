@@ -11,6 +11,7 @@ import '../../core/progress_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
 import '../../theme/motion_prefs.dart';
+import '../../theme/haptic_prefs.dart';
 import '../data/models.dart';
 import '../multilingual/course_engine.dart';
 import '../multilingual/course_speech.dart';
@@ -288,8 +289,14 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
     if(busy) return;
     setState(()=>busy=true);
     try {
+      final previous=session;
       final state=await update();
-      if(mounted) _apply(state);
+      if(mounted) {
+        if(previous?.revision!=state.revision&&(state.stage==GuidedStage.feedback||state.stage==GuidedStage.retryFeedback)) {
+          HapticPrefs.play(context,state.feedback==Outcome.correct?PxHaptic.light:PxHaptic.medium);
+        }
+        _apply(state);
+      }
     } catch (_) {
       if(mounted) {
         setState(()=>busy=false);

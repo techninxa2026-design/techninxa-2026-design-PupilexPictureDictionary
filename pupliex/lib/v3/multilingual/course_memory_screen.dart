@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
+import '../../theme/haptic_prefs.dart';
 import '../data/models.dart';
 import 'course_engine.dart';
 import 'course_visual_question.dart';
@@ -126,6 +127,7 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
         _first == index) {
       return;
     }
+    HapticPrefs.play(context, PxHaptic.selection);
     if (!_started) {
       _started = true;
       _watch.start();
@@ -144,6 +146,7 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
     if (widget.deck.tiles[_first!].matches(widget.deck.tiles[index])) {
       unawaited(_commit());
     } else {
+      HapticPrefs.play(context, PxHaptic.medium);
       _flip = Timer(const Duration(milliseconds: 750), () {
         if (mounted) {
           setState(() {
@@ -164,6 +167,7 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
     try {
       final recorded = await widget.onMatch(_first!, _second!, true);
       if (mounted) {
+        HapticPrefs.play(context, PxHaptic.light);
         setState(() {
           _matched.addAll([_first!, _second!]);
           _first = null;

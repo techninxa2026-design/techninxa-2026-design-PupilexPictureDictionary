@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
+import '../../theme/haptic_prefs.dart';
 import '../data/models.dart';
 import 'course_scene.dart';
 import 'course_scene_image.dart';
@@ -59,6 +60,10 @@ class _CourseScenePracticeState extends State<CourseScenePracticeScreen> {
     try {
       final recorded = await widget.onRecord(_pending!);
       if (mounted) {
+        HapticPrefs.play(
+          context,
+          grade == Outcome.correct ? PxHaptic.light : PxHaptic.medium,
+        );
         setState(() {
           _recorded = recorded;
           _outcome = grade;

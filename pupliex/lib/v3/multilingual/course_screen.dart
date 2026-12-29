@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/ui_locale.dart';
 import '../../l10n/ui_text.dart';
+import '../../theme/haptic_prefs.dart';
 
 import '../../core/audio.dart';
 import '../../screens/speak_screen.dart' show DeviceSpeechRecognition, SpeechRecognition;
@@ -35,6 +36,7 @@ import 'course_study_scene_screen.dart';
 import 'course_visual_picker.dart';
 import 'course_visual_question.dart';
 import 'reviewed_course_home.dart';
+import 'reviewed_course_settings.dart';
 import 'course_flashcard_picker.dart';
 import 'course_practice_hub.dart';
 import 'course_speech_picker.dart';
@@ -284,6 +286,10 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
               onProgress:(course) async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
                   CourseProgressScreen(database:db,engine:engine,profileId:_profileId,courseId:course.id)));
+              },
+              onSettings:(course) async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  ReviewedCourseSettings(engine:engine,courseId:course.id)));
               },
             );
           }),
@@ -613,7 +619,10 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
       final recorded=await widget.engine.recordProduction(widget.database,profileId:_profileId,
         courseId:widget.course.id,senseId:widget.word.senseId,eventId:'$session-answer',
         sessionId:session,answer:pendingAnswer!,timestamp:pendingTime!,firstAttempt:true,skill:speechAnswer?Skill.speech:Skill.production);
-      if(mounted) setState((){outcome=result;revealed=true;rewarded=recorded;});
+      if(mounted) {
+        HapticPrefs.play(context,result==Outcome.correct?PxHaptic.light:PxHaptic.medium);
+        setState((){outcome=result;revealed=true;rewarded=recorded;});
+      }
     } catch (_) {
       if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).saveFailed)));
     } finally {

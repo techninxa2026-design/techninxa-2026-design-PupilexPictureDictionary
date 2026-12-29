@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/progress_store.dart';
+import '../../widgets/ui_emoji.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
@@ -15,6 +19,7 @@ class ReviewedCourseHome extends StatefulWidget {
   final MultilingualEngine engine;
   final String Function(String) languageName;
   final Future<void> Function(Course) onWords, onBrowse, onGuided, onProgress;
+  final Future<void> Function(Course)? onSettings;
   const ReviewedCourseHome({
     super.key,
     required this.engine,
@@ -23,6 +28,7 @@ class ReviewedCourseHome extends StatefulWidget {
     required this.onBrowse,
     required this.onGuided,
     required this.onProgress,
+    this.onSettings,
   });
   @override
   State<ReviewedCourseHome> createState() => _ReviewedCourseHomeState();
@@ -144,6 +150,7 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
     final l = AppLocalizations.of(context),
         theme = Theme.of(context),
         scheme = theme.colorScheme;
+    final profile = context.watch<ProgressStore?>();
     final courses = widget.engine.courses;
     if (courses.isEmpty) return Text(l.noCourses);
     final course =
@@ -159,6 +166,28 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (profile != null && profile.name.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      UiEmoji(profile.avatar, size: 28),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          switch (Localizations.localeOf(context)
+                              .languageCode) {
+                            'bn' => 'হ্যালো, ${profile.name}',
+                            'es' => 'Hola, ${profile.name}',
+                            _ => 'Hi, ${profile.name}',
+                          },
+                          key: const ValueKey('reviewed-home-greeting'),
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               Text(
                 _headline(context),
                 style: theme.textTheme.headlineLarge?.copyWith(
@@ -219,6 +248,15 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
                         ],
                       ),
                     ),
+                    if (widget.onSettings != null)
+                      IconButton(
+                        key: const ValueKey('reviewed-home-settings'),
+                        tooltip: uiText(context, 'Settings'),
+                        icon: const Icon(Icons.settings_outlined),
+                        onPressed: _opening
+                            ? null
+                            : () => _launch(course, widget.onSettings!),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 16),

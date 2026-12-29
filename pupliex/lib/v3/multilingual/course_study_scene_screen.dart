@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
 import '../../theme/motion_prefs.dart';
+import '../../theme/haptic_prefs.dart';
 import '../data/models.dart';
 import '../pilot/pilot_catalog.dart';
 import '../guided/guided_screen.dart';
@@ -368,6 +369,7 @@ class _CourseStudySceneState extends State<CourseStudySceneScreen>
 
   void _select(CourseWord word, SceneRegion region) {
     _pendingView = null;
+    HapticPrefs.play(context, PxHaptic.selection);
     setState(() => _selected = word);
     if (_scroll.hasClients && _scroll.offset > 1) {
       final generation = _generation;

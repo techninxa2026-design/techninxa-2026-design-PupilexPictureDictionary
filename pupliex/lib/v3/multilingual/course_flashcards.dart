@@ -1,4 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/progress_store.dart';
+import '../../theme/haptic_prefs.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
@@ -62,12 +68,14 @@ class CourseFlashcardsScreen extends StatefulWidget {
   final Map<String, CoursePicture> pictures;
   final Future<bool> Function(CourseWord, bool) onRate;
   final Future<void> Function(Lexeme)? onListen;
+  final Future<void> Function()? onStop;
   const CourseFlashcardsScreen({
     super.key,
     required this.cards,
     required this.pictures,
     required this.onRate,
     this.onListen,
+    this.onStop,
   });
   @override
   State<CourseFlashcardsScreen> createState() => _CourseFlashcardsState();
@@ -81,9 +89,14 @@ class _CourseFlashcardsState extends State<CourseFlashcardsScreen> {
     if (!_flipped || _busy || _index >= widget.cards.length) return;
     final card = widget.cards[_index];
     setState(() => _busy = true);
+    _stopSpeaking();
     try {
       final updated = await widget.onRate(card, know);
       if (mounted) {
+        HapticPrefs.play(
+          context,
+          updated ? PxHaptic.light : PxHaptic.selection,
+        );
         setState(() {
           if (updated) _scheduled++;
           _index++;
@@ -98,6 +111,31 @@ class _CourseFlashcardsState extends State<CourseFlashcardsScreen> {
       }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _stopSpeaking() {
+    final stop = widget.onStop;
+    if (stop != null) {
+      unawaited(Future<void>.sync(stop).catchError((Object _) {}));
+    }
+  }
+
+  void _flip() {
+    if (_busy || _index >= widget.cards.length) return;
+    HapticPrefs.play(context, PxHaptic.selection);
+    setState(() => _flipped = !_flipped);
+    if (!_flipped) _stopSpeaking();
+    final listen = widget.onListen;
+    if (_flipped &&
+        listen != null &&
+        MotionPrefs.visible(context) &&
+        context.read<ProgressStore?>()?.autoSpeak == true) {
+      // Only pronounce the target after an explicit reveal, never the hidden answer.
+      unawaited(
+        Future<void>.sync(() => listen(widget.cards[_index].target))
+            .catchError((Object _) {}),
+      );
     }
   }
 
@@ -191,9 +229,7 @@ class _CourseFlashcardsState extends State<CourseFlashcardsScreen> {
                       ),
                     TextButton(
                       key: const ValueKey('reviewed-flashcard-flip'),
-                      onPressed: _busy
-                          ? null
-                          : () => setState(() => _flipped = !_flipped),
+                      onPressed: _busy ? null : _flip,
                       child: _flipped
                           ? Text(switch (Localizations.localeOf(context)
                                 .languageCode) {

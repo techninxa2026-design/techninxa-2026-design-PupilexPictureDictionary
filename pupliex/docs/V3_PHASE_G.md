@@ -648,3 +648,24 @@ numbered hotspot is disabled completely under reduced-motion preferences.
 Synthetic tests cover round-trip selected object and zoom, reference page
 isolation, both motion preferences, exact word selection and corrupt-cue
 fallback. No content review is implied.
+
+## Reviewed profile, voice and feedback settings
+
+The reviewed home presents a settings action for the selected course and a
+greeting/avatar when the learner has supplied a profile. The settings route
+edits persistent local profile, pronunciation speed/pitch, automatic
+pronunciation, haptics and appearance, without exposing the legacy English
+dictionary reset or claiming legacy XP as reviewed progress. The voice
+sample is a real approved target lexeme in that course, with a matching
+installed locale and a clear unavailable-voice fallback. Flashcards
+pronounce only an explicitly revealed target when automatic pronunciation
+is enabled; leaving the card stops voice playback. Study selection and
+reviewed exercise feedback honor the shared haptic preference independently
+of motion preference.
+
+Synthetic tests verify persisted profile/voice settings, selected Bengali
+voice, a small dark 200% settings layout, and flashcard sound/haptic
+preferences. The existing 640×360 large-text navigation test now scrolls
+the adaptive rail into view and checks the actual selected tab, rather
+than treating a missed off-screen tap as a pass. These are engineering
+checks, not physical Android voice, vibration, or TalkBack acceptance.

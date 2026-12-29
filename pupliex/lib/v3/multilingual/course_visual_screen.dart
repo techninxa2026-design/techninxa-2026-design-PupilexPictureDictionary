@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/ui_text.dart';
+import '../../theme/haptic_prefs.dart';
 import '../guided/guided_screen.dart';
 import 'course_engine.dart';
 import 'course_visual_question.dart';
@@ -65,6 +66,12 @@ class _CourseVisualQuestionState extends State<CourseVisualQuestionScreen> {
     try {
       final recorded = await widget.onRecord(_selected!, _ready);
       if (mounted) {
+        HapticPrefs.play(
+          context,
+          _selected == widget.question.word.senseId
+              ? PxHaptic.light
+              : PxHaptic.medium,
+        );
         setState(() {
           _recorded = recorded;
           _resolved = true;
