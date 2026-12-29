@@ -15,6 +15,7 @@ import 'course_engine.dart';
 import 'course_rewards.dart';
 import 'course_rewards_widgets.dart';
 import 'course_daily_word.dart';
+import 'course_lesson_list.dart';
 
 /// Reviewed home uses only the currently verified course inventory. Counts
 /// never include candidate or missing dictionary pages.
@@ -23,6 +24,7 @@ class ReviewedCourseHome extends StatefulWidget {
   final String Function(String) languageName;
   final Future<void> Function(Course) onWords, onBrowse, onGuided, onProgress;
   final Future<void> Function(Course)? onSettings;
+  final Future<void> Function(Course)? onLessons;
   final Future<CourseRewards> Function(Course)? onLoadRewards;
   final Future<void> Function(Course, CourseWord)? onDailyWord;
   final Future<void> Function(Course, DateTime)? onDailyChallenge;
@@ -35,6 +37,7 @@ class ReviewedCourseHome extends StatefulWidget {
     required this.onGuided,
     required this.onProgress,
     this.onSettings,
+    this.onLessons,
     this.onLoadRewards,
     this.onDailyWord,
     this.onDailyChallenge,
@@ -372,6 +375,15 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome>
                   icon: const Icon(Icons.menu_book),
                   label: const UiText('Words'),
                 ),
+                if (widget.onLessons != null)
+                  OutlinedButton.icon(
+                    key: const ValueKey('reviewed-home-lessons'),
+                    icon: const Icon(Icons.view_list_outlined),
+                    label: Text(reviewedLessonsTitle(context)),
+                    onPressed: _opening
+                        ? null
+                        : () => _launch(course, widget.onLessons!),
+                  ),
                 OutlinedButton.icon(
                   key: const ValueKey('reviewed-home-practice'),
                   onPressed: _opening

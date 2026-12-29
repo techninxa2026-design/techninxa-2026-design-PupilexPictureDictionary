@@ -726,3 +726,24 @@ stored distinct answer choices before grading against the current reviewed
 catalog. A revoked/ambiguous prompt is skippable without penalty rather
 than recording a false score. Study access is unaffected. Synthetic duplicate
 digest and resumed checkpoint tests exercise both rejection and safe fallback.
+
+## Reviewed lesson library and scoped practice
+
+The reviewed home opens the signed curriculum's actual lesson order and
+objectives rather than an assumed inherited unit taxonomy. Lesson cards
+display exact available approved words, studied/mastered counts, matching
+illustrated-page counts and an optional verified thumbnail. The selected
+lesson opens a word list whose indexed search and saved filter intersect
+the lesson's approved sense IDs; verified thumbnails and existing skill
+mastery are shown. Picture dictionary browsing opens with the matching
+lesson filter and reference galleries remain available from the global
+dictionary route.
+
+Practice menus calculate actual mode eligibility in the selected lesson and
+open focused, visual, scene, flashcard and speaking pickers pre-scoped to it.
+Teach-first guided practice uses a separate lesson checkpoint and scopes
+its selected tasks rather than modifying the global mixed or daily rounds.
+The Lightning count is the exact bounded union of eligible distinct visual
+questions without planning the same set twice. Synthetic split-lesson tests
+verify actual mode counts, exact lesson navigation, scoped Words and the
+selected practice picker. Taxonomy/content acceptance is not implied.

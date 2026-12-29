@@ -28,13 +28,24 @@ enum ReviewedPracticeMode {
 
 Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
   MultilingualEngine engine,
-  String courseId,
-) {
+  String courseId, {
+  String? lessonId,
+}) {
+  final courseWords = engine.words(courseId);
+  final scope = lessonId == null
+      ? null
+      : engine.lessons[courseId]!
+            .firstWhere((l) => l.id == lessonId)
+            .senseIds
+            .toSet();
+  final count = courseWords
+      .where((w) => scope == null || scope.contains(w.senseId))
+      .length;
   final planner = CourseVisualPlanner(engine, courseId);
   final guided = GuidedPlanner(engine, courseId);
   int focused(GuidedFocusMode mode) => guided
       .focusedPlan(
-        GuidedFocus(mode),
+        GuidedFocus(mode, lessonId: lessonId),
         progress: const [],
         saved: const {},
         now: 0,
@@ -46,18 +57,20 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
     progress: const [],
     now: 0,
     seed: 1,
+    lessonId: lessonId,
   );
   final words = planner.reviewQuestions(
     ReviewedVisualMode.wordToPicture,
     progress: const [],
     now: 0,
     seed: 1,
+    lessonId: lessonId,
   );
   final deck = planner.memoryDeck(words, Random(1));
   return Map.unmodifiable({
-    ReviewedPracticeMode.guided: engine.words(courseId).length,
+    ReviewedPracticeMode.guided: count,
     ReviewedPracticeMode.mixed: focused(GuidedFocusMode.mixed),
-    ReviewedPracticeMode.flashcards: engine.words(courseId).length,
+    ReviewedPracticeMode.flashcards: count,
     ReviewedPracticeMode.listening: focused(GuidedFocusMode.listening),
     ReviewedPracticeMode.tiles: focused(GuidedFocusMode.tiles),
     ReviewedPracticeMode.typing: focused(GuidedFocusMode.typing),
@@ -66,16 +79,25 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
       courseId,
       progress: const [],
       now: 0,
+      lessonId: lessonId,
     ).length,
     ReviewedPracticeMode.pictureQuiz: images.length,
     ReviewedPracticeMode.findPicture: words.length,
     ReviewedPracticeMode.scene: engine
-        .sceneReviewWords(courseId, progress: const [], now: 0)
+        .sceneReviewWords(
+          courseId,
+          progress: const [],
+          now: 0,
+          lessonId: lessonId,
+        )
         .length,
     ReviewedPracticeMode.memory: deck == null ? 0 : deck.tiles.length ~/ 2,
-    ReviewedPracticeMode.lightning: planner
-        .lightningQuestions(progress: const [], now: 0, seed: 1)
-        .length,
+    ReviewedPracticeMode.lightning: min(
+      20,
+      {
+        for (final q in [...images, ...words]) q.word.senseId,
+      }.length,
+    ),
   });
 }
 
@@ -84,19 +106,25 @@ Map<ReviewedPracticeMode, int> reviewedPracticeCounts(
 class CoursePracticeHubScreen extends StatefulWidget {
   final MultilingualEngine engine;
   final String courseId;
+  final String? lessonId;
   final Future<void> Function(BuildContext, ReviewedPracticeMode) onOpenMode;
   const CoursePracticeHubScreen({
     super.key,
     required this.engine,
     required this.courseId,
     required this.onOpenMode,
+    this.lessonId,
   });
   @override
   State<CoursePracticeHubScreen> createState() => _CoursePracticeHubState();
 }
 
 class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
-  late final _counts = reviewedPracticeCounts(widget.engine, widget.courseId);
+  late final _counts = reviewedPracticeCounts(
+    widget.engine,
+    widget.courseId,
+    lessonId: widget.lessonId,
+  );
   bool _opening = false;
   String _name(BuildContext context, ReviewedPracticeMode mode) {
     final l = AppLocalizations.of(context);
@@ -150,6 +178,17 @@ class _CoursePracticeHubState extends State<CoursePracticeHubScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.lessonId != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  widget.engine.lessons[widget.courseId]!
+                      .firstWhere((l) => l.id == widget.lessonId)
+                      .objectives
+                      .first,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
             for (final mode in ReviewedPracticeMode.values)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),

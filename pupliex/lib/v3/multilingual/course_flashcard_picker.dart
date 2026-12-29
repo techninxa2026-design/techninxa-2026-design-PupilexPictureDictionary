@@ -17,6 +17,7 @@ class CourseFlashcardPicker extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final String profileId, courseId;
+  final String? initialLessonId;
   final CourseSpeech? speechService;
   const CourseFlashcardPicker({
     super.key,
@@ -24,6 +25,7 @@ class CourseFlashcardPicker extends StatefulWidget {
     required this.database,
     required this.profileId,
     required this.courseId,
+    this.initialLessonId,
     this.speechService,
   });
   @override
@@ -33,7 +35,7 @@ class CourseFlashcardPicker extends StatefulWidget {
 class _FlashcardPickerState extends State<CourseFlashcardPicker>
     with WidgetsBindingObserver {
   late final CourseSpeech _voice;
-  String _lesson = '';
+  late String _lesson = widget.initialLessonId ?? '';
   bool _due = false, _saved = false, _opening = false;
   late Future<({List<Json> reviews, Set<String> saved})> _load = _read();
 

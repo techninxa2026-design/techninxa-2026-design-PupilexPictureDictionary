@@ -27,12 +27,14 @@ String _pageTitle(BuildContext context, int index, int total) =>
 class CourseStudySceneList extends StatefulWidget {
   final MultilingualEngine engine;
   final String courseId;
+  final String? initialLessonId;
   final Future<void> Function(BuildContext, CourseWord) onOpenWord;
   const CourseStudySceneList({
     super.key,
     required this.engine,
     required this.courseId,
     required this.onOpenWord,
+    this.initialLessonId,
   });
   @override
   State<CourseStudySceneList> createState() => _CourseStudySceneListState();
@@ -70,7 +72,8 @@ class _CourseStudySceneListState extends State<CourseStudySceneList> {
         },
       ),
   };
-  String _query = '', _lesson = '';
+  String _query = '';
+  late String _lesson = widget.initialLessonId ?? '';
   String _all(BuildContext context) =>
       switch (Localizations.localeOf(context).languageCode) {
         'bn' => 'সব পাঠ',

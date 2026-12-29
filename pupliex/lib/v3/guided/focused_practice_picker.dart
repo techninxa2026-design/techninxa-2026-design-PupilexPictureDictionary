@@ -12,6 +12,7 @@ class FocusedPracticePicker extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final String profileId, courseId;
+  final String? initialLessonId;
   final GuidedFocusMode mode;
   final CourseSpeech? speechService;
   const FocusedPracticePicker({
@@ -20,6 +21,7 @@ class FocusedPracticePicker extends StatefulWidget {
     required this.database,
     required this.profileId,
     required this.courseId,
+    this.initialLessonId,
     required this.mode,
     this.speechService,
   });
@@ -29,7 +31,7 @@ class FocusedPracticePicker extends StatefulWidget {
 }
 
 class _FocusedPracticePickerState extends State<FocusedPracticePicker> {
-  String _lesson = '';
+  late String _lesson = widget.initialLessonId ?? '';
   bool _saved = false, _due = false, _opening = false;
   late final _planner = GuidedPlanner(widget.engine, widget.courseId);
   GuidedFocus get _focus => GuidedFocus(

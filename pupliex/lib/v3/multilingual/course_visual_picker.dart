@@ -23,6 +23,7 @@ class CourseVisualPickerScreen extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final String profileId, courseId;
+  final String? initialLessonId;
   final ReviewedVisualMode initialMode;
   final ReviewedVisualActivity activity;
   final CourseSpeech? speechService;
@@ -32,6 +33,7 @@ class CourseVisualPickerScreen extends StatefulWidget {
     required this.database,
     required this.profileId,
     required this.courseId,
+    this.initialLessonId,
     required this.initialMode,
     this.activity = ReviewedVisualActivity.all,
     this.speechService,
@@ -46,7 +48,7 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
   late final CourseSpeech _voice;
   final _visited = <String>{};
   late ReviewedVisualMode _mode = widget.initialMode;
-  String _lesson = '';
+  late String _lesson = widget.initialLessonId ?? '';
   bool _due = false, _saved = false, _opening = false;
   late Future<({List<Json> history, Set<String> saved})> _load = _read();
   final int _seed = Random.secure().nextInt(1 << 30);

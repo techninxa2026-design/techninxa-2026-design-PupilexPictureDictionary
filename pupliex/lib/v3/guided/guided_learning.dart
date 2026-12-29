@@ -242,7 +242,13 @@ final class GuidedPlanner {
   }
 
   List<GuidedTask> plan({required List<Json> progress, required Set<String> exposures,
-    required int now, required int seed}) {
+    required int now, required int seed,String? lessonId}) {
+    Set<String>? scope;
+    if(lessonId!=null) {
+      final lesson=engine.lessons[courseId]?.where((l)=>l.id==lessonId).firstOrNull;
+      requireData(lesson!=null,'Lesson not in available course');
+      scope=lesson!.senseIds.toSet();
+    }
     final rng = Random(seed);
     final rows = {for (final p in progress) (p['sense_id'], p['skill']): p};
     final rank = {for (var i=0;i<words.length;i++) words[i].senseId:i};
@@ -250,6 +256,7 @@ final class GuidedPlanner {
     final due = <({GuidedTask task,int at,bool weak})>[];
     final fresh = <GuidedTask>[], next = <GuidedTask>[], teachOnly = <GuidedTask>[];
     for (final word in words) {
+      if(scope!=null&&!scope.contains(word.senseId))continue;
       final seen = encountered.contains(word.senseId);
       final kinds = [GuidedKind.recognition, GuidedKind.listening, GuidedKind.production];
       final available = <GuidedTask>[];
@@ -360,12 +367,14 @@ final class GuidedLearning {
   final Random random;
   final GuidedFocus? focus;
   final DateTime? dailyDate;
+  final String? guidedLessonId;
   late final _planner=GuidedPlanner(engine,courseId);
   GuidedLearning({required this.database,required this.engine,required this.profileId,required this.courseId,
-    int Function()? clock,Random? random,this.focus,this.dailyDate})
-    : assert(focus==null||dailyDate==null),clock=clock??(()=>DateTime.now().millisecondsSinceEpoch),random=random??Random.secure();
+    int Function()? clock,Random? random,this.focus,this.dailyDate,this.guidedLessonId})
+    : assert([focus,dailyDate,guidedLessonId].where((v)=>v!=null).length<=1),clock=clock??(()=>DateTime.now().millisecondsSinceEpoch),random=random??Random.secure();
 
-  String? get _scopeKey => dailyDate==null?focus?.key:canonicalJson({
+  String? get _scopeKey => dailyDate==null?(focus?.key??
+    (guidedLessonId==null?null:canonicalJson({'guidedLesson':guidedLessonId}))):canonicalJson({
     'daily':dailyDate!.toLocal().toIso8601String().substring(0,10),
   });
   int get _dailySeed => '$courseId:${_scopeKey!}'.codeUnits.fold<int>(1,(value,code)=>(value*31+code)&0x7fffffff);
@@ -384,7 +393,7 @@ final class GuidedLearning {
     final tasks=dailyDate!=null?planner.mixedPlan(progress:progress,now:clock(),seed:_dailySeed)
       .take(10).toList():selection==null?planner.plan(
       progress:progress,exposures:await database.guidedExposures(profileId,courseId),
-      now:clock(),seed:random.nextInt(1<<31)):planner.focusedPlan(selection,
+      now:clock(),seed:random.nextInt(1<<31),lessonId:guidedLessonId):planner.focusedPlan(selection,
       progress:progress,saved:selection.savedOnly
         ?(await database.savedSenses(profileId,courseId)).toSet():const {},
       now:clock(),seed:random.nextInt(1<<31)).take(10).toList();

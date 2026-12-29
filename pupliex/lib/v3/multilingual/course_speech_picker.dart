@@ -60,6 +60,7 @@ class CourseSpeechPicker extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final String profileId, courseId;
+  final String? initialLessonId;
   final Future<void> Function(BuildContext, CourseWord) onOpenWord;
   const CourseSpeechPicker({
     super.key,
@@ -67,6 +68,7 @@ class CourseSpeechPicker extends StatefulWidget {
     required this.database,
     required this.profileId,
     required this.courseId,
+    this.initialLessonId,
     required this.onOpenWord,
   });
 
@@ -75,7 +77,7 @@ class CourseSpeechPicker extends StatefulWidget {
 }
 
 class _CourseSpeechPickerState extends State<CourseSpeechPicker> {
-  String _lesson = '';
+  late String _lesson = widget.initialLessonId ?? '';
   bool _due = false, _saved = false, _opening = false;
   final _visited = <String>{};
   late Future<List<CourseWord>> _load = _read();

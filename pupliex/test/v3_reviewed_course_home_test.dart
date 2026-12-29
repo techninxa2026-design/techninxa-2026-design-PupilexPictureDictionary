@@ -44,7 +44,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'pupilex-reviewed-direction': 'en-es',
       });
-      String? opened, browsed, practiced, settings, daily, dailyRound;
+      String? opened, browsed, practiced, settings, daily, dailyRound, lessons;
       await t.pumpWidget(
         MaterialApp(
           theme: pupilexTheme(Brightness.light),
@@ -66,6 +66,9 @@ void main() {
                     practiced = c.id;
                   },
                   onProgress: (_) async {},
+                  onLessons: (c) async {
+                    lessons = c.id;
+                  },
                   onSettings: (c) async {
                     settings = c.id;
                   },
@@ -97,6 +100,12 @@ void main() {
       await t.tap(practice);
       await t.pumpAndSettle();
       expect(practiced, 'en-es');
+      final lessonButton = find.byKey(const ValueKey('reviewed-home-lessons'));
+      await t.ensureVisible(lessonButton);
+      await t.pumpAndSettle();
+      await t.tap(lessonButton);
+      await t.pumpAndSettle();
+      expect(lessons, 'en-es');
       final gear = find.byKey(const ValueKey('reviewed-home-settings'));
       await t.ensureVisible(gear);
       await t.pumpAndSettle();

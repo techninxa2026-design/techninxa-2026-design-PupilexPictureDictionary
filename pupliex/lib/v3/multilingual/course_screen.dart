@@ -38,6 +38,7 @@ import 'course_visual_question.dart';
 import 'reviewed_course_home.dart';
 import 'reviewed_course_settings.dart';
 import 'course_rewards.dart';
+import 'course_lesson_list.dart';
 import 'course_flashcard_picker.dart';
 import 'course_practice_hub.dart';
 import 'course_speech_picker.dart';
@@ -294,6 +295,12 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
                   CourseProgressScreen(database:db,engine:engine,profileId:_profileId,courseId:course.id)));
               },
+              onLessons:(course) async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
+                  CourseLessonListScreen(engine:engine,database:db,profileId:_profileId,courseId:course.id,
+                    onOpenLesson:(ctx,lesson)=>Navigator.of(ctx).push(MaterialPageRoute<void>(builder:(_)=>
+                      CourseVocabularyScreen(engine:engine,database:db,course:course,lessonId:lesson.id))))));
+              },
               onLoadRewards:(course)=>CourseRewards.load(db,_profileId,course.id,now:DateTime.now()),
               onDailyWord:(course,word) async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
@@ -323,31 +330,33 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
 }
 
 Future<void> _openReviewedPracticeHub(BuildContext context,MultilingualEngine engine,
-  V3Database database,String courseId) async {
+  V3Database database,String courseId,{String? lessonId}) async {
               await Navigator.of(context).push(MaterialPageRoute<void>(
-                builder:(_)=>CoursePracticeHubScreen(engine:engine,courseId:courseId,
+                builder:(_)=>CoursePracticeHubScreen(engine:engine,courseId:courseId,lessonId:lessonId,
                   onOpenMode:(ctx,mode) async {
                     final Widget target=switch(mode){
-                      ReviewedPracticeMode.guided=>GuidedPathScreen(learning:GuidedLearning(
-                        database:database,engine:engine,profileId:_profileId,courseId:courseId)),
+                      ReviewedPracticeMode.guided=>lessonId==null?GuidedPathScreen(learning:GuidedLearning(
+                        database:database,engine:engine,profileId:_profileId,courseId:courseId)):
+                        GuidedLearningScreen(learning:GuidedLearning(database:database,engine:engine,
+                          profileId:_profileId,courseId:courseId,guidedLessonId:lessonId)),
                       ReviewedPracticeMode.flashcards=>CourseFlashcardPicker(engine:engine,database:database,
-                        profileId:_profileId,courseId:courseId),
+                        profileId:_profileId,courseId:courseId,initialLessonId:lessonId),
                       ReviewedPracticeMode.listening||ReviewedPracticeMode.tiles||ReviewedPracticeMode.typing||ReviewedPracticeMode.mixed=>
-                        FocusedPracticePicker(engine:engine,database:database,profileId:_profileId,courseId:courseId,
+                        FocusedPracticePicker(engine:engine,database:database,profileId:_profileId,courseId:courseId,initialLessonId:lessonId,
                           mode:switch(mode){
                             ReviewedPracticeMode.listening=>GuidedFocusMode.listening,
                             ReviewedPracticeMode.tiles=>GuidedFocusMode.tiles,
                             ReviewedPracticeMode.mixed=>GuidedFocusMode.mixed,
                             _=>GuidedFocusMode.typing,
                           }),
-                      ReviewedPracticeMode.speaking=>CourseSpeechPicker(engine:engine,database:database,profileId:_profileId,courseId:courseId,
+                      ReviewedPracticeMode.speaking=>CourseSpeechPicker(engine:engine,database:database,profileId:_profileId,courseId:courseId,initialLessonId:lessonId,
                         onOpenWord:(ctx,word)=>Navigator.of(ctx).push(MaterialPageRoute<void>(builder:(_)=>
                           CourseWordScreen(engine:engine,database:database,course:engine.courses[courseId]!,word:word,
                             initialPracticeSkill:Skill.speech)))),
                       ReviewedPracticeMode.scene=>CourseScenePickerScreen(engine:engine,database:database,
-                        profileId:_profileId,courseId:courseId),
+                        profileId:_profileId,courseId:courseId,initialLessonId:lessonId),
                       _=>CourseVisualPickerScreen(engine:engine,database:database,profileId:_profileId,
-                        courseId:courseId,
+                        courseId:courseId,initialLessonId:lessonId,
                         initialMode:mode==ReviewedPracticeMode.findPicture||mode==ReviewedPracticeMode.memory?
                           ReviewedVisualMode.wordToPicture:ReviewedVisualMode.pictureToWord,
                         activity:switch(mode){
@@ -364,7 +373,8 @@ class CourseVocabularyScreen extends StatefulWidget {
   final MultilingualEngine engine;
   final V3Database database;
   final Course course;
-  const CourseVocabularyScreen({super.key,required this.engine,required this.database,required this.course});
+  final String? lessonId;
+  const CourseVocabularyScreen({super.key,required this.engine,required this.database,required this.course,this.lessonId});
   @override
   State<CourseVocabularyScreen> createState()=>_CourseVocabularyScreenState();
 }
@@ -373,6 +383,9 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
   final words=<CourseWord>[];
   bool hasMore=false, savedOnly=false, loadingSaved=false;
   Set<String> savedIds={};
+  late final CourseLesson? _lesson=widget.lessonId==null?null:
+    widget.engine.lessons[widget.course.id]!.firstWhere((l)=>l.id==widget.lessonId);
+  late final Set<String>? _lessonIds=_lesson?.senseIds.toSet();
   late Future<CourseProgressSummary> _mastery = _loadMastery();
 
   Future<CourseProgressSummary> _loadMastery() async {
@@ -428,20 +441,22 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
   void _loadNext() {
     // One lookahead row determines whether another page exists. Existing
     // pages are retained rather than searched again on each rebuild.
-    final page=widget.engine.search(widget.course.id,query,limit:51,offset:words.length,senseIds:savedOnly?savedIds:null);
+    final scope=_lessonIds==null?(savedOnly?savedIds:null):
+      (savedOnly?_lessonIds.intersection(savedIds):_lessonIds);
+    final page=widget.engine.search(widget.course.id,query,limit:51,offset:words.length,senseIds:scope);
     hasMore=page.length>50;
     words.addAll(page.take(50));
   }
   @override
   Widget build(BuildContext context) {
     final l=AppLocalizations.of(context);
-    return Scaffold(appBar:AppBar(title:Text('${languageName(widget.course.sourceLocale)} → ${languageName(widget.course.targetLocale)}')),
+    return Scaffold(appBar:AppBar(title:Text(_lesson?.objectives.first??'${languageName(widget.course.sourceLocale)} → ${languageName(widget.course.targetLocale)}',maxLines:1,overflow:TextOverflow.ellipsis)),
       body:SafeArea(child:Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(16,16,16,0),
           child: SizedBox(width:double.infinity,child:FilledButton.icon(
             key:const ValueKey('open-reviewed-practice-hub'),
             onPressed:() async {
-              await _openReviewedPracticeHub(context,widget.engine,widget.database,widget.course.id);
+              await _openReviewedPracticeHub(context,widget.engine,widget.database,widget.course.id,lessonId:widget.lessonId);
               _refreshMastery();
             },
             icon:const Icon(Icons.school),label:Text(l.practice)))),
@@ -461,7 +476,7 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
                 icon:const Icon(Icons.auto_stories_outlined),label:Text(l.starterScenes),
                 onPressed:() async {
                   await Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder:(_)=>CourseStudySceneList(engine:widget.engine,courseId:widget.course.id,
+                    builder:(_)=>CourseStudySceneList(engine:widget.engine,courseId:widget.course.id,initialLessonId:widget.lessonId,
                       onOpenWord:(ctx,word)=>Navigator.of(ctx).push(MaterialPageRoute<void>(
                         builder:(_)=>CourseWordScreen(engine:widget.engine,database:widget.database,
                           course:widget.course,word:word))))));
@@ -478,7 +493,10 @@ class _CourseVocabularyScreenState extends State<CourseVocabularyScreen> {
           builder:(context, snapshot)=>words.isEmpty?Center(child:Text(l.courseNoMatches)):ListView.builder(itemCount:words.length+(hasMore?1:0),itemBuilder:(context,i){
           if(i==words.length) return TextButton(onPressed:()=>setState(_loadNext),child:Text(l.nextWords));
           final word=words[i];
+          final picture=widget.engine.pictures[widget.course.id]?[word.senseId];
           return ListTile(
+            leading:picture==null?null:SizedBox(width:56,height:56,child:VerifiedCoursePicture(
+              key:ValueKey(picture.sha256),picture:picture,onReady:(_){},height:56,cacheWidth:160)),
             title:LexemeText(word.target),
             subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
               LexemeText(word.source),
