@@ -634,3 +634,17 @@ Reveal remains an ungraded option. Synthetic tests cover saved scope,
 confirmed recognized speech, unavailable microphone with typed fallback and
 remaining-word ordering. Actual Android permission and microphone acceptance
 still require physical verification.
+
+## Reviewed page state and accessible marker motion
+
+Switching dictionary pages retains each page's exact selected approved sense
+and its independent zoom/transformation in the current browsing session.
+Returning to an illustrated page restores its view only after the matching
+image frame has decoded; a reference gallery retains its own zoom without
+creating word markers. View translations adapt proportionately to changed
+viewport dimensions. Missing bytes still leave the reviewed vocabulary
+list usable. A short, nonrepeating entrance or selection pulse on each
+numbered hotspot is disabled completely under reduced-motion preferences.
+Synthetic tests cover round-trip selected object and zoom, reference page
+isolation, both motion preferences, exact word selection and corrupt-cue
+fallback. No content review is implied.

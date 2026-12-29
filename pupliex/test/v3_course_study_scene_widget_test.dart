@@ -146,6 +146,95 @@ void main() {
     },
   );
   testWidgets(
+    'Each reviewed dictionary page retains its own selection and zoom',
+    (t) async {
+      await t.runAsync(() => t.pumpWidget(app((_, __) async {})));
+      final image = find.byKey(const ValueKey('study-scene-image'));
+      await waitFor(t, image);
+      final row = find.byKey(const ValueKey('study-region:bank-finance'));
+      await t.ensureVisible(row);
+      await t.tap(row);
+      await t.pumpAndSettle();
+      Matrix4 zoom() => t
+          .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+          .transformationController!
+          .value;
+      final selectedZoom = Matrix4.copy(zoom());
+      expect(selectedZoom.getMaxScaleOnAxis(), greaterThan(1));
+      expect(
+        find.byKey(const ValueKey('selected-study:bank-finance')),
+        findsOneWidget,
+      );
+      await t.tap(find.byKey(const ValueKey('study-next-page')));
+      await t.pump();
+      await waitFor(t, find.byKey(const ValueKey('study-reference-only')));
+      await waitFor(t, image);
+      expect(zoom().getMaxScaleOnAxis(), 1);
+      t
+          .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+          .transformationController!
+          .value = Matrix4.identity()
+        ..setEntry(0, 0, 1.5)
+        ..setEntry(1, 1, 1.5);
+      await t.pump();
+      await t.tap(find.byKey(const ValueKey('study-previous-page')));
+      await t.pump();
+      await waitFor(t, image);
+      expect(
+        find.byKey(const ValueKey('selected-study:bank-finance')),
+        findsOneWidget,
+      );
+      expect(zoom().storage, orderedEquals(selectedZoom.storage));
+      await t.tap(find.byKey(const ValueKey('study-next-page')));
+      await t.pump();
+      await waitFor(t, image);
+      expect(zoom().getMaxScaleOnAxis(), 1.5);
+      expect(find.byKey(const ValueKey('open-study-word-card')), findsNothing);
+    },
+  );
+
+  for (final reduced in [false, true]) {
+    testWidgets(
+      'Reviewed markers pulse only when motion is allowed: $reduced',
+      (t) async {
+        await t.runAsync(
+          () => t.pumpWidget(
+            MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(disableAnimations: reduced),
+                child: child!,
+              ),
+              home: CourseStudySceneScreen(
+                engine: engine,
+                courseId: 'en-bn',
+                initialPage: 0,
+                onOpenWord: (_, __) async {},
+              ),
+            ),
+          ),
+        );
+        await waitFor(t, find.byKey(const ValueKey('study-scene-image')));
+        expect(
+          find.byKey(const ValueKey('study-marker:bank-finance')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('study-marker:bank-river')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('study-marker-pulse:bank-finance')),
+          reduced ? findsNothing : findsOneWidget,
+        );
+        await t.pumpAndSettle();
+      },
+    );
+  }
+
+  testWidgets(
     'Bad scene bytes remove tap map but retain approved vocabulary fallback',
     (t) async {
       await t.runAsync(() => file.writeAsBytes([0]));

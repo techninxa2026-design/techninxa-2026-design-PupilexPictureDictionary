@@ -221,6 +221,12 @@ class CourseStudySceneScreen extends StatefulWidget {
   State<CourseStudySceneScreen> createState() => _CourseStudySceneState();
 }
 
+typedef _StudyViewState = ({
+  String? selected,
+  Matrix4 transform,
+  Size? viewport,
+});
+
 class _CourseStudySceneState extends State<CourseStudySceneScreen>
     with SingleTickerProviderStateMixin {
   late final List<CourseSceneAsset> _scenes = widget.engine.studyScenes(
@@ -237,6 +243,8 @@ class _CourseStudySceneState extends State<CourseStudySceneScreen>
   CourseWord? _selected;
   bool _frameReady = false, _opening = false;
   int _generation = 0;
+  final _viewStates = <String, _StudyViewState>{};
+  _StudyViewState? _pendingView;
 
   @override
   void initState() {
@@ -261,19 +269,74 @@ class _CourseStudySceneState extends State<CourseStudySceneScreen>
     super.dispose();
   }
 
+  Size? _viewportSize() {
+    final box = _viewport.currentContext?.findRenderObject();
+    return box is RenderBox && box.hasSize && !box.size.isEmpty
+        ? box.size
+        : null;
+  }
+
   void _resetZoom() {
     _focus.stop();
     _tween = null;
+    _pendingView = null;
     _zoom.value = Matrix4.identity();
   }
 
+  void _rememberView() {
+    _focus.stop();
+    _tween = null;
+    final previous = _viewStates[_asset.scene.id];
+    final pending = _pendingView;
+    _viewStates[_asset.scene.id] = (
+      selected: _selected?.senseId,
+      transform: Matrix4.copy(
+        _frameReady
+            ? _zoom.value
+            : pending?.transform ?? previous?.transform ?? Matrix4.identity(),
+      ),
+      viewport: _frameReady
+          ? _viewportSize()
+          : pending?.viewport ?? previous?.viewport,
+    );
+  }
+
+  void _restoreView() {
+    final pending = _pendingView;
+    _pendingView = null;
+    if (pending == null) return;
+    final matrix = Matrix4.copy(pending.transform);
+    final original = pending.viewport, current = _viewportSize();
+    if (original != null && current != null && original != current) {
+      // Page dimensions may change with rotation or a different window size.
+      // Keep the translation in proportional page coordinates.
+      matrix.setEntry(
+        0,
+        3,
+        matrix.entry(0, 3) * current.width / original.width,
+      );
+      matrix.setEntry(
+        1,
+        3,
+        matrix.entry(1, 3) * current.height / original.height,
+      );
+    }
+    _zoom.value = matrix;
+  }
+
   void _page(int next) {
-    if (next < 0 || next >= _scenes.length) return;
+    if (next < 0 || next >= _scenes.length || next == _index) return;
+    _rememberView();
     _resetZoom();
     setState(() {
       _generation++;
       _index = next;
-      _selected = null;
+      final saved = _viewStates[_asset.scene.id];
+      _selected = widget.engine
+          .studySceneWords(widget.courseId, _asset)
+          .where((word) => word.senseId == saved?.selected)
+          .firstOrNull;
+      _pendingView = saved;
       _frameReady = false;
       _bytes = readVerifiedCourseSceneBytes(_asset);
     });
@@ -304,6 +367,7 @@ class _CourseStudySceneState extends State<CourseStudySceneScreen>
   }
 
   void _select(CourseWord word, SceneRegion region) {
+    _pendingView = null;
     setState(() => _selected = word);
     if (_scroll.hasClients && _scroll.offset > 1) {
       final generation = _generation;
@@ -361,6 +425,43 @@ class _CourseStudySceneState extends State<CourseStudySceneScreen>
           ],
         ),
   );
+
+  Widget _marker(CourseWord word, SceneRegion region, int number) {
+    final active = _selected?.senseId == word.senseId;
+    final colors = Theme.of(context).colorScheme;
+    final avatar = CircleAvatar(
+      radius: 12,
+      backgroundColor: active ? colors.primary : colors.surface,
+      foregroundColor: active ? colors.onPrimary : colors.onSurface,
+      child: Text('$number', style: const TextStyle(fontSize: 12)),
+    );
+    // One short attention cue on page entry or selection, never a perpetual
+    // animation. Reduced-motion settings keep the exact same hit target.
+    final pulse = MotionPrefs.reduced(context)
+        ? avatar
+        : KeyedSubtree(
+            key: ValueKey((_generation, word.senseId, active)),
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey('study-marker-pulse:${word.senseId}'),
+              tween: Tween(
+                begin: active || _selected == null ? 0.0 : 1.0,
+                end: 1.0,
+              ),
+              duration: MotionPrefs.hotspotSelect,
+              builder: (_, value, child) => Transform.scale(
+                scale: 1 + (active ? .12 : .06) * math.sin(value * math.pi),
+                child: child,
+              ),
+              child: avatar,
+            ),
+          );
+    return Semantics(
+      key: ValueKey('study-marker:${word.senseId}'),
+      label: word.target.headword,
+      button: true,
+      child: GestureDetector(onTap: () => _select(word, region), child: pulse),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -450,6 +551,7 @@ class _CourseStudySceneState extends State<CourseStudySceneScreen>
                                 onInteractionStart: (_) {
                                   _focus.stop();
                                   _tween = null;
+                                  _pendingView = null;
                                 },
                                 child: GestureDetector(
                                   key: _frameReady
@@ -493,6 +595,7 @@ class _CourseStudySceneState extends State<CourseStudySceneScreen>
                                                           () => _frameReady =
                                                               true,
                                                         );
+                                                        _restoreView();
                                                       }
                                                     });
                                               }
@@ -535,44 +638,10 @@ class _CourseStudySceneState extends State<CourseStudySceneScreen>
                                                       0.0,
                                                       (h - 24).clamp(0.0, h),
                                                     ),
-                                            child: Semantics(
-                                              label: byId[regions[i].senseId]!
-                                                  .target
-                                                  .headword,
-                                              button: true,
-                                              child: GestureDetector(
-                                                onTap: () => _select(
-                                                  byId[regions[i].senseId]!,
-                                                  regions[i],
-                                                ),
-                                                child: CircleAvatar(
-                                                  radius: 12,
-                                                  backgroundColor:
-                                                      selected?.senseId ==
-                                                          regions[i].senseId
-                                                      ? Theme.of(context)
-                                                            .colorScheme
-                                                            .primary
-                                                      : Theme.of(context)
-                                                            .colorScheme
-                                                            .surface,
-                                                  foregroundColor:
-                                                      selected?.senseId ==
-                                                          regions[i].senseId
-                                                      ? Theme.of(context)
-                                                            .colorScheme
-                                                            .onPrimary
-                                                      : Theme.of(context)
-                                                            .colorScheme
-                                                            .onSurface,
-                                                  child: Text(
-                                                    '${i + 1}',
-                                                    style: const TextStyle(
-                                                      fontSize: 12,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
+                                            child: _marker(
+                                              byId[regions[i].senseId]!,
+                                              regions[i],
+                                              i + 1,
                                             ),
                                           ),
                                     ],
