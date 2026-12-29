@@ -35,13 +35,13 @@ class PracticeHubScreen extends StatefulWidget {
 
 class _PracticeHubScreenState extends State<PracticeHubScreen> {
   bool opening = false;
-  Future<void> _open(PracticeKind kind) async {
+  Future<void> _open(PracticeKind kind, {bool legacyReview = false}) async {
     if (opening) return;
     setState(() => opening = true);
     try {
       final repo = context.read<Repository>();
       if (kind == PracticeKind.daily || kind == PracticeKind.review) {
-        await launchPractice(context, kind);
+        await launchPractice(context, kind, legacyReview: legacyReview);
         return;
       }
       final topics = repo.learnableTopics,
@@ -380,6 +380,15 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: PxTokens.s16),
+              if (privateStudy) ...[
+                FilledButton.tonalIcon(
+                  key: const ValueKey('practice-course-review'),
+                  onPressed: opening ? null : () => _open(PracticeKind.review),
+                  icon: const Icon(Icons.replay_rounded),
+                  label: Text(AppLocalizations.of(context).draftReviewTitle),
+                ),
+                const SizedBox(height: PxTokens.s12),
+              ],
               ValueListenableBuilder<bool>(
                 valueListenable: speaker.availability,
                 builder: (context, audioAvailable, _) {
@@ -404,7 +413,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            UiText('Smart review', style: PxText.titleL.copyWith(color: Colors.white)),
+                            Text(privateStudy ? AppLocalizations.of(context).draftReviewLegacy : uiText(context,'Smart review'), style: PxText.titleL.copyWith(color: Colors.white)),
                             const SizedBox(height: 8),
                             Text(
                               due > 0
@@ -425,7 +434,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                                 label: 'Review vocabulary',
                                 icon: Icons.refresh_rounded,
                                 color: PxTokens.mint,
-                                onTap: opening ? null : () => _open(PracticeKind.review),
+                                onTap: opening ? null : () => _open(PracticeKind.review, legacyReview: privateStudy),
                               ),
                             ],
                           ],

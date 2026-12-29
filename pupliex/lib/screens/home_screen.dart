@@ -4,6 +4,7 @@ import '../v3/preview/study_path.dart';
 import '../v3/data/foundation.dart';
 import '../v3/multilingual/course_screen.dart';
 import '../l10n/ui_text.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../l10n/ui_locale.dart';
 import '../widgets/interface_language_picker.dart';
 import 'dart:async';
@@ -277,6 +278,13 @@ class HomeScreen extends StatelessWidget {
                   delegate: SliverChildListDelegate([
                     if (study) ...[
                       const StudyPathButton(),
+                      FilledButton.tonalIcon(
+                        key: const ValueKey('home-course-review'),
+                        onPressed: () => unawaited(launchPractice(context, PracticeKind.review)),
+                        icon: const Icon(Icons.replay_rounded),
+                        label: Text(AppLocalizations.of(context).draftReviewTitle),
+                      ),
+                      const SizedBox(height: PxTokens.s12),
                       if (courses) ...[
                         _courses(context),
                         const SizedBox(height: PxTokens.s16),
@@ -309,7 +317,7 @@ class HomeScreen extends StatelessWidget {
                             final review = _Enter(
                               index: 2,
                               child: _ActivityTile(
-                                title: 'Review vocabulary',
+                                title: study ? AppLocalizations.of(context).draftReviewLegacy : 'Review vocabulary',
                                 value: '$due',
                                 pulse: due > 0,
                                 subtitle: due == 0
@@ -328,6 +336,7 @@ class HomeScreen extends StatelessWidget {
                                         launchPractice(
                                           context,
                                           PracticeKind.review,
+                                          legacyReview: study,
                                         ),
                                       ),
                               ),

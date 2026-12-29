@@ -619,5 +619,21 @@
   "speakingPrompt": "লক্ষ্য ভাষার শব্দটি জোরে বলুন।",
   "speakingTranscript": "শনাক্ত করা লেখা",
   "speakingTyped": "আপনার টাইপ করা উত্তর",
-  "shortMixedQuiz": "{requested}টির মধ্যে {actual}টি প্রশ্ন: যথেষ্ট স্বতন্ত্র উপযুক্ত শব্দ বা শেখার উপকরণ নেই।"
+  "shortMixedQuiz": "{requested}টির মধ্যে {actual}টি প্রশ্ন: যথেষ্ট স্বতন্ত্র উপযুক্ত শব্দ বা শেখার উপকরণ নেই।",
+  "draftReviewTitle": "কোর্সের স্ব-মূল্যায়ন রিভিউ",
+  "draftReviewNote": "আপনার মূল্যায়ন শুধু ব্যক্তিগত অনুশীলনের সময় ঠিক করে। দক্ষতা, XP বা স্কোর বদলায় না।",
+  "draftReviewSkill": "অনুশীলনের দক্ষতা বেছে নিন",
+  "draftReviewCounts": "{due} বাকি · {fresh} নতুন · {scheduled} নির্ধারিত",
+  "draftReviewDue": "বাকি শব্দ রিভিউ করুন",
+  "draftReviewNew": "নতুন শব্দ অনুশীলন করুন",
+  "draftReviewRemembered": "মনে ছিল",
+  "draftReviewAgain": "শিগগির অনুশীলন করুন",
+  "draftReviewCaughtUp": "সব সম্পন্ন। পরবর্তী রিভিউয়ের সময় ফিরে আসুন।",
+  "draftReviewRecognition": "অর্থ চিনুন",
+  "draftReviewListening": "শোনা",
+  "draftReviewProduction": "মনে করে টাইপ করুন",
+  "draftReviewSpeech": "বলুন ও পুনরাবৃত্তি করুন",
+  "draftReviewSource": "অর্থটি মনে করুন।",
+  "draftReviewVoiceRequired": "শোনার কার্ড মূল্যায়নের আগে লক্ষ্য ভাষার শব্দ শুনুন।",
+  "draftReviewLegacy": "ইংরেজি রিভিউ (আগের অগ্রগতি)"
 }

@@ -1095,5 +1095,22 @@
   "speakingTranscript": "Recognized text",
   "speakingTyped": "Your typed comparison",
   "shortMixedQuiz": "{actual} of {requested} questions: not enough distinct eligible words or learning resources.",
-  "@shortMixedQuiz": {"placeholders": {"actual": {"type": "int"}, "requested": {"type": "int"}}}
+  "@shortMixedQuiz": {"placeholders": {"actual": {"type": "int"}, "requested": {"type": "int"}}},
+  "draftReviewTitle": "Course self-check review",
+  "draftReviewNote": "Your ratings schedule private practice only. They do not change mastery, XP or scores.",
+  "draftReviewSkill": "Choose a practice skill",
+  "draftReviewCounts": "{due} due · {fresh} new · {scheduled} scheduled",
+  "draftReviewDue": "Review due words",
+  "draftReviewNew": "Study new words",
+  "draftReviewRemembered": "I remembered",
+  "draftReviewAgain": "Practice sooner",
+  "draftReviewCaughtUp": "You are caught up. Come back when a reminder is due.",
+  "draftReviewRecognition": "Recognize meaning",
+  "draftReviewListening": "Listening",
+  "draftReviewProduction": "Recall and type",
+  "draftReviewSpeech": "Speak and repeat",
+  "draftReviewSource": "Recall the meaning.",
+  "draftReviewVoiceRequired": "Play the target voice before rating this listening card.",
+  "draftReviewLegacy": "English review (existing progress)",
+  "@draftReviewCounts": {"placeholders": {"due": {"type": "int"}, "fresh": {"type": "int"}, "scheduled": {"type": "int"}}}
 }

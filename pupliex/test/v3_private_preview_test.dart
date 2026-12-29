@@ -1068,6 +1068,88 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Private review persists separate direction and skill self-ratings without mastery',(t) async {
+    glossaryFixture();
+    final images=(await t.runAsync(()=>GeneratedWordImages.load(repo,bundle:bundle)))!;
+    final store=await freshStudyProgress();
+    addTearDown(store.dispose);
+    await store.bookmarkReading('englishSpanish','box');
+    final voice=_ListeningVoice(store);
+    await t.binding.setSurfaceSize(const Size(360,640));
+    addTearDown(()=>t.binding.setSurfaceSize(null));
+    await t.pumpWidget(MultiProvider(
+      providers:[
+        Provider<Repository>.value(value:repo),
+        Provider<Speaker>.value(value:voice),
+        Provider<GeneratedWordImages?>.value(value:images),
+        Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
+        ChangeNotifierProvider<ProgressStore>.value(value:store),
+      ],
+      child:MaterialApp(
+        supportedLocales:AppLocalizations.supportedLocales,
+        localizationsDelegates:AppLocalizations.localizationsDelegates,
+        builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(textScaler:const TextScaler.linear(2)),child:child!),
+        home:Builder(builder:(context)=>Scaffold(body:TextButton(
+          key:const ValueKey('open-review'),
+          onPressed:()=>launchPractice(context,PracticeKind.review,words:[repo.word('box')!]),
+          child:const Text('Open review'),
+        ))),
+      ),
+    ));
+    Finder k(String key)=>find.byKey(ValueKey(key));
+    Future<void> tap(String key) async {
+      expect(k(key),findsOneWidget);
+      await t.ensureVisible(k(key));
+      await t.pumpAndSettle();
+      await t.tap(k(key));
+      await t.pumpAndSettle();
+    }
+    await tap('open-review');
+    expect(t.widget<ChoiceChip>(k('review-direction:englishSpanish')).selected,isTrue);
+    expect(find.text('0 due · 1 new · 0 scheduled'),findsOneWidget);
+    await tap('review-skill:production');
+    await tap('review-new');
+    expect(find.text('caja'),findsNothing);
+    await t.ensureVisible(k('review-input'));
+    await t.enterText(k('review-input'),'caja');
+    await t.pumpAndSettle();
+    await tap('review-reveal');
+    expect(k('review-reference'),findsOneWidget);
+    await tap('review-remembered');
+    expect(find.text('0 due · 0 new · 1 scheduled'),findsOneWidget);
+    await tap('review-direction:englishBengali');
+    expect(find.text('0 due · 1 new · 0 scheduled'),findsOneWidget);
+    await tap('review-skill:listening');
+    voice.translationAvailable=false;
+    await tap('review-new');
+    expect(find.text('বাক্স'),findsNothing);
+    await tap('review-listen');
+    await tap('review-reveal');
+    expect(t.widget<FilledButton>(k('review-remembered')).onPressed,isNull);
+    expect(t.widget<OutlinedButton>(k('review-again')).onPressed,isNull);
+    await tap('review-skip');
+    expect(find.text('0 due · 1 new · 0 scheduled'),findsOneWidget);
+    voice.translationAvailable=true;
+    await tap('review-new');
+    await tap('review-listen');
+    expect(voice.spoken.last,'bn:বাক্স:false');
+    await tap('review-reveal');
+    await tap('review-again');
+    expect(find.text('0 due · 0 new · 1 scheduled'),findsOneWidget);
+    await tap('review-skill:production');
+    expect(find.text('0 due · 1 new · 0 scheduled'),findsOneWidget);
+    await tap('review-direction:englishSpanish');
+    expect(find.text('0 due · 0 new · 1 scheduled'),findsOneWidget);
+    expect(store.xp,0);expect(store.sessions,0);expect(store.progressOf('box'),isNull);
+    await t.pageBack();await t.pumpAndSettle();
+    await tap('open-review');
+    await tap('review-skill:production');
+    expect(find.text('0 due · 0 new · 1 scheduled'),findsOneWidget);
+    expect(store.readingPosition('englishSpanish'),'box');
+    expect(t.takeException(),isNull);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'Study one picture group in Bengali and repeat without recording progress',
     (t) async {

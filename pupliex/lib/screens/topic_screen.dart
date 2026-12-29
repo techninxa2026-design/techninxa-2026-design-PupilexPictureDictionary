@@ -3,6 +3,7 @@ import '../v3/preview/study_games.dart';
 import '../v3/preview/study_listening.dart';
 import '../v3/preview/study_production.dart';
 import '../v3/preview/study_speaking.dart';
+import '../v3/preview/study_review.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
@@ -159,6 +160,7 @@ Future<void> launchPractice(
   PracticeKind kind, {
   Topic? topic,
   List<Word>? words,
+  bool legacyReview = false,
 }) async {
   final nav = Navigator.of(context);
   if (!_launching.add(nav)) return;
@@ -170,6 +172,21 @@ Future<void> launchPractice(
     final reviewed = context.read<Reviewed2DTransition?>();
     final preview = context.read<GeneratedWordImages?>();
     final game = kind.previewGame;
+    if (reviewed == null && preview?.glossary != null &&
+        kind == PracticeKind.review && !legacyReview) {
+      final pool = words ?? topic?.words ?? repo.allWords;
+      await speaker.stop();
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => StudyReview(
+          images: preview!,
+          pool: pool,
+          voice: speaker,
+          initialDirection: store.readingDirection,
+        ),
+      ));
+      return;
+    }
     if (reviewed == null && preview?.glossary != null && kind == PracticeKind.listen) {
       final pool = words ?? topic?.words ?? repo.allWords;
       if (pool.isEmpty) {

@@ -619,5 +619,21 @@
   "speakingPrompt": "Di la palabra en voz alta.",
   "speakingTranscript": "Texto reconocido",
   "speakingTyped": "Tu respuesta escrita",
-  "shortMixedQuiz": "{actual} de {requested} preguntas: no hay suficientes palabras aptas distintas o recursos de aprendizaje."
+  "shortMixedQuiz": "{actual} de {requested} preguntas: no hay suficientes palabras aptas distintas o recursos de aprendizaje.",
+  "draftReviewTitle": "Repaso personal del curso",
+  "draftReviewNote": "Tus valoraciones solo programan prácticas privadas. No cambian el dominio, los XP ni las puntuaciones.",
+  "draftReviewSkill": "Elige una habilidad",
+  "draftReviewCounts": "{due} pendientes · {fresh} nuevas · {scheduled} programadas",
+  "draftReviewDue": "Repasar palabras pendientes",
+  "draftReviewNew": "Estudiar palabras nuevas",
+  "draftReviewRemembered": "Lo recordé",
+  "draftReviewAgain": "Practicar antes",
+  "draftReviewCaughtUp": "Estás al día. Vuelve cuando toque repasar.",
+  "draftReviewRecognition": "Reconocer el significado",
+  "draftReviewListening": "Comprensión auditiva",
+  "draftReviewProduction": "Recordar y escribir",
+  "draftReviewSpeech": "Hablar y repetir",
+  "draftReviewSource": "Recuerda el significado.",
+  "draftReviewVoiceRequired": "Escucha la palabra antes de valorar esta tarjeta.",
+  "draftReviewLegacy": "Repaso de inglés (progreso anterior)"
 }
