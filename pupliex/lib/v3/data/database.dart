@@ -41,7 +41,8 @@ abstract interface class FlashcardRepository {
 }
 
 final class V3Database implements V3Repository,FlashcardRepository {
-  static const version = 4;
+  static const version = 5;
+  static const defaultReviewedGoal = 50;
   static const legacyCourse = 'legacy-en';
   final Database db;
   V3Database._(this.db);
@@ -75,6 +76,11 @@ final class V3Database implements V3Repository,FlashcardRepository {
           }
           if(oldVersion<4) {
             await db.execute(_focusedGuidedSchema);
+          }
+          if(oldVersion<5) {
+            for(final sql in _reviewedRewardSchema) {
+              await db.execute(sql);
+            }
           }
         },
         onDowngrade: (db, oldVersion, newVersion) async {
@@ -115,6 +121,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
     ..._guidedSchema,
     ..._flashcardSchema,
     _focusedGuidedSchema,
+    ..._reviewedRewardSchema,
   ];
 
   static const _guidedSchema = [
@@ -124,6 +131,83 @@ final class V3Database implements V3Repository,FlashcardRepository {
 
   static const _focusedGuidedSchema =
     'CREATE TABLE focused_guided_sessions(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),scope_key TEXT NOT NULL,revision INTEGER NOT NULL,session_id TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(profile_id,course_id,scope_key))';
+
+  static const _reviewedRewardSchema=[
+    'CREATE TABLE reviewed_goal_preferences(profile_id TEXT PRIMARY KEY REFERENCES profiles(id),daily_goal INTEGER NOT NULL CHECK(daily_goal BETWEEN 1 AND 1000))',
+    'CREATE TABLE course_goal_days(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),day TEXT NOT NULL,goal_xp INTEGER NOT NULL CHECK(goal_xp BETWEEN 1 AND 1000),reached_at INTEGER NOT NULL CHECK(reached_at>=0),PRIMARY KEY(profile_id,course_id,day))',
+    'CREATE INDEX reviewed_events_course_time ON events(profile_id,course_id,timestamp)',
+  ];
+
+  static String _dayKey(DateTime date)=>date.toIso8601String().substring(0,10);
+  static DateTime _dayStart(DateTime date)=>DateTime(date.year,date.month,date.day);
+
+  Future<int> _reviewedGoal(DatabaseExecutor tx,String profile) async {
+    final rows=await tx.query('reviewed_goal_preferences',columns:['daily_goal'],
+      where:'profile_id=?',whereArgs:[profile]);
+    return (rows.firstOrNull?['daily_goal'] as int?)??defaultReviewedGoal;
+  }
+
+  Future<int> _dayXp(DatabaseExecutor tx,String profile,String course,int timestamp) async {
+    final date=DateTime.fromMillisecondsSinceEpoch(timestamp);
+    final start=_dayStart(date).millisecondsSinceEpoch;
+    final rows=await tx.rawQuery('SELECT COALESCE(SUM(earned_xp),0) AS xp FROM events '
+      'WHERE profile_id=? AND course_id=? AND timestamp>=? AND timestamp<=?',
+      [profile,course,start,timestamp]);
+    return rows.single['xp'] as int;
+  }
+
+  Future<void> _markReviewedGoal(DatabaseExecutor tx,String profile,String course,int timestamp,int goal) async {
+    final day=_dayKey(DateTime.fromMillisecondsSinceEpoch(timestamp));
+    final previous=await tx.query('course_goal_days',columns:['day'],
+      where:'profile_id=? AND course_id=? AND day=?',whereArgs:[profile,course,day]);
+    if(previous.isNotEmpty)return;
+    if(await _dayXp(tx,profile,course,timestamp)<goal)return;
+    await tx.insert('course_goal_days',{'profile_id':profile,'course_id':course,
+      'day':day,'goal_xp':goal,'reached_at':timestamp},conflictAlgorithm:ConflictAlgorithm.ignore);
+  }
+
+  /// Store a profile's current learning target. Only today can be newly
+  /// achieved by changing the target; earlier thresholds remain immutable.
+  Future<void> setReviewedDailyGoal(String profile,int goal,{required int timestamp}) =>
+    db.transaction((tx) async {
+      requireData(goal>=1&&goal<=1000&&timestamp>=0,'Invalid reviewed daily goal');
+      final known=await tx.query('profiles',columns:['id'],where:'id=?',whereArgs:[profile]);
+      requireData(known.isNotEmpty,'Unknown profile');
+      await tx.insert('reviewed_goal_preferences',{'profile_id':profile,'daily_goal':goal},
+        conflictAlgorithm:ConflictAlgorithm.replace);
+      final start=_dayStart(DateTime.fromMillisecondsSinceEpoch(timestamp)).millisecondsSinceEpoch;
+      final courses=await tx.query('events',distinct:true,columns:['course_id'],
+        where:'profile_id=? AND course_id<>? AND timestamp>=? AND timestamp<=?',
+        whereArgs:[profile,legacyCourse,start,timestamp]);
+      for(final row in courses) {
+        await _markReviewedGoal(tx,profile,row['course_id'] as String,timestamp,goal);
+      }
+    });
+
+  /// Read a consistent earned-reward snapshot. Activity is profile-local;
+  /// XP and achieved-goal days are independently scoped to each course.
+  Future<({int goal,int totalXp,Map<String,int> xpByDay,Set<String> activeDays,Set<String> goalDays})>
+    reviewedRewards(String profile,String course,{required DateTime now}) => db.transaction((tx) async {
+      requireData(course!=legacyCourse,'Select a reviewed course');
+      final date=now.toLocal(),start=DateTime(date.year,date.month,date.day-13);
+      final total=await tx.rawQuery('SELECT COALESCE(SUM(earned_xp),0) AS xp FROM events '
+        'WHERE profile_id=? AND course_id=?',[profile,course]);
+      final recent=await tx.query('events',columns:['timestamp','earned_xp'],
+        where:'profile_id=? AND course_id=? AND timestamp>=? AND timestamp<=?',
+        whereArgs:[profile,course,start.millisecondsSinceEpoch,date.millisecondsSinceEpoch]);
+      final xp=<String,int>{};
+      for(final row in recent) {
+        final day=_dayKey(DateTime.fromMillisecondsSinceEpoch(row['timestamp'] as int));
+        xp[day]=(xp[day]??0)+(row['earned_xp'] as int);
+      }
+      final activities=await tx.query('activity',columns:['day'],where:'profile_id=?',whereArgs:[profile]);
+      final goals=await tx.query('course_goal_days',columns:['day'],
+        where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
+      return (goal:await _reviewedGoal(tx,profile),totalXp:total.single['xp'] as int,
+        xpByDay:Map<String,int>.unmodifiable(xp),
+        activeDays:Set<String>.unmodifiable(activities.map((r)=>r['day'] as String)),
+        goalDays:Set<String>.unmodifiable(goals.map((r)=>r['day'] as String)));
+    });
 
   static const _flashcardSchema=[
     'CREATE TABLE flashcard_reviews(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL,sense_id TEXT NOT NULL,box INTEGER NOT NULL CHECK(box BETWEEN 0 AND 5),due_at INTEGER NOT NULL CHECK(due_at>=0),last_at INTEGER NOT NULL CHECK(last_at>=0),PRIMARY KEY(profile_id,course_id,sense_id),FOREIGN KEY(course_id,sense_id) REFERENCES course_senses(course_id,sense_id))',
@@ -156,6 +240,9 @@ final class V3Database implements V3Repository,FlashcardRepository {
       'sense_id':senseId,'box':box,'due_at':due,'last_at':timestamp},
       conflictAlgorithm:ConflictAlgorithm.replace);
     await tx.insert('guided_exposure',{'profile_id':profileId,'course_id':courseId,'sense_id':senseId},
+      conflictAlgorithm:ConflictAlgorithm.ignore);
+    await tx.insert('activity',{'profile_id':profileId,
+      'day':_dayKey(DateTime.fromMillisecondsSinceEpoch(timestamp))},
       conflictAlgorithm:ConflictAlgorithm.ignore);
     return true;
   });
@@ -210,6 +297,8 @@ final class V3Database implements V3Repository,FlashcardRepository {
         'saved':await scoped('saved',columns:['sense_id','saved_at'],orderBy:'sense_id'),
         'exposure':await scoped('guided_exposure',columns:['sense_id'],orderBy:'sense_id'),
         'flashcardReviews':await scoped('flashcard_reviews',columns:['sense_id','box','due_at','last_at'],orderBy:'sense_id'),
+        'dailyGoal':await _reviewedGoal(tx,profile),
+        'goalDays':await scoped('course_goal_days',columns:['day','goal_xp','reached_at'],orderBy:'day'),
       };
     });
 
@@ -222,7 +311,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
         whereArgs:[course])).isNotEmpty,'Unknown course');
       requireData((await tx.query('profiles',columns:['id'],where:'id=?',
         whereArgs:[profile])).isNotEmpty,'Unknown profile');
-      for (final table in ['guided_sessions','focused_guided_sessions','guided_exposure','flashcard_reviews','saved','events','progress']) {
+      for (final table in ['guided_sessions','focused_guided_sessions','guided_exposure','flashcard_reviews','course_goal_days','saved','events','progress']) {
         await tx.delete(table,where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
       }
     });
@@ -618,6 +707,9 @@ final class V3Database implements V3Repository,FlashcardRepository {
       'profile_id': e.profileId,
       'day': day,
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    if(e.earnedXp>0) {
+      await _markReviewedGoal(tx,e.profileId,e.courseId,e.timestamp,await _reviewedGoal(tx,e.profileId));
+    }
     return true;
   }
 

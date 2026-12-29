@@ -10,22 +10,27 @@ import '../data/database.dart';
 import '../data/models.dart';
 import 'course_engine.dart';
 import 'course_progress.dart';
+import 'course_rewards.dart';
+import 'course_rewards_widgets.dart';
 
 class CourseProgressScreen extends StatefulWidget {
   final V3Database database;
   final MultilingualEngine engine;
   final String profileId, courseId;
+  final DateTime Function()? now;
   const CourseProgressScreen({super.key,required this.database,required this.engine,
-    required this.profileId,required this.courseId});
+    required this.profileId,required this.courseId,this.now});
   @override
   State<CourseProgressScreen> createState()=>_CourseProgressScreenState();
 }
 
 class _CourseProgressScreenState extends State<CourseProgressScreen> {
-  late Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated})> summary=_load();
+  late Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated,CourseRewards rewards})> summary=_load();
   bool exporting=false, resetting=false;
-  Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated})> _load() async {
-    final db=widget.database,profile=widget.profileId,course=widget.courseId,now=DateTime.now().millisecondsSinceEpoch;
+  Future<({CourseProgressSummary graded,int flashcardDue,int flashcardRated,CourseRewards rewards})> _load() async {
+    final db=widget.database,profile=widget.profileId,course=widget.courseId,
+      currentTime=widget.now?.call()??DateTime.now();
+    final now=currentTime.millisecondsSinceEpoch;
     final current={for(final word in widget.engine.words(course))word.senseId};
     final reviews=(await db.flashcardReviews(profile,course)).where((row)=>current.contains(row['sense_id'])).toList();
     return (graded:CourseProgressSummary.calculate(widget.engine,course,
@@ -33,7 +38,8 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
       exposures:await db.guidedExposures(profile,course),
       saved:(await db.savedSenses(profile,course)).toSet(),now:now),
       flashcardDue:reviews.where((row)=>(row['due_at'] as int)<=now).length,
-      flashcardRated:reviews.length);
+      flashcardRated:reviews.length,
+      rewards:await CourseRewards.load(db,profile,course,now:currentTime));
   }
 
   Future<void> _export() async {
@@ -113,6 +119,8 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
         if(!snapshot.hasData) return const Center(child:CircularProgressIndicator());
         final result=snapshot.data!,data=result.graded;
         return ListView(padding:const EdgeInsets.all(20),children:[
+          CourseRewardsCard(rewards:result.rewards),
+          const SizedBox(height:12),
           Text('${l.courseExposed}: ${data.exposed}/${data.words}'),
           Text('${l.courseLearnedAny}: ${data.learnedWords}/${data.words}'),
           Text('${l.courseMasteredAll}: ${data.masteredWords}/${data.words}'),
@@ -134,6 +142,8 @@ class _CourseProgressScreenState extends State<CourseProgressScreen> {
             ],
             const SizedBox(height:20),
           ],
+          CourseRewardsCalendar(rewards:result.rewards),
+          const SizedBox(height:16),
           Text(l.courseExportDescription),
           const SizedBox(height:8),
           OutlinedButton.icon(onPressed:exporting||resetting?null:_export,

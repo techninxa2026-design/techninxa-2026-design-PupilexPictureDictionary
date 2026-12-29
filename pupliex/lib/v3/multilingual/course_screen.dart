@@ -37,6 +37,7 @@ import 'course_visual_picker.dart';
 import 'course_visual_question.dart';
 import 'reviewed_course_home.dart';
 import 'reviewed_course_settings.dart';
+import 'course_rewards.dart';
 import 'course_flashcard_picker.dart';
 import 'course_practice_hub.dart';
 import 'course_speech_picker.dart';
@@ -139,6 +140,12 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
     }
     if(engine.courses.isNotEmpty && (await db.db.query('profiles',where:'id=?',whereArgs:[_profileId])).isEmpty) {
       await db.createProfile(_profileId);
+    }
+    if(engine.courses.isNotEmpty&&mounted) {
+      final preferences=context.read<ProgressStore?>();
+      if(preferences!=null) {
+        await db.setReviewedDailyGoal(_profileId,preferences.dailyGoal,timestamp:DateTime.now().millisecondsSinceEpoch);
+      }
     }
     return (engine:engine,database:db);
   }
@@ -287,9 +294,12 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
                   CourseProgressScreen(database:db,engine:engine,profileId:_profileId,courseId:course.id)));
               },
+              onLoadRewards:(course)=>CourseRewards.load(db,_profileId,course.id,now:DateTime.now()),
               onSettings:(course) async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>
-                  ReviewedCourseSettings(engine:engine,courseId:course.id)));
+                  ReviewedCourseSettings(engine:engine,courseId:course.id,
+                    onGoalChanged:(goal)=>db.setReviewedDailyGoal(_profileId,goal,
+                      timestamp:DateTime.now().millisecondsSinceEpoch))));
               },
             );
           }),

@@ -12,6 +12,8 @@ import '../../l10n/ui_text.dart';
 import '../../widgets/pip_mascot.dart';
 import '../data/models.dart';
 import 'course_engine.dart';
+import 'course_rewards.dart';
+import 'course_rewards_widgets.dart';
 
 /// Reviewed home uses only the currently verified course inventory. Counts
 /// never include candidate or missing dictionary pages.
@@ -20,6 +22,7 @@ class ReviewedCourseHome extends StatefulWidget {
   final String Function(String) languageName;
   final Future<void> Function(Course) onWords, onBrowse, onGuided, onProgress;
   final Future<void> Function(Course)? onSettings;
+  final Future<CourseRewards> Function(Course)? onLoadRewards;
   const ReviewedCourseHome({
     super.key,
     required this.engine,
@@ -29,6 +32,7 @@ class ReviewedCourseHome extends StatefulWidget {
     required this.onGuided,
     required this.onProgress,
     this.onSettings,
+    this.onLoadRewards,
   });
   @override
   State<ReviewedCourseHome> createState() => _ReviewedCourseHomeState();
@@ -38,10 +42,23 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
   static const _preference = 'pupilex-reviewed-direction';
   String? _selected;
   bool _touched = false, _opening = false;
+  Future<CourseRewards>? _rewardLoad;
+  Course? get _currentCourse =>
+      widget.engine.courses[_selected] ??
+      widget.engine.courses['en-bn'] ??
+      widget.engine.courses.values.firstOrNull;
+
+  void _refreshRewards() {
+    final selected = _currentCourse;
+    _rewardLoad = selected == null
+        ? null
+        : widget.onLoadRewards?.call(selected);
+  }
 
   @override
   void initState() {
     super.initState();
+    _refreshRewards();
     unawaited(_restore());
   }
 
@@ -51,7 +68,10 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
         _preference,
       );
       if (mounted && !_touched && widget.engine.courses.containsKey(saved)) {
-        setState(() => _selected = saved);
+        setState(() {
+          _selected = saved;
+          _refreshRewards();
+        });
       }
     } catch (_) {}
   }
@@ -70,6 +90,7 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
     setState(() {
       _selected = courseId;
       _touched = true;
+      _refreshRewards();
     });
     unawaited(_remember(courseId));
   }
@@ -88,7 +109,12 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
     try {
       await action(course);
     } finally {
-      if (mounted) setState(() => _opening = false);
+      if (mounted) {
+        setState(() {
+          _opening = false;
+          _refreshRewards();
+        });
+      }
     }
   }
 
@@ -314,6 +340,24 @@ class _ReviewedCourseHomeState extends State<ReviewedCourseHome> {
             ),
           ),
         ),
+        if (_rewardLoad != null) ...[
+          const SizedBox(height: 12),
+          FutureBuilder(
+            future: _rewardLoad,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const LinearProgressIndicator();
+              }
+              if (snapshot.hasError || !snapshot.hasData) {
+                return TextButton(
+                  onPressed: () => setState(_refreshRewards),
+                  child: Text(l.retry),
+                );
+              }
+              return CourseRewardsCard(rewards: snapshot.data!, compact: true);
+            },
+          ),
+        ],
         const SizedBox(height: 20),
         Text(l.courseTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),

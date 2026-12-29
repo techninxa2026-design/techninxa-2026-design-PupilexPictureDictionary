@@ -109,11 +109,14 @@ void main() {
         know: true,
         timestamp: now,
       );
+      await db.db.execute('DROP TABLE reviewed_goal_preferences');
+      await db.db.execute('DROP TABLE course_goal_days');
+      await db.db.execute('DROP INDEX reviewed_events_course_time');
       await db.db.execute('DROP TABLE focused_guided_sessions');
       await db.db.execute('PRAGMA user_version=3');
       await db.close();
       db = await open();
-      expect(await db.db.getVersion(), 4);
+      expect(await db.db.getVersion(), V3Database.version);
       expect((await service().load())!.id, previous.id);
       expect(await db.flashcardReviews(profile, course), hasLength(1));
       const focus = GuidedFocus(GuidedFocusMode.tiles);

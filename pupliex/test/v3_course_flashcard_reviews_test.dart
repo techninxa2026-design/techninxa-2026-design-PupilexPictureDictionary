@@ -112,6 +112,9 @@ void main() {
         earnedXp: 10,
       ),
     );
+    await db.db.execute('DROP TABLE reviewed_goal_preferences');
+    await db.db.execute('DROP TABLE course_goal_days');
+    await db.db.execute('DROP INDEX reviewed_events_course_time');
     await db.db.execute('DROP TABLE focused_guided_sessions');
     await db.db.execute('DROP TABLE flashcard_reviews');
     await db.db.execute('PRAGMA user_version=2');

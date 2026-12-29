@@ -669,3 +669,27 @@ preferences. The existing 640×360 large-text navigation test now scrolls
 the adaptive rail into view and checks the actual selected tab, rather
 than treating a missed off-screen tap as a pass. These are engineering
 checks, not physical Android voice, vibration, or TalkBack acceptance.
+
+## Reviewed XP, daily goals, level and activity history
+
+Reviewed Home and Progress use actual earned course-event XP and the existing
+level formula and titles, never the legacy dictionary's XP. The profile's
+daily target (30/60/100/150 presets and a previously chosen value) is synced
+to the reviewed database; course achievements record the exact goal crossed
+on that local calendar day in the same transaction as the reward. Changing
+a goal can achieve today's real threshold but cannot fabricate or remove
+historical goal days. Lowering a goal preserves an already achieved day;
+raising the target changes the current XP fraction without erasing that
+achievement. Profile activity streaks count actual local activity across
+courses, whereas goal streaks and XP are course-specific. A flashcard
+self-rating records activity only, never earned XP or a grade.
+
+Schema 5 adds indexed event-date lookup, profile reviewed-goal preference
+and per-course goal-day records. Migration preserves existing scores and
+checkpoint data without inventing previous goals. Home refreshes the correct
+course's real reward summary after course switching or route return;
+Progress displays separate per-skill mastery, activity, a 14-day XP calendar
+with today marked, and scoped export/reset. Synthetic tests cover goal change,
+course isolation, migration, self-rated activity without XP, course-switch
+display and settings persistence. Actual Android clock, installed voice,
+content approval and device acceptance are still required.

@@ -27,6 +27,7 @@ void main() {
         verifiedActivePacks: {'fixture-pack@1.0.0'},
       );
       final voice = FakeVoice();
+      int? syncedGoal;
       t.view.physicalSize = const Size(360, 640);
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.resetPhysicalSize);
@@ -47,6 +48,9 @@ void main() {
               engine: engine,
               courseId: 'en-bn',
               speechService: CourseSpeech(voice),
+              onGoalChanged: (value) async {
+                syncedGoal = value;
+              },
             ),
           ),
         ),
@@ -69,6 +73,10 @@ void main() {
       await show(k('reviewed-avatar:🐼'));
       await t.tap(k('reviewed-avatar:🐼'));
       await t.pumpAndSettle();
+      await show(k('reviewed-goal:60'));
+      await t.tap(k('reviewed-goal:60'));
+      await t.pumpAndSettle();
+      expect(syncedGoal, 60);
       await show(k('reviewed-settings-auto-speak'));
       await t.tap(k('reviewed-settings-auto-speak'));
       await t.pumpAndSettle();
@@ -102,6 +110,7 @@ void main() {
       expect(reopened.avatar, '🐼');
       expect(reopened.autoSpeak, isFalse);
       expect(reopened.haptics, isFalse);
+      expect(reopened.dailyGoal, 60);
       expect(reopened.ttsRate, .2);
       expect(reopened.ttsPitch, 1.3);
       reopened.dispose();

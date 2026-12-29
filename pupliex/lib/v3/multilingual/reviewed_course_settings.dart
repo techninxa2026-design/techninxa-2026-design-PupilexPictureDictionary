@@ -17,11 +17,13 @@ class ReviewedCourseSettings extends StatefulWidget {
   final MultilingualEngine engine;
   final String courseId;
   final CourseSpeech? speechService;
+  final Future<void> Function(int)? onGoalChanged;
   const ReviewedCourseSettings({
     super.key,
     required this.engine,
     required this.courseId,
     this.speechService,
+    this.onGoalChanged,
   });
 
   @override
@@ -34,7 +36,7 @@ class _ReviewedSettingsState extends State<ReviewedCourseSettings>
   late final TextEditingController _name;
   late final CourseSpeech _speech;
   late double _rate, _pitch;
-  bool _playing = false, _saving = false;
+  bool _playing = false, _saving = false, _changingGoal = false;
 
   @override
   void initState() {
@@ -73,6 +75,24 @@ class _ReviewedSettingsState extends State<ReviewedCourseSettings>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).voiceUnavailable)),
       );
+    }
+  }
+
+  Future<void> _setGoal(int goal) async {
+    if (_changingGoal) return;
+    setState(() => _changingGoal = true);
+    try {
+      await widget.onGoalChanged?.call(goal);
+      _store.updateSettings(goal: goal);
+      await _store.flush();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _changingGoal = false);
     }
   }
 
@@ -152,6 +172,23 @@ class _ReviewedSettingsState extends State<ReviewedCourseSettings>
             ),
             const SizedBox(height: 24),
             UiText('Learning', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            const UiText('Daily XP goal'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final goal in <int>{30, 60, 100, 150, store.dailyGoal})
+                  ChoiceChip(
+                    key: ValueKey('reviewed-goal:$goal'),
+                    label: Text('$goal XP'),
+                    selected: store.dailyGoal == goal,
+                    onSelected: _changingGoal ? null : (_) => _setGoal(goal),
+                  ),
+              ],
+            ),
+            if (_changingGoal) const LinearProgressIndicator(),
+
             SwitchListTile(
               key: const ValueKey('reviewed-settings-auto-speak'),
               contentPadding: EdgeInsets.zero,
