@@ -29,6 +29,7 @@ import '../widgets/px_tile.dart';
 import '../widgets/phase_b_motion.dart';
 import '../widgets/motion.dart';
 import '../widgets/cover_art.dart';
+import '../widgets/study_lesson_card.dart';
 import '../widgets/picture_crop.dart';
 import '../v3/transition/reviewed_bindings.dart';
 import 'guided_lesson_screen.dart';
@@ -88,6 +89,12 @@ class HomeScreen extends StatelessWidget {
     final b = Theme.of(context).brightness,
         ink = PxTokens.ink(b);
     final surface = PxTokens.background(b);
+    final images = context.watch<GeneratedWordImages?>();
+    final study = images?.glossary != null && reviewed == null;
+    final headerInk = study ? ink : Colors.white;
+    final accent = study ? PxTokens.accent(b) : PxTokens.indigo;
+    final courses = context.read<V3Foundation?>() != null;
+    final continuing = last != null && last.id == resume?.id;
     return ColoredBox(
       color: surface,
       child: Center(
@@ -98,8 +105,14 @@ class HomeScreen extends StatelessWidget {
             slivers: [
               SliverToBoxAdapter(
                 child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    gradient: PxTokens.indigoGradient,
+                  decoration: BoxDecoration(
+                    gradient: study
+                        ? LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [PxTokens.tonal(b), surface],
+                          )
+                        : PxTokens.indigoGradient,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -107,9 +120,9 @@ class HomeScreen extends StatelessWidget {
                       Padding(
                         padding: EdgeInsets.fromLTRB(
                           20,
-                          MediaQuery.paddingOf(context).top + 12,
+                          MediaQuery.paddingOf(context).top + (study ? 8 : 12),
                           20,
-                          20,
+                          study ? 14 : 20,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,7 +138,7 @@ class HomeScreen extends StatelessWidget {
                                       height: 44,
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(
+                                        color: study ? PxTokens.surface(b) : Colors.white.withValues(
                                           alpha: .16,
                                         ),
                                         shape: BoxShape.circle,
@@ -139,13 +152,15 @@ class HomeScreen extends StatelessWidget {
                                       p.name.isEmpty
                                           ? uiText(context,'Hi, Explorer')
                                           : uiArgs(context,'Hi, {a}',[p.name]),
+                                      maxLines: study ? 2 : null,
+                                      overflow: study ? TextOverflow.ellipsis : null,
                                       style: PxText.titleM.copyWith(
-                                        color: Colors.white,
+                                        color: headerInk,
                                       ),
                                     ),
                                   ),
                                   if (context.watch<UiLocaleController?>() != null)
-                                    const InterfaceLanguagePicker(color: Colors.white),
+                                    InterfaceLanguagePicker(color: headerInk),
                                   IconButton(
                                     tooltip: uiText(context,'Settings'),
                                     onPressed: () => Navigator.push(
@@ -154,24 +169,23 @@ class HomeScreen extends StatelessWidget {
                                         builder: (_) => const SettingsScreen(),
                                       ),
                                     ),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.settings_outlined,
-                                      color: Colors.white,
+                                      color: headerInk,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(height: PxTokens.s16),
-                            UiText(
-                              'Discover words.',
-                              style: PxText.display.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(height: PxTokens.s16),
+                            if (!study) ...[
+                              const SizedBox(height: PxTokens.s16),
+                              UiText('Discover words.', style: PxText.display.copyWith(color: Colors.white)),
+                            ],
+                            SizedBox(height: study ? 12 : PxTokens.s16),
                             Material(
-                              color: Colors.white,
+                              color: study ? PxTokens.surface(b) : Colors.white,
+                              elevation: study ? 1 : 0,
+                              shadowColor: PxTokens.deepOcean.withValues(alpha: .25),
                               borderRadius: BorderRadius.circular(PxTokens.lg),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(
@@ -190,22 +204,22 @@ class HomeScreen extends StatelessWidget {
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.search_rounded,
-                                        color: PxTokens.indigo,
+                                        color: accent,
                                       ),
                                       const SizedBox(width: PxTokens.s12),
                                       Expanded(
                                         child: UiText(
                                           'Search vocabulary',
                                           style: PxText.bodyM.copyWith(
-                                            color: PxTokens.secondaryLight,
+                                            color: study ? PxTokens.secondary(b) : PxTokens.secondaryLight,
                                           ),
                                         ),
                                       ),
-                                      const Icon(
+                                      Icon(
                                         Icons.arrow_forward_rounded,
-                                        color: PxTokens.indigo,
+                                        color: accent,
                                         size: 20,
                                       ),
                                     ],
@@ -214,38 +228,32 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: PxTokens.s16),
-                            _Enter(
-                              index: 1,
-                              child: _GoalHero(
-                                topic: resume,
-                                continuing: last != null && last.id == resume?.id,
+                            if (study && resume != null)
+                              _Enter(
+                                index: 1,
+                                child: StudyLessonCard(
+                                  topic: resume,
+                                  images: images!,
+                                  continuing: continuing,
+                                  onStart: () => openGuidedLesson(context, resume),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: PxTokens.s12),
-                            Wrap(
-                              spacing: PxTokens.s8,
-                              runSpacing: PxTokens.s8,
-                              children: [
-                                _HeaderPill(child: _StreakStat(streak: homeActivityStreak(p, now))),
-                                _HeaderPill(child: _HeaderStat(icon: Icons.flag_rounded,label: uiArgs(context,'{a} goal streak',[p.streak]))),
-                                _HeaderPill(child: _HeaderStat(icon: Icons.bolt_rounded,label: '${p.xp} XP')),
-                                _HeaderPill(child: _HeaderStat(icon: Icons.star_rounded,label: uiArgs(context,'Level {a} · {b}',[p.level,uiText(context,p.levelTitle)]))),
+                            if (!study) ...[
+                              _Enter(
+                                index: 1,
+                                child: _GoalHero(topic: resume, continuing: continuing),
+                              ),
+                              const SizedBox(height: PxTokens.s12),
+                              _stats(context, p, now),
+                              if (courses) ...[
+                                const SizedBox(height: PxTokens.s8),
+                                _courses(context, inverted: true),
                               ],
-                            ),
-                            if (context.read<V3Foundation?>() != null) ...[
-                              const SizedBox(height: PxTokens.s8),
-                              OutlinedButton.icon(
-                                key: const ValueKey('home:language-courses'),
-                                style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
-                                onPressed: () => openLanguageCourses(context),
-                                icon: const Icon(Icons.language),
-                                label: const UiText('Language courses'),
-                              ),
                             ],
                           ],
                         ),
                       ),
-                      Container(
+                      if (!study) Container(
                         height: 28,
                         decoration: BoxDecoration(
                           color: surface,
@@ -267,8 +275,13 @@ class HomeScreen extends StatelessWidget {
                 ),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-                    if (context.watch<GeneratedWordImages?>()?.glossary != null)
+                    if (study) ...[
                       const StudyPathButton(),
+                      if (courses) ...[
+                        _courses(context),
+                        const SizedBox(height: PxTokens.s16),
+                      ],
+                    ],
                     UiText(
                       'Practice today',
                       style: PxText.titleL.copyWith(color: ink),
@@ -360,6 +373,28 @@ class HomeScreen extends StatelessWidget {
                         );
                       },
                     ),
+                    if (study) ...[
+                      const SizedBox(height: PxTokens.s20),
+                      Material(
+                        color: PxTokens.deepOcean,
+                        clipBehavior: Clip.antiAlias,
+                        borderRadius: BorderRadius.circular(PxTokens.md),
+                        child: InkWell(
+                          onTap: onProgress,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const _DailyGoal(),
+                                const SizedBox(height: 12),
+                                _stats(context, p, now),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     if (today != null) ...[
                       const SizedBox(height: PxTokens.s24),
                       _Enter(
@@ -450,6 +485,31 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _stats(BuildContext context, ProgressStore p, DateTime now) => Wrap(
+    spacing: PxTokens.s8,
+    runSpacing: PxTokens.s8,
+    children: [
+      _HeaderPill(child: _StreakStat(streak: homeActivityStreak(p, now))),
+      _HeaderPill(child: _HeaderStat(
+        icon: Icons.flag_rounded, label: uiArgs(context, '{a} goal streak', [p.streak]))),
+      _HeaderPill(child: _HeaderStat(icon: Icons.bolt_rounded, label: '${p.xp} XP')),
+      _HeaderPill(child: _HeaderStat(
+        icon: Icons.star_rounded,
+        label: uiArgs(context, 'Level {a} · {b}', [p.level, uiText(context, p.levelTitle)]))),
+    ],
+  );
+
+  Widget _courses(BuildContext context, {bool inverted = false}) => OutlinedButton.icon(
+    key: const ValueKey('home:language-courses'),
+    style: inverted ? OutlinedButton.styleFrom(
+      foregroundColor: Colors.white,
+      side: const BorderSide(color: Colors.white70),
+    ) : null,
+    onPressed: () => openLanguageCourses(context),
+    icon: const Icon(Icons.language),
+    label: const UiText('Language courses'),
+  );
 }
 
 class _HeaderPill extends StatelessWidget {
@@ -601,12 +661,6 @@ class _GoalHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<ProgressStore>();
-    final fraction = (p.todayXp / p.dailyGoal).clamp(0.0, 1.0).toDouble();
-    final mood = p.goalReached
-        ? PipMood.cheer
-        : p.todayXp == 0
-        ? PipMood.sleepy
-        : PipMood.happy;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: PxTokens.deepOcean,
@@ -658,27 +712,42 @@ class _GoalHero extends StatelessWidget {
               const Divider(color: Colors.white30, height: 1),
               const SizedBox(height: PxTokens.s12),
             ],
-            Row(children: [
-              PxRing(
-                key: const ValueKey('home:goal-ring'),
-                value: fraction,size: 60,color: PxTokens.mint,
-                trackColor: Colors.white.withValues(alpha: .68),
-                child: Padding(padding: const EdgeInsets.all(8),child: FittedBox(
-                  fit: BoxFit.scaleDown,child: Text('${(fraction * 100).round()}%',
-                    style: PxText.titleL.copyWith(color: Colors.white)))),
-              ),
-              const SizedBox(width: PxTokens.s12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-                UiText('Daily goal',style: PxText.label.copyWith(color: Colors.white)),
-                Text('${p.todayXp} / ${p.dailyGoal} XP',style: PxText.bodyL.copyWith(color: Colors.white)),
-              ])),
-              if (MediaQuery.textScalerOf(context).scale(16) <= 25)
-                PipMascot(mood: mood,size: 42),
-            ]),
+            const _DailyGoal(),
           ],
         ),
       ),
     );
+  }
+}
+
+class _DailyGoal extends StatelessWidget {
+  const _DailyGoal();
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<ProgressStore>();
+    final fraction = (p.todayXp / p.dailyGoal).clamp(0.0, 1.0).toDouble();
+    final mood = p.goalReached
+        ? PipMood.cheer
+        : p.todayXp == 0
+        ? PipMood.sleepy
+        : PipMood.happy;
+    return Row(children: [
+      PxRing(
+        key: const ValueKey('home:goal-ring'),
+        value: fraction,size: 60,color: PxTokens.mint,
+        trackColor: Colors.white.withValues(alpha: .68),
+        child: Padding(padding: const EdgeInsets.all(8),child: FittedBox(
+          fit: BoxFit.scaleDown,child: Text('${(fraction * 100).round()}%',
+            style: PxText.titleL.copyWith(color: Colors.white)))),
+      ),
+      const SizedBox(width: PxTokens.s12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+        UiText('Daily goal',style: PxText.label.copyWith(color: Colors.white)),
+        Text('${p.todayXp} / ${p.dailyGoal} XP',style: PxText.bodyL.copyWith(color: Colors.white)),
+      ])),
+      if (MediaQuery.textScalerOf(context).scale(16) <= 25)
+        PipMascot(mood: mood,size: 42),
+    ]);
   }
 }
 

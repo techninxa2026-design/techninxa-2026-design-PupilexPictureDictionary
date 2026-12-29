@@ -20,7 +20,13 @@ void main() {
       addTearDown(() => t.binding.setSurfaceSize(null));
       await t.runAsync(app.main);
       await t.pump();
-      await t.pumpAndSettle();
+      // Enter onboarding while the three real picture files decode.
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const ValueKey('welcome-art')), findsOneWidget);
+      for (final name in ['Cat', 'Clock', 'Guitar']) {
+        expect(find.text(name), findsOneWidget);
+      }
       expect(find.byType(StudyStart), findsNothing);
       expect(find.byType(OnboardingScreen), findsOneWidget);
       final root = t.widget<app.Pupilex>(find.byType(app.Pupilex));
@@ -44,10 +50,11 @@ void main() {
       // The home screen can keep animating while an image is loading.
       await t.pump();
       await t.pump(const Duration(seconds: 1));
-      expect(
-        find.byKey(const ValueKey('study-library'), skipOffstage: false),
-        findsWidgets,
-      );
+      final lesson = find.byKey(const ValueKey('home:resume'));
+      final dictionary = find.byKey(const ValueKey('study-library'));
+      expect(lesson.hitTestable(), findsOneWidget);
+      expect(dictionary.hitTestable(), findsOneWidget);
+      expect(t.getBottomLeft(lesson).dy, lessThan(t.getTopLeft(dictionary).dy));
       expect(find.byType(StudyStart), findsNothing);
       expect(t.takeException(), isNull);
       await t.pumpWidget(const SizedBox());

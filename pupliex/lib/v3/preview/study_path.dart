@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +9,8 @@ import '../../core/models.dart';
 import '../../core/progress_store.dart';
 import '../../core/repository.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../theme/px_text.dart';
+import '../../theme/tokens.dart';
 import '../transition/generated_word_images.dart';
 import '../transition/reviewed_bindings.dart';
 import 'picture_study.dart';
@@ -35,37 +38,47 @@ class StudyPathButton extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final l = AppLocalizations.of(context);
-    final c = Theme.of(context).colorScheme;
+    final b = Theme.of(context).brightness;
+    final count = NumberFormat.decimalPattern(l.localeName).format(images!.count);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: c.secondaryContainer,
-        borderRadius: BorderRadius.circular(20),
+        color: PxTokens.surface(b),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: PxTokens.outline(b)),
+        ),
         clipBehavior: Clip.antiAlias,
-        child: ListTile(
+        child: InkWell(
           key: const ValueKey('study-library'),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 8,
-          ),
-          leading: Icon(
-            Icons.auto_stories_rounded,
-            color: c.onSecondaryContainer,
-          ),
-          title: Text(
-            l.studyPath,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: c.onSecondaryContainer,
-            ),
-          ),
-          subtitle: Text(
-            l.format8(images!.count.toString()),
-            style: TextStyle(color: c.onSecondaryContainer),
-          ),
-          trailing: Icon(Icons.chevron_right, color: c.onSecondaryContainer),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => StudyPath(images: images)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  radius: 21,
+                  backgroundColor: Color(0xffffedc3),
+                  child: Icon(Icons.auto_stories_rounded, color: Color(0xff985300), size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.fullDictionary,
+                        style: PxText.titleM.copyWith(fontSize: 16, color: PxTokens.ink(b))),
+                      Text(l.format8(count),
+                        style: PxText.label.copyWith(color: PxTokens.secondary(b))),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right_rounded, color: PxTokens.accent(b)),
+              ],
+            ),
           ),
         ),
       ),
