@@ -14,6 +14,7 @@ import 'course_speech.dart';
 import 'course_visual_question.dart';
 import 'course_visual_screen.dart';
 import 'course_memory_screen.dart';
+import 'course_lightning_screen.dart';
 import 'tts_locale_voice.dart';
 
 class CourseVisualPickerScreen extends StatefulWidget {
@@ -132,6 +133,60 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
     }
   }
 
+  Future<void> _openLightning(List<CourseVisualQuestion> questions) async {
+    if (_opening || questions.isEmpty) return;
+    setState(() => _opening = true);
+    try {
+      final session =
+          'lightning-${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1 << 30)}';
+      final times = <String, int>{};
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CourseLightningScreen(
+            questions: questions,
+            pictures: widget.engine.pictures[widget.courseId]!,
+            onListen: (q) async {
+              final ok = await _voice.say(
+                q.word.target.headword,
+                q.word.target.locale,
+              );
+              if (!ok && mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      AppLocalizations.of(context).voiceUnavailable,
+                    ),
+                  ),
+                );
+              }
+            },
+            onRecord: (q, chosen, ready) => _planner.recordAnswer(
+              widget.database,
+              question: q,
+              profileId: widget.profileId,
+              selectedSenseId: chosen,
+              cuesReady: ready,
+              eventId: '$session-${q.word.senseId}',
+              sessionId: session,
+              timestamp: times.putIfAbsent(
+                q.word.senseId,
+                () => DateTime.now().millisecondsSinceEpoch,
+              ),
+            ),
+          ),
+        ),
+      );
+    } finally {
+      await _voice.stop();
+      if (mounted) {
+        setState(() {
+          _opening = false;
+          _load = _read();
+        });
+      }
+    }
+  }
+
   Future<void> _openMemory(CourseMemoryDeck deck) async {
     if (_opening) return;
     setState(() => _opening = true);
@@ -222,6 +277,15 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                     dueOnly: _due,
                   );
             final deck = _planner.memoryDeck(memoryScope, Random(_seed));
+            final lightning = _planner.lightningQuestions(
+              progress: data.history,
+              now: DateTime.now().millisecondsSinceEpoch,
+              seed: _seed,
+              lessonId: _lesson.isEmpty ? null : _lesson,
+              saved: _saved ? data.saved : null,
+              dueOnly: _due,
+            );
+
             return Column(
               children: [
                 Padding(
@@ -349,6 +413,15 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                                       ) ??
                                       deck,
                                 ),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          key: const ValueKey('reviewed-lightning-start'),
+                          icon: const Icon(Icons.timer_outlined),
+                          label: Text('${lightningTitle(context)} · 60s'),
+                          onPressed: _opening || lightning.isEmpty
+                              ? null
+                              : () => _openLightning(lightning),
                         ),
                         if (deck == null)
                           const UiText(

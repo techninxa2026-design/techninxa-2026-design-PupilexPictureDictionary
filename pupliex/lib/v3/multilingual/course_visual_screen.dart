@@ -14,12 +14,20 @@ class CourseVisualQuestionScreen extends StatefulWidget {
   final Map<String, CoursePicture> pictures;
   final Future<bool> Function(String, bool) onRecord;
   final Future<void> Function()? onListen;
+  final ValueChanged<bool>? onReadyChanged;
+  final VoidCallback? onResolved, onExit;
+  final Widget? header, title;
   const CourseVisualQuestionScreen({
     super.key,
     required this.question,
     required this.pictures,
     required this.onRecord,
     this.onListen,
+    this.onReadyChanged,
+    this.onResolved,
+    this.onExit,
+    this.header,
+    this.title,
   });
   @override
   State<CourseVisualQuestionScreen> createState() =>
@@ -40,7 +48,11 @@ class _CourseVisualQuestionState extends State<CourseVisualQuestionScreen> {
   );
 
   void _readyCue(String id, bool ready) {
-    if (mounted && _decoded[id] != ready) setState(() => _decoded[id] = ready);
+    if (mounted && _decoded[id] != ready) {
+      final before = _ready;
+      setState(() => _decoded[id] = ready);
+      if (before != _ready) widget.onReadyChanged?.call(_ready);
+    }
   }
 
   Future<void> _answer(String selected) async {
@@ -57,6 +69,7 @@ class _CourseVisualQuestionState extends State<CourseVisualQuestionScreen> {
           _recorded = recorded;
           _resolved = true;
         });
+        widget.onResolved?.call();
       }
     } catch (_) {
       if (mounted) setState(() => _retry = true);
@@ -106,12 +119,15 @@ class _CourseVisualQuestionState extends State<CourseVisualQuestionScreen> {
     final enabled = _ready && !_busy && !_resolved && _selected == null;
     return Scaffold(
       appBar: AppBar(
-        title: UiText(isWord ? 'Find the picture' : 'Picture quiz'),
+        title:
+            widget.title ??
+            UiText(isWord ? 'Find the picture' : 'Picture quiz'),
       ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.header != null) widget.header!,
             if (isWord) ...[
               Row(
                 children: [
@@ -201,9 +217,11 @@ class _CourseVisualQuestionState extends State<CourseVisualQuestionScreen> {
             ],
             TextButton(
               key: const ValueKey('visual-skip'),
-              onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
+              onPressed: _busy
+                  ? null
+                  : widget.onExit ?? () => Navigator.of(context).maybePop(),
               child: _resolved
-                  ? Text(l.guidedBack)
+                  ? Text(widget.onExit == null ? l.guidedBack : l.studyNext)
                   : const UiText('Skip without penalty'),
             ),
           ],

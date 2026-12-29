@@ -515,3 +515,19 @@ completion are displayed. Each correct pair uses the same recognition skill's
 first-attempt and due-date reward safeguard; failed or incomplete assets do
 not award progress and can be skipped. Synthetic six-pair and corrupt-cue
 tests establish the engineering path, not actual content approval.
+
+
+## Reviewed Lightning practice
+
+The visual practice scope offers a 60-second active-answer Lightning round
+whose targets follow the same reviewed curriculum/saved/due filters. The
+planner alternates safe picture-to-word and word-to-picture questions when
+both are available, never repeating a sense in the same round. The monotonic
+timer only runs while the current verified cues are ready and the app is
+active. Asset loading, saving an answer and background time do not consume
+the learner's answering window. A valid answer automatically advances after
+brief feedback; missing cues may be skipped without penalty. A timeout
+stops all further scoring, preserves previously recorded recognition
+events, and shows attempts, correct answers and actual earned course XP.
+Synthetic fixtures test the clock, mixed reviewed question selection and
+auto-advance/timeout, without approving actual content or device performance.

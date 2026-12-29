@@ -11,6 +11,7 @@ import 'package:pupliex/v3/multilingual/course_visual_picker.dart';
 import 'package:pupliex/v3/multilingual/course_visual_question.dart';
 import 'package:pupliex/v3/multilingual/course_visual_screen.dart';
 import 'package:pupliex/v3/multilingual/course_memory_screen.dart';
+import 'package:pupliex/v3/multilingual/course_lightning_screen.dart';
 
 import 'v3_course_memory_test.dart' show memoryFixture;
 
@@ -112,6 +113,44 @@ void main() {
       final question = (t.widget<CourseVisualQuestionScreen>(route)).question;
       expect(question.word.senseId, 'bank-finance');
       expect(question.mode, ReviewedVisualMode.pictureToWord);
+      Navigator.of(t.element(route)).pop();
+      await t.pump();
+      final lightning = find.byKey(const ValueKey('reviewed-lightning-start'));
+      for (
+        var i = 0;
+        i < 80 &&
+            (lightning.evaluate().isEmpty ||
+                t.widget<OutlinedButton>(lightning).onPressed == null ||
+                route.evaluate().isNotEmpty);
+        i++
+      ) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await t.pump(const Duration(milliseconds: 40));
+      }
+      expect(lightning, findsOneWidget);
+      expect(t.widget<OutlinedButton>(lightning).onPressed, isNotNull);
+      await t.ensureVisible(lightning);
+      await t.runAsync(() => t.tap(lightning));
+      await t.pump();
+      for (
+        var i = 0;
+        i < 20 && find.byType(CourseLightningScreen).evaluate().isEmpty;
+        i++
+      ) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await t.pump(const Duration(milliseconds: 40));
+      }
+      final round = find.byType(CourseLightningScreen);
+      expect(round, findsOneWidget);
+      expect(
+        t.widget<CourseLightningScreen>(round).questions.single.word.senseId,
+        'bank-finance',
+      );
+
       await t.pumpWidget(const SizedBox.shrink());
       expect(t.takeException(), isNull);
     },

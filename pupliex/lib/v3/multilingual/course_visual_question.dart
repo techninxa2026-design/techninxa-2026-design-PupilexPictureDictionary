@@ -177,6 +177,50 @@ final class CourseVisualPlanner {
     ]);
   }
 
+  /// A timed round uses only actual reviewed visual questions and never
+  /// repeats a sense across modes. Preserve the due-first target ordering.
+  List<CourseVisualQuestion> lightningQuestions({
+    required List<Json> progress,
+    required int now,
+    required int seed,
+    String? lessonId,
+    Set<String>? saved,
+    bool dueOnly = false,
+    int maxQuestions = 20,
+  }) {
+    requireData(
+      maxQuestions > 0 && maxQuestions <= 60,
+      'Invalid Lightning question count',
+    );
+    final imageToWord = reviewQuestions(
+      ReviewedVisualMode.pictureToWord,
+      progress: progress,
+      now: now,
+      seed: seed,
+      lessonId: lessonId,
+      saved: saved,
+      dueOnly: dueOnly,
+    );
+    final wordToImage = reviewQuestions(
+      ReviewedVisualMode.wordToPicture,
+      progress: progress,
+      now: now,
+      seed: seed ^ 12345,
+      lessonId: lessonId,
+      saved: saved,
+      dueOnly: dueOnly,
+    );
+    final imageById = {for (final q in wordToImage) q.word.senseId: q};
+    final seen = <String>{};
+    final result = <CourseVisualQuestion>[];
+    for (final q in [...imageToWord, ...wordToImage]) {
+      if (!seen.add(q.word.senseId)) continue;
+      result.add(result.length.isOdd ? (imageById[q.word.senseId] ?? q) : q);
+      if (result.length >= maxQuestions) break;
+    }
+    return List.unmodifiable(result);
+  }
+
   /// Six reviewed word-picture pairs, selected from the already scoped
   /// eligible word-to-picture questions. No partial or duplicate deck.
   CourseMemoryDeck? memoryDeck(
