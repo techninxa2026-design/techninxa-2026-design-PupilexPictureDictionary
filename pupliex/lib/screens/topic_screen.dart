@@ -2,6 +2,7 @@ import '../v3/preview/preview_explorer.dart';
 import '../v3/preview/study_games.dart';
 import '../v3/preview/study_listening.dart';
 import '../v3/preview/study_production.dart';
+import '../v3/preview/study_speaking.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
@@ -122,7 +123,7 @@ extension PracticeKindInfo on PracticeKind {
     PracticeKind.memory => StudyGame.memory,
     _ => null,
   };
-  bool get hasPrivatePreview => previewGame != null || this == PracticeKind.listen || this == PracticeKind.tiles || this == PracticeKind.typing;
+  bool get hasPrivatePreview => previewGame != null || this == PracticeKind.listen || this == PracticeKind.tiles || this == PracticeKind.typing || this == PracticeKind.speak;
   bool get needsPictures => [
     PracticeKind.picture,
     PracticeKind.find,
@@ -203,6 +204,26 @@ Future<void> launchPractice(
           images: preview!,
           pool: pool,
           tiles: kind == PracticeKind.tiles,
+          initialDirection: store.readingDirection,
+        ),
+      ));
+      return;
+    }
+    if (reviewed == null && preview?.glossary != null && kind == PracticeKind.speak) {
+      final pool = words ?? topic?.words ?? repo.allWords;
+      if (pool.isEmpty) {
+        showSnack(context, 'No words available in this topic.');
+        return;
+      }
+      final recognition = context.read<SpeechRecognition?>();
+      await speaker.stop();
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => StudySpeaking(
+          images: preview!,
+          pool: pool,
+          voice: speaker,
+          recognition: recognition,
           initialDirection: store.readingDirection,
         ),
       ));

@@ -40,6 +40,14 @@ class RecordingCourseRepository implements V3Repository {
   Future<List<String>> savedSenses(String profileId,String courseId) async => saves[courseId]?.toList()??[];
 }
 
+class NearRecognition extends FakeRecognition {
+  @override
+  Future<void> listen(String locale,{required void Function(double) onLevel,required void Function(String,bool) onResult}) async {
+    selected.add(locale);
+    onResult('bancx',true);
+  }
+}
+
 void main() {
   test('Interface language persists independently from course selection',() async {
     SharedPreferences.setMockInitialValues({'pupilex.v3.selectedCourse':'en-bn'});
@@ -168,6 +176,35 @@ void main() {
     expect(find.text('Save word'),findsOneWidget);
     expect(recorder.saves['en-es'],isEmpty);
     expect(recorder.events,isEmpty);
+  });
+
+  testWidgets('Reviewed speech grades confirmed near transcript, not edited typing',(t) async {
+    final engine=MultilingualEngine.fromCatalog(Catalog.parse(approvedDirectFixture()),verifiedActivePacks:{'fixture-pack@1.0.0'});
+    final course=engine.courses['en-es']!;
+    final recorder=RecordingCourseRepository();
+    final microphone=NearRecognition();
+    await t.pumpWidget(MaterialApp(
+      supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:pupilexLocalizationDelegates,
+      home:CourseWordScreen(engine:engine,database:recorder,course:course,word:engine.word(course.id,'bank-finance'),
+        recognition:microphone,speechService:CourseSpeech(FakeVoice())),
+    ));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton,'Practice'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Start microphone'));
+    await t.pumpAndSettle();
+    expect(recorder.events,isEmpty);
+    expect(microphone.selected,['es_ES']);
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text,'bancx');
+    await t.tap(find.text('Check answer'));
+    await t.pumpAndSettle();
+    expect(recorder.events,hasLength(1));
+    expect(recorder.events.single.skill,Skill.speech);
+    expect(recorder.events.single.outcome,Outcome.correct);
+    expect(recorder.events.single.earnedXp,10);
+    expect(find.text('Correct!'),findsOneWidget);
+    expect(t.takeException(),isNull);
   });
 
   testWidgets('Recognized text requires confirmation; an edited transcript counts as typing',(t) async {

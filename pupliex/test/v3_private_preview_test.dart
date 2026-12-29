@@ -14,6 +14,8 @@ import 'package:pupliex/core/audio.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/topic_screen.dart';
+import 'package:pupliex/screens/speak_screen.dart' show SpeechRecognition;
+import 'v3_phase_d_recognition_test.dart' show FakeRecognition;
 import 'package:pupliex/v3/preview/private_scenes.dart';
 import 'package:pupliex/v3/preview/preview_explorer.dart';
 import 'package:pupliex/v3/transition/generated_word_images.dart';
@@ -981,6 +983,90 @@ void main() {
       await store.flush();
     });
   }
+
+  testWidgets('Private speaking chooses target language, shows final transcript and never scores', (t) async {
+    glossaryFixture();
+    final images=(await t.runAsync(()=>GeneratedWordImages.load(repo,bundle:bundle)))!;
+    final store=await freshStudyProgress();
+    addTearDown(store.dispose);
+    await store.bookmarkReading('englishSpanish','box');
+    final voice=_StudyVoice(store);
+    final mic=FakeRecognition();
+    await t.binding.setSurfaceSize(const Size(360,640));
+    addTearDown(()=>t.binding.setSurfaceSize(null));
+    await t.pumpWidget(MultiProvider(
+      providers:[
+        Provider<Repository>.value(value:repo),
+        Provider<Speaker>.value(value:voice),
+        Provider<SpeechRecognition?>.value(value:mic),
+        Provider<GeneratedWordImages?>.value(value:images),
+        Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
+        ChangeNotifierProvider<ProgressStore>.value(value:store),
+      ],
+      child:MaterialApp(
+        supportedLocales:AppLocalizations.supportedLocales,
+        localizationsDelegates:AppLocalizations.localizationsDelegates,
+        builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(textScaler:const TextScaler.linear(2)),child:child!),
+        home:Builder(builder:(context)=>Scaffold(body:TextButton(
+          key:const ValueKey('open-speaking'),
+          onPressed:()=>launchPractice(context,PracticeKind.speak,words:[repo.word('box')!]),
+          child:const Text('Open speaking'),
+        ))),
+      ),
+    ));
+    Finder k(String key)=>find.byKey(ValueKey(key));
+    Future<void> tap(String key,{bool settle=true}) async {
+      expect(k(key),findsOneWidget);
+      await t.ensureVisible(k(key));
+      await t.pump();
+      await t.tap(k(key));
+      if(settle) {await t.pumpAndSettle();} else {await t.pump();}
+    }
+    await tap('open-speaking');
+    expect(t.widget<ChoiceChip>(k('speak-direction:englishSpanish')).selected,isTrue);
+    expect(find.text('caja'),findsOneWidget);
+    expect(voice.spoken,isEmpty);
+    await tap('speak-listen');
+    expect(voice.spoken.last,'es:caja:false');
+    await tap('speak-start');
+    expect(mic.selected,['es_ES']);
+    expect(find.text('manzana'),findsOneWidget);
+    expect(find.text('partial'),findsNothing);
+    await tap('speak-direction:englishBengali');
+    expect(find.text('manzana'),findsNothing);
+    mic.available=['en_US','es_ES'];
+    await tap('speak-start');
+    expect(find.text('Recognition unavailable. Try again or type the answer.'),findsOneWidget);
+    expect(mic.selected,['es_ES']);
+    await t.ensureVisible(k('speak-input'));
+    await t.enterText(k('speak-input'),'বাক্স');
+    await t.pumpAndSettle();
+    await tap('speak-compare');
+    expect(find.descendant(of:k('speak-transcript'),matching:find.text('বাক্স')),findsOneWidget);
+    // Late Spanish result must not enter the reverse-English exercise.
+    await tap('speak-direction:englishSpanish');
+    mic.available=['en_US','bn_BD','es_ES'];
+    mic.finish=false;
+    await tap('speak-start',settle:false);
+    final old=mic.callback!;
+    await tap('speak-direction:bengaliEnglish');
+    old('stale result',true);
+    await t.pumpAndSettle();
+    expect(find.text('stale result'),findsNothing);
+    mic.finish=true;
+    await tap('speak-slow');
+    expect(voice.spoken.last,'box');
+    await tap('speak-start');
+    expect(mic.selected.last,'en_US');
+    await tap('speak-next');
+    expect(find.text('Practice complete'),findsOneWidget);
+    expect(store.xp,0);
+    expect(store.sessions,0);
+    expect(store.progressOf('box'),isNull);
+    expect(store.readingPosition('englishSpanish'),'box');
+    expect(t.takeException(),isNull);
+    await t.pumpWidget(const SizedBox());
+  });
 
   testWidgets(
     'Study one picture group in Bengali and repeat without recording progress',

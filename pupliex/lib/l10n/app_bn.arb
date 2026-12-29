@@ -615,5 +615,8 @@
   "productionUndo": "শেষ টাইলটি সরান",
   "productionHint": "প্রথম টাইল দেখুন",
   "productionSpace": "ফাঁক",
-  "productionCompare": "উত্তর দেখে মিলিয়ে নিন"
+  "productionCompare": "উত্তর দেখে মিলিয়ে নিন",
+  "speakingPrompt": "লক্ষ্য ভাষার শব্দটি জোরে বলুন।",
+  "speakingTranscript": "শনাক্ত করা লেখা",
+  "speakingTyped": "আপনার টাইপ করা উত্তর"
 }

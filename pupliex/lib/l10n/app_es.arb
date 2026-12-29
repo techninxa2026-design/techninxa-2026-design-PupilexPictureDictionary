@@ -615,5 +615,8 @@
   "productionUndo": "Deshacer última ficha",
   "productionHint": "Mostrar la primera ficha",
   "productionSpace": "Espacio",
-  "productionCompare": "Revelar y comparar"
+  "productionCompare": "Revelar y comparar",
+  "speakingPrompt": "Di la palabra en voz alta.",
+  "speakingTranscript": "Texto reconocido",
+  "speakingTyped": "Tu respuesta escrita"
 }

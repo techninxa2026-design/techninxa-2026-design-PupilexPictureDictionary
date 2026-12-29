@@ -1090,5 +1090,8 @@
   "productionUndo": "Undo last tile",
   "productionHint": "Show first tile",
   "productionSpace": "Space",
-  "productionCompare": "Reveal and compare"
+  "productionCompare": "Reveal and compare",
+  "speakingPrompt": "Say the target word aloud.",
+  "speakingTranscript": "Recognized text",
+  "speakingTyped": "Your typed comparison"
 }

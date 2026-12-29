@@ -111,6 +111,30 @@ void main() {
     expect(unique.directRecallAvailable('en-es','bank-finance',Skill.speech),isTrue);
   });
 
+  test('Reviewed speech transcript uses grapheme similarity without loosening typing or accepting another sense', () {
+    final raw=approvedDirectFixture();
+    for(final row in records(raw,'lexemes')) {
+      if(row['senseId']=='bank-finance'&&row['locale']=='es') {
+        row['headword']='canta'; row['acceptedVariants']=['cantar'];
+      }
+      if(row['senseId']=='bank-river'&&row['locale']=='es') row['headword']='canto';
+    }
+    final e=MultilingualEngine.fromCatalog(Catalog.parse(raw),verifiedActivePacks:{'fixture-pack@1.0.0'});
+    expect(speechTranscriptSimilarity('canta','canta'),1);
+    expect(speechTranscriptSimilarity('canta','cantx'),closeTo(.8,.0001));
+    expect(speechTranscriptSimilarity('কা','ক'),0);
+    expect(speechTranscriptSimilarity('ÁRBOL','árbol'),1);
+    expect(e.gradeSpeech('en-es','bank-finance','cantx'),Outcome.incorrect);
+    expect(e.gradeSpeech('en-es','bank-finance','cantaz'),Outcome.correct);
+    expect(e.gradeSpeech('en-es','bank-finance','canto'),Outcome.incorrect);
+    expect(e.gradeSpeech('en-es','bank-finance','cant'),Outcome.incorrect);
+    expect(e.gradeSpeech('en-es','bank-finance','cánta'),Outcome.incorrect);
+    expect(e.gradeSpeech('en-es','bank-finance',''),Outcome.ungraded);
+    expect(e.grade('en-es','bank-finance','cantx'),Outcome.incorrect);
+    expect(e.gradeSpeech('en-bn','bank-finance','ব্যাংক'),Outcome.correct);
+    expect(e.gradeSpeech('bn-en','bank-finance','financial bank'),Outcome.correct);
+  });
+
   test('Signed active packs load real catalog and isolate production across three directions', () async {
     sqfliteFfiInit();
     final dir=await Directory.systemTemp.createTemp('phase-d-');

@@ -191,6 +191,33 @@ final class MultilingualEngine {
       acceptsLexeme(target,answer) ? Outcome.correct : Outcome.incorrect;
   }
 
+  /// Reviewed speech is transcript recall, not a pronunciation judgement.
+  /// Near matches must reach 80% and be closer to this approved target
+  /// than every competing sense. Exact approved variants retain priority.
+  Outcome gradeSpeech(String courseId,String senseId,String answer) {
+    if(answerKey(answer).isEmpty||!directRecallAvailable(courseId,senseId,Skill.speech)) {
+      return Outcome.ungraded;
+    }
+    final target=word(courseId,senseId).target;
+    if(acceptsLexeme(target,answer)) return Outcome.correct;
+    double best(Lexeme term) {
+      var score=0.0;
+      for(final form in [term.headword,...term.variants]) {
+        final similarity=speechTranscriptSimilarity(form,answer);
+        if(similarity>score) score=similarity;
+      }
+      return score;
+    }
+    final score=best(target);
+    if(score<.8) return Outcome.incorrect;
+    for(final other in words(courseId)) {
+      if(other.senseId!=senseId&&best(other.target)>=score) {
+        return Outcome.incorrect;
+      }
+    }
+    return Outcome.correct;
+  }
+
   Future<bool> recordProduction(V3Repository repository,{
     required String profileId,required String courseId,required String senseId,
     required String eventId,required String sessionId,required String answer,
@@ -199,7 +226,7 @@ final class MultilingualEngine {
   }) {
     requireData(directRecallAvailable(courseId, senseId, skill),
       'Text-only recall is not approved or is ambiguous');
-    final outcome=grade(courseId,senseId,answer);
+    final outcome=skill==Skill.speech?gradeSpeech(courseId,senseId,answer):grade(courseId,senseId,answer);
     return repository.recordEvent(LearningEvent(
       id:eventId,profileId:profileId,courseId:courseId,senseId:senseId,
       sessionId:sessionId,skill:skill,outcome:outcome,

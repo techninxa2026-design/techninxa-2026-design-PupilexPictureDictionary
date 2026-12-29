@@ -413,12 +413,12 @@ class _CourseWordScreenState extends State<CourseWordScreen> with WidgetsBinding
     if(!ok&&mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppLocalizations.of(context).voiceUnavailable)));
   }
   Future<void> _check() async {
-    if(!canSubmit||busy||listening||revealed||outcome!=null||answerKey(answer.text).isEmpty) return;
+    if(!canSubmit||busy||listening||revealed||outcome!=null||answerKey(answer.text).isEmpty||!answer.value.composing.isCollapsed) return;
     pendingAnswer??=answer.text;
     pendingTime??=DateTime.now().millisecondsSinceEpoch;
     setState(()=>busy=true);
     try {
-      final result=widget.engine.grade(widget.course.id,widget.word.senseId,pendingAnswer!);
+      final result=speechAnswer?widget.engine.gradeSpeech(widget.course.id,widget.word.senseId,pendingAnswer!):widget.engine.grade(widget.course.id,widget.word.senseId,pendingAnswer!);
       final recorded=await widget.engine.recordProduction(widget.database,profileId:_profileId,
         courseId:widget.course.id,senseId:widget.word.senseId,eventId:'$session-answer',
         sessionId:session,answer:pendingAnswer!,timestamp:pendingTime!,firstAttempt:true,skill:speechAnswer?Skill.speech:Skill.production);
