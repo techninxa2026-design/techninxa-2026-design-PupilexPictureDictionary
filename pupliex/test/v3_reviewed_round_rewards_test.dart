@@ -158,6 +158,8 @@ void main() {
           earnedXp: 10,
         ),
       );
+      await database.db.execute('DROP TABLE reviewed_memory_matches');
+      await database.db.execute('DROP TABLE reviewed_lightning_steps');
       await database.db.execute('DROP TABLE reviewed_bonus_events');
       await database.db.execute('DROP TABLE reviewed_round_results');
       await database.db.execute('PRAGMA user_version=5');

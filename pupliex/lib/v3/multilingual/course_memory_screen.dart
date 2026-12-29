@@ -19,11 +19,13 @@ class CourseMemoryScreen extends StatefulWidget {
   final CourseMemoryDeck deck;
   final Map<String, CoursePicture> pictures;
   final Future<bool> Function(int, int, bool) onMatch;
+  final Future<void> Function(int)? onCompleted;
   const CourseMemoryScreen({
     super.key,
     required this.deck,
     required this.pictures,
     required this.onMatch,
+    this.onCompleted,
   });
   @override
   State<CourseMemoryScreen> createState() => _CourseMemoryState();
@@ -38,6 +40,7 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
   int? _first, _second;
   int _moves = 0, _xp = 0;
   bool _busy = false, _retry = false, _started = false, _assetError = false;
+  bool _completionSaved = false, _completionRetry = false;
 
   @override
   void initState() {
@@ -177,10 +180,29 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
         if (_matched.length == 12) {
           _watch.stop();
           _tick?.cancel();
+          await _saveCompletion();
         }
       }
     } catch (_) {
       if (mounted) setState(() => _retry = true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _saveCompletion() async {
+    if (_matched.length != 12 || _completionSaved || _assetError) return;
+    if (mounted) {
+      setState(() {
+        _busy = true;
+        _completionRetry = false;
+      });
+    }
+    try {
+      await widget.onCompleted?.call(_moves);
+      if (mounted) setState(() => _completionSaved = true);
+    } catch (_) {
+      if (mounted) setState(() => _completionRetry = true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -321,10 +343,18 @@ class _CourseMemoryState extends State<CourseMemoryScreen>
                 ],
                 if (_matched.length == 12) ...[
                   const Center(child: UiText('All six pairs matched!')),
+                  if (_completionRetry) ...[
+                    Text(l.saveFailed),
+                    OutlinedButton(
+                      onPressed: _saveCompletion,
+                      child: Text(l.retry),
+                    ),
+                  ],
                   Center(child: Text('XP: $_xp')),
                 ],
                 TextButton(
-                  onPressed: _busy
+                  onPressed:
+                      _busy || (_matched.length == 12 && !_completionSaved)
                       ? null
                       : () => Navigator.of(context).maybePop(),
                   child: _matched.length == 12

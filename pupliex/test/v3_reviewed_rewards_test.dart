@@ -162,6 +162,8 @@ void main() {
 
   test('Schema four migration preserves old reward events without inventing old goals', () async {
     await award('old', course, 'bank-finance', Skill.production, day1);
+    await db.db.execute('DROP TABLE reviewed_memory_matches');
+    await db.db.execute('DROP TABLE reviewed_lightning_steps');
     await db.db.execute('DROP TABLE reviewed_bonus_events');
     await db.db.execute('DROP TABLE reviewed_round_results');
     await db.db.execute('DROP TABLE reviewed_goal_preferences');

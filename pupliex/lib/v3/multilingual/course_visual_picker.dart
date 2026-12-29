@@ -166,18 +166,41 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
                 );
               }
             },
-            onRecord: (q, chosen, ready) => _planner.recordAnswer(
-              widget.database,
-              question: q,
-              profileId: widget.profileId,
-              selectedSenseId: chosen,
-              cuesReady: ready,
-              eventId: '$session-${q.word.senseId}',
-              sessionId: session,
-              timestamp: times.putIfAbsent(
-                q.word.senseId,
-                () => DateTime.now().millisecondsSinceEpoch,
-              ),
+            onAward: (ordinal, q, chosen, ready) =>
+                _planner.recordLightningAnswer(
+                  widget.database,
+                  ordinal: ordinal,
+                  question: q,
+                  profileId: widget.profileId,
+                  selectedSenseId: chosen,
+                  cuesReady: ready,
+                  eventId: '$session-${q.word.senseId}',
+                  sessionId: session,
+                  timestamp: times.putIfAbsent(
+                    q.word.senseId,
+                    () => DateTime.now().millisecondsSinceEpoch,
+                  ),
+                ),
+            onSkip: (ordinal, q) async {
+              await widget.database.recordReviewedLightningStep(
+                profile: widget.profileId,
+                course: widget.courseId,
+                session: session,
+                ordinal: ordinal,
+                senseId: q.word.senseId,
+                timestamp: times.putIfAbsent(
+                  q.word.senseId,
+                  () => DateTime.now().millisecondsSinceEpoch,
+                ),
+              );
+            },
+            onFinished: (timedOut) => widget.database.finishReviewedLightning(
+              profile: widget.profileId,
+              course: widget.courseId,
+              session: session,
+              planned: questions.length,
+              timedOut: timedOut,
+              timestamp: DateTime.now().millisecondsSinceEpoch,
             ),
           ),
         ),
@@ -205,6 +228,15 @@ class _CourseVisualPickerState extends State<CourseVisualPickerScreen>
           builder: (_) => CourseMemoryScreen(
             deck: deck,
             pictures: widget.engine.pictures[widget.courseId]!,
+            onCompleted: (moves) async {
+              await widget.database.recordReviewedMemoryCompletion(
+                profile: widget.profileId,
+                course: widget.courseId,
+                session: session,
+                moves: moves,
+                timestamp: DateTime.now().millisecondsSinceEpoch,
+              );
+            },
             onMatch: (a, b, ready) {
               final sense = deck.tiles[a].word.senseId;
               return _planner.recordMemoryMatch(

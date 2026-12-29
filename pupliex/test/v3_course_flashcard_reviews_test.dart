@@ -112,6 +112,8 @@ void main() {
         earnedXp: 10,
       ),
     );
+    await db.db.execute('DROP TABLE reviewed_memory_matches');
+    await db.db.execute('DROP TABLE reviewed_lightning_steps');
     await db.db.execute('DROP TABLE reviewed_bonus_events');
     await db.db.execute('DROP TABLE reviewed_round_results');
     await db.db.execute('DROP TABLE reviewed_goal_preferences');

@@ -53,7 +53,7 @@ void main() {
         );
       });
       addTearDown(() => dir.delete(recursive: true));
-      var now = Duration.zero, calls = 0;
+      var now = Duration.zero, calls = 0, finishes = 0;
       await t.runAsync(
         () => t.pumpWidget(
           MaterialApp(
@@ -63,11 +63,17 @@ void main() {
               questions: questions,
               pictures: pictures,
               clockNow: () => now,
-              onRecord: (q, chosen, ready) async {
+              onFinished: (timedOut) async {
+                expect(timedOut, isTrue);
+                finishes++;
+                return 0;
+              },
+              onAward: (ordinal, q, chosen, ready) async {
+                expect(ordinal, 0);
                 expect(ready, isTrue);
                 expect(chosen, q.word.senseId);
                 calls++;
-                return true;
+                return (recorded: true, combo: 1, bonus: 0);
               },
             ),
           ),
@@ -99,6 +105,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 200));
       await waitFor(find.byKey(const ValueKey('lightning-result')));
       expect(find.text('Time is up!'), findsOneWidget);
+      expect(finishes, 1);
       expect(calls, 1);
       await t.pumpWidget(const SizedBox.shrink());
       expect(t.takeException(), isNull);

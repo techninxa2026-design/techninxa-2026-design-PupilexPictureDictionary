@@ -50,7 +50,7 @@ abstract interface class FlashcardRepository {
 }
 
 final class V3Database implements V3Repository,FlashcardRepository {
-  static const version = 6;
+  static const version = 7;
   static const defaultReviewedGoal = 50;
   static const legacyCourse = 'legacy-en';
   final Database db;
@@ -96,6 +96,10 @@ final class V3Database implements V3Repository,FlashcardRepository {
               await db.execute(sql);
             }
           }
+          if(oldVersion<7) {
+            await db.execute(_lightningStepSchema);
+            await db.execute(_memoryMatchSchema);
+          }
         },
         onDowngrade: (db, oldVersion, newVersion) async {
           throw const DataViolation('Unsupported database downgrade');
@@ -137,6 +141,8 @@ final class V3Database implements V3Repository,FlashcardRepository {
     _focusedGuidedSchema,
     ..._reviewedRewardSchema,
     ..._reviewedRoundSchema,
+    _lightningStepSchema,
+    _memoryMatchSchema,
   ];
 
   static const _guidedSchema = [
@@ -158,6 +164,12 @@ final class V3Database implements V3Repository,FlashcardRepository {
     'CREATE INDEX reviewed_bonus_course_time ON reviewed_bonus_events(profile_id,course_id,timestamp)',
     'CREATE TABLE reviewed_round_results(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),session_id TEXT NOT NULL,mode TEXT NOT NULL,planned INTEGER NOT NULL CHECK(planned>0),attempted INTEGER NOT NULL CHECK(attempted>0),correct INTEGER NOT NULL CHECK(correct>=0),skipped INTEGER NOT NULL CHECK(skipped>=0),perfect INTEGER NOT NULL CHECK(perfect IN (0,1)),completed_at INTEGER NOT NULL CHECK(completed_at>=0),PRIMARY KEY(profile_id,course_id,session_id))',
   ];
+
+  static const _lightningStepSchema=
+    "CREATE TABLE reviewed_lightning_steps(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),session_id TEXT NOT NULL,ordinal INTEGER NOT NULL CHECK(ordinal>=0 AND ordinal<60),sense_id TEXT NOT NULL REFERENCES senses(id),event_id TEXT,submitted_outcome TEXT,outcome TEXT NOT NULL CHECK(outcome IN ('correct','incorrect','ungraded','skip')),recorded INTEGER NOT NULL CHECK(recorded IN (0,1)),combo_after INTEGER NOT NULL CHECK(combo_after>=0),bonus_xp INTEGER NOT NULL CHECK(bonus_xp IN (0,5)),timestamp INTEGER NOT NULL CHECK(timestamp>=0),PRIMARY KEY(profile_id,course_id,session_id,ordinal),UNIQUE(profile_id,course_id,session_id,sense_id))";
+
+  static const _memoryMatchSchema=
+    'CREATE TABLE reviewed_memory_matches(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),session_id TEXT NOT NULL,sense_id TEXT NOT NULL REFERENCES senses(id),event_payload TEXT NOT NULL,recorded INTEGER NOT NULL CHECK(recorded IN (0,1)),PRIMARY KEY(profile_id,course_id,session_id,sense_id))';
 
   static String _dayKey(DateTime date)=>date.toIso8601String().substring(0,10);
   static DateTime _dayStart(DateTime date)=>DateTime(date.year,date.month,date.day);
@@ -342,7 +354,7 @@ final class V3Database implements V3Repository,FlashcardRepository {
         whereArgs:[course])).isNotEmpty,'Unknown course');
       requireData((await tx.query('profiles',columns:['id'],where:'id=?',
         whereArgs:[profile])).isNotEmpty,'Unknown profile');
-      for (final table in ['guided_sessions','focused_guided_sessions','guided_exposure','flashcard_reviews','course_goal_days','reviewed_bonus_events','reviewed_round_results','saved','events','progress']) {
+      for (final table in ['guided_sessions','focused_guided_sessions','guided_exposure','flashcard_reviews','course_goal_days','reviewed_lightning_steps','reviewed_memory_matches','reviewed_bonus_events','reviewed_round_results','saved','events','progress']) {
         await tx.delete(table,where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
       }
     });
@@ -358,6 +370,120 @@ final class V3Database implements V3Repository,FlashcardRepository {
       'session_id':session,'award_key':key,'kind':kind,'earned_xp':xp,'timestamp':timestamp});
     await _markReviewedGoal(tx,profile,course,timestamp,await _reviewedGoal(tx,profile));
   }
+
+  /// One timed step at a time. A skipped/uncredited cue breaks the combo
+  /// without changing mastery; earned base XP and bonus commit atomically.
+  Future<({bool recorded,int combo,int bonus})> recordReviewedLightningStep({
+    required String profile,required String course,required String session,
+    required int ordinal,required String senseId,required int timestamp,LearningEvent? event,
+  })=>db.transaction((tx) async {
+    requireData(session.startsWith('lightning-')&&ordinal>=0&&ordinal<60&&timestamp>=0,'Invalid Lightning step');
+    if(event!=null) {
+      requireData(event.profileId==profile&&event.courseId==course&&event.sessionId==session&&event.senseId==senseId&&
+        event.timestamp==timestamp&&event.skill==Skill.recognition&&event.firstAttempt&&
+        event.outcome!=Outcome.ungraded&&event.earnedXp==(event.outcome==Outcome.correct?10:0),'Invalid Lightning event');
+    }
+    final key=[profile,course,session];
+    final existing=await tx.query('reviewed_lightning_steps',where:'profile_id=? AND course_id=? AND session_id=? AND ordinal=?',
+      whereArgs:[...key,ordinal]);
+    if(existing.isNotEmpty) {
+      final row=existing.single;
+      requireData(row['sense_id']==senseId&&row['event_id']==event?.id&&row['submitted_outcome']==event?.outcome.name&&
+        (event==null||row['timestamp']==timestamp),'Lightning step already recorded differently');
+      return (recorded:row['recorded']==1,combo:row['combo_after'] as int,bonus:row['bonus_xp'] as int);
+    }
+    final finished=await tx.query('reviewed_round_results',columns:['session_id'],
+      where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:key);
+    requireData(finished.isEmpty,'Lightning round already finished');
+    final previous=await tx.query('reviewed_lightning_steps',where:'profile_id=? AND course_id=? AND session_id=?',
+      whereArgs:key,orderBy:'ordinal DESC',limit:1);
+    requireData(ordinal==((previous.firstOrNull?['ordinal'] as int?)??-1)+1,'Out-of-order Lightning step');
+    await _assertCourseSense(tx,course,senseId);
+    final recorded=event!=null&&await _recordEvent(tx,event);
+    final correct=recorded&&event.outcome==Outcome.correct;
+    final combo=correct?((previous.firstOrNull?['combo_after'] as int?)??0)+1:0;
+    final bonus=correct&&combo%3==0?5:0;
+    if(bonus>0) {
+      await _insertRoundBonus(tx,profile,course,session,'step-$ordinal','combo',bonus,timestamp);
+    }
+    await tx.insert('reviewed_lightning_steps',{'profile_id':profile,'course_id':course,'session_id':session,
+      'ordinal':ordinal,'sense_id':senseId,'event_id':event?.id,'submitted_outcome':event?.outcome.name,
+      'outcome':event==null?'skip':recorded?event.outcome.name:'ungraded',
+      'recorded':recorded?1:0,'combo_after':combo,'bonus_xp':bonus,'timestamp':timestamp});
+    return (recorded:recorded,combo:combo,bonus:bonus);
+  });
+
+  /// Only an entire, actually credited perfect timed round earns the
+  /// perfect bonus; self-checks, skips and incomplete timeout do not.
+  Future<int> finishReviewedLightning({required String profile,required String course,required String session,
+    required int planned,required bool timedOut,required int timestamp})=>db.transaction((tx) async {
+      requireData(session.startsWith('lightning-')&&planned>0&&planned<=60&&timestamp>=0,'Invalid Lightning result');
+      final key=[profile,course,session];
+      final prior=await tx.query('reviewed_round_results',where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:key);
+      if(prior.isNotEmpty) {
+        requireData(prior.single['mode']=='lightning'&&prior.single['planned']==planned,'Changed Lightning result');
+        return prior.single['perfect']==1&&planned>=5?20:0;
+      }
+      final steps=await tx.query('reviewed_lightning_steps',where:'profile_id=? AND course_id=? AND session_id=?',
+        whereArgs:key,orderBy:'ordinal');
+      requireData(steps.length<=planned&&(timedOut||steps.length==planned),'Incomplete Lightning result');
+      final attempted=steps.where((s)=>s['recorded']==1).length;
+      final correct=steps.where((s)=>s['outcome']=='correct').length;
+      final perfect=!timedOut&&attempted==planned&&correct==planned;
+      final bonus=perfect&&planned>=5?20:0;
+      if(attempted>0) {
+        await tx.insert('reviewed_round_results',{'profile_id':profile,'course_id':course,
+          'session_id':session,'mode':'lightning','planned':planned,'attempted':attempted,
+          'correct':correct,'skipped':planned-attempted,'perfect':perfect?1:0,'completed_at':timestamp});
+      }
+      if(bonus>0) {
+        await _insertRoundBonus(tx,profile,course,session,'perfect','perfect',bonus,timestamp);
+      }
+      return bonus;
+    });
+
+  /// Persist the verified match even if recall is not yet due for XP.
+  Future<bool> recordReviewedMemoryMatch(LearningEvent event)=>db.transaction((tx) async {
+    requireData(event.sessionId.startsWith('memory-')&&event.skill==Skill.recognition&&
+      event.firstAttempt&&event.outcome==Outcome.correct&&event.earnedXp==10,'Invalid memory match');
+    final key=[event.profileId,event.courseId,event.sessionId];
+    final payload=canonicalJson(event.toJson());
+    final prior=await tx.query('reviewed_memory_matches',where:'profile_id=? AND course_id=? AND session_id=? AND sense_id=?',
+      whereArgs:[...key,event.senseId]);
+    if(prior.isNotEmpty) {
+      requireData(prior.single['event_payload']==payload,'Memory match changed');
+      return prior.single['recorded']==1;
+    }
+    final matches=await tx.query('reviewed_memory_matches',columns:['sense_id'],where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:key);
+    requireData(matches.length<6,'Memory deck already completed');
+    final recorded=await _recordEvent(tx,event);
+    await tx.insert('reviewed_memory_matches',{'profile_id':event.profileId,'course_id':event.courseId,
+      'session_id':event.sessionId,'sense_id':event.senseId,'event_payload':payload,'recorded':recorded?1:0});
+    return recorded;
+  });
+
+  /// Verified six-pair game completion is an achievement event, never
+  /// an invented extra grade or XP award.
+  Future<bool> recordReviewedMemoryCompletion({required String profile,required String course,required String session,
+    required int moves,required int timestamp})=>db.transaction((tx) async {
+      requireData(session.startsWith('memory-')&&moves>=6&&moves<=100000&&timestamp>=0,'Invalid memory result');
+      final rows=await tx.query('courses',columns:['payload'],where:'id=?',whereArgs:[course]);
+      requireData(rows.isNotEmpty&&course!=legacyCourse&&
+        Course.fromJson(jsonMap(jsonDecode(rows.single['payload'] as String))).reviewStatus=='approved','Memory course not reviewed');
+      final prior=await tx.query('reviewed_round_results',where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:[profile,course,session]);
+      if(prior.isNotEmpty) {
+        requireData(prior.single['mode']=='memory'&&prior.single['attempted']==moves,'Changed memory result');
+        return false;
+      }
+      final matches=await tx.query('reviewed_memory_matches',columns:['sense_id'],
+        where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:[profile,course,session]);
+      requireData(matches.length==6,'Memory game requires six verified distinct matches');
+      await tx.insert('reviewed_round_results',{'profile_id':profile,'course_id':course,'session_id':session,
+        'mode':'memory','planned':6,'attempted':moves,'correct':6,'skipped':0,'perfect':0,'completed_at':timestamp});
+      await tx.insert('activity',{'profile_id':profile,'day':_dayKey(DateTime.fromMillisecondsSinceEpoch(timestamp))},
+        conflictAlgorithm:ConflictAlgorithm.ignore);
+      return true;
+    });
 
   Future<void> _recordGuidedRewards(DatabaseExecutor tx,String profile,String course,String session,
     Json previous,Json next,LearningEvent? event,GuidedRewardClaim reward) async {

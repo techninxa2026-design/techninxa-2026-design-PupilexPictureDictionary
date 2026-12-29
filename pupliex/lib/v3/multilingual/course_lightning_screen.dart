@@ -19,17 +19,29 @@ String lightningTitle(BuildContext context) =>
 class CourseLightningScreen extends StatefulWidget {
   final List<CourseVisualQuestion> questions;
   final Map<String, CoursePicture> pictures;
-  final Future<bool> Function(CourseVisualQuestion, String, bool) onRecord;
+  final Future<bool> Function(CourseVisualQuestion, String, bool)? onRecord;
+  final Future<({bool recorded, int combo, int bonus})> Function(
+    int,
+    CourseVisualQuestion,
+    String,
+    bool,
+  )?
+  onAward;
+  final Future<void> Function(int, CourseVisualQuestion)? onSkip;
+  final Future<int> Function(bool)? onFinished;
   final Future<void> Function(CourseVisualQuestion)? onListen;
   final Duration Function()? clockNow;
   const CourseLightningScreen({
     super.key,
     required this.questions,
     required this.pictures,
-    required this.onRecord,
+    this.onRecord,
+    this.onAward,
+    this.onSkip,
+    this.onFinished,
     this.onListen,
     this.clockNow,
-  });
+  }) : assert(onRecord != null || onAward != null);
   @override
   State<CourseLightningScreen> createState() => _CourseLightningState();
 }
@@ -39,13 +51,20 @@ class _CourseLightningState extends State<CourseLightningScreen>
   final _clock = CourseLightningClock();
   final _monotonic = Stopwatch()..start();
   Timer? _tick, _advanceTimer;
-  int _index = 0, _attempts = 0, _correct = 0, _skipped = 0, _xp = 0;
+  int _index = 0,
+      _attempts = 0,
+      _correct = 0,
+      _skipped = 0,
+      _xp = 0,
+      _combo = 0;
   bool _ready = false,
       _answered = false,
       _recording = false,
       _active = true,
       _finished = false,
-      _timedOut = false;
+      _timedOut = false,
+      _finalizing = false,
+      _rewardComplete = false;
   Duration get _now => widget.clockNow?.call() ?? _monotonic.elapsed;
 
   @override
@@ -121,10 +140,19 @@ class _CourseLightningState extends State<CourseLightningScreen>
     _clock.pause(_now);
     _recording = true;
     try {
-      final recorded = await widget.onRecord(q, choice, ready);
+      final award = widget.onAward == null
+          ? (
+              recorded: await widget.onRecord!(q, choice, ready),
+              combo: 0,
+              bonus: 0,
+            )
+          : await widget.onAward!(index, q, choice, ready);
+      final recorded = award.recorded;
       if (mounted && !_finished && index == _index) {
         _answered = true;
         _attempts++;
+        _combo = award.combo;
+        _xp += award.bonus;
         if (choice == q.word.senseId) {
           _correct++;
           if (recorded) _xp += 10;
@@ -143,6 +171,30 @@ class _CourseLightningState extends State<CourseLightningScreen>
       const Duration(milliseconds: 180),
       () => _advance(index),
     );
+  }
+
+  Future<void> _skip(int index) async {
+    if (!mounted || _finished || index != _index || _recording) return;
+    if (_answered) {
+      _advance(index);
+      return;
+    }
+    _clock.pause(_now);
+    setState(() => _recording = true);
+    try {
+      await widget.onSkip?.call(index, widget.questions[index]);
+      if (!mounted) return;
+      _recording = false;
+      _combo = 0;
+      _advance(index, skip: true);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _recording = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
+        );
+      }
+    }
   }
 
   void _advance(int index, {bool skip = false}) {
@@ -174,6 +226,25 @@ class _CourseLightningState extends State<CourseLightningScreen>
       _finished = true;
       _timedOut = timedOut;
     });
+    unawaited(_completeReward());
+  }
+
+  Future<void> _completeReward() async {
+    if (_finalizing || _rewardComplete) return;
+    setState(() => _finalizing = true);
+    try {
+      final bonus = await widget.onFinished?.call(_timedOut) ?? 0;
+      if (mounted) {
+        setState(() {
+          _xp += bonus;
+          _rewardComplete = true;
+        });
+      }
+    } catch (_) {
+      // Retry the same persisted round, never award a local estimate.
+    } finally {
+      if (mounted) setState(() => _finalizing = false);
+    }
   }
 
   @override
@@ -198,10 +269,17 @@ class _CourseLightningState extends State<CourseLightningScreen>
               else
                 Text(l.guidedComplete),
               Text(l.guidedResult(_correct, _attempts, _skipped, _xp)),
+              if (_finalizing) const CircularProgressIndicator(),
+              if (!_finalizing && !_rewardComplete) ...[
+                Text(l.saveFailed),
+                TextButton(onPressed: _completeReward, child: Text(l.retry)),
+              ],
               if (_timedOut)
                 const UiText('Time limit reached. Earned progress is kept.'),
               TextButton(
-                onPressed: () => Navigator.of(context).maybePop(),
+                onPressed: _rewardComplete
+                    ? () => Navigator.of(context).maybePop()
+                    : null,
                 child: Text(l.guidedBack),
               ),
             ],
@@ -228,6 +306,7 @@ class _CourseLightningState extends State<CourseLightningScreen>
           LinearProgressIndicator(
             value: remain.inMilliseconds / _clock.limit.inMilliseconds,
           ),
+          if (_combo > 0) Center(child: Text('×$_combo')),
           const SizedBox(height: 8),
         ],
       ),
@@ -235,7 +314,7 @@ class _CourseLightningState extends State<CourseLightningScreen>
       onListen: widget.onListen == null ? null : () => widget.onListen!(q),
       onRecord: (chosen, ready) => _record(i, q, chosen, ready),
       onResolved: () => _resolved(i),
-      onExit: () => _advance(i, skip: true),
+      onExit: () => unawaited(_skip(i)),
     );
   }
 }

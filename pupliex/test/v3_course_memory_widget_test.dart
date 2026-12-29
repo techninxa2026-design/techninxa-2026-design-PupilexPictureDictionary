@@ -58,10 +58,18 @@ void main() {
   tearDown(() async {
     await dir.delete(recursive: true);
   });
-  Widget app(Future<bool> Function(int, int, bool) match) => MaterialApp(
+  Widget app(
+    Future<bool> Function(int, int, bool) match, {
+    Future<void> Function(int)? completed,
+  }) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: CourseMemoryScreen(deck: deck, pictures: pictures, onMatch: match),
+    home: CourseMemoryScreen(
+      deck: deck,
+      pictures: pictures,
+      onMatch: match,
+      onCompleted: completed,
+    ),
   );
   Future<void> settle(WidgetTester t, Finder marker) async {
     for (var i = 0; i < 180 && marker.evaluate().isEmpty; i++) {
@@ -82,15 +90,21 @@ void main() {
   testWidgets(
     'Six-pair game hides labels, counts mismatches, locks pairs and records each once',
     (t) async {
-      var calls = 0;
+      var calls = 0, completions = 0;
       await t.runAsync(
         () => t.pumpWidget(
-          app((a, b, ready) async {
-            expect(ready, isTrue);
-            expect(deck.tiles[a].matches(deck.tiles[b]), isTrue);
-            calls++;
-            return true;
-          }),
+          app(
+            (a, b, ready) async {
+              expect(ready, isTrue);
+              expect(deck.tiles[a].matches(deck.tiles[b]), isTrue);
+              calls++;
+              return true;
+            },
+            completed: (moves) async {
+              expect(moves, 7);
+              completions++;
+            },
+          ),
         ),
       );
       await settle(t, find.byKey(const ValueKey('course-memory-ready')));
@@ -120,6 +134,7 @@ void main() {
         done.addAll([i, j]);
       }
       expect(calls, 6);
+      expect(completions, 1);
       expect(find.text('All six pairs matched!'), findsOneWidget);
       await t.pumpWidget(const SizedBox.shrink());
     },

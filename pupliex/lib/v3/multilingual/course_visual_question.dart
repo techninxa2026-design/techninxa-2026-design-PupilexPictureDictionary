@@ -269,20 +269,21 @@ final class CourseVisualPlanner {
           deck.tiles[first].matches(deck.tiles[second]),
       'Unready reviewed deck or invalid picture-word match',
     );
-    return db.recordEvent(
-      LearningEvent(
-        id: eventId,
-        profileId: profileId,
-        courseId: courseId,
-        senseId: deck.tiles[first].word.senseId,
-        sessionId: sessionId,
-        skill: Skill.recognition,
-        outcome: Outcome.correct,
-        firstAttempt: true,
-        timestamp: timestamp,
-        earnedXp: 10,
-      ),
+    final event = LearningEvent(
+      id: eventId,
+      profileId: profileId,
+      courseId: courseId,
+      senseId: deck.tiles[first].word.senseId,
+      sessionId: sessionId,
+      skill: Skill.recognition,
+      outcome: Outcome.correct,
+      firstAttempt: true,
+      timestamp: timestamp,
+      earnedXp: 10,
     );
+    return db is V3Database && sessionId.startsWith('memory-')
+        ? db.recordReviewedMemoryMatch(event)
+        : db.recordEvent(event);
   }
 
   Future<bool> recordAnswer(
@@ -295,6 +296,56 @@ final class CourseVisualPlanner {
     required String sessionId,
     required int timestamp,
   }) async {
+    return db.recordEvent(
+      _answerEvent(
+        question: question,
+        profileId: profileId,
+        selectedSenseId: selectedSenseId,
+        cuesReady: cuesReady,
+        eventId: eventId,
+        sessionId: sessionId,
+        timestamp: timestamp,
+      ),
+    );
+  }
+
+  Future<({bool recorded, int combo, int bonus})> recordLightningAnswer(
+    V3Database db, {
+    required int ordinal,
+    required CourseVisualQuestion question,
+    required String profileId,
+    required String selectedSenseId,
+    required bool cuesReady,
+    required String eventId,
+    required String sessionId,
+    required int timestamp,
+  }) => db.recordReviewedLightningStep(
+    profile: profileId,
+    course: courseId,
+    session: sessionId,
+    ordinal: ordinal,
+    senseId: question.word.senseId,
+    timestamp: timestamp,
+    event: _answerEvent(
+      question: question,
+      profileId: profileId,
+      selectedSenseId: selectedSenseId,
+      cuesReady: cuesReady,
+      eventId: eventId,
+      sessionId: sessionId,
+      timestamp: timestamp,
+    ),
+  );
+
+  LearningEvent _answerEvent({
+    required CourseVisualQuestion question,
+    required String profileId,
+    required String selectedSenseId,
+    required bool cuesReady,
+    required String eventId,
+    required String sessionId,
+    required int timestamp,
+  }) {
     requireData(
       identical(question._planner, this) &&
           cuesReady &&
@@ -302,19 +353,17 @@ final class CourseVisualPlanner {
       'Unready reviewed visual question or invalid answer option',
     );
     final correct = question.word.senseId == selectedSenseId;
-    return db.recordEvent(
-      LearningEvent(
-        id: eventId,
-        profileId: profileId,
-        courseId: courseId,
-        senseId: question.word.senseId,
-        sessionId: sessionId,
-        skill: Skill.recognition,
-        outcome: correct ? Outcome.correct : Outcome.incorrect,
-        firstAttempt: true,
-        timestamp: timestamp,
-        earnedXp: correct ? 10 : 0,
-      ),
+    return LearningEvent(
+      id: eventId,
+      profileId: profileId,
+      courseId: courseId,
+      senseId: question.word.senseId,
+      sessionId: sessionId,
+      skill: Skill.recognition,
+      outcome: correct ? Outcome.correct : Outcome.incorrect,
+      firstAttempt: true,
+      timestamp: timestamp,
+      earnedXp: correct ? 10 : 0,
     );
   }
 }
