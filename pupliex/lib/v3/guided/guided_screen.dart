@@ -138,6 +138,31 @@ class _GuidedLearningScreenState extends State<GuidedLearningScreen> with Widget
     unawaited(speech.stop());
     answer.clear();
     setState(() {session=state;busy=false;failed=false;cueReady=false;playing=false;});
+    // Listening prompts pronounce the reviewed target term, respecting the
+    // same autoplay preference as discovery. A failed voice never enables an
+    // answer; the learner can replay manually or skip without penalty.
+    if (state == null ||
+        state.complete ||
+        (state.stage != GuidedStage.prompt && state.stage != GuidedStage.retry) ||
+        state.current.kind != GuidedKind.listening) {
+      return;
+    }
+    final ticket = cueTicket;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (!mounted ||
+          cueTicket != ticket ||
+          !identical(session, state) ||
+          (lifecycle != null && lifecycle != AppLifecycleState.resumed) ||
+          context.read<ProgressStore?>()?.autoSpeak == false) {
+        return;
+      }
+      final word = widget.learning.engine.word(
+        widget.learning.courseId,
+        state.current.senseId,
+      );
+      unawaited(_say(word.target, listeningCue: true));
+    });
   }
 
   Future<void> _load({bool next=false}) async {

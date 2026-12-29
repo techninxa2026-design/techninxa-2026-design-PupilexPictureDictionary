@@ -3,6 +3,9 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/l10n/generated/app_localizations.dart';
 import 'package:pupliex/l10n/ui_locale.dart';
 import 'package:pupliex/v3/guided/guided_screen.dart';
@@ -253,6 +256,94 @@ void main() {
     expect(t.takeException(),isNull);
     await t.pumpWidget(const SizedBox.shrink());
   });
+
+  for (final (direction, expectedLocale, autoSpeak, available) in [
+    ('en-bn', 'bn-BD', true, true),
+    ('bn-en', 'en-US', true, true),
+    ('en-es', 'es-ES', true, true),
+    ('en-bn', 'bn-BD', false, true),
+    ('en-bn', 'bn-BD', true, false),
+  ]) {
+    testWidgets('Listening uses the target voice and gates answers ($direction, auto: $autoSpeak, voice: $available)', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      final store = await ProgressStore.load();
+      store.updateSettings(autoSpeak: autoSpeak);
+      addTearDown(store.dispose);
+      final active = service(db, direction: direction);
+      final voice = FakeVoice()..allow = available;
+      final speech = CourseSpeech(voice);
+      final data = await t.runAsync(() async {
+        var s = (await active.start())!;
+        while (!s.complete) {
+          if (s.stage == GuidedStage.prompt && s.current.kind != GuidedKind.teach) {
+            s = await active.answer(s, s.current.senseId);
+          } else {
+            s = await active.advance(s);
+          }
+        }
+        s = (await active.start(next: true))!;
+        while (s.current.kind == GuidedKind.teach) {
+          s = await active.advance(s);
+        }
+        return (session: s, eventCount: (await db.db.query('events')).length);
+      });
+      final s = data!.session;
+      expect(s.current.kind, GuidedKind.listening);
+      final target = engine.word(direction, s.current.senseId).target;
+      final say = 'say:${target.headword}:false';
+      final option = find.byKey(ValueKey('guided-option:${s.current.senseId}'));
+      final listen = find.byKey(const ValueKey('guided-listen'));
+      bool optionEnabled() => option.evaluate().isNotEmpty &&
+          t.widget<OutlinedButton>(option).onPressed != null;
+      Future<void> waitUntil(bool Function() predicate) async {
+        for (var i = 0; i < 80; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+          await t.pump(const Duration(milliseconds: 40));
+          if (predicate()) return;
+        }
+        fail('Listening cue did not reach expected state');
+      }
+      await t.runAsync(() => t.pumpWidget(
+        ChangeNotifierProvider<ProgressStore>.value(
+          value: store,
+          child: MaterialApp(
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: pupilexLocalizationDelegates,
+            home: GuidedLearningScreen(learning: active, speechService: speech),
+          ),
+        ),
+      ));
+      await waitUntil(() => listen.evaluate().isNotEmpty);
+      if (autoSpeak && available) {
+        await waitUntil(optionEnabled);
+        expect(voice.calls, containsAllInOrder(['locale:$expectedLocale', say]));
+        expect(voice.calls.where((call) => call == say), hasLength(1));
+      } else {
+        if (autoSpeak) {
+          await waitUntil(() => voice.calls.contains('locale:$expectedLocale'));
+        } else {
+          await t.pump(const Duration(milliseconds: 400));
+          expect(voice.calls.where((call) => call.startsWith('locale:')), isEmpty);
+        }
+        expect(optionEnabled(), isFalse);
+        expect(voice.calls.where((call) => call == say), isEmpty);
+        voice.allow = true;
+        await waitUntil(() => t.widget<OutlinedButton>(listen).onPressed != null);
+        await t.tap(listen);
+        await waitUntil(optionEnabled);
+        expect(voice.calls, containsAllInOrder(['locale:$expectedLocale', say]));
+      }
+      final priorCount = voice.calls.where((call) => call == say).length;
+      await t.tap(listen);
+      await waitUntil(() => optionEnabled() &&
+          voice.calls.where((call) => call == say).length == priorCount + 1);
+      expect(await t.runAsync(() async => (await db.db.query('events')).length), data.eventCount);
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump();
+      await store.flush();
+    });
+  }
 
   test('v1 schema upgrades in place; existing profile and data survive',() async {
     final event=LearningEvent(id:'before-upgrade',profileId:profile,courseId:course,senseId:'bank-finance',
