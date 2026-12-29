@@ -55,16 +55,33 @@ Topic? recommendedWorld(Repository repo, ProgressStore store) {
 }
 
 void openGuidedLesson(BuildContext context, Topic topic) {
-  final store = context.read<ProgressStore>(),
-      words = planGuidedWords(topic, context.read<ProgressStore>());
+  final store = context.read<ProgressStore>();
+  final saved = store.guidedDiscovery(topic.id);
+  final byId = {for (final word in topic.words) word.id: word};
+  // Never resume an outdated deck against different or missing entries.
+  final canResume = saved != null && saved.wordIds.every(byId.containsKey);
+  final words = canResume
+      ? saved.wordIds.map((id) => byId[id]!).toList(growable: false)
+      : planGuidedWords(topic, store);
+  final initialIndex = canResume ? saved.index : 0;
   if (words.isEmpty) {
     showSnack(context, 'There are no vocabulary entries in this world.');
     return;
   }
   store.openTopic(topic.id);
+  store.saveGuidedDiscovery(
+    topic.id,
+    words.map((word) => word.id).toList(),
+    initialIndex,
+  );
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => GuidedLessonScreen(topic: topic, words: words),
+      builder: (_) => GuidedLessonScreen(
+        topic: topic,
+        words: words,
+        initialIndex: initialIndex,
+        persistResume: true,
+      ),
     ),
   );
 }
@@ -74,18 +91,25 @@ void openGuidedLesson(BuildContext context, Topic topic) {
 class GuidedLessonScreen extends StatefulWidget {
   final Topic topic;
   final List<Word> words;
+  final int initialIndex;
+  final bool persistResume;
   const GuidedLessonScreen({
     super.key,
     required this.topic,
     required this.words,
-  });
+    this.initialIndex = 0,
+    this.persistResume = false,
+  }) : assert(initialIndex >= 0);
   @override
   State<GuidedLessonScreen> createState() => _GuidedLessonScreenState();
 }
 
 class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
   late final Speaker speaker;
-  int index = 0, _ticket = 0;
+  late int index = widget.initialIndex < widget.words.length
+      ? widget.initialIndex
+      : 0;
+  int _ticket = 0;
   bool opening = false, voiceUnavailable = false;
   Word get word => widget.words[index];
   @override
@@ -99,6 +123,13 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
 
   void _discover() {
     final store = context.read<ProgressStore>();
+    if (widget.persistResume) {
+      store.saveGuidedDiscovery(
+        widget.topic.id,
+        widget.words.map((word) => word.id).toList(),
+        index,
+      );
+    }
     store.markSeen(word);
     if (store.autoSpeak) unawaited(_say());
   }
@@ -126,6 +157,11 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
     if (opening) return;
     setState(() => opening = true);
     ++_ticket;
+    // The learner explicitly finished discovery. Practice remains a
+    // separately managed activity; this never records a correct answer.
+    if (widget.persistResume) {
+      context.read<ProgressStore>().finishGuidedDiscovery(widget.topic.id);
+    }
     try {
       await launchPractice(
         context,

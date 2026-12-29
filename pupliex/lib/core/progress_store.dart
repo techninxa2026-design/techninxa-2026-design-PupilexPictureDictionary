@@ -96,6 +96,27 @@ const badgeDefs = [
   ),
 ];
 
+/// A discovery bookmark is a stable ordered deck, plus the displayed word.
+/// It is not a score, a lesson completion, or a reviewed-course checkpoint.
+typedef GuidedDiscovery = ({List<String> wordIds, int index});
+
+GuidedDiscovery? _decodeDiscovery(Object? raw) {
+  if (raw is! Map) return null;
+  final ids = raw['wordIds'];
+  final index = raw['index'];
+  if (ids is! List ||
+      ids.isEmpty ||
+      ids.length > 10 ||
+      ids.any((id) => id is! String || id.isEmpty) ||
+      ids.toSet().length != ids.length ||
+      index is! int ||
+      index < 0 ||
+      index >= ids.length) {
+    return null;
+  }
+  return (wordIds: List<String>.unmodifiable(ids), index: index);
+}
+
 /// Local learning state, scheduling and rewards. SessionRun owns first-attempt deduplication.
 class ProgressStore extends ChangeNotifier {
   static const _key = 'pupilex.v1.state';
@@ -107,6 +128,7 @@ class ProgressStore extends ChangeNotifier {
   int memoryWins = 0, lightningWins = 0;
   final SharedPreferences _prefs;
   final Map<String, WordProgress> _wp = {};
+  final Map<String, GuidedDiscovery> _discoveries = {};
   Future<void> _pending = Future.value();
   bool onboarded = false, haptics = true, autoSpeak = true, soundEffects = true;
   String name = '', avatar = '🦊';
@@ -174,6 +196,17 @@ class ProgressStore extends ChangeNotifier {
     perfectSessions = (s['perfect'] ?? 0) as int;
     speakPass = (s['speak'] ?? 0) as int;
     lastTopicId = s['lastTopic'] as String?;
+    // An invalid optional bookmark must not discard the learner's history.
+    final discoveries = s['guidedDiscovery'];
+    if (discoveries is Map) {
+      for (final entry in discoveries.entries) {
+        final topic = entry.key;
+        final value = _decodeDiscovery(entry.value);
+        if (topic is String && topic.isNotEmpty && value != null) {
+          _discoveries[topic] = value;
+        }
+      }
+    }
     xpByDay.addAll(Map<String, int>.from((s['byDay'] ?? {}) as Map));
     badges.addAll(List<String>.from((s['badges'] ?? []) as List));
     goalDays.addAll(List<String>.from((s['goalDays'] ?? []) as List));
@@ -231,6 +264,13 @@ class ProgressStore extends ChangeNotifier {
       'memoryWins': memoryWins,
       'lightningWins': lightningWins,
       'lastTopic': lastTopicId,
+      if (_discoveries.isNotEmpty)
+        'guidedDiscovery': _discoveries.map(
+          (topic, bookmark) => MapEntry(topic, {
+            'wordIds': bookmark.wordIds,
+            'index': bookmark.index,
+          }),
+        ),
       'byDay': xpByDay,
       'badges': badges.toList(),
       'opened': topicsOpened.toList(),
@@ -304,8 +344,36 @@ class ProgressStore extends ChangeNotifier {
     _changed();
   }
 
+  GuidedDiscovery? guidedDiscovery(String topic) => _discoveries[topic];
+
+  void saveGuidedDiscovery(String topic, List<String> wordIds, int index) {
+    final bookmark = _decodeDiscovery({'wordIds': wordIds, 'index': index});
+    if (topic.isEmpty || bookmark == null) {
+      throw ArgumentError('Invalid guided discovery bookmark');
+    }
+    final previous = _discoveries[topic];
+    if (previous != null &&
+        previous.index == index &&
+        previous.wordIds.length == wordIds.length &&
+        previous.wordIds.asMap().entries.every((e) => e.value == wordIds[e.key])) {
+      return;
+    }
+    _discoveries[topic] = bookmark;
+    _changed();
+  }
+
+  void finishGuidedDiscovery(String topic) {
+    if (_discoveries.remove(topic) != null) _changed();
+  }
+
   // Preview reading positions never enter the learner's scored history.
   static const _readingKey = 'pupilex.study.v1.resume.';
+  static const _lastReadingDirectionKey = '${_readingKey}lastDirection';
+
+  String? get readingDirection {
+    final value = _prefs.get(_lastReadingDirectionKey);
+    return value is String ? value : null;
+  }
 
   String? readingPosition(String direction) {
     final value = _prefs.get('$_readingKey$direction');
@@ -315,9 +383,10 @@ class ProgressStore extends ChangeNotifier {
   Future<bool> bookmarkReading(String direction, String? nextWord) async {
     final key = '$_readingKey$direction';
     try {
-      return nextWord == null
-          ? await _prefs.remove(key)
-          : await _prefs.setString(key, nextWord);
+      if (nextWord == null) return await _prefs.remove(key);
+      if (!await _prefs.setString(key, nextWord)) return false;
+      if (readingDirection == direction) return true;
+      return await _prefs.setString(_lastReadingDirectionKey, direction);
     } catch (_) {
       return false;
     }
@@ -325,6 +394,7 @@ class ProgressStore extends ChangeNotifier {
 
   Future<void> resetAll() async {
     _wp.clear();
+    _discoveries.clear();
     xp = 0;
     bestStreak = 0;
     lastActive = null;

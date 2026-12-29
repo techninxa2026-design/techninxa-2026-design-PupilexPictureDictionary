@@ -568,6 +568,11 @@ void main() {
       expect(find.text('Box'), findsOneWidget);
       await t.pageBack();
       await t.pumpAndSettle();
+      await t.pageBack();
+      await t.pumpAndSettle();
+      await tap('study-library');
+      expect(t.widget<ChoiceChip>(k('path:englishSpanish')).selected, isTrue);
+      expect(k('study-resume'), findsOneWidget);
       await tap('path:bengaliEnglish');
       expect(k('study-resume'), findsNothing);
       await tap('path:englishSpanish');
@@ -578,6 +583,7 @@ void main() {
       final restored = await ProgressStore.load();
       addTearDown(restored.dispose);
       expect(restored.readingPosition('englishSpanish'), 'box');
+      expect(restored.readingDirection, 'englishSpanish');
       await tap('study-next');
       await tap('study-close');
       expect(store.readingPosition('englishSpanish'), isNull);
@@ -588,6 +594,7 @@ void main() {
       await store.bookmarkReading('picture', wordId);
       await store.resetAll();
       expect(store.readingPosition('picture'), isNull);
+      expect(store.readingDirection, isNull);
       await t.pumpWidget(const SizedBox());
     },
   );

@@ -100,7 +100,10 @@ class _StudyPathState extends State<StudyPath> {
   late final store = context.read<ProgressStore>();
   late final sets = dictionarySets(repo);
   final filter = TextEditingController();
-  StudyDirection direction = StudyDirection.englishBengali;
+  late StudyDirection direction = StudyDirection.values.firstWhere(
+    (mode) => mode.name == store.readingDirection,
+    orElse: () => StudyDirection.englishBengali,
+  );
   String query = '';
   bool savedOnly = false;
   bool opening = false;

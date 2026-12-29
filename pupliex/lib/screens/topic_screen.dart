@@ -917,7 +917,6 @@ class TopicPracticePanel extends StatelessWidget {
   const TopicPracticePanel({super.key, required this.topic});
   @override
   Widget build(BuildContext context) {
-    final store = context.watch<ProgressStore>();
     final approved = context.read<PictureApprovals?>()?.ids ?? const <String>{};
     final reviewed = context.watch<Reviewed2DTransition?>();
     final visual = topic.words.any((w) => reviewed?.wordImage(w.id, gradedCapability: 'recognition') != null);
@@ -981,15 +980,7 @@ class TopicPracticePanel extends StatelessWidget {
             hint: 'Say it aloud',
           ),
         ];
-    void learn() {
-      final words = planGuidedWords(topic, store);
-      if (words.isEmpty) return;
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => GuidedLessonScreen(topic: topic, words: words),
-        ),
-      );
-    }
+    void learn() => openGuidedLesson(context, topic);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
