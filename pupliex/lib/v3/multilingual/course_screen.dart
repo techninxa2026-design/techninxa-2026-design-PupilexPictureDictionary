@@ -57,6 +57,12 @@ String languageName(String tag) => switch(tag.split('-').first) {
   'en'=>'English', 'bn'=>'বাংলা', 'es'=>'Español', _=>tag,
 };
 
+/// The offline study edition has its own course picker. Only offer the
+/// separate signed-course entry point when a trust configuration exists.
+bool get signedCourseConfigured =>
+    const String.fromEnvironment('PUPILEX_COURSE_KEY_ID').isNotEmpty &&
+    const String.fromEnvironment('PUPILEX_COURSE_PUBLIC_KEY').isNotEmpty;
+
 Future<void> openLanguageCourses(BuildContext context) async {
   await context.read<Speaker>().stop();
   if (!context.mounted) return;
@@ -83,7 +89,7 @@ class _LanguageCoursesScreenState extends State<LanguageCoursesScreen> {
   bool get _hasBundled => _bundledPin.isNotEmpty;
   bool _importing = false, _cancelImport = false;
   int _importedBytes = 0, _totalBytes = 0;
-  bool get _hasTrust => _keyId.isNotEmpty && _key.isNotEmpty;
+  bool get _hasTrust => signedCourseConfigured;
 
   @override
   void initState() {

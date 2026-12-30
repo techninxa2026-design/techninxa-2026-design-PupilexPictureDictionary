@@ -1135,5 +1135,7 @@
   "offlineRated": "Practice saved",
   "offlinePracticeGoal": "Daily practice",
   "offlinePracticeGoalInfo": "Count each word you practice once a day in this course.",
-  "offlineClear": "Clear this course’s self-check reminders, daily practice and unfinished rounds? Your saved words and other courses will stay."
+  "offlineClear": "Clear this course’s self-check reminders, daily practice and unfinished rounds? Your saved words and other courses will stay.",
+  "studyLanguagePair": "{source} to {target}",
+  "@studyLanguagePair": {"placeholders":{"source":{"type":"String"},"target":{"type":"String"}}}
 }

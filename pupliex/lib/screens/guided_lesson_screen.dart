@@ -56,6 +56,21 @@ Topic? recommendedWorld(Repository repo, ProgressStore store) {
   return last != null && last.words.isNotEmpty ? last : topics.first;
 }
 
+/// Both entry points follow the same course-specific checkpoint even
+/// after a learner browses another topic or changes the language pair.
+Topic? recommendedStudyWorld(Repository repo, ProgressStore store) {
+  final history = store.studyHistory();
+  final pending = repo.topicOrNull(history.currentLesson);
+  if (pending != null && pending.words.isNotEmpty) return pending;
+  final last = repo.topicOrNull(store.lastTopicId);
+  final starter = repo.topicOrNull('t028');
+  bool hasNew(Topic t) => t.words.any((w) => !history.practiced(w.id));
+  if (last != null && hasNew(last)) return last;
+  if (starter != null && hasNew(starter)) return starter;
+  return repo.learnableTopics.where(hasNew).firstOrNull ??
+      (last != null && last.words.isNotEmpty ? last : repo.learnableTopics.firstOrNull);
+}
+
 void openGuidedLesson(BuildContext context, Topic topic) {
   final store = context.read<ProgressStore>();
   final images = context.read<GeneratedWordImages?>();

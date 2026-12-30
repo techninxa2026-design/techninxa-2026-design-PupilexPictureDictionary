@@ -656,5 +656,7 @@
   "offlineRated": "Práctica guardada",
   "offlinePracticeGoal": "Práctica diaria",
   "offlinePracticeGoalInfo": "Cada palabra que practiques en este curso cuenta una vez al día.",
-  "offlineClear": "¿Quieres borrar los recordatorios, la práctica diaria y las rondas pendientes de este curso? Se conservarán las palabras guardadas y los demás cursos."
+  "offlineClear": "¿Quieres borrar los recordatorios, la práctica diaria y las rondas pendientes de este curso? Se conservarán las palabras guardadas y los demás cursos.",
+  "studyLanguagePair": "{source} a {target}",
+  "@studyLanguagePair": {"placeholders":{"source":{"type":"String"},"target":{"type":"String"}}}
 }

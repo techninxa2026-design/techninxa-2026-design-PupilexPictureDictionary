@@ -1341,7 +1341,7 @@ void main() {
     for (final key in ['daily','flashcards','mixed']) {
       await tap(key);
       expect(find.byType(StudyRoundScreen),findsOneWidget);
-      expect(find.text('English → Español'),findsOneWidget);
+      expect(find.text('English to Español'),findsOneWidget);
       expect(find.byKey(const ValueKey('course-round-target')),findsNothing);
       await tap('course-round-reveal');
       expect(find.byKey(const ValueKey('course-round-target')),findsOneWidget);
@@ -1349,6 +1349,7 @@ void main() {
       await t.pumpAndSettle();
     }
     expect(store.studyHistory().count,1);
+    expect(recommendedStudyWorld(repo,store)?.id,repo.topics.first.id);
     expect(store.xp,0);
     expect(store.wordsSeen,0);
     expect(store.sessions,0);

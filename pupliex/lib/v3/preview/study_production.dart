@@ -171,8 +171,9 @@ class _StudyProductionState extends State<StudyProduction> {
       return;
     }
     FocusScope.of(context).unfocus();
-    if (attempt.trim().isNotEmpty)
+    if (attempt.trim().isNotEmpty) {
       widget.onPracticed?.call(direction, prompt!.word.id);
+    }
     setState(() => revealed = true);
   }
 

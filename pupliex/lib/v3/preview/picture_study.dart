@@ -51,7 +51,7 @@ enum StudyDirection {
 
   String title(AppLocalizations l) => target == null
       ? l.studyPicturesFirst
-      : '${uiLanguageName(source)} → ${uiLanguageName(target!)}';
+      : l.studyLanguagePair(uiLanguageName(source), uiLanguageName(target!));
 }
 
 class _PictureStudyState extends State<PictureStudy> {

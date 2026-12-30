@@ -7,6 +7,8 @@ import '../theme/haptic_prefs.dart';
 
 import 'package:provider/provider.dart';
 
+import '../v3/transition/generated_word_images.dart';
+import '../v3/transition/reviewed_bindings.dart';
 import '../core/progress_store.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../theme/tokens.dart';
@@ -167,7 +169,9 @@ class _AppShellState extends State<AppShell>
         : PxTokens.indigo;
     final repo = context.read<Repository>(),
         store = context.watch<ProgressStore>();
-    final topic = recommendedWorld(repo, store);
+    final study = context.watch<GeneratedWordImages?>()?.glossary != null &&
+        context.watch<Reviewed2DTransition?>() == null;
+    final topic = study ? recommendedStudyWorld(repo, store) : recommendedWorld(repo, store);
     final wide = MediaQuery.sizeOf(context).width >= PxTokens.tablet;
     void learn() {
       HapticPrefs.play(context, PxHaptic.selection);

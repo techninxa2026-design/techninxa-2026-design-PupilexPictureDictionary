@@ -8,6 +8,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
+import '../v3/preview/study_course_picker.dart';
 import '../v3/transition/reviewed_bindings.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../v3/pilot/pilot_preview.dart';
@@ -266,7 +267,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             },
                           ),
                         ]),
-                      if (context.read<V3Foundation?>() != null)
+                      if (study) ...[
+                        const StudyCoursePicker(),
+                        const SizedBox(height: 16),
+                      ],
+                      if (context.read<V3Foundation?>() != null && (!study || signedCourseConfigured))
                         OutlinedButton.icon(
                           onPressed: () => openLanguageCourses(context),
                           icon: const Icon(Icons.language),

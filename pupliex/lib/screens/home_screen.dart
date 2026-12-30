@@ -96,16 +96,11 @@ class HomeScreen extends StatelessWidget {
     final images = context.watch<GeneratedWordImages?>();
     final study = images?.glossary != null && reviewed == null;
     final history = study ? p.studyHistory() : null;
-    final pending = repo.topicOrNull(history?.currentLesson);
-    final resume = pending ?? (study && fallback != null &&
-        fallback.words.every((w) => history!.practiced(w.id))
-          ? repo.learnableTopics.where((t) => t.words.any((w) =>
-              !history!.practiced(w.id))).firstOrNull ?? fallback
-          : fallback);
+    final resume = study ? recommendedStudyWorld(repo, p) : fallback;
     final headerInk = study ? ink : Colors.white;
     final accent = study ? PxTokens.accent(b) : PxTokens.indigo;
     final courses = context.read<V3Foundation?>() != null;
-    final continuing = study ? pending != null : last != null && last.id == resume?.id;
+    final continuing = study ? history!.currentLesson == resume?.id : last != null && last.id == resume?.id;
     return ColoredBox(
       color: surface,
       child: Center(
@@ -295,7 +290,7 @@ class HomeScreen extends StatelessWidget {
                         label: Text(AppLocalizations.of(context).draftReviewTitle),
                       ),
                       const SizedBox(height: PxTokens.s12),
-                      if (courses) ...[
+                      if (courses && signedCourseConfigured) ...[
                         _courses(context),
                         const SizedBox(height: PxTokens.s16),
                       ],
