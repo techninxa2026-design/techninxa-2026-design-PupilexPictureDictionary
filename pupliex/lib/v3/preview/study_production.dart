@@ -26,6 +26,17 @@ typedef StudyProductionPrompt = ({
 /// Draft meanings support a self-check only. No answer or result enters a
 /// graded course, XP, mastery, or SRS. Unresolved glossary rows stay in reading.
 abstract final class StudyProductionCatalog {
+  /// Group exceptionally long phrases without splitting a grapheme or
+  /// dropping a space. Short terms retain one grapheme per tile.
+  static List<String> tileGroups(List<String> graphemes) {
+    if (graphemes.length <= 40) return graphemes;
+    final width = (graphemes.length / 40).ceil();
+    return List.unmodifiable([
+      for (var i = 0; i < graphemes.length; i += width)
+        graphemes.sublist(i, min(i + width, graphemes.length)).join(),
+    ]);
+  }
+
   static List<StudyProductionPrompt> build(
     Iterable<Word> pool,
     PrivateGlossary glossary,
@@ -51,16 +62,14 @@ abstract final class StudyProductionCatalog {
       final targetTiles = graphemeTiles(
         term(word, meaning, direction.target!).trim(),
       );
-      if (source.isEmpty ||
-          targetTiles.isEmpty ||
-          (tiles && targetTiles.length > 40)) {
+      if (source.isEmpty || targetTiles.isEmpty) {
         continue;
       }
       prompts.add((
         word: word,
         source: source,
         target: targetTiles.join(),
-        tiles: targetTiles,
+        tiles: tiles ? tileGroups(targetTiles) : targetTiles,
       ));
     }
     return List.unmodifiable(prompts);
@@ -68,10 +77,11 @@ abstract final class StudyProductionCatalog {
 
   static List<StudyProductionPrompt> round(
     List<StudyProductionPrompt> eligible,
-    Random random,
-  ) {
+    Random random, {
+    int limit = 8,
+  }) {
     final shuffled = eligible.toList()..shuffle(random);
-    return List.unmodifiable(shuffled.take(8));
+    return List.unmodifiable(shuffled.take(limit));
   }
 }
 
@@ -150,6 +160,7 @@ class _StudyProductionState extends State<StudyProduction> {
         tiles: widget.tiles,
       ),
       random,
+      limit: widget.fallback ? 10 : 8,
     );
     index = 0;
     _resetPrompt();
@@ -160,7 +171,8 @@ class _StudyProductionState extends State<StudyProduction> {
       return;
     }
     FocusScope.of(context).unfocus();
-    if (attempt.trim().isNotEmpty) widget.onPracticed?.call(direction, prompt!.word.id);
+    if (attempt.trim().isNotEmpty)
+      widget.onPracticed?.call(direction, prompt!.word.id);
     setState(() => revealed = true);
   }
 
@@ -326,7 +338,7 @@ class _StudyProductionState extends State<StudyProduction> {
                                 child: Text(
                                   p.tiles[i].trim().isEmpty
                                       ? l.productionSpace
-                                      : p.tiles[i],
+                                      : p.tiles[i].replaceAll(' ', '␣'),
                                 ),
                               ),
                           ],
@@ -377,7 +389,7 @@ class _StudyProductionState extends State<StudyProduction> {
                       ),
                       if (hint)
                         Text(
-                          p.tiles.first,
+                          p.tiles.first.replaceAll(' ', '␣'),
                           key: const ValueKey('production-hint-text'),
                           textAlign: TextAlign.center,
                         ),

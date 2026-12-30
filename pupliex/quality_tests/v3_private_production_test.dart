@@ -28,7 +28,7 @@ void main() {
           direction,
           tiles: tiles,
         );
-        expect(eligible.length, greaterThan(3000));
+        expect(eligible.length, repo.wordCount);
         for (final prompt in eligible) {
           expect(prompt.source.trim(), isNotEmpty);
           expect(prompt.target.trim(), isNotEmpty);

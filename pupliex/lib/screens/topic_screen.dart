@@ -200,9 +200,15 @@ Future<void> launchPractice(
       final textOnly = kind == PracticeKind.mixed && !speaker.available &&
           !await speaker.hasStudyVoice(direction.target!);
       if (!context.mounted) return;
+      // Keep the explicit weak/saved order, including its ten distinct
+      // entries. An unfiltered pool can still rotate across the dictionary.
+      final labels = <String>{};
+      final fallbackPool = textOnly && words != null
+          ? pool.where((w) => labels.add(normalizedText(w.text))).take(10).toList()
+          : pool;
       await nav.push(MaterialPageRoute<void>(
         builder: (_) => textOnly
-          ? StudyProduction(images: preview!, pool: pool, tiles: false,
+          ? StudyProduction(images: preview!, pool: fallbackPool, tiles: false,
               initialDirection: direction.name, onPracticed: practiced, fallback: true)
           : StudyRoundScreen(kind: mode, images: preview!, pool: pool, topic: topic),
       ));

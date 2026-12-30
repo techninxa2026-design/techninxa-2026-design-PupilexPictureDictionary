@@ -146,12 +146,16 @@ void main() {
     await t.tap(mixed);
     await t.pump();
     final selector = find.byKey(const ValueKey('focused-lesson'));
-    for (var i = 0; i < 80 && selector.evaluate().isEmpty; i++) {
+    // The selector renders before the asynchronous SQLite progress and
+    // checkpoint reads finish. Wait for the real scoped action as well.
+    final start = find.byKey(const ValueKey('focused-start'));
+    for (var i = 0; i < 160 && start.evaluate().isEmpty; i++) {
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
       await t.pump(const Duration(milliseconds: 40));
     }
+    expect(start, findsOneWidget);
     expect(t.widget<DropdownButton<String>>(selector).value, lessonId);
     await t.pumpWidget(const SizedBox.shrink());
   });

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/v3/preview/picture_study.dart';
+import 'package:pupliex/v3/multilingual/language_rules.dart';
+import 'package:pupliex/v3/preview/study_production.dart';
 import 'package:pupliex/v3/preview/study_review_schedule.dart';
 import 'package:pupliex/v3/preview/study_round.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,6 +38,16 @@ void main() {
     topic: topic,
     prompts: words.take(count).toList(),
   );
+
+  test('Long phrases preserve spaces, accents and whole Bengali graphemes', () {
+    for (final text in ['বাংলা শব্দ', 'árbol con flores', 'a long example']) {
+      final letters = graphemeTiles(List.filled(12, text).join(' '));
+      final grouped = StudyProductionCatalog.tileGroups(letters);
+      expect(grouped.length, inInclusiveRange(2, 40));
+      expect(grouped.join(), letters.join());
+      expect(grouped.expand(graphemeTiles), orderedEquals(letters));
+    }
+  });
 
   test('Reset affects only the selected course and its reminders', () async {
     for (final course in [es, bn]) {
