@@ -14,6 +14,9 @@ import 'package:pupliex/core/audio.dart';
 import 'package:pupliex/core/progress_store.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/topic_screen.dart';
+import 'package:pupliex/screens/guided_lesson_screen.dart';
+import 'package:pupliex/v3/preview/study_course_picker.dart';
+import 'package:pupliex/v3/preview/study_round_screen.dart';
 import 'package:pupliex/screens/progress_screen.dart';
 import 'package:pupliex/v3/preview/picture_study.dart';
 import 'package:pupliex/v3/preview/study_production.dart';
@@ -50,6 +53,8 @@ class _StudyVoice extends WorldVoice {
 class _NoStudyVoice extends _StudyVoice {
   _NoStudyVoice(super.store) { available=false; }
   @override Future<void> init() async {available=false;}
+  @override
+  Future<bool> hasStudyVoice(String language) async => false;
 }
 
 class _ListeningVoice extends _StudyVoice {
@@ -1278,6 +1283,76 @@ void main() {
     expect(find.descendant(of:counts,matching:find.text('0 due · 2 new · 0 scheduled')),findsOneWidget);
     expect(store.xp,0); expect(store.progressOf('box'),isNull);
     expect(t.takeException(),isNull); await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Selected course reaches guided discovery, exact resume, daily and flashcards', (t) async {
+    glossaryFixture();
+    final images = (await t.runAsync(() => GeneratedWordImages.load(repo,bundle:bundle)))!;
+    final store = await freshStudyProgress();
+    addTearDown(store.dispose);
+    store.updateSettings(autoSpeak:false);
+    final voice = _StudyVoice(store);
+    await t.binding.setSurfaceSize(const Size(320,568));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(MultiProvider(providers:[
+      Provider<Repository>.value(value:repo),
+      Provider<Speaker>.value(value:voice),
+      Provider<GeneratedWordImages?>.value(value:images),
+      Provider<PictureApprovals>.value(value:const PictureApprovals.empty()),
+      ChangeNotifierProvider<ProgressStore>.value(value:store),
+    ],child:MaterialApp(
+      supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:AppLocalizations.localizationsDelegates,
+      home:Builder(builder:(context)=>Scaffold(body:SafeArea(child:Column(children:[
+        const StudyCoursePicker(),
+        FilledButton(key:const ValueKey('learn'),onPressed:()=>openGuidedLesson(context,repo.topics.first),child:const Text('Learn')),
+        for (final k in [PracticeKind.daily,PracticeKind.flashcards,PracticeKind.mixed])
+          FilledButton(key:ValueKey(k.name),onPressed:()=>launchPractice(context,k),
+              child:Text(k.name)),
+      ])))),
+    )));
+    Future<void> tap(String name) async {
+      final target = find.byKey(ValueKey(name));
+      await t.ensureVisible(target);
+      await t.pumpAndSettle();
+      await t.tap(target);
+      await t.pumpAndSettle();
+      expect(t.takeException(),isNull);
+    }
+    await tap('study-course-picker');
+    await tap('study-course:englishSpanish');
+    expect(store.studyCourse,'englishSpanish');
+    expect(store.readingDirection,isNull);
+    await tap('learn');
+    expect(find.byType(StudyRoundScreen),findsOneWidget);
+    await tap('course-round-voice');
+    expect(voice.spoken.single,startsWith('es:'));
+    await tap('course-round-next');
+    await tap('course-round-next');
+    expect(find.byKey(const ValueKey('course-round-target')),findsNothing);
+    await tap('course-round-reveal');
+    await tap('course-round-remembered');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await tap('learn');
+    expect(find.byKey(const ValueKey('course-round-input')),findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    for (final key in ['daily','flashcards','mixed']) {
+      await tap(key);
+      expect(find.byType(StudyRoundScreen),findsOneWidget);
+      expect(find.text('English → Español'),findsOneWidget);
+      expect(find.byKey(const ValueKey('course-round-target')),findsNothing);
+      await tap('course-round-reveal');
+      expect(find.byKey(const ValueKey('course-round-target')),findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+    }
+    expect(store.studyHistory().count,1);
+    expect(store.xp,0);
+    expect(store.wordsSeen,0);
+    expect(store.sessions,0);
+    await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('Private mixed quiz with no graded cues offers multilingual ungraded text study',(t) async {

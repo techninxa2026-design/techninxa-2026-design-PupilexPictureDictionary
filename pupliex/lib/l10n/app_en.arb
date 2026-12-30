@@ -1128,5 +1128,12 @@
   "textStudyTitle": "Text-only self-study",
   "textStudyFallbackNote": "No usable voice or approved picture cues are available for this quiz. Study the words without grades or XP.",
   "textStudyPrompt": "Read the word, then try writing it from memory.",
-  "textStudyHide": "Hide and recall"
+  "textStudyHide": "Hide and recall",
+  "offlineRecognizer": "Speaking uses an on-device recognizer for your target language. You can also type your answer.",
+  "offlineTodayDone": "You finished today’s challenge. Come back tomorrow.",
+  "offlineTryText": "Use a text clue",
+  "offlineRated": "Practice saved",
+  "offlinePracticeGoal": "Daily practice",
+  "offlinePracticeGoalInfo": "Count each word you practice once a day in this course.",
+  "offlineClear": "Clear this course’s self-check reminders, daily practice and unfinished rounds? Your saved words and other courses will stay."
 }

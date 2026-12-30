@@ -1,5 +1,8 @@
 import '../widgets/ui_emoji.dart';
 import '../v3/transition/generated_word_images.dart';
+import '../v3/preview/study_round_screen.dart';
+import '../v3/preview/study_production.dart';
+import '../v3/preview/study_review_stats.dart';
 import '../v3/preview/study_path.dart';
 import '../v3/data/foundation.dart';
 import '../v3/multilingual/course_screen.dart';
@@ -84,7 +87,7 @@ class HomeScreen extends StatelessWidget {
         featured = recommendedWorld(repo, p),
         today = wordOfDay(repo, now);
     final last = repo.topicOrNull(p.lastTopicId);
-    final resume = last != null && last.words.isNotEmpty ? last : featured;
+    final fallback = last != null && last.words.isNotEmpty ? last : featured;
     final speaker = context.read<Speaker>();
     final reviewed = context.watch<Reviewed2DTransition?>();
     final b = Theme.of(context).brightness,
@@ -92,10 +95,17 @@ class HomeScreen extends StatelessWidget {
     final surface = PxTokens.background(b);
     final images = context.watch<GeneratedWordImages?>();
     final study = images?.glossary != null && reviewed == null;
+    final history = study ? p.studyHistory() : null;
+    final pending = repo.topicOrNull(history?.currentLesson);
+    final resume = pending ?? (study && fallback != null &&
+        fallback.words.every((w) => history!.practiced(w.id))
+          ? repo.learnableTopics.where((t) => t.words.any((w) =>
+              !history!.practiced(w.id))).firstOrNull ?? fallback
+          : fallback);
     final headerInk = study ? ink : Colors.white;
     final accent = study ? PxTokens.accent(b) : PxTokens.indigo;
     final courses = context.read<V3Foundation?>() != null;
-    final continuing = last != null && last.id == resume?.id;
+    final continuing = study ? pending != null : last != null && last.id == resume?.id;
     return ColoredBox(
       color: surface,
       child: Center(
@@ -308,7 +318,9 @@ class HomeScreen extends StatelessWidget {
                             .dueWords(repo, limit: repo.wordCount)
                             .length;
                         final due = engine.reviewableCount;
-                        final daily = engine.dailyChallenge().length;
+                        final done = history?.completedDaily(dayKey(now)) ?? false;
+                        final daily = study ? (done ? 0 : math.min(10, images!.glossary!.count))
+                            : engine.dailyChallenge().length;
                         return LayoutBuilder(
                           builder: (context, constraints) {
                             final sideBySide =
@@ -345,14 +357,14 @@ class HomeScreen extends StatelessWidget {
                               index: 3,
                               child: _ActivityTile(
                                 title: 'Daily challenge',
-                                value: '$daily',
+                                value: done ? '✓' : '$daily',
                                 shine: daily > 0,
-                                subtitle: daily == 0
+                                subtitle: done ? 'Done' : daily == 0
                                     ? 'No questions available'
                                     : 'Questions',
                                 icon: Icons.bolt_rounded,
                                 color: PxTokens.sun,
-                                onTap: daily == 0 && audioAvailable
+                                onTap: !study && daily == 0 && audioAvailable
                                     ? null
                                     : () => unawaited(
                                         launchPractice(context, PracticeKind.daily),
@@ -395,9 +407,10 @@ class HomeScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const _DailyGoal(),
+                                _DailyGoal(practiceCount: history!.countOn(dayKey(now))),
                                 const SizedBox(height: 12),
-                                _stats(context, p, now),
+                                Text(AppLocalizations.of(context).offlinePracticeGoalInfo,
+                                  style: PxText.bodyM.copyWith(color: Colors.white)),
                               ],
                             ),
                           ),
@@ -730,14 +743,17 @@ class _GoalHero extends StatelessWidget {
 }
 
 class _DailyGoal extends StatelessWidget {
-  const _DailyGoal();
+  final int? practiceCount;
+  const _DailyGoal({this.practiceCount});
   @override
   Widget build(BuildContext context) {
     final p = context.watch<ProgressStore>();
-    final fraction = (p.todayXp / p.dailyGoal).clamp(0.0, 1.0).toDouble();
-    final mood = p.goalReached
+    final achieved = practiceCount ?? p.todayXp;
+    final goal = practiceCount == null ? p.dailyGoal : p.studyWordGoal;
+    final fraction = (achieved / goal).clamp(0.0, 1.0).toDouble();
+    final mood = achieved >= goal
         ? PipMood.cheer
-        : p.todayXp == 0
+        : achieved == 0
         ? PipMood.sleepy
         : PipMood.happy;
     return Row(children: [
@@ -752,7 +768,9 @@ class _DailyGoal extends StatelessWidget {
       const SizedBox(width: PxTokens.s12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
         UiText('Daily goal',style: PxText.label.copyWith(color: Colors.white)),
-        Text('${p.todayXp} / ${p.dailyGoal} XP',style: PxText.bodyL.copyWith(color: Colors.white)),
+        Text(practiceCount == null ? '$achieved / $goal XP' :
+          '$achieved / ${uiArgs(context, '{a} words', [goal])}',
+          style: PxText.bodyL.copyWith(color: Colors.white)),
       ])),
       if (MediaQuery.textScalerOf(context).scale(16) <= 25)
         PipMascot(mood: mood,size: 42),
@@ -892,6 +910,11 @@ class _DailyWord extends StatelessWidget {
     final p = context.watch<ProgressStore>(),
         b = Theme.of(context).brightness,
         ink = PxTokens.ink(b);
+    final glossary = context.watch<GeneratedWordImages?>()?.glossary;
+    final direction = draftCourseDirection(p.studyCourse);
+    final prompt = glossary != null && context.watch<Reviewed2DTransition?>() == null
+        ? StudyProductionCatalog.build([word], glossary, direction, tiles:false).firstOrNull
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -920,8 +943,14 @@ class _DailyWord extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        word.display,
+                        prompt?.target ?? word.display,
+                        locale: prompt == null ? null : Locale(direction.target!),
                         style: PxText.titleL.copyWith(color: ink),
+                      ),
+                      if (prompt != null) Text(
+                        prompt.source,
+                        locale: Locale(direction.source),
+                        style: PxText.titleM.copyWith(color: PxTokens.accent(b)),
                       ),
                       Text(
                         topic.title +
@@ -940,6 +969,13 @@ class _DailyWord extends StatelessWidget {
               icon: const Icon(Icons.volume_up_rounded),
               onPressed: () async {
                 final speaker = context.read<Speaker>();
+                if (prompt != null) {
+                  final ok = await playStudyTarget(speaker, prompt, direction);
+                  if (!ok && context.mounted) {
+                    PxToast.show(context, AppLocalizations.of(context).voiceUnavailable);
+                  }
+                  return;
+                }
                 p.markSeen(word);
                 await speaker.say(word.speech);
                 if (context.mounted && !speaker.available) {

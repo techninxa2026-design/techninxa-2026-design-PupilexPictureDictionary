@@ -27,11 +27,15 @@ class StudyReview extends StatefulWidget {
     required this.pool,
     required this.voice,
     this.initialDirection,
+    this.initialSkill = StudyReviewSkill.recognition,
+    this.onPracticed,
   });
   final GeneratedWordImages images;
   final List<Word> pool;
   final Speaker voice;
   final String? initialDirection;
+  final StudyReviewSkill initialSkill;
+  final void Function(StudyDirection, String)? onPracticed;
 
   @override
   State<StudyReview> createState() => _StudyReviewState();
@@ -42,7 +46,7 @@ class _StudyReviewState extends State<StudyReview> with WidgetsBindingObserver {
     (d) => d.name == widget.initialDirection,
     orElse: () => StudyDirection.englishBengali,
   );
-  StudyReviewSkill skill = StudyReviewSkill.recognition;
+  late StudyReviewSkill skill = widget.initialSkill;
   StudyReviewSchedule? schedule;
   List<StudyProductionPrompt>? deck;
   final input = TextEditingController();
@@ -180,6 +184,7 @@ class _StudyReviewState extends State<StudyReview> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() => saving = false);
     if (ok) {
+      widget.onPracticed?.call(direction, p.word.id);
       _advance();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

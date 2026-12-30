@@ -1,3 +1,4 @@
+import '../v3/preview/study_course_picker.dart';
 import '../widgets/ui_emoji.dart';
 import '../l10n/ui_text.dart';
 import '../widgets/interface_language_picker.dart';
@@ -54,6 +55,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int page = 0, goal = 60, nod = 0;
   String avatar = '🦊';
   bool saving = false;
+  String? course;
+  bool get multilingual => context.read<GeneratedWordImages?>()?.glossary != null &&
+      context.read<Reviewed2DTransition?>() == null;
   @override
   void dispose() {
     name.dispose();
@@ -80,6 +84,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (saving) return;
     setState(() => saving = true);
     final p = context.read<ProgressStore>();
+    if (multilingual && !await p.selectStudyCourse(course ?? p.studyCourse)) {
+      if (!mounted) return;
+      setState(() => saving = false);
+      PxToast.show(context, 'Profile could not be confirmed saved.');
+      return;
+    }
+    if (!mounted) return;
     p.completeOnboarding(
       name: name.text.trim().isEmpty ? 'Explorer' : name.text,
       avatar: avatar,
@@ -275,6 +286,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   List<Widget> _profile() {
     final b = Theme.of(context).brightness, ink = PxTokens.ink(b);
     return [
+      if (multilingual) ...[
+        StudyCoursePicker(
+          selected: course ?? context.read<ProgressStore>().studyCourse,
+          onSelected: (name) => setState(() => course = name),
+        ),
+        const SizedBox(height: PxTokens.s12),
+      ],
       TextField(
         controller: name,
         maxLength: 40,
@@ -457,7 +475,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                             ),
                             Text(
-                              uiArgs(context,'{a} XP · {b}',[g.$2,uiText(context,g.$3)]),
+                              multilingual
+                                  ? uiArgs(context,'{a} words', [g.$2 ~/ 10])
+                                  : uiArgs(context,'{a} XP · {b}',[g.$2,uiText(context,g.$3)]),
                               style: PxText.bodyM
                                   .copyWith(
                                     color:

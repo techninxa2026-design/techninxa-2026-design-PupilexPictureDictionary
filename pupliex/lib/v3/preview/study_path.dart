@@ -166,7 +166,7 @@ class _StudyPathState extends State<StudyPath> {
   late final sets = dictionarySets(repo);
   final filter = TextEditingController();
   late StudyDirection direction = StudyDirection.values.firstWhere(
-    (mode) => mode.name == store.readingDirection,
+    (mode) => mode.name == (widget.resumeOnOpen ? store.readingDirection : store.studyCourse),
     orElse: () => StudyDirection.englishBengali,
   );
   String query = '';

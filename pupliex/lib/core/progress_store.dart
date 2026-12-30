@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
+import 'study_history.dart';
 import 'repository.dart';
 
 String dayKey(DateTime d) =>
@@ -369,6 +370,52 @@ class ProgressStore extends ChangeNotifier {
   // Preview reading positions never enter the learner's scored history.
   static const _readingKey = 'pupilex.study.v1.resume.';
   static const _lastReadingDirectionKey = '${_readingKey}lastDirection';
+
+  // A reading bookmark may also be picture-only. Keep the learner's
+  // language pair independent of that bookmark and of the interface locale.
+  static const _courseKey = 'pupilex.study.course';
+  static const _courseNames = {'englishBengali', 'bengaliEnglish', 'englishSpanish'};
+
+  final _histories = <String, StudyHistory>{};
+  bool _disposed = false;
+
+  StudyHistory studyHistory([String? name]) {
+    final direction = name ?? studyCourse;
+    if (!_courseNames.contains(direction)) throw ArgumentError.value(direction);
+    return _histories.putIfAbsent(direction, () => StudyHistory(_prefs, direction, () {
+      if (!_disposed) notifyListeners();
+    }));
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  int get studyWordGoal => (dailyGoal / 10).ceil().clamp(1, 100);
+  String get studyCourse {
+    final saved = _prefs.get(_courseKey);
+    if (saved is String && _courseNames.contains(saved)) return saved;
+    final legacy = readingDirection;
+    return legacy != null && _courseNames.contains(legacy)
+        ? legacy : 'englishBengali';
+  }
+
+  Future<bool> selectStudyCourse(String name) async {
+    if (!_courseNames.contains(name)) return false;
+    if (_prefs.get(_courseKey) == name) return true;
+    try {
+      if (await _prefs.setString(_courseKey, name)) {
+        if (!_disposed) notifyListeners();
+        return true;
+      }
+    } catch (_) {
+      // Restore the platform copy if the preference cache was optimistic.
+    }
+    try { await _prefs.reload(); } catch (_) {}
+    return false;
+  }
 
   String? get readingDirection {
     final value = _prefs.get(_lastReadingDirectionKey);

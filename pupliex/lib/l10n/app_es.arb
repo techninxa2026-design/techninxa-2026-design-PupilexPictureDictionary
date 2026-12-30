@@ -649,5 +649,12 @@
   "textStudyTitle": "Práctica personal con texto",
   "textStudyFallbackNote": "No hay voz utilizable ni pistas visuales aprobadas para este cuestionario. Estudia las palabras sin notas ni XP.",
   "textStudyPrompt": "Lee la palabra y luego intenta escribirla de memoria.",
-  "textStudyHide": "Ocultar y recordar"
+  "textStudyHide": "Ocultar y recordar",
+  "offlineRecognizer": "La práctica oral usa el reconocimiento del dispositivo en el idioma que aprendes. También puedes escribir la respuesta.",
+  "offlineTodayDone": "Ya completaste el reto de hoy. Vuelve mañana.",
+  "offlineTryText": "Usar una pista escrita",
+  "offlineRated": "Práctica guardada",
+  "offlinePracticeGoal": "Práctica diaria",
+  "offlinePracticeGoalInfo": "Cada palabra que practiques en este curso cuenta una vez al día.",
+  "offlineClear": "¿Quieres borrar los recordatorios, la práctica diaria y las rondas pendientes de este curso? Se conservarán las palabras guardadas y los demás cursos."
 }

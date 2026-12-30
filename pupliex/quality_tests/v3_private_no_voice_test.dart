@@ -24,6 +24,8 @@ class _UnavailableVoice extends Speaker {
 
   @override
   Future<void> stop() async {}
+  @override
+  Future<bool> hasStudyVoice(String language) async => false;
 }
 
 void main() {

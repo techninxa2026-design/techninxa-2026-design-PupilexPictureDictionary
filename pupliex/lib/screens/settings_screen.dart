@@ -8,6 +8,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
+import '../v3/transition/reviewed_bindings.dart';
+import '../v3/transition/generated_word_images.dart';
 import '../v3/pilot/pilot_preview.dart';
 import '../v3/data/foundation.dart';
 import '../v3/multilingual/course_screen.dart';
@@ -151,6 +153,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<ProgressStore>();
+    final study = context.watch<GeneratedWordImages?>()?.glossary != null &&
+        context.watch<Reviewed2DTransition?>() == null;
     final b = Theme.of(context).brightness, surface = PxTokens.surface(b);
     return Scaffold(
       backgroundColor: surface,
@@ -268,7 +272,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           icon: const Icon(Icons.language),
                           label: const UiText('Language courses'),
                         ),
-                      const UiText('Daily XP goal', style: PxText.titleM),
+                      if (study)
+                        Text(AppLocalizations.of(context).offlinePracticeGoal, style: PxText.titleM)
+                      else
+                        const UiText('Daily XP goal', style: PxText.titleM),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -276,7 +283,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         children: [
                           for (final g in <int>{30, 60, 100, 150, p.dailyGoal})
                             PxChip(
-                              label: '$g XP',
+                              label: study ? uiArgs(context, '{a} words', [(g / 10).ceil()]) : '$g XP',
                               selected: p.dailyGoal == g,
                               onSelected: (_) => p.updateSettings(goal: g),
                             ),

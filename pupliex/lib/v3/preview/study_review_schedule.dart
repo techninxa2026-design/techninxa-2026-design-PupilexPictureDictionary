@@ -21,7 +21,8 @@ final class StudyReviewSchedule {
   final SharedPreferences _prefs;
   final String _key;
   final List<StudyProductionPrompt> _prompts;
-  final Map<String, String> _revisions;
+  final Map<String, StudyProductionPrompt> _byId;
+  final _revisions = <String, String>{};
   final int Function() clock;
   Map<String, StudyReviewEntry> _entries;
   static final _activeWrites = <String>{};
@@ -30,12 +31,12 @@ final class StudyReviewSchedule {
     this._prefs,
     this._key,
     this._prompts,
-    this._revisions,
+    this._byId,
     this.clock,
     this._entries,
   );
 
-  static String _revision(StudyProductionPrompt prompt) => sha256
+  static String revisionFor(StudyProductionPrompt prompt) => sha256
       .convert(
         utf8.encode(
           jsonEncode([
@@ -90,6 +91,39 @@ final class StudyReviewSchedule {
     return result;
   }
 
+  static Future<bool> clearCourse(StudyDirection direction) async {
+    if (direction.target == null) return false;
+    final keys = [
+      for (final skill in StudyReviewSkill.values)
+        '$_prefix${direction.name}.${skill.name}',
+    ];
+    if (keys.any(_activeWrites.contains)) return false;
+    _activeWrites.addAll(keys);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final old = {
+        for (final key in keys)
+          if (prefs.get(key) case final String value) key: value,
+      };
+      try {
+        for (final key in keys) {
+          if (prefs.containsKey(key) && !await prefs.remove(key)) {
+            throw StateError('Unable to clear reminders');
+          }
+        }
+        return true;
+      } catch (_) {
+        for (final row in old.entries) {
+          await prefs.setString(row.key, row.value);
+        }
+        await prefs.reload();
+        return false;
+      }
+    } finally {
+      _activeWrites.removeAll(keys);
+    }
+  }
+
   static Future<StudyReviewSchedule> open(
     SharedPreferences prefs, {
     required StudyDirection direction,
@@ -100,32 +134,39 @@ final class StudyReviewSchedule {
     if (direction.target == null) throw ArgumentError('Choose a language pair');
     final key = '$_prefix${direction.name}.${skill.name}';
     final byId = {for (final p in prompts) p.word.id: p};
-    final revisions = {for (final p in byId.values) p.word.id: _revision(p)};
     return StudyReviewSchedule._(
       prefs,
       key,
       List.unmodifiable(byId.values),
-      Map.unmodifiable(revisions),
+      Map.unmodifiable(byId),
       clock ?? () => DateTime.now().millisecondsSinceEpoch,
       _read(prefs, key),
     );
   }
 
+  // Hash only rated words or the one being rated. Opening a picker on
+  // a fresh install should not hash the entire dictionary for every skill.
+  String? _expected(String id) {
+    final p = _byId[id];
+    if (p == null) return null;
+    return _revisions.putIfAbsent(id, () => revisionFor(p));
+  }
+
   StudyReviewEntry? _entryById(String id) {
-    final row = _entries[id], revision = _revisions[id];
-    return revision != null && row?.revision == revision ? row : null;
+    final row = _entries[id];
+    return row != null && row.revision == _expected(id) ? row : null;
   }
 
   StudyReviewEntry? entry(StudyProductionPrompt prompt) {
     final id = prompt.word.id;
-    return _revisions[id] == _revision(prompt) ? _entryById(id) : null;
+    return _expected(id) == revisionFor(prompt) ? _entryById(id) : null;
   }
 
   /// Read-only snapshot of valid current revisions, without rehashing every
   /// prompt on row rendering. Stale or out-of-scope ratings are excluded.
   Map<String, StudyReviewEntry> get validEntries => Map.unmodifiable({
-    for (final prompt in _prompts)
-      if (_entryById(prompt.word.id) case final entry?) prompt.word.id: entry,
+    for (final id in _entries.keys)
+      if (_entryById(id) case final entry?) id: entry,
   });
 
   int get totalCount => _prompts.length;
@@ -164,9 +205,9 @@ final class StudyReviewSchedule {
     StudyProductionPrompt prompt, {
     required bool remembered,
   }) async {
-    final id = prompt.word.id, revision = _revisions[id];
+    final id = prompt.word.id, revision = _expected(id);
     if (revision == null ||
-        revision != _revision(prompt) ||
+        revision != revisionFor(prompt) ||
         !_activeWrites.add(_key)) {
       return false;
     }

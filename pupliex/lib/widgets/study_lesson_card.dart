@@ -9,6 +9,7 @@ import '../l10n/ui_text.dart';
 import '../theme/px_text.dart';
 import '../theme/tokens.dart';
 import '../v3/transition/generated_word_images.dart';
+import '../v3/preview/study_course_picker.dart';
 import 'cover_art.dart';
 import 'px_button.dart';
 import 'px_progress.dart';
@@ -32,7 +33,8 @@ class StudyLessonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressStore>();
-    final mastered = progress.topicStats(topic).mastered;
+    final history = progress.studyHistory();
+    final practiced = topic.words.where((w) => history.practiced(w.id)).length;
     final size = MediaQuery.sizeOf(context);
     final compact = size.height < 700;
     return Material(
@@ -53,18 +55,9 @@ class StudyLessonCard extends StatelessWidget {
                   topic: topic,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: PxTokens.deepOcean,
-                    borderRadius: BorderRadius.circular(PxTokens.md),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: UiText('Up next', style: PxText.label.copyWith(color: Colors.white)),
-                  ),
-                ),
+              const Padding(
+                padding: EdgeInsets.all(10),
+                child: StudyCoursePicker(compact: true),
               ),
             ],
           ),
@@ -80,14 +73,14 @@ class StudyLessonCard extends StatelessWidget {
                   children: [
                     Text(topic.title, style: PxText.titleL.copyWith(color: Colors.white)),
                     Text(
-                      uiArgs(context, '{a} of {b} mastered', [mastered, topic.words.length]),
+                      '$practiced / ${uiArgs(context, '{a} words', [topic.words.length])}',
                       style: PxText.label.copyWith(color: PxTokens.tonalLight),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 PxProgressBar(
-                  value: progress.topicFraction(topic),
+                  value: topic.words.isEmpty ? 0 : practiced / topic.words.length,
                   color: PxTokens.mint,
                   trackColor: Colors.white.withValues(alpha: .25),
                 ),

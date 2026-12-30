@@ -79,6 +79,18 @@ class Speaker {
     });
   }
 
+  /// English availability says nothing about another installed locale.
+  Future<bool> hasStudyVoice(String language) async {
+    if (language == 'en') return available;
+    try {
+      final languages = await _tts.getLanguages.timeout(_platformTimeout);
+      return languages is List &&
+          matchingVoiceLocale(language, languages.whereType<String>()) != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Use the same serialized engine as English, and explicitly restore
   /// English on its next request, even after a failed foreign voice change.
   Future<bool> sayTranslation(

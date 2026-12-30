@@ -30,6 +30,7 @@ class StudySpeaking extends StatefulWidget {
     required this.voice,
     this.recognition,
     this.initialDirection,
+    this.onPracticed,
   });
 
   final GeneratedWordImages images;
@@ -37,6 +38,7 @@ class StudySpeaking extends StatefulWidget {
   final Speaker voice;
   final SpeechRecognition? recognition;
   final String? initialDirection;
+  final void Function(StudyDirection, String)? onPracticed;
 
   @override
   State<StudySpeaking> createState() => _StudySpeakingState();
@@ -163,6 +165,9 @@ class _StudySpeakingState extends State<StudySpeaking>
       setState(() {
         listening = false;
         transcript = result;
+        if (result != null && result.trim().isNotEmpty) {
+          widget.onPracticed?.call(direction, prompt!.word.id);
+        }
         recognitionUnavailable = result == null;
       });
     }
@@ -377,6 +382,7 @@ class _StudySpeakingState extends State<StudySpeaking>
                             : () => setState(() {
                                 transcript = value.text.trim();
                                 typed = true;
+                                widget.onPracticed?.call(direction, p.word.id);
                               }),
                         child: Text(l.productionCompare),
                       ),

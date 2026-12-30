@@ -792,3 +792,34 @@ scores and goals, creates no historical bonus/session result, and defaults
 old checkpoints to a fresh combo. Synthetic tests cover concurrent third
 answers, perfect-round bonus, broken combo and retry, migration and the
 original guided course regression. Actual content/device acceptance remains.
+
+## Offline course selection and practice
+
+The bundled study edition has three course defaults. Select English to
+Bengali, Bengali to English or English to Spanish on the profile page,
+Home or Practice. A course default is independent of the interface locale,
+a picture-only reading bookmark and temporary changes within a game.
+An existing language bookmark supplies the initial default on upgrade.
+
+Home and topic Learn start five-word discovery followed by recall. Flashcards,
+mixed practice and the daily challenge use the selected language pair.
+The daily round prioritizes up to five due words, two weak words and three
+new words, filling available places without repeating IDs. A day, lesson,
+flashcard scope and mixed scope have separate checkpoints. Reopening a
+round checks word identities, source and target revisions, scope, phase,
+step and pending retries. Text clues keep practice usable without audio.
+Only a successfully played listening prompt can create a listening reminder.
+
+The offline goal counts distinct practiced words per local day and course.
+The four onboarding presets correspond to 3, 6, 10 or 15 words. Existing
+English XP and approved course achievements stay separate. A self-rating
+updates a reminder. It cannot award XP, promote mastery or approve content.
+Course progress opens each review skill, exports a local count summary, and
+allows a confirmed reset for the selected course. Saved dictionary words,
+other courses, reading bookmarks and profile settings are preserved.
+Typed answers and transcripts are excluded from these records.
+
+Run the public regression tests in test/v3_study_round_test.dart and
+test/v3_private_preview_test.dart. The full offline corpus tests require
+the owner-private staging copy and the exact index pin. Keep the dictionary,
+private review records, package keys and compiled APK out of version control.

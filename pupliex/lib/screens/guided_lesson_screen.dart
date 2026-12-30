@@ -1,3 +1,5 @@
+import '../v3/preview/study_round.dart';
+import '../v3/preview/study_round_screen.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
@@ -56,6 +58,17 @@ Topic? recommendedWorld(Repository repo, ProgressStore store) {
 
 void openGuidedLesson(BuildContext context, Topic topic) {
   final store = context.read<ProgressStore>();
+  final images = context.read<GeneratedWordImages?>();
+  if (images?.glossary != null && context.read<Reviewed2DTransition?>() == null &&
+      topic.words.isNotEmpty) {
+    unawaited(context.read<Speaker>().stop());
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => StudyRoundScreen(
+        kind: StudyRoundKind.lesson, images: images!, pool: topic.words, topic: topic,
+      ),
+    ));
+    return;
+  }
   final saved = store.guidedDiscovery(topic.id);
   final byId = {for (final word in topic.words) word.id: word};
   // Never resume an outdated deck against different or missing entries.

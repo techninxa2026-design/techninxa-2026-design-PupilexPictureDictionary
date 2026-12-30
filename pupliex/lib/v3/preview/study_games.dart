@@ -29,6 +29,7 @@ class StudyGames extends StatefulWidget {
     required this.pool,
     required this.voice,
     this.initialDirection,
+    this.onPracticed,
   });
   final StudyGame game;
   final String title;
@@ -37,6 +38,7 @@ class StudyGames extends StatefulWidget {
   final List<Word> pool;
   final Speaker voice;
   final String? initialDirection;
+  final void Function(StudyDirection, String)? onPracticed;
 
   @override
   State<StudyGames> createState() => _StudyGamesState();
@@ -184,6 +186,7 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
 
   void select(String? choice) {
     if (shown || paused || seconds == 0) return;
+    if (choice != null) widget.onPracticed?.call(direction, word.id);
     setState(() {
       shown = true;
       pick = choice;
@@ -456,6 +459,7 @@ class _StudyGamesState extends State<StudyGames> with WidgetsBindingObserver {
                       words: deck,
                       images: widget.images,
                       labels: {for (final w in deck) w.id: label(w)},
+                      onMatch: (id) => widget.onPracticed?.call(direction, id),
                       onFinish: () => setState(() => index = deck.length),
                     )
                   else if (paused)
@@ -636,11 +640,13 @@ class _Pairs extends StatefulWidget {
     required this.images,
     required this.labels,
     required this.onFinish,
+    required this.onMatch,
   });
   final List<Word> words;
   final GeneratedWordImages images;
   final Map<String, String> labels;
   final VoidCallback onFinish;
+  final ValueChanged<String> onMatch;
   @override
   State<_Pairs> createState() => _PairsState();
 }
@@ -691,6 +697,7 @@ class _PairsState extends State<_Pairs> with WidgetsBindingObserver {
       moves++;
       if (cards[first!].word.id == cards[i].word.id) {
         kept.add(cards[i].word.id);
+        widget.onMatch(cards[i].word.id);
         if (kept.length == widget.words.length) ticker?.cancel();
         first = null;
       } else {

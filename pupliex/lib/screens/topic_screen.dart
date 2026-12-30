@@ -3,6 +3,8 @@ import '../v3/preview/study_games.dart';
 import '../v3/preview/study_listening.dart';
 import '../v3/preview/study_production.dart';
 import '../v3/preview/study_speaking.dart';
+import '../v3/preview/study_round.dart';
+import '../v3/preview/study_round_screen.dart';
 import '../v3/preview/study_review.dart';
 import '../v3/preview/study_review_stats.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -175,7 +177,37 @@ Future<void> launchPractice(
     final approvals = context.read<PictureApprovals>();
     final reviewed = context.read<Reviewed2DTransition?>();
     final preview = context.read<GeneratedWordImages?>();
+    void practiced(StudyDirection direction, String id) {
+      // Deliberately store only participation, never an answer or a grade.
+      final history = store.studyHistory(direction.name);
+      unawaited(history.save(day: dayKey(DateTime.now()), word: id).then((ok) {
+        if (!ok && context.mounted) {
+          showSnack(context, AppLocalizations.of(context).saveFailed);
+        }
+      }));
+    }
     final game = kind.previewGame;
+    if (reviewed == null && preview?.glossary != null &&
+        (kind == PracticeKind.flashcards || kind == PracticeKind.daily || kind == PracticeKind.mixed)) {
+      final direction = draftCourseDirection(store.studyCourse);
+      final pool = words ?? topic?.words ?? repo.allWords;
+      final mode = switch (kind) {
+        PracticeKind.daily => StudyRoundKind.daily,
+        PracticeKind.flashcards => StudyRoundKind.cards,
+        _ => StudyRoundKind.mixed,
+      };
+      await speaker.stop();
+      final textOnly = kind == PracticeKind.mixed && !speaker.available &&
+          !await speaker.hasStudyVoice(direction.target!);
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => textOnly
+          ? StudyProduction(images: preview!, pool: pool, tiles: false,
+              initialDirection: direction.name, onPracticed: practiced, fallback: true)
+          : StudyRoundScreen(kind: mode, images: preview!, pool: pool, topic: topic),
+      ));
+      return;
+    }
     if (reviewed == null && preview?.glossary != null &&
         kind == PracticeKind.review && !legacyReview) {
       final pool = words ?? topic?.words ?? repo.allWords;
@@ -186,7 +218,8 @@ Future<void> launchPractice(
           images: preview!,
           pool: pool,
           voice: speaker,
-          initialDirection: store.readingDirection,
+          initialDirection: store.studyCourse,
+          onPracticed: practiced,
         ),
       ));
       return;
@@ -206,7 +239,8 @@ Future<void> launchPractice(
           pool: pool,
           voice: speaker,
           autoSpeak: store.autoSpeak,
-          initialDirection: store.readingDirection,
+          initialDirection: store.studyCourse,
+          onPracticed: practiced,
         ),
       ));
       return;
@@ -225,7 +259,8 @@ Future<void> launchPractice(
           images: preview!,
           pool: pool,
           tiles: kind == PracticeKind.tiles,
-          initialDirection: store.readingDirection,
+          initialDirection: store.studyCourse,
+          onPracticed: practiced,
         ),
       ));
       return;
@@ -245,7 +280,8 @@ Future<void> launchPractice(
           pool: pool,
           voice: speaker,
           recognition: recognition,
-          initialDirection: store.readingDirection,
+          initialDirection: store.studyCourse,
+          onPracticed: practiced,
         ),
       ));
       return;
@@ -266,7 +302,8 @@ Future<void> launchPractice(
           pool: pool,
           repo: repo,
           voice: speaker,
-          initialDirection: store.readingDirection,
+          initialDirection: store.studyCourse,
+          onPracticed: practiced,
         ),
       ));
       return;
@@ -354,14 +391,14 @@ Future<void> launchPractice(
         }
         if (fallback.isNotEmpty && !fallback.any(engine.visual)) {
           final direction = StudyDirection.values.firstWhere(
-            (d) => d.target != null && d.name == store.readingDirection,
+            (d) => d.target != null && d.name == store.studyCourse,
             orElse: () => StudyDirection.englishBengali,
           );
           final privateProduction = reviewed == null && preview?.glossary != null &&
               StudyProductionCatalog.build(fallback, preview!.glossary!, direction, tiles: false).isNotEmpty;
           await nav.push(MaterialPageRoute<void>(builder: (_) => privateProduction
             ? StudyProduction(images: preview, pool: fallback, tiles: false,
-                initialDirection: direction.name, fallback: true)
+                initialDirection: direction.name, onPracticed: practiced, fallback: true)
             : TextStudyScreen(words: fallback)));
           return;
         }
@@ -1021,7 +1058,7 @@ class _TopicScreenState extends State<TopicScreen> {
     final images = context.watch<GeneratedWordImages?>();
     final privateStudy = context.watch<Reviewed2DTransition?>() == null && images?.glossary != null;
     if (!privateStudy) return _vocabularyList();
-    final direction = draftCourseDirection(context.watch<ProgressStore>().readingDirection);
+    final direction = draftCourseDirection(context.watch<ProgressStore>().studyCourse);
     if (_draftReminders == null || _reminderDirection != direction) {
       _reminderDirection = direction;
       _draftReminders = StudyReviewOverview.load(words:topic.words,

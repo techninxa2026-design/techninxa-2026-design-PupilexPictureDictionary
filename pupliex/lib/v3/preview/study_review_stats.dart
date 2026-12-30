@@ -1,4 +1,12 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/progress_store.dart';
+import '../../l10n/ui_text.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/models.dart';
@@ -26,11 +34,15 @@ typedef DraftSkillCounts = ({int due, int fresh, int scheduled});
 /// Draft self-ratings must never be counted as reviewed skill mastery.
 final class StudyReviewOverview {
   final Set<String> eligibleIds;
+  final Set<String> weakIds;
+  final Set<String> dueIds;
   final Map<String, int> remindersByWord;
   final Map<StudyReviewSkill, DraftSkillCounts> skills;
 
   const StudyReviewOverview._(
     this.eligibleIds,
+    this.weakIds,
+    this.dueIds,
     this.remindersByWord,
     this.skills,
   );
@@ -53,6 +65,7 @@ final class StudyReviewOverview {
     );
     final now = asOf ?? DateTime.now().millisecondsSinceEpoch;
     final counts = <String, int>{};
+    final weakIds = <String>{}, dueIds = <String>{};
     final skills = <StudyReviewSkill, DraftSkillCounts>{};
     for (final skill in StudyReviewSkill.values) {
       final schedule = await StudyReviewSchedule.open(
@@ -66,7 +79,11 @@ final class StudyReviewOverview {
       var due = 0;
       for (final row in rows.entries) {
         counts[row.key] = (counts[row.key] ?? 0) + 1;
-        if (row.value.dueAt <= now) due++;
+        if (row.value.box == 0) weakIds.add(row.key);
+        if (row.value.dueAt <= now) {
+          dueIds.add(row.key);
+          due++;
+        }
       }
       skills[skill] = (
         due: due,
@@ -76,6 +93,8 @@ final class StudyReviewOverview {
     }
     return StudyReviewOverview._(
       Set.unmodifiable(prompts.map((p) => p.word.id)),
+      Set.unmodifiable(weakIds),
+      Set.unmodifiable(dueIds),
       Map.unmodifiable(counts),
       Map.unmodifiable(skills),
     );
@@ -88,15 +107,18 @@ class StudyReviewStatsScreen extends StatefulWidget {
     required this.words,
     required this.glossary,
     this.initialDirection,
+    this.onReview,
   });
   final Iterable<Word> words;
   final PrivateGlossary glossary;
   final String? initialDirection;
+  final Future<void> Function(StudyDirection, StudyReviewSkill)? onReview;
   @override
   State<StudyReviewStatsScreen> createState() => _StudyReviewStatsState();
 }
 
 class _StudyReviewStatsState extends State<StudyReviewStatsScreen> {
+  bool working = false;
   late StudyDirection direction = draftCourseDirection(widget.initialDirection);
   late Future<StudyReviewOverview> overview = _load();
   Future<StudyReviewOverview> _load() => StudyReviewOverview.load(
@@ -110,6 +132,98 @@ class _StudyReviewStatsState extends State<StudyReviewStatsScreen> {
     StudyReviewSkill.production => l.draftReviewProduction,
     StudyReviewSkill.speech => l.draftReviewSpeech,
   };
+
+  Future<void> _review(StudyReviewSkill skill) async {
+    if (working || widget.onReview == null) return;
+    setState(() => working = true);
+    try {
+      await widget.onReview!(direction, skill);
+    } finally {
+      if (mounted) {
+        setState(() {
+          working = false;
+          overview = _load();
+        });
+      }
+    }
+  }
+
+  Future<void> _manage(
+    StudyReviewOverview summary, {
+    required bool clear,
+  }) async {
+    if (working) return;
+    final l = AppLocalizations.of(context);
+    final history = context.read<ProgressStore>().studyHistory(direction.name);
+    setState(() => working = true);
+    String? message;
+    try {
+      if (clear) {
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l.courseResetConfirm),
+            content: Text('${direction.title(l)}\n\n${l.offlineClear}'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(uiText(ctx, 'Cancel')),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l.courseReset),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true || !mounted) return;
+        final ok =
+            await StudyReviewSchedule.clearCourse(direction) &&
+            await history.clear();
+        message = ok ? l.courseResetDone : l.courseResetFailed;
+      } else {
+        final now = DateTime.now();
+        final report = {
+          'format': 'pupilex-local-self-check-v1',
+          'graded': false,
+          'course': direction.name,
+          'exportedAt': now.toUtc().toIso8601String(),
+          'practicedWords': history.count,
+          'dailyCounts': history.snapshot()['days'],
+          'wordsWithReminders': summary.remindersByWord.length,
+          'skills': {
+            for (final e in summary.skills.entries)
+              e.key.name: {
+                'new': e.value.fresh,
+                'due': e.value.due,
+                'scheduled': e.value.scheduled,
+              },
+          },
+        };
+        final path = await FilePicker.platform.saveFile(
+          dialogTitle: l.courseExport,
+          fileName: 'pupilex-${direction.name}-${dayKey(now)}.json',
+          bytes: utf8.encode(
+            const JsonEncoder.withIndent('  ').convert(report),
+          ),
+        );
+        if (path != null) message = l.courseExportDone;
+      }
+    } catch (_) {
+      message = clear ? l.courseResetFailed : l.courseExportFailed;
+    } finally {
+      if (mounted) {
+        setState(() {
+          working = false;
+          overview = _load();
+        });
+        if (message != null) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(message)));
+        }
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,14 +251,16 @@ class _StudyReviewStatsState extends State<StudyReviewStatsScreen> {
                     key: ValueKey('draft-stats-direction:${d.name}'),
                     label: Text(d.title(l)),
                     selected: direction == d,
-                    onSelected: (_) {
-                      if (d != direction) {
-                        setState(() {
-                          direction = d;
-                          overview = _load();
-                        });
-                      }
-                    },
+                    onSelected: working
+                        ? null
+                        : (_) {
+                            if (d != direction) {
+                              setState(() {
+                                direction = d;
+                                overview = _load();
+                              });
+                            }
+                          },
                   ),
               ],
             ),
@@ -162,6 +278,7 @@ class _StudyReviewStatsState extends State<StudyReviewStatsScreen> {
                   );
                 }
                 final data = snapshot.data!;
+                final store = context.watch<ProgressStore?>();
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -192,10 +309,40 @@ class _StudyReviewStatsState extends State<StudyReviewStatsScreen> {
                                   data.skills[skill]!.scheduled,
                                 ),
                               ),
+                              if (widget.onReview != null)
+                                TextButton.icon(
+                                  key: ValueKey(
+                                    'study-stats-review:${skill.name}',
+                                  ),
+                                  onPressed: working
+                                      ? null
+                                      : () => _review(skill),
+                                  icon: const Icon(Icons.play_arrow_rounded),
+                                  label: Text(l.practice),
+                                ),
                             ],
                           ),
                         ),
                       ),
+                    if (store != null) ...[
+                      const SizedBox(height: 16),
+                      Text(l.courseExportDescription),
+                      OutlinedButton.icon(
+                        onPressed: working
+                            ? null
+                            : () => _manage(data, clear: false),
+                        icon: const Icon(Icons.download_rounded),
+                        label: Text(l.courseExport),
+                      ),
+                      TextButton.icon(
+                        key: const ValueKey('study-stats-reset'),
+                        onPressed: working
+                            ? null
+                            : () => _manage(data, clear: true),
+                        icon: const Icon(Icons.restart_alt_rounded),
+                        label: Text(l.courseReset),
+                      ),
+                    ],
                   ],
                 );
               },

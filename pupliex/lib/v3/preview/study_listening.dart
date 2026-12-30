@@ -136,6 +136,7 @@ class StudyListening extends StatefulWidget {
     required this.voice,
     required this.autoSpeak,
     this.initialDirection,
+    this.onPracticed,
   });
 
   final GeneratedWordImages images;
@@ -144,6 +145,7 @@ class StudyListening extends StatefulWidget {
   final Speaker voice;
   final bool autoSpeak;
   final String? initialDirection;
+  final void Function(StudyDirection, String)? onPracticed;
 
   @override
   State<StudyListening> createState() => _StudyListeningState();
@@ -248,6 +250,7 @@ class _StudyListeningState extends State<StudyListening>
     setState(() {
       _stop();
       selected = choice;
+      if (choice != null) widget.onPracticed?.call(direction, questions[index].answer.word.id);
       shown = true;
       unavailable = false;
     });

@@ -25,6 +25,8 @@ import '../core/theme.dart';
 import '../widgets/common.dart';
 import 'topic_screen.dart';
 import 'settings_screen.dart';
+import '../v3/preview/study_course_picker.dart';
+import '../v3/preview/study_review_stats.dart';
 import 'search_screen.dart';
 
 class PracticeHubScreen extends StatefulWidget {
@@ -46,15 +48,25 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
       }
       final topics = repo.learnableTopics,
           store = context.read<ProgressStore>();
+      final glossary = context.read<Reviewed2DTransition?>() == null
+          ? context.read<GeneratedWordImages?>()?.glossary : null;
+      final course = store.studyCourse;
+      final history = glossary == null ? null : store.studyHistory(course);
+      final overview = glossary == null ? null : await StudyReviewOverview.load(
+        words: repo.allWords, glossary: glossary, direction: draftCourseDirection(course),
+      );
+      if (!mounted) return;
       final mine = repo.allWords
           .where(
             (w) =>
-                (store.progressOf(w.id)?.seen ?? 0) > 0 ||
+                (history?.practiced(w.id) ?? ((store.progressOf(w.id)?.seen ?? 0) > 0)) ||
                 store.isStarred(w.id),
           )
           .toList();
       final starred = store.starredWords(repo),
-          weak = store.weakWords(repo, limit: repo.wordCount);
+          weak = overview == null ? store.weakWords(repo, limit: repo.wordCount)
+              : repo.allWords.where((w) => overview.weakIds.contains(w.id)).toList(),
+          due = repo.allWords.where((w) => overview?.dueIds.contains(w.id) == true).toList();
       final selection = await PxSheet.show<String>(
         context,
         initialSize: .9,
@@ -99,6 +111,14 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                         ? null
                         : () => Navigator.pop(sheet, '@weak'),
                   ),
+                  if (overview != null)
+                    ListTile(
+                      leading: const Icon(Icons.schedule),
+                      title: Text(AppLocalizations.of(context).draftReviewDue),
+                      subtitle: Text(uiArgs(context,'{a} words',[due.length])),
+                      enabled: due.isNotEmpty,
+                      onTap: due.isEmpty ? null : () => Navigator.pop(sheet, '@due'),
+                    ),
                   ListTile(
                     leading: const Icon(Icons.public),
                     title: const UiText('All topics'),
@@ -144,6 +164,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
         '@mine' => mine,
         '@starred' => starred,
         '@weak' => weak,
+        '@due' => due,
         _ => null,
       };
       final t = selection.startsWith('@') || selection == '*'
@@ -381,6 +402,8 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
             children: [
               const SizedBox(height: PxTokens.s16),
               if (privateStudy) ...[
+                const StudyCoursePicker(),
+                const SizedBox(height: PxTokens.s12),
                 FilledButton.tonalIcon(
                   key: const ValueKey('practice-course-review'),
                   onPressed: opening ? null : () => _open(PracticeKind.review),
@@ -400,7 +423,10 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   );
                   final scheduled = p.dueWords(repo, limit: repo.wordCount).length;
                   final due = engine.reviewableCount;
-                  final daily = engine.dailyChallenge().length;
+                  final done = privateStudy && p.studyHistory().completedDaily(dayKey(DateTime.now()));
+                  final daily = privateStudy
+                      ? context.read<GeneratedWordImages?>()!.glossary!.count.clamp(0,10)
+                      : engine.dailyChallenge().length;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -452,7 +478,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const UiText('Daily challenge', style: PxText.titleM),
-                                Text(daily == 0
+                                Text(done ? AppLocalizations.of(context).offlineTodayDone : daily == 0
                                     ? uiText(context, 'No questions available')
                                     : '$daily ${uiText(context, 'Questions')}'),
                               ],
@@ -506,7 +532,9 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                 const SizedBox(height: PxTokens.s12),
               ],
               const SizedBox(height: PxTokens.s16),
-              const UiText(
+              if (privateStudy)
+                Text(AppLocalizations.of(context).offlineRecognizer, style: const TextStyle(fontSize: 12))
+              else const UiText(
                 'Microphone practice requires an installed offline English speech recognizer.',
                 style: TextStyle(fontSize: 12),
               ),

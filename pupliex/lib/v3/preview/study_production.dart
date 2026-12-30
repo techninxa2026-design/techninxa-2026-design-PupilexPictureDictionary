@@ -82,6 +82,7 @@ class StudyProduction extends StatefulWidget {
     required this.pool,
     required this.tiles,
     this.initialDirection,
+    this.onPracticed,
     this.fallback = false,
   });
 
@@ -89,6 +90,7 @@ class StudyProduction extends StatefulWidget {
   final List<Word> pool;
   final bool tiles;
   final String? initialDirection;
+  final void Function(StudyDirection, String)? onPracticed;
   final bool fallback;
 
   @override
@@ -158,6 +160,7 @@ class _StudyProductionState extends State<StudyProduction> {
       return;
     }
     FocusScope.of(context).unfocus();
+    if (attempt.trim().isNotEmpty) widget.onPracticed?.call(direction, prompt!.word.id);
     setState(() => revealed = true);
   }
 
