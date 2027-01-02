@@ -93,6 +93,9 @@ final class PackInstaller {
     bool Function()? cancelled,
     void Function(int, int)? onProgress,
     TransactionHook? beforeActivate,
+    Future<void> Function(Directory)? validateStaging,
+    Future<void> Function(Transaction)? onActivate,
+    bool preventReplacingActive = false,
   }) async {
     // Verify detached manifest against trust root before allocating storage.
     final m = PackManifest.parse(manifest.toJson());
@@ -153,10 +156,18 @@ final class PackInstaller {
         'Incomplete pack',
       );
       checkCancel();
+      if (validateStaging != null) await validateStaging(staging);
+      checkCancel();
       // Atomic directory publication on same filesystem; an interrupted publish
       // can leave an inert verified directory but never change active pointer.
       await database.db.transaction((tx) async {
         await _dependencies(tx, m);
+        if (preventReplacingActive) {
+          final active = await tx.query('active_packs',
+            where: 'id=?', whereArgs: [m.id]);
+          requireData(active.isEmpty || active.single['version'] == m.version,
+            'Use a new media pack ID; replacing the active pack would break an existing catalog');
+        }
         final old = await tx.query(
           'installed_packs',
           where: 'id=? AND version=?',
@@ -193,6 +204,7 @@ final class PackInstaller {
         if (beforeActivate != null) {
           await beforeActivate();
         }
+        if (onActivate != null) await onActivate(tx);
         checkCancel();
         await tx.insert('active_packs', {
           'id': m.id,
@@ -268,3 +280,4 @@ final class PackInstaller {
     });
   }
 }
+

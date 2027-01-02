@@ -16,7 +16,6 @@ dependencies:
   material_ui: 1.13.0
   shared_preferences: ^2.5.3
   flutter_tts: ^4.2.3
-  speech_to_text: ^7.5.0
   confetti: ^0.7.0
   flutter_animate: ^4.5.0
   file_picker: ^10.3.0
@@ -36,9 +35,17 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/brand/
+    - assets/ui_emoji/
     - assets/data/
     - assets/generated_words/
     - assets/generated_words/bundled/
+    # Localized, ungraded study samples. Excluded by both release checks.
+    - content/v3_pilot/lexeme_review_candidates.json
+    - content/v3_pilot/course_review_candidates.json
+    - content/v3_pilot/month_sequence_review_candidates.json
+    - content/v3_pilot/compiled/manifest.json
+    - content/v3_pilot/compiled/images/
     - assets/fonts/OFL-Nunito.txt
     - assets/fonts/OFL-NotoSansBengali.txt
   fonts:
@@ -51,3 +58,4 @@ flutter:
           weight: 400
         - asset: assets/fonts/NotoSansBengali-Bold.ttf
           weight: 700
+

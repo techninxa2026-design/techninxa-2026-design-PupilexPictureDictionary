@@ -177,7 +177,7 @@ void main() {
       }
       await tap(t, find.text('Preview English voice'));
       expect(voice.heard, ['Hello, this is Pupilex']);
-      await tap(t, find.text('Reset learning progress'));
+      await tap(t, find.text('Reset English dictionary progress'));
       await tap(t, find.text('Cancel'));
       expect(store.xp, 50);
       expect(t.takeException(), isNull);

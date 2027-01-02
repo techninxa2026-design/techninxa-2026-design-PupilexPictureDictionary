@@ -23,6 +23,7 @@ import 'package:pupliex/screens/topic_screen.dart' show PictureApprovals, TopicS
 import 'package:pupliex/theme/app_theme.dart';
 import 'package:pupliex/v3/transition/reviewed_bindings.dart';
 import '../test/support/reviewed_fixture.dart';
+import 'opening_review.dart';
 
 import '../test/phase3_engine_test.dart' show makeRepo;
 
@@ -55,6 +56,9 @@ void main() {
     await nunito.load();
     await icons.load();
   });
+  if (const bool.fromEnvironment('PUPILEX_PHASE_F_CANDIDATES')) {
+    openingReview();
+  }
   final fixed = DateTime(2026, 12, 11, 9);
   for (final brightness in Brightness.values) {
     for (final name in [
@@ -83,7 +87,7 @@ void main() {
         // ignore: invalid_use_of_visible_for_testing_member
         SharedPreferences.setMockInitialValues({});
         final store = await ProgressStore.load(clock: () => fixed);
-        store.completeOnboarding(name: 'Alex', avatar: 'A', goal: 60);
+        store.completeOnboarding(name: 'Alex', avatar: '🦊', goal: 60);
         store.updateSettings(autoSpeak: false, haptics: false);
         final fixture = name == 'topic' ? await t.runAsync(makeReviewedFixture) : null;
         final repo = fixture?.repository ?? makeRepo(), voice = _GoldenVoice(store);
@@ -153,11 +157,11 @@ void main() {
             ),
           ),
         );
-        if (fixture != null) {
-          for(var i=0;i<40;i++) {
-            await t.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:25)));
-            await t.pump(const Duration(milliseconds:25));
-          }
+        // Wait for local raster decode in addition to reviewed-scene loading.
+        // No network assets or animation clocks are involved.
+        for (var i = 0; i < 40; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+          await t.pump(const Duration(milliseconds: 25));
         }
         await t.pumpAndSettle();
         if (name == 'correct' || name == 'wrong') {
@@ -204,3 +208,4 @@ void main() {
     }
   }
 }
+

@@ -1,3 +1,4 @@
+import '../v3/preview/study_coverage.dart';
 import '../l10n/ui_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -472,12 +473,17 @@ class UnitTile extends StatelessWidget {
                   p.topicStats(t).mastered == t.words.length,
             )
             .length;
-    final fraction = p.unitFraction(repo, unit),
+    final history = watchStudyHistory(context);
+    final coverage = history == null
+        ? null : StudyCoverage(history, topics.expand((t) => t.words));
+    final fraction = coverage?.fraction ?? p.unitFraction(repo, unit),
         b = Theme.of(context).brightness;
     final light = Color.lerp(unit.color, Colors.white, .78)!;
     return Semantics(
       button: true,
-      label: '${unit.title}, $completed of ${topics.length} topics mastered',
+      label: coverage == null
+          ? '${unit.title}, $completed of ${topics.length} topics mastered'
+          : '${unit.title}, ${coverage.label(context)}',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -552,7 +558,7 @@ class UnitTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                uiArgs(context,'{a} of {b} topics mastered',[completed,topics.length]),
+                coverage?.label(context) ?? uiArgs(context,'{a} of {b} topics mastered',[completed,topics.length]),
                 style: PxText.label.copyWith(color: PxTokens.secondary(b)),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

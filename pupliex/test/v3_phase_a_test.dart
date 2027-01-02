@@ -375,8 +375,37 @@ void main() {
     expect((await data.legacyBackup('p'))!['raw'], raw);
   });
 
-  test('events deduplicate and isolate course, profile and skill; retry cannot raise mastery or XP', () async {
+  test('Pending courses cannot record new mastered or rewarded events', () async {
     await data.importCatalog(Catalog.parse(fixtureCatalog()));
+    await data.createProfile('p');
+    final event=LearningEvent(id:'unapproved',profileId:'p',courseId:'en-bn',
+      senseId:'bank-finance',sessionId:'s',skill:Skill.recognition,
+      outcome:Outcome.correct,firstAttempt:true,timestamp:1000,earnedXp:10);
+    await expectLater(data.recordEvent(event),throwsA(isA<DataViolation>()));
+    expect(await data.db.query('events'),isEmpty);
+    expect(await data.db.query('progress'),isEmpty);
+    expect(await data.db.query('activity'),isEmpty);
+  });
+
+  test('events deduplicate and isolate course, profile and skill; retry cannot raise mastery or XP', () async {
+    final fixture = fixtureCatalog();
+    for (final group in ['rights','senses','lexemes','courses']) {
+      for (final row in records(fixture,group)) {
+        row['reviewStatus']='approved';
+        if (group=='rights') {
+          row['reviewerId']='synthetic-qa';
+          row['reviewedAt']=1;
+          row['commercialUse']=true;
+          row['redistribution']=true;
+        }
+      }
+    }
+    for (final group in ['courses','lessons']) {
+      for (final row in records(fixture,group)) {
+        row['capabilities']=['recognition','listening'];
+      }
+    }
+    await data.importCatalog(Catalog.parse(fixture));
     await data.createProfile('p', uiLocale: 'en');
     await data.createProfile('q', uiLocale: 'bn');
     LearningEvent e(
@@ -401,6 +430,9 @@ void main() {
       timestamp: time,
       earnedXp: xp,
     );
+    await expectLater(data.recordEvent(e('unsupported',skill:Skill.production)),
+      throwsA(isA<DataViolation>()));
+    expect(await data.progress('p','en-bn','bank-finance',Skill.production),isNull);
     expect(await data.recordEvent(e('one')), isTrue);
     expect(await data.recordEvent(e('one')), isFalse);
     await expectLater(
@@ -593,3 +625,4 @@ void main() {
     }
   });
 }
+

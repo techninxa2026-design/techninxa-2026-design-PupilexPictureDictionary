@@ -109,7 +109,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Reset learning progress'),
+        find.text('Reset English dictionary progress'),
         150,
         scrollable: find
             .descendant(
@@ -118,12 +118,12 @@ void main() {
             )
             .first,
       );
-      await tester.tap(find.text('Reset learning progress'));
+      await tester.tap(find.text('Reset English dictionary progress'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(store.xp, 60);
-      await tester.tap(find.text('Reset learning progress'));
+      await tester.tap(find.text('Reset English dictionary progress'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Reset progress'));
       await tester.pumpAndSettle();

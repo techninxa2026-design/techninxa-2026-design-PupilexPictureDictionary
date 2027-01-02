@@ -1,3 +1,4 @@
+import '../widgets/ui_emoji.dart';
 import '../l10n/ui_text.dart';
 import 'package:confetti/confetti.dart';
 
@@ -404,11 +405,7 @@ class _ResultScreenState extends State<ResultScreen>
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                b.emoji,
-                                style: const TextStyle(fontSize: 30),
-                                textScaler: TextScaler.noScaling,
-                              ),
+                              UiEmoji(b.emoji, size: 30),
                               const SizedBox(width: PxTokens.s12),
                               Expanded(
                                 child: Column(
@@ -545,3 +542,4 @@ class _ResultStarSpring extends Curve {
   double transformInternal(double t) =>
       _simulation.x(t * .45) / _simulation.x(.45);
 }
+

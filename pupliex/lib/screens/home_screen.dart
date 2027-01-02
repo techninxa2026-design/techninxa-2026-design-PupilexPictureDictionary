@@ -1,7 +1,14 @@
+import '../v3/preview/study_coverage.dart';
+import '../widgets/ui_emoji.dart';
 import '../v3/transition/generated_word_images.dart';
+import '../v3/preview/study_round_screen.dart';
+import '../v3/preview/study_production.dart';
+import '../v3/preview/study_review_stats.dart';
+import '../v3/preview/study_path.dart';
 import '../v3/data/foundation.dart';
 import '../v3/multilingual/course_screen.dart';
 import '../l10n/ui_text.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../l10n/ui_locale.dart';
 import '../widgets/interface_language_picker.dart';
 import 'dart:async';
@@ -12,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/audio.dart';
+import '../core/quiz.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/repository.dart';
@@ -26,6 +34,7 @@ import '../widgets/px_tile.dart';
 import '../widgets/phase_b_motion.dart';
 import '../widgets/motion.dart';
 import '../widgets/cover_art.dart';
+import '../widgets/study_lesson_card.dart';
 import '../widgets/picture_crop.dart';
 import '../v3/transition/reviewed_bindings.dart';
 import 'guided_lesson_screen.dart';
@@ -45,11 +54,11 @@ Word? wordOfDay(Repository repo, DateTime date) {
 }
 
 /// Consecutive recorded activity days, distinct from the existing goal-reward
-/// streak. Reads already persisted XP/goal history; no scoring or schema change.
+/// streak. Includes zero-XP study without changing reward scoring.
 int homeActivityStreak(ProgressStore store, DateTime now) {
   bool active(DateTime date) {
     final key = dayKey(date);
-    return (store.xpByDay[key] ?? 0) > 0 || store.goalDays.contains(key);
+    return store.isActivityDay(key);
   }
 
   var day = DateTime(now.year, now.month, now.day);
@@ -79,11 +88,20 @@ class HomeScreen extends StatelessWidget {
         featured = recommendedWorld(repo, p),
         today = wordOfDay(repo, now);
     final last = repo.topicOrNull(p.lastTopicId);
-    final resume = last != null && last.words.isNotEmpty ? last : featured;
-    final due = p.dueWords(repo, limit: repo.wordCount).length,
-        b = Theme.of(context).brightness,
+    final fallback = last != null && last.words.isNotEmpty ? last : featured;
+    final speaker = context.read<Speaker>();
+    final reviewed = context.watch<Reviewed2DTransition?>();
+    final b = Theme.of(context).brightness,
         ink = PxTokens.ink(b);
     final surface = PxTokens.background(b);
+    final images = context.watch<GeneratedWordImages?>();
+    final study = images?.glossary != null && reviewed == null;
+    final history = study ? p.studyHistory() : null;
+    final resume = study ? recommendedStudyWorld(repo, p) : fallback;
+    final headerInk = study ? ink : Colors.white;
+    final accent = study ? PxTokens.accent(b) : PxTokens.indigo;
+    final courses = context.read<V3Foundation?>() != null;
+    final continuing = study ? history!.currentLesson == resume?.id : last != null && last.id == resume?.id;
     return ColoredBox(
       color: surface,
       child: Center(
@@ -94,8 +112,14 @@ class HomeScreen extends StatelessWidget {
             slivers: [
               SliverToBoxAdapter(
                 child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    gradient: PxTokens.indigoGradient,
+                  decoration: BoxDecoration(
+                    gradient: study
+                        ? LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [PxTokens.tonal(b), surface],
+                          )
+                        : PxTokens.indigoGradient,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,9 +127,9 @@ class HomeScreen extends StatelessWidget {
                       Padding(
                         padding: EdgeInsets.fromLTRB(
                           20,
-                          MediaQuery.paddingOf(context).top + 12,
+                          MediaQuery.paddingOf(context).top + (study ? 8 : 12),
                           20,
-                          20,
+                          study ? 14 : 20,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,16 +145,12 @@ class HomeScreen extends StatelessWidget {
                                       height: 44,
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(
+                                        color: study ? PxTokens.surface(b) : Colors.white.withValues(
                                           alpha: .16,
                                         ),
                                         shape: BoxShape.circle,
                                       ),
-                                      child: Text(
-                                        p.avatar,
-                                        style: const TextStyle(fontSize: 24),
-                                        textScaler: TextScaler.noScaling,
-                                      ),
+                                      child: UiEmoji(p.avatar, size: 24),
                                     ),
                                   ),
                                   const SizedBox(width: PxTokens.s12),
@@ -139,13 +159,15 @@ class HomeScreen extends StatelessWidget {
                                       p.name.isEmpty
                                           ? uiText(context,'Hi, Explorer')
                                           : uiArgs(context,'Hi, {a}',[p.name]),
+                                      maxLines: study ? 2 : null,
+                                      overflow: study ? TextOverflow.ellipsis : null,
                                       style: PxText.titleM.copyWith(
-                                        color: Colors.white,
+                                        color: headerInk,
                                       ),
                                     ),
                                   ),
                                   if (context.watch<UiLocaleController?>() != null)
-                                    const InterfaceLanguagePicker(color: Colors.white),
+                                    InterfaceLanguagePicker(color: headerInk),
                                   IconButton(
                                     tooltip: uiText(context,'Settings'),
                                     onPressed: () => Navigator.push(
@@ -154,24 +176,23 @@ class HomeScreen extends StatelessWidget {
                                         builder: (_) => const SettingsScreen(),
                                       ),
                                     ),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.settings_outlined,
-                                      color: Colors.white,
+                                      color: headerInk,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(height: PxTokens.s16),
-                            UiText(
-                              'Discover words.',
-                              style: PxText.display.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(height: PxTokens.s16),
+                            if (!study) ...[
+                              const SizedBox(height: PxTokens.s16),
+                              UiText('Discover words.', style: PxText.display.copyWith(color: Colors.white)),
+                            ],
+                            SizedBox(height: study ? 12 : PxTokens.s16),
                             Material(
-                              color: Colors.white,
+                              color: study ? PxTokens.surface(b) : Colors.white,
+                              elevation: study ? 1 : 0,
+                              shadowColor: PxTokens.deepOcean.withValues(alpha: .25),
                               borderRadius: BorderRadius.circular(PxTokens.lg),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(
@@ -190,22 +211,22 @@ class HomeScreen extends StatelessWidget {
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.search_rounded,
-                                        color: PxTokens.indigo,
+                                        color: accent,
                                       ),
                                       const SizedBox(width: PxTokens.s12),
                                       Expanded(
                                         child: UiText(
                                           'Search vocabulary',
                                           style: PxText.bodyM.copyWith(
-                                            color: PxTokens.secondaryLight,
+                                            color: study ? PxTokens.secondary(b) : PxTokens.secondaryLight,
                                           ),
                                         ),
                                       ),
-                                      const Icon(
+                                      Icon(
                                         Icons.arrow_forward_rounded,
-                                        color: PxTokens.indigo,
+                                        color: accent,
                                         size: 20,
                                       ),
                                     ],
@@ -214,38 +235,32 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: PxTokens.s16),
-                            _Enter(
-                              index: 1,
-                              child: _GoalHero(
-                                topic: resume,
-                                continuing: last != null && last.id == resume?.id,
+                            if (study && resume != null)
+                              _Enter(
+                                index: 1,
+                                child: StudyLessonCard(
+                                  topic: resume,
+                                  images: images!,
+                                  continuing: continuing,
+                                  onStart: () => openGuidedLesson(context, resume),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: PxTokens.s12),
-                            Wrap(
-                              spacing: PxTokens.s8,
-                              runSpacing: PxTokens.s8,
-                              children: [
-                                _HeaderPill(child: _StreakStat(streak: homeActivityStreak(p, now))),
-                                _HeaderPill(child: _HeaderStat(icon: Icons.flag_rounded,label: uiArgs(context,'{a} goal streak',[p.streak]))),
-                                _HeaderPill(child: _HeaderStat(icon: Icons.bolt_rounded,label: '${p.xp} XP')),
-                                _HeaderPill(child: _HeaderStat(icon: Icons.star_rounded,label: uiArgs(context,'Level {a} · {b}',[p.level,uiText(context,p.levelTitle)]))),
+                            if (!study) ...[
+                              _Enter(
+                                index: 1,
+                                child: _GoalHero(topic: resume, continuing: continuing),
+                              ),
+                              const SizedBox(height: PxTokens.s12),
+                              _stats(context, p, now),
+                              if (courses) ...[
+                                const SizedBox(height: PxTokens.s8),
+                                _courses(context, inverted: true),
                               ],
-                            ),
-                            if (context.read<V3Foundation?>() != null) ...[
-                              const SizedBox(height: PxTokens.s8),
-                              OutlinedButton.icon(
-                                key: const ValueKey('home:language-courses'),
-                                style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
-                                onPressed: () => openLanguageCourses(context),
-                                icon: const Icon(Icons.language),
-                                label: const UiText('Language courses'),
-                              ),
                             ],
                           ],
                         ),
                       ),
-                      Container(
+                      if (!study) Container(
                         height: 28,
                         decoration: BoxDecoration(
                           color: surface,
@@ -267,72 +282,149 @@ class HomeScreen extends StatelessWidget {
                 ),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
+                    if (study) ...[
+                      const StudyPathButton(),
+                      FilledButton.tonalIcon(
+                        key: const ValueKey('home-course-review'),
+                        onPressed: () => unawaited(launchPractice(context, PracticeKind.review)),
+                        icon: const Icon(Icons.replay_rounded),
+                        label: Text(AppLocalizations.of(context).draftReviewTitle),
+                      ),
+                      const SizedBox(height: PxTokens.s12),
+                      if (courses && signedCourseConfigured) ...[
+                        _courses(context),
+                        const SizedBox(height: PxTokens.s16),
+                      ],
+                    ],
                     UiText(
                       'Practice today',
                       style: PxText.titleL.copyWith(color: ink),
                     ),
                     const SizedBox(height: PxTokens.s8),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final sideBySide =
-                            constraints.maxWidth >= 320 &&
-                            MediaQuery.textScalerOf(context).scale(15) <= 20;
-                        final review = _Enter(
-                          index: 2,
-                          child: _ActivityTile(
-                            title: 'Review vocabulary',
-                            value: '$due',
-                            pulse: due > 0,
-                            subtitle: due == 0
-                                ? 'You’re caught up!'
-                                : 'Words due',
-                            icon: Icons.refresh_rounded,
-                            color: PxTokens.mint,
-                            onTap: due == 0
-                                ? null
-                                : () => unawaited(
-                                    launchPractice(
-                                      context,
-                                      PracticeKind.review,
+                    ValueListenableBuilder<bool>(
+                      valueListenable: speaker.availability,
+                      builder: (context, audioAvailable, _) {
+                        final engine = SessionBuilder(
+                          repo,
+                          p,
+                          audioAvailable: audioAvailable,
+                          reviewed2D: reviewed,
+                        );
+                        final scheduled = p
+                            .dueWords(repo, limit: repo.wordCount)
+                            .length;
+                        final due = engine.reviewableCount;
+                        final done = history?.completedDaily(dayKey(now)) ?? false;
+                        final daily = study ? (done ? 0 : math.min(10, images!.glossary!.count))
+                            : engine.dailyChallenge().length;
+                        return LayoutBuilder(
+                          builder: (context, constraints) {
+                            final sideBySide =
+                                constraints.maxWidth >= 320 &&
+                                MediaQuery.textScalerOf(context).scale(15) <= 20;
+                            final review = study && scheduled == 0
+                                ? _Enter(
+                                    index: 2,
+                                    child: _ActivityTile(
+                                      title: 'Mixed practice',
+                                      value: '${math.min(10, images!.glossary!.count)}',
+                                      subtitle: 'Questions',
+                                      icon: Icons.shuffle_rounded,
+                                      color: PxTokens.mint,
+                                      onTap: () => unawaited(launchPractice(context, PracticeKind.mixed)),
                                     ),
-                                  ),
-                          ),
+                                  )
+                                : _Enter(
+                              index: 2,
+                              child: _ActivityTile(
+                                title: study ? AppLocalizations.of(context).draftReviewLegacy : 'Review vocabulary',
+                                value: '$due',
+                                pulse: due > 0,
+                                subtitle: due == 0
+                                    ? (scheduled == 0
+                                        ? 'You’re caught up!'
+                                        : 'No questions available')
+                                    : 'Words due',
+                                detail: scheduled > due
+                                    ? uiArgs(context, '{a} entries excluded (duplicate or unavailable cues)', [scheduled - due])
+                                    : null,
+                                icon: Icons.refresh_rounded,
+                                color: PxTokens.mint,
+                                onTap: due == 0 && (scheduled == 0 || audioAvailable)
+                                    ? null
+                                    : () => unawaited(
+                                        launchPractice(
+                                          context,
+                                          PracticeKind.review,
+                                          legacyReview: study,
+                                        ),
+                                      ),
+                              ),
+                            );
+                            final challenge = _Enter(
+                              index: 3,
+                              child: _ActivityTile(
+                                title: 'Daily challenge',
+                                value: done ? '✓' : '$daily',
+                                shine: daily > 0,
+                                subtitle: done ? 'Done' : daily == 0
+                                    ? 'No questions available'
+                                    : 'Questions',
+                                icon: Icons.bolt_rounded,
+                                color: PxTokens.sun,
+                                onTap: !study && daily == 0 && audioAvailable
+                                    ? null
+                                    : () => unawaited(
+                                        launchPractice(context, PracticeKind.daily),
+                                      ),
+                              ),
+                            );
+                            return sideBySide
+                                ? Row(
+                                    key: const ValueKey('home-practice-bento'),
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(child: review),
+                                      const SizedBox(width: PxTokens.s12),
+                                      Expanded(child: challenge),
+                                    ],
+                                  )
+                                : Column(
+                                    key: const ValueKey('home-practice-stacked'),
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      review,
+                                      const SizedBox(height: PxTokens.s12),
+                                      challenge,
+                                    ],
+                                  );
+                          },
                         );
-                        final challenge = _Enter(
-                          index: 3,
-                          child: _ActivityTile(
-                            title: 'Daily challenge',
-                            value: '10',
-                            shine: true,
-                            subtitle: 'Questions',
-                            icon: Icons.bolt_rounded,
-                            color: PxTokens.sun,
-                            onTap: () => unawaited(
-                              launchPractice(context, PracticeKind.daily),
-                            ),
-                          ),
-                        );
-                        return sideBySide
-                            ? Row(
-                                key: const ValueKey('home-practice-bento'),
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(child: review),
-                                  const SizedBox(width: PxTokens.s12),
-                                  Expanded(child: challenge),
-                                ],
-                              )
-                            : Column(
-                                key: const ValueKey('home-practice-stacked'),
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  review,
-                                  const SizedBox(height: PxTokens.s12),
-                                  challenge,
-                                ],
-                              );
                       },
                     ),
+                    if (study) ...[
+                      const SizedBox(height: PxTokens.s20),
+                      Material(
+                        color: PxTokens.deepOcean,
+                        clipBehavior: Clip.antiAlias,
+                        borderRadius: BorderRadius.circular(PxTokens.md),
+                        child: InkWell(
+                          onTap: onProgress,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _DailyGoal(practiceCount: history!.countOn(dayKey(now))),
+                                const SizedBox(height: 12),
+                                Text(AppLocalizations.of(context).offlinePracticeGoalInfo,
+                                  style: PxText.bodyM.copyWith(color: Colors.white)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     if (today != null) ...[
                       const SizedBox(height: PxTokens.s24),
                       _Enter(
@@ -423,6 +515,31 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _stats(BuildContext context, ProgressStore p, DateTime now) => Wrap(
+    spacing: PxTokens.s8,
+    runSpacing: PxTokens.s8,
+    children: [
+      _HeaderPill(child: _StreakStat(streak: homeActivityStreak(p, now))),
+      _HeaderPill(child: _HeaderStat(
+        icon: Icons.flag_rounded, label: uiArgs(context, '{a} goal streak', [p.streak]))),
+      _HeaderPill(child: _HeaderStat(icon: Icons.bolt_rounded, label: '${p.xp} XP')),
+      _HeaderPill(child: _HeaderStat(
+        icon: Icons.star_rounded,
+        label: uiArgs(context, 'Level {a} · {b}', [p.level, uiText(context, p.levelTitle)]))),
+    ],
+  );
+
+  Widget _courses(BuildContext context, {bool inverted = false}) => OutlinedButton.icon(
+    key: const ValueKey('home:language-courses'),
+    style: inverted ? OutlinedButton.styleFrom(
+      foregroundColor: Colors.white,
+      side: const BorderSide(color: Colors.white70),
+    ) : null,
+    onPressed: () => openLanguageCourses(context),
+    icon: const Icon(Icons.language),
+    label: const UiText('Language courses'),
+  );
 }
 
 class _HeaderPill extends StatelessWidget {
@@ -574,12 +691,6 @@ class _GoalHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<ProgressStore>();
-    final fraction = (p.todayXp / p.dailyGoal).clamp(0.0, 1.0).toDouble();
-    final mood = p.goalReached
-        ? PipMood.cheer
-        : p.todayXp == 0
-        ? PipMood.sleepy
-        : PipMood.happy;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: PxTokens.deepOcean,
@@ -631,23 +742,7 @@ class _GoalHero extends StatelessWidget {
               const Divider(color: Colors.white30, height: 1),
               const SizedBox(height: PxTokens.s12),
             ],
-            Row(children: [
-              PxRing(
-                key: const ValueKey('home:goal-ring'),
-                value: fraction,size: 60,color: PxTokens.mint,
-                trackColor: Colors.white.withValues(alpha: .68),
-                child: Padding(padding: const EdgeInsets.all(8),child: FittedBox(
-                  fit: BoxFit.scaleDown,child: Text('${(fraction * 100).round()}%',
-                    style: PxText.titleL.copyWith(color: Colors.white)))),
-              ),
-              const SizedBox(width: PxTokens.s12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-                UiText('Daily goal',style: PxText.label.copyWith(color: Colors.white)),
-                Text('${p.todayXp} / ${p.dailyGoal} XP',style: PxText.bodyL.copyWith(color: Colors.white)),
-              ])),
-              if (MediaQuery.textScalerOf(context).scale(16) <= 25)
-                PipMascot(mood: mood,size: 42),
-            ]),
+            const _DailyGoal(),
           ],
         ),
       ),
@@ -655,8 +750,45 @@ class _GoalHero extends StatelessWidget {
   }
 }
 
+class _DailyGoal extends StatelessWidget {
+  final int? practiceCount;
+  const _DailyGoal({this.practiceCount});
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<ProgressStore>();
+    final achieved = practiceCount ?? p.todayXp;
+    final goal = practiceCount == null ? p.dailyGoal : p.studyWordGoal;
+    final fraction = (achieved / goal).clamp(0.0, 1.0).toDouble();
+    final mood = achieved >= goal
+        ? PipMood.cheer
+        : achieved == 0
+        ? PipMood.sleepy
+        : PipMood.happy;
+    return Row(children: [
+      PxRing(
+        key: const ValueKey('home:goal-ring'),
+        value: fraction,size: 60,color: PxTokens.mint,
+        trackColor: Colors.white.withValues(alpha: .68),
+        child: Padding(padding: const EdgeInsets.all(8),child: FittedBox(
+          fit: BoxFit.scaleDown,child: Text('${(fraction * 100).round()}%',
+            style: PxText.titleL.copyWith(color: Colors.white)))),
+      ),
+      const SizedBox(width: PxTokens.s12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+        UiText('Daily goal',style: PxText.label.copyWith(color: Colors.white)),
+        Text(practiceCount == null ? '$achieved / $goal XP' :
+          '$achieved / ${uiArgs(context, '{a} words', [goal])}',
+          style: PxText.bodyL.copyWith(color: Colors.white)),
+      ])),
+      if (MediaQuery.textScalerOf(context).scale(16) <= 25)
+        PipMascot(mood: mood,size: 42),
+    ]);
+  }
+}
+
 class _ActivityTile extends StatelessWidget {
   final String title, value, subtitle;
+  final String? detail;
   final IconData icon;
   final Color color;
   final VoidCallback? onTap;
@@ -665,6 +797,7 @@ class _ActivityTile extends StatelessWidget {
     required this.title,
     required this.value,
     required this.subtitle,
+    this.detail,
     required this.icon,
     required this.color,
     this.onTap,
@@ -699,7 +832,7 @@ class _ActivityTile extends StatelessWidget {
         ),
       ),
       child: PxTile(
-        semanticLabel: '$title, $value, $subtitle',
+        semanticLabel: '$title, $value, $subtitle${detail == null ? '' : ', $detail'}',
         onTap: onTap,
         gradient: LinearGradient(
           colors: [
@@ -740,6 +873,10 @@ class _ActivityTile extends StatelessWidget {
               subtitle,
               style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
             ),
+            if (detail != null) ...[
+              const SizedBox(height: PxTokens.s4),
+              Text(detail!, style: PxText.label.copyWith(color: PxTokens.secondary(b))),
+            ],
           ],
         ),
       ),
@@ -781,6 +918,11 @@ class _DailyWord extends StatelessWidget {
     final p = context.watch<ProgressStore>(),
         b = Theme.of(context).brightness,
         ink = PxTokens.ink(b);
+    final glossary = context.watch<GeneratedWordImages?>()?.glossary;
+    final direction = draftCourseDirection(p.studyCourse);
+    final prompt = glossary != null && context.watch<Reviewed2DTransition?>() == null
+        ? StudyProductionCatalog.build([word], glossary, direction, tiles:false).firstOrNull
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -809,8 +951,14 @@ class _DailyWord extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        word.display,
+                        prompt?.target ?? word.display,
+                        locale: prompt == null ? null : Locale(direction.target!),
                         style: PxText.titleL.copyWith(color: ink),
+                      ),
+                      if (prompt != null) Text(
+                        prompt.source,
+                        locale: Locale(direction.source),
+                        style: PxText.titleM.copyWith(color: PxTokens.accent(b)),
                       ),
                       Text(
                         topic.title +
@@ -829,6 +977,13 @@ class _DailyWord extends StatelessWidget {
               icon: const Icon(Icons.volume_up_rounded),
               onPressed: () async {
                 final speaker = context.read<Speaker>();
+                if (prompt != null) {
+                  final ok = await playStudyTarget(speaker, prompt, direction);
+                  if (!ok && context.mounted) {
+                    PxToast.show(context, AppLocalizations.of(context).voiceUnavailable);
+                  }
+                  return;
+                }
                 p.markSeen(word);
                 await speaker.say(word.speech);
                 if (context.mounted && !speaker.available) {
@@ -861,6 +1016,8 @@ class _WeekStrip extends StatelessWidget {
         b = Theme.of(context).brightness,
         ink = PxTokens.ink(b);
     final monday = DateTime(now.year, now.month, now.day - now.weekday + 1);
+    final history = watchStudyHistory(context);
+    final local = MaterialLocalizations.of(context);
     const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     return Row(
       children: [
@@ -870,17 +1027,19 @@ class _WeekStrip extends StatelessWidget {
               builder: (context) {
                 final d = DateTime(monday.year, monday.month, monday.day + i),
                     key = dayKey(d);
-                final active =
-                        p.goalDays.contains(key) || (p.xpByDay[key] ?? 0) > 0,
+                final practiced = history?.countOn(key);
+                final active = practiced == null ? p.isActivityDay(key) : practiced > 0,
                     today = key == dayKey(now);
                 return Semantics(
-                  label:
-                      '$key: ${active ? 'active' : 'not active'}${today ? ', today' : ''}',
+                  key: ValueKey('week-day:$key'),
+                  label: practiced == null
+                      ? '$key: ${active ? 'active' : 'not active'}${today ? ', today' : ''}'
+                      : '${local.formatFullDate(d)} · ${uiArgs(context, '{a} words practised', [local.formatDecimal(practiced)])}',
                   child: ExcludeSemantics(
                     child: Column(
                       children: [
                         Text(
-                          names[i],
+                          history == null ? names[i] : local.narrowWeekdays[d.weekday % 7],
                           style: PxText.label.copyWith(color: ink),
                         ),
                         const SizedBox(height: 6),
@@ -922,6 +1081,10 @@ class _UnitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<Repository>(), p = context.watch<ProgressStore>();
+    final history = watchStudyHistory(context);
+    final fraction = history == null
+        ? p.unitFraction(repo, unit)
+        : StudyCoverage(history, repo.topicsOf(unit).expand((t) => t.words)).fraction;
     final color = Color.lerp(unit.color, Colors.white, .74)!;
     return SizedBox(
       width: 140,
@@ -963,10 +1126,12 @@ class _UnitCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: PxTokens.s8),
-            PxProgressBar(value: p.unitFraction(repo, unit)),
+            PxProgressBar(value: fraction),
           ],
         ),
       ),
     );
   }
 }
+
+

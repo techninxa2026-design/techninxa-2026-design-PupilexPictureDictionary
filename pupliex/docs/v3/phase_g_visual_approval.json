@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "reviewedHead": "bef358b0be149f7d92928db5b1915867d11631ec",
+  "artifactId": 17525406338,
+  "artifactSha256": "983c67024e3be965c8322295c4a6ae2316503822cead010cb2d9eadc513d7136",
+  "strictActualArtifactId": 17525362302,
+  "strictActualSha256": "3251499be9a9d6b9ab5f02d916163ad20b540a5f6557ab80ac45b1e579895a68",
+  "approval": "Owner explicitly approved the 12 updated UI screenshot baselines on 2026-12-22; screenshot approval only.",
+  "files": [
+    {
+      "path": "pupliex/visual_tests/goldens/dark_correct.png",
+      "sha256": "13073875565da1563c8525e33246cf2544da48a762ec543c38597d4f981ebbca"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_home.png",
+      "sha256": "90212075c23ec0717e891ed4e65fcbd5adc9a69bed848a308251634f427e2fad"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_progress.png",
+      "sha256": "70b1c6b181d0d958cd426c4628500e41a7fdb0ea9a05b6774918e53aaa60bbe3"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_result.png",
+      "sha256": "209a6ace51b0f25d3158c3d4d0a4656b5d4378811646b20ab4b596587b8a46fe"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_topic.png",
+      "sha256": "189f634ee108a80f1e1d3f99450406e1b069889ebd2b9a16d57d0148cf2e3fb5"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/dark_wrong.png",
+      "sha256": "6fc4b334149fb74f6f91ee60356c201c805d8aaabffe253784ec659bd93c77ba"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_correct.png",
+      "sha256": "c168257b8b43e9e1daa17153e39695dc1a71a43e292c45aef18dd97e18db6cce"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_home.png",
+      "sha256": "7f81f2880abfc5c4d1e6dbd8dce6eecc8404f9603031f32028751da59771776f"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_progress.png",
+      "sha256": "49bf17ed2e0bea9788b26056a65b3be1e697fba1d881cb65f209a4c2cfe7b215"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_result.png",
+      "sha256": "2d3fc4e23af47f3ccf3812e5f26cb2b7ac5f5ec18b3ba4d0f64ebbaf2f463068"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_topic.png",
+      "sha256": "f11ac6e07bf9f091b25272b73fc8757d726d58ba1f2e9f8fe5fa82f4a063a6fd"
+    },
+    {
+      "path": "pupliex/visual_tests/goldens/light_wrong.png",
+      "sha256": "d55f1817666b55bd13aa53e720b13e2253bc95bf33391949369a962c06dcc37b"
+    }
+  ]
+}

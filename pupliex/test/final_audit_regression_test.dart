@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pupliex/core/progress_store.dart';
+import 'package:pupliex/core/audio.dart';
 import 'package:pupliex/core/repository.dart';
 import 'package:pupliex/screens/practice_hub_screen.dart';
 import 'package:pupliex/screens/topic_screen.dart';
@@ -59,6 +60,7 @@ void main() {
         providers: [
           ChangeNotifierProvider<ProgressStore>.value(value: store),
           Provider<Repository>.value(value: repo),
+          Provider<Speaker>.value(value: Speaker(store)),
           Provider<PictureApprovals>.value(
             value: const PictureApprovals.empty(),
           ),

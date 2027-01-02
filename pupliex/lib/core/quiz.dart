@@ -232,6 +232,34 @@ class SessionBuilder {
     return out;
   }
 
+  /// Count distinct due words without constructing a full quiz for the badge.
+  /// Spelling and reviewed recognition always have a fallback question. In
+  /// the unreviewed audio-only case, listening needs four distinct texts of
+  /// the same kind across the repository. Reviewed cues can conflict, so
+  /// retain the actual question policy for the remaining cases.
+  int get reviewableCount {
+    final textsByKind = <String, Set<String>>{};
+    if (audioAvailable && reviewed2D == null) {
+      for (final w in repo.allWords) {
+        (textsByKind[w.kind] ??= {}).add(normalizedText(w.text));
+      }
+    }
+    final eligible = <String>{};
+    for (final w in store.dueWords(repo, limit: repo.wordCount)) {
+      final text = normalizedText(w.text);
+      if (eligible.contains(text)) continue;
+      final canReview = visual(w) ||
+          (audioAvailable && w.spellable) ||
+          (store.boxOf(w.id) > 3 && sceneEligible(w)) ||
+          (audioAvailable &&
+              (reviewed2D == null
+                  ? (textsByKind[w.kind]?.length ?? 0) >= 4
+                  : adaptive(w) != null));
+      if (canReview) eligible.add(text);
+    }
+    return eligible.length;
+  }
+
   List<Word> _newWords() {
     final topics = repo.learnableTopics;
     if (topics.isEmpty) return [];

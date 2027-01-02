@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "editorial-candidates-only",
-  "source": "Original Phase B pilot sense IDs and descriptions; AI-assisted translation drafts, no independent approval",
+  "source": "Original Phase B pilot sense IDs and descriptions; AI-assisted translation and original example sentence drafts, no independent approval",
   "reviewStatus": "pending",
   "records": [
     {
@@ -14,7 +14,9 @@
           "headword": "apple",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I eat an apple at breakfast."
+          ],
           "reviewerId": null
         },
         {
@@ -22,7 +24,9 @@
           "headword": "আপেল",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি সকালের নাশতায় একটি আপেল খাই।"
+          ],
           "reviewerId": null
         },
         {
@@ -32,7 +36,9 @@
           "plural": "manzanas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Como una manzana en el desayuno."
+          ],
           "reviewerId": null
         }
       ]
@@ -47,7 +53,9 @@
           "headword": "banana",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The banana is yellow."
+          ],
           "reviewerId": null
         },
         {
@@ -55,7 +63,9 @@
           "headword": "কলা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "কলাটি হলুদ।"
+          ],
           "reviewerId": null
         },
         {
@@ -65,7 +75,9 @@
           "plural": "plátanos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El plátano es amarillo."
+          ],
           "reviewerId": null
         }
       ]
@@ -80,7 +92,9 @@
           "headword": "orange",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "She peels an orange."
+          ],
           "reviewerId": null
         },
         {
@@ -88,7 +102,9 @@
           "headword": "কমলালেবু",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে একটি কমলালেবুর খোসা ছাড়ায়।"
+          ],
           "reviewerId": null
         },
         {
@@ -98,7 +114,9 @@
           "plural": "naranjas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Ella pela una naranja."
+          ],
           "reviewerId": null
         }
       ]
@@ -113,7 +131,9 @@
           "headword": "pear",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I put the pear in the bowl."
+          ],
           "reviewerId": null
         },
         {
@@ -121,7 +141,9 @@
           "headword": "নাশপাতি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি নাশপাতিটি বাটিতে রাখি।"
+          ],
           "reviewerId": null
         },
         {
@@ -131,7 +153,9 @@
           "plural": "peras",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Pongo la pera en el cuenco."
+          ],
           "reviewerId": null
         }
       ]
@@ -146,7 +170,9 @@
           "headword": "carrot",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "We cut the carrot for the soup."
+          ],
           "reviewerId": null
         },
         {
@@ -154,7 +180,9 @@
           "headword": "গাজর",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমরা স্যুপের জন্য গাজরটি কাটি।"
+          ],
           "reviewerId": null
         },
         {
@@ -164,7 +192,9 @@
           "plural": "zanahorias",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Cortamos la zanahoria para la sopa."
+          ],
           "reviewerId": null
         }
       ]
@@ -179,7 +209,9 @@
           "headword": "tomato",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The tomato is red and ripe."
+          ],
           "reviewerId": null
         },
         {
@@ -187,7 +219,9 @@
           "headword": "টমেটো",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "টমেটোটি লাল ও পাকা।"
+          ],
           "reviewerId": null
         },
         {
@@ -197,7 +231,9 @@
           "plural": "tomates",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El tomate está rojo y maduro."
+          ],
           "reviewerId": null
         }
       ]
@@ -212,7 +248,9 @@
           "headword": "bread",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "He buys bread from the bakery."
+          ],
           "reviewerId": null
         },
         {
@@ -220,7 +258,9 @@
           "headword": "পাউরুটি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে বেকারি থেকে পাউরুটি কেনে।"
+          ],
           "reviewerId": null
         },
         {
@@ -230,7 +270,9 @@
           "plural": "panes",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Él compra pan en la panadería."
+          ],
           "reviewerId": null
         }
       ]
@@ -245,7 +287,9 @@
           "headword": "egg",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I boil an egg for breakfast."
+          ],
           "reviewerId": null
         },
         {
@@ -253,7 +297,9 @@
           "headword": "ডিম",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি নাশতার জন্য একটি ডিম সেদ্ধ করি।"
+          ],
           "reviewerId": null
         },
         {
@@ -263,7 +309,9 @@
           "plural": "huevos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Hiervo un huevo para el desayuno."
+          ],
           "reviewerId": null
         }
       ]
@@ -278,7 +326,9 @@
           "headword": "cheese",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Put some cheese on the bread."
+          ],
           "reviewerId": null
         },
         {
@@ -286,7 +336,9 @@
           "headword": "চিজ",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "পাউরুটির ওপর কিছু চিজ রাখো।"
+          ],
           "reviewerId": null
         },
         {
@@ -296,7 +348,9 @@
           "plural": "quesos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Pon un poco de queso sobre el pan."
+          ],
           "reviewerId": null
         }
       ]
@@ -311,7 +365,9 @@
           "headword": "watermelon",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "We share a watermelon."
+          ],
           "reviewerId": null
         },
         {
@@ -319,7 +375,9 @@
           "headword": "তরমুজ",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমরা একটি তরমুজ ভাগ করে খাই।"
+          ],
           "reviewerId": null
         },
         {
@@ -329,7 +387,9 @@
           "plural": "sandías",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Compartimos una sandía."
+          ],
           "reviewerId": null
         }
       ]
@@ -344,7 +404,9 @@
           "headword": "cup",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The cup is on the table."
+          ],
           "reviewerId": null
         },
         {
@@ -352,7 +414,9 @@
           "headword": "কাপ",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "কাপটি টেবিলের ওপর আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -362,7 +426,9 @@
           "plural": "tazas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La taza está sobre la mesa."
+          ],
           "reviewerId": null
         }
       ]
@@ -377,7 +443,9 @@
           "headword": "bowl",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I put the soup in a bowl."
+          ],
           "reviewerId": null
         },
         {
@@ -385,7 +453,9 @@
           "headword": "বাটি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি স্যুপটি একটি বাটিতে ঢালি।"
+          ],
           "reviewerId": null
         },
         {
@@ -395,7 +465,9 @@
           "plural": "cuencos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Pongo la sopa en un cuenco."
+          ],
           "reviewerId": null
         }
       ]
@@ -410,7 +482,9 @@
           "headword": "plate",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The plate is clean."
+          ],
           "reviewerId": null
         },
         {
@@ -418,7 +492,9 @@
           "headword": "থালা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "থালাটি পরিষ্কার।"
+          ],
           "reviewerId": null
         },
         {
@@ -428,7 +504,9 @@
           "plural": "platos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El plato está limpio."
+          ],
           "reviewerId": null
         }
       ]
@@ -443,7 +521,9 @@
           "headword": "spoon",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "She stirs the tea with a spoon."
+          ],
           "reviewerId": null
         },
         {
@@ -451,7 +531,9 @@
           "headword": "চামচ",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে একটি চামচ দিয়ে চা নাড়ে।"
+          ],
           "reviewerId": null
         },
         {
@@ -461,7 +543,9 @@
           "plural": "cucharas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Ella remueve el té con una cuchara."
+          ],
           "reviewerId": null
         }
       ]
@@ -476,7 +560,9 @@
           "headword": "fork",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I eat the salad with a fork."
+          ],
           "reviewerId": null
         },
         {
@@ -484,7 +570,9 @@
           "headword": "কাঁটাচামচ",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি কাঁটাচামচ দিয়ে সালাদ খাই।"
+          ],
           "reviewerId": null
         },
         {
@@ -494,7 +582,9 @@
           "plural": "tenedores",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Como la ensalada con un tenedor."
+          ],
           "reviewerId": null
         }
       ]
@@ -509,7 +599,9 @@
           "headword": "knife",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Use a knife to slice the bread."
+          ],
           "reviewerId": null
         },
         {
@@ -517,7 +609,9 @@
           "headword": "ছুরি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "পাউরুটি কাটতে একটি ছুরি ব্যবহার করো।"
+          ],
           "reviewerId": null
         },
         {
@@ -527,7 +621,9 @@
           "plural": "cuchillos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Usa un cuchillo para cortar el pan."
+          ],
           "reviewerId": null
         }
       ]
@@ -542,7 +638,9 @@
           "headword": "kettle",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The water is hot in the kettle."
+          ],
           "reviewerId": null
         },
         {
@@ -550,7 +648,9 @@
           "headword": "কেটলি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "কেটলির পানি গরম।"
+          ],
           "reviewerId": null
         },
         {
@@ -560,7 +660,9 @@
           "plural": "hervidores",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El agua del hervidor está caliente."
+          ],
           "reviewerId": null
         }
       ]
@@ -575,7 +677,9 @@
           "headword": "frying pan",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "She cooks an egg in the frying pan."
+          ],
           "reviewerId": null
         },
         {
@@ -583,7 +687,9 @@
           "headword": "ফ্রাইপ্যান",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে ফ্রাইপ্যানে একটি ডিম ভাজে।"
+          ],
           "reviewerId": null
         },
         {
@@ -593,7 +699,9 @@
           "plural": "sartenes",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Ella cocina un huevo en la sartén."
+          ],
           "reviewerId": null
         }
       ]
@@ -608,7 +716,9 @@
           "headword": "cooking pot",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The cooking pot is on the stove."
+          ],
           "reviewerId": null
         },
         {
@@ -616,7 +726,9 @@
           "headword": "হাঁড়ি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "হাঁড়িটি চুলার ওপর আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -626,7 +738,9 @@
           "plural": "ollas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La olla está sobre la cocina."
+          ],
           "reviewerId": null
         }
       ]
@@ -641,7 +755,9 @@
           "headword": "water bottle",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I fill my water bottle."
+          ],
           "reviewerId": null
         },
         {
@@ -649,7 +765,9 @@
           "headword": "পানির বোতল",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি আমার পানির বোতল ভরি।"
+          ],
           "reviewerId": null
         },
         {
@@ -659,7 +777,9 @@
           "plural": "botellas de agua",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Lleno mi botella de agua."
+          ],
           "reviewerId": null
         }
       ]
@@ -674,7 +794,9 @@
           "headword": "chair",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Please sit on the chair."
+          ],
           "reviewerId": null
         },
         {
@@ -682,7 +804,9 @@
           "headword": "চেয়ার",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "দয়া করে চেয়ারে বসো।"
+          ],
           "reviewerId": null
         },
         {
@@ -692,7 +816,9 @@
           "plural": "sillas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Siéntate en la silla, por favor."
+          ],
           "reviewerId": null
         }
       ]
@@ -707,7 +833,9 @@
           "headword": "table",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The books are on the table."
+          ],
           "reviewerId": null
         },
         {
@@ -715,7 +843,9 @@
           "headword": "টেবিল",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বইগুলো টেবিলের ওপর আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -725,7 +855,9 @@
           "plural": "mesas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Los libros están sobre la mesa."
+          ],
           "reviewerId": null
         }
       ]
@@ -740,7 +872,9 @@
           "headword": "bed",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The bed is in the bedroom."
+          ],
           "reviewerId": null
         },
         {
@@ -748,7 +882,9 @@
           "headword": "বিছানা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বিছানাটি শোবার ঘরে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -758,7 +894,9 @@
           "plural": "camas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La cama está en el dormitorio."
+          ],
           "reviewerId": null
         }
       ]
@@ -773,7 +911,9 @@
           "headword": "lamp",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Turn on the lamp, please."
+          ],
           "reviewerId": null
         },
         {
@@ -781,7 +921,9 @@
           "headword": "বাতি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "দয়া করে বাতিটি জ্বালাও।"
+          ],
           "reviewerId": null
         },
         {
@@ -791,7 +933,9 @@
           "plural": "lámparas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Enciende la lámpara, por favor."
+          ],
           "reviewerId": null
         }
       ]
@@ -806,7 +950,9 @@
           "headword": "clock",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The clock shows nine."
+          ],
           "reviewerId": null
         },
         {
@@ -814,7 +960,9 @@
           "headword": "ঘড়ি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "ঘড়িতে নয়টা বাজে।"
+          ],
           "reviewerId": null
         },
         {
@@ -824,7 +972,9 @@
           "plural": "relojes",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El reloj marca las nueve."
+          ],
           "reviewerId": null
         }
       ]
@@ -839,7 +989,9 @@
           "headword": "mirror",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "She looks in the mirror."
+          ],
           "reviewerId": null
         },
         {
@@ -847,7 +999,9 @@
           "headword": "আয়না",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে আয়নায় তাকায়।"
+          ],
           "reviewerId": null
         },
         {
@@ -857,7 +1011,9 @@
           "plural": "espejos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Ella se mira en el espejo."
+          ],
           "reviewerId": null
         }
       ]
@@ -872,7 +1028,9 @@
           "headword": "sofa",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "They sit on the sofa."
+          ],
           "reviewerId": null
         },
         {
@@ -880,7 +1038,9 @@
           "headword": "সোফা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "তারা সোফায় বসে।"
+          ],
           "reviewerId": null
         },
         {
@@ -890,7 +1050,9 @@
           "plural": "sofás",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Se sientan en el sofá."
+          ],
           "reviewerId": null
         }
       ]
@@ -905,7 +1067,9 @@
           "headword": "door",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Please close the door."
+          ],
           "reviewerId": null
         },
         {
@@ -913,7 +1077,9 @@
           "headword": "দরজা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "দয়া করে দরজাটি বন্ধ করো।"
+          ],
           "reviewerId": null
         },
         {
@@ -923,7 +1089,9 @@
           "plural": "puertas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Cierra la puerta, por favor."
+          ],
           "reviewerId": null
         }
       ]
@@ -938,7 +1106,9 @@
           "headword": "window",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Open the window for some fresh air."
+          ],
           "reviewerId": null
         },
         {
@@ -946,7 +1116,9 @@
           "headword": "জানালা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "তাজা বাতাসের জন্য জানালাটি খোলো।"
+          ],
           "reviewerId": null
         },
         {
@@ -956,7 +1128,9 @@
           "plural": "ventanas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Abre la ventana para que entre aire fresco."
+          ],
           "reviewerId": null
         }
       ]
@@ -971,7 +1145,9 @@
           "headword": "key",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I have the key to the door."
+          ],
           "reviewerId": null
         },
         {
@@ -979,7 +1155,9 @@
           "headword": "চাবি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমার কাছে দরজার চাবি আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -989,7 +1167,9 @@
           "plural": "llaves",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Tengo la llave de la puerta."
+          ],
           "reviewerId": null
         }
       ]
@@ -1004,7 +1184,9 @@
           "headword": "book",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I read a book every evening."
+          ],
           "reviewerId": null
         },
         {
@@ -1012,7 +1194,9 @@
           "headword": "বই",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি প্রতিদিন সন্ধ্যায় একটি বই পড়ি।"
+          ],
           "reviewerId": null
         },
         {
@@ -1022,7 +1206,9 @@
           "plural": "libros",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Leo un libro cada tarde."
+          ],
           "reviewerId": null
         }
       ]
@@ -1037,7 +1223,9 @@
           "headword": "pencil",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Write your name with a pencil."
+          ],
           "reviewerId": null
         },
         {
@@ -1045,7 +1233,9 @@
           "headword": "পেনসিল",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "পেনসিল দিয়ে তোমার নাম লেখো।"
+          ],
           "reviewerId": null
         },
         {
@@ -1055,7 +1245,9 @@
           "plural": "lápices",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Escribe tu nombre con un lápiz."
+          ],
           "reviewerId": null
         }
       ]
@@ -1070,7 +1262,9 @@
           "headword": "eraser",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Use the eraser to remove the pencil mark."
+          ],
           "reviewerId": null
         },
         {
@@ -1078,7 +1272,9 @@
           "headword": "রাবার",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "পেনসিলের দাগ মুছতে রাবার ব্যবহার করো।"
+          ],
           "reviewerId": null
         },
         {
@@ -1088,7 +1284,9 @@
           "plural": "gomas de borrar",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Usa la goma de borrar para quitar la marca de lápiz."
+          ],
           "reviewerId": null
         }
       ]
@@ -1103,7 +1301,9 @@
           "headword": "ruler",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Draw a straight line with the ruler."
+          ],
           "reviewerId": null
         },
         {
@@ -1111,7 +1311,9 @@
           "headword": "স্কেল",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "স্কেল দিয়ে একটি সোজা রেখা আঁকো।"
+          ],
           "reviewerId": null
         },
         {
@@ -1121,7 +1323,9 @@
           "plural": "reglas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Dibuja una línea recta con la regla."
+          ],
           "reviewerId": null
         }
       ]
@@ -1136,7 +1340,9 @@
           "headword": "scissors",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Cut the paper with scissors."
+          ],
           "reviewerId": null
         },
         {
@@ -1144,7 +1350,9 @@
           "headword": "কাঁচি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "কাঁচি দিয়ে কাগজ কাটো।"
+          ],
           "reviewerId": null
         },
         {
@@ -1154,7 +1362,9 @@
           "plural": "tijeras",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Corta el papel con las tijeras."
+          ],
           "reviewerId": null
         }
       ]
@@ -1169,7 +1379,9 @@
           "headword": "backpack",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I carry my books in a backpack."
+          ],
           "reviewerId": null
         },
         {
@@ -1177,7 +1389,9 @@
           "headword": "পিঠে ঝোলানোর ব্যাগ",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি পিঠে ঝোলানোর ব্যাগে বই বহন করি।"
+          ],
           "reviewerId": null
         },
         {
@@ -1187,7 +1401,9 @@
           "plural": "mochilas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Llevo mis libros en una mochila."
+          ],
           "reviewerId": null
         }
       ]
@@ -1202,7 +1418,9 @@
           "headword": "notebook",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Write the answer in your notebook."
+          ],
           "reviewerId": null
         },
         {
@@ -1210,7 +1428,9 @@
           "headword": "খাতা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "তোমার খাতায় উত্তরটি লেখো।"
+          ],
           "reviewerId": null
         },
         {
@@ -1220,7 +1440,9 @@
           "plural": "cuadernos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Escribe la respuesta en tu cuaderno."
+          ],
           "reviewerId": null
         }
       ]
@@ -1235,7 +1457,9 @@
           "headword": "paintbrush",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The child paints with a paintbrush."
+          ],
           "reviewerId": null
         },
         {
@@ -1243,7 +1467,9 @@
           "headword": "রংতুলি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "শিশুটি রংতুলি দিয়ে ছবি আঁকে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1253,7 +1479,9 @@
           "plural": "pinceles",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El niño pinta con un pincel."
+          ],
           "reviewerId": null
         }
       ]
@@ -1268,7 +1496,9 @@
           "headword": "glue bottle",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Open the glue bottle and stick the paper."
+          ],
           "reviewerId": null
         },
         {
@@ -1276,7 +1506,9 @@
           "headword": "আঠার বোতল",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আঠার বোতল খোলো আর কাগজটি লাগাও।"
+          ],
           "reviewerId": null
         },
         {
@@ -1286,7 +1518,9 @@
           "plural": "botes de pegamento",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Abre el bote de pegamento y pega el papel."
+          ],
           "reviewerId": null
         }
       ]
@@ -1301,7 +1535,9 @@
           "headword": "calculator",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I check the total with a calculator."
+          ],
           "reviewerId": null
         },
         {
@@ -1309,7 +1545,9 @@
           "headword": "ক্যালকুলেটর",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি ক্যালকুলেটর দিয়ে মোট হিসাব যাচাই করি।"
+          ],
           "reviewerId": null
         },
         {
@@ -1319,7 +1557,9 @@
           "plural": "calculadoras",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Compruebo el total con una calculadora."
+          ],
           "reviewerId": null
         }
       ]
@@ -1334,7 +1574,9 @@
           "headword": "shirt",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "He wears a blue shirt."
+          ],
           "reviewerId": null
         },
         {
@@ -1342,7 +1584,9 @@
           "headword": "শার্ট",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে একটি নীল শার্ট পরে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1352,7 +1596,9 @@
           "plural": "camisas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Él lleva una camisa azul."
+          ],
           "reviewerId": null
         }
       ]
@@ -1367,7 +1613,9 @@
           "headword": "trousers",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "These trousers are black."
+          ],
           "reviewerId": null
         },
         {
@@ -1375,7 +1623,9 @@
           "headword": "প্যান্ট",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "এই প্যান্টটি কালো।"
+          ],
           "reviewerId": null
         },
         {
@@ -1385,7 +1635,9 @@
           "plural": "pantalones",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Estos pantalones son negros."
+          ],
           "reviewerId": null
         }
       ]
@@ -1400,7 +1652,9 @@
           "headword": "shoe",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "One shoe is under the bed."
+          ],
           "reviewerId": null
         },
         {
@@ -1408,7 +1662,9 @@
           "headword": "জুতা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "একটি জুতা বিছানার নিচে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1418,7 +1674,9 @@
           "plural": "zapatos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Un zapato está debajo de la cama."
+          ],
           "reviewerId": null
         }
       ]
@@ -1433,7 +1691,9 @@
           "headword": "sock",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I found a sock in the drawer."
+          ],
           "reviewerId": null
         },
         {
@@ -1441,7 +1701,9 @@
           "headword": "মোজা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি ড্রয়ারে একটি মোজা পেয়েছি।"
+          ],
           "reviewerId": null
         },
         {
@@ -1451,7 +1713,9 @@
           "plural": "calcetines",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Encontré un calcetín en el cajón."
+          ],
           "reviewerId": null
         }
       ]
@@ -1466,7 +1730,9 @@
           "headword": "hat",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "She wears a hat in the sun."
+          ],
           "reviewerId": null
         },
         {
@@ -1474,7 +1740,9 @@
           "headword": "টুপি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে রোদে টুপি পরে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1484,7 +1752,9 @@
           "plural": "sombreros",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Ella lleva un sombrero al sol."
+          ],
           "reviewerId": null
         }
       ]
@@ -1499,7 +1769,9 @@
           "headword": "umbrella",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Take an umbrella when it rains."
+          ],
           "reviewerId": null
         },
         {
@@ -1507,7 +1779,9 @@
           "headword": "ছাতা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বৃষ্টি হলে একটি ছাতা নিয়ে যাও।"
+          ],
           "reviewerId": null
         },
         {
@@ -1517,7 +1791,9 @@
           "plural": "paraguas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Lleva un paraguas cuando llueva."
+          ],
           "reviewerId": null
         }
       ]
@@ -1532,7 +1808,9 @@
           "headword": "glasses",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "My glasses are on the desk."
+          ],
           "reviewerId": null
         },
         {
@@ -1540,7 +1818,9 @@
           "headword": "চশমা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমার চশমা ডেস্কের ওপর আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1550,7 +1830,9 @@
           "plural": "gafas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Mis gafas están sobre el escritorio."
+          ],
           "reviewerId": null
         }
       ]
@@ -1565,7 +1847,9 @@
           "headword": "wristwatch",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "He checks his wristwatch."
+          ],
           "reviewerId": null
         },
         {
@@ -1573,7 +1857,9 @@
           "headword": "হাতঘড়ি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে তার হাতঘড়ি দেখে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1583,7 +1869,9 @@
           "plural": "relojes de pulsera",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Él mira su reloj de pulsera."
+          ],
           "reviewerId": null
         }
       ]
@@ -1598,7 +1886,9 @@
           "headword": "scarf",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Wear a scarf when it is cold."
+          ],
           "reviewerId": null
         },
         {
@@ -1606,7 +1896,9 @@
           "headword": "স্কার্ফ",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "ঠান্ডা হলে স্কার্ফ পরো।"
+          ],
           "reviewerId": null
         },
         {
@@ -1616,7 +1908,9 @@
           "plural": "bufandas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Ponte una bufanda cuando haga frío."
+          ],
           "reviewerId": null
         }
       ]
@@ -1631,7 +1925,9 @@
           "headword": "belt",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I wear a belt with these trousers."
+          ],
           "reviewerId": null
         },
         {
@@ -1639,7 +1935,9 @@
           "headword": "বেল্ট",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি এই প্যান্টের সঙ্গে বেল্ট পরি।"
+          ],
           "reviewerId": null
         },
         {
@@ -1649,7 +1947,9 @@
           "plural": "cinturones",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Llevo un cinturón con estos pantalones."
+          ],
           "reviewerId": null
         }
       ]
@@ -1664,7 +1964,9 @@
           "headword": "tree",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "There is a tree near the house."
+          ],
           "reviewerId": null
         },
         {
@@ -1672,7 +1974,9 @@
           "headword": "গাছ",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বাড়ির কাছে একটি গাছ আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1682,7 +1986,9 @@
           "plural": "árboles",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Hay un árbol cerca de la casa."
+          ],
           "reviewerId": null
         }
       ]
@@ -1697,7 +2003,9 @@
           "headword": "flower",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The flower is in a vase."
+          ],
           "reviewerId": null
         },
         {
@@ -1705,7 +2013,9 @@
           "headword": "ফুল",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "ফুলটি ফুলদানিতে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1715,7 +2025,9 @@
           "plural": "flores",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La flor está en un jarrón."
+          ],
           "reviewerId": null
         }
       ]
@@ -1730,7 +2042,9 @@
           "headword": "bird",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "A bird sits on a branch."
+          ],
           "reviewerId": null
         },
         {
@@ -1738,7 +2052,9 @@
           "headword": "পাখি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "একটি পাখি ডালে বসে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1748,7 +2064,9 @@
           "plural": "pájaros",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Un pájaro está posado en una rama."
+          ],
           "reviewerId": null
         }
       ]
@@ -1763,7 +2081,9 @@
           "headword": "fish",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "A fish swims in the pond."
+          ],
           "reviewerId": null
         },
         {
@@ -1771,7 +2091,9 @@
           "headword": "মাছ",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "একটি মাছ পুকুরে সাঁতার কাটে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1781,7 +2103,9 @@
           "plural": "peces",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Un pez nada en el estanque."
+          ],
           "reviewerId": null
         }
       ]
@@ -1796,7 +2120,9 @@
           "headword": "cat",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The cat sleeps on the sofa."
+          ],
           "reviewerId": null
         },
         {
@@ -1804,7 +2130,9 @@
           "headword": "বিড়াল",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বিড়ালটি সোফায় ঘুমায়।"
+          ],
           "reviewerId": null
         },
         {
@@ -1814,7 +2142,9 @@
           "plural": "gatos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El gato duerme en el sofá."
+          ],
           "reviewerId": null
         }
       ]
@@ -1829,7 +2159,9 @@
           "headword": "dog",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The dog runs in the park."
+          ],
           "reviewerId": null
         },
         {
@@ -1837,7 +2169,9 @@
           "headword": "কুকুর",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "কুকুরটি পার্কে দৌড়ায়।"
+          ],
           "reviewerId": null
         },
         {
@@ -1847,7 +2181,9 @@
           "plural": "perros",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El perro corre en el parque."
+          ],
           "reviewerId": null
         }
       ]
@@ -1862,7 +2198,9 @@
           "headword": "bicycle",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "My bicycle is next to the door."
+          ],
           "reviewerId": null
         },
         {
@@ -1870,7 +2208,9 @@
           "headword": "সাইকেল",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমার সাইকেলটি দরজার পাশে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1880,7 +2220,9 @@
           "plural": "bicicletas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Mi bicicleta está junto a la puerta."
+          ],
           "reviewerId": null
         }
       ]
@@ -1895,7 +2237,9 @@
           "headword": "bus",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "We take the bus to school."
+          ],
           "reviewerId": null
         },
         {
@@ -1903,7 +2247,9 @@
           "headword": "বাস",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমরা বাসে করে স্কুলে যাই।"
+          ],
           "reviewerId": null
         },
         {
@@ -1913,7 +2259,9 @@
           "plural": "autobuses",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Tomamos el autobús para ir a la escuela."
+          ],
           "reviewerId": null
         }
       ]
@@ -1928,7 +2276,9 @@
           "headword": "car",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The car is parked outside."
+          ],
           "reviewerId": null
         },
         {
@@ -1936,7 +2286,9 @@
           "headword": "গাড়ি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "গাড়িটি বাইরে রাখা আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1946,7 +2298,9 @@
           "plural": "coches",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El coche está aparcado fuera."
+          ],
           "reviewerId": null
         }
       ]
@@ -1961,7 +2315,9 @@
           "headword": "boat",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The boat floats on the water."
+          ],
           "reviewerId": null
         },
         {
@@ -1969,7 +2325,9 @@
           "headword": "নৌকা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "নৌকাটি পানিতে ভাসে।"
+          ],
           "reviewerId": null
         },
         {
@@ -1979,7 +2337,9 @@
           "plural": "barcas",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La barca flota en el agua."
+          ],
           "reviewerId": null
         }
       ]
@@ -1994,7 +2354,9 @@
           "headword": "drink",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I drink water after running."
+          ],
           "reviewerId": null
         },
         {
@@ -2002,7 +2364,9 @@
           "headword": "পান করা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "দৌড়ানোর পরে আমি পানি পান করি।"
+          ],
           "reviewerId": null
         },
         {
@@ -2010,7 +2374,9 @@
           "headword": "beber",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Bebo agua después de correr."
+          ],
           "reviewerId": null
         }
       ]
@@ -2025,7 +2391,9 @@
           "headword": "eat",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "We eat lunch together."
+          ],
           "reviewerId": null
         },
         {
@@ -2033,7 +2401,9 @@
           "headword": "খাওয়া",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমরা একসঙ্গে দুপুরের খাবার খাই।"
+          ],
           "reviewerId": null
         },
         {
@@ -2041,7 +2411,9 @@
           "headword": "comer",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Comemos juntos al mediodía."
+          ],
           "reviewerId": null
         }
       ]
@@ -2056,7 +2428,9 @@
           "headword": "read",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "She reads a story to her friend."
+          ],
           "reviewerId": null
         },
         {
@@ -2064,7 +2438,9 @@
           "headword": "পড়া",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে তার বন্ধুকে একটি গল্প পড়ে শোনায়।"
+          ],
           "reviewerId": null
         },
         {
@@ -2072,7 +2448,9 @@
           "headword": "leer",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Ella lee un cuento a su amigo."
+          ],
           "reviewerId": null
         }
       ]
@@ -2087,7 +2465,9 @@
           "headword": "write",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I write a letter to my friend."
+          ],
           "reviewerId": null
         },
         {
@@ -2095,7 +2475,9 @@
           "headword": "লেখা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি আমার বন্ধুকে একটি চিঠি লিখি।"
+          ],
           "reviewerId": null
         },
         {
@@ -2103,7 +2485,9 @@
           "headword": "escribir",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Escribo una carta a mi amigo."
+          ],
           "reviewerId": null
         }
       ]
@@ -2118,7 +2502,9 @@
           "headword": "run",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "He runs around the field."
+          ],
           "reviewerId": null
         },
         {
@@ -2126,7 +2512,9 @@
           "headword": "দৌড়ানো",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে মাঠের চারদিকে দৌড়ায়।"
+          ],
           "reviewerId": null
         },
         {
@@ -2134,7 +2522,9 @@
           "headword": "correr",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Él corre alrededor del campo."
+          ],
           "reviewerId": null
         }
       ]
@@ -2149,7 +2539,9 @@
           "headword": "jump",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The child jumps over a line."
+          ],
           "reviewerId": null
         },
         {
@@ -2157,7 +2549,9 @@
           "headword": "লাফ দেওয়া",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "শিশুটি একটি রেখা পেরিয়ে লাফ দেয়।"
+          ],
           "reviewerId": null
         },
         {
@@ -2165,7 +2559,9 @@
           "headword": "saltar",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El niño salta por encima de una línea."
+          ],
           "reviewerId": null
         }
       ]
@@ -2180,7 +2576,9 @@
           "headword": "sit",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I sit on the chair to rest."
+          ],
           "reviewerId": null
         },
         {
@@ -2188,7 +2586,9 @@
           "headword": "বসা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি বিশ্রামের জন্য চেয়ারে বসি।"
+          ],
           "reviewerId": null
         },
         {
@@ -2196,7 +2596,9 @@
           "headword": "sentarse",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Me siento en la silla para descansar."
+          ],
           "reviewerId": null
         }
       ]
@@ -2211,7 +2613,9 @@
           "headword": "sleep",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The baby sleeps in the bed."
+          ],
           "reviewerId": null
         },
         {
@@ -2219,7 +2623,9 @@
           "headword": "ঘুমানো",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "শিশুটি বিছানায় ঘুমায়।"
+          ],
           "reviewerId": null
         },
         {
@@ -2227,7 +2633,9 @@
           "headword": "dormir",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El bebé duerme en la cama."
+          ],
           "reviewerId": null
         }
       ]
@@ -2242,7 +2650,9 @@
           "headword": "wash hands",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Wash your hands before eating."
+          ],
           "reviewerId": null
         },
         {
@@ -2250,7 +2660,9 @@
           "headword": "হাত ধোয়া",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "খাওয়ার আগে হাত ধোও।"
+          ],
           "reviewerId": null
         },
         {
@@ -2258,7 +2670,9 @@
           "headword": "lavarse las manos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Lávate las manos antes de comer."
+          ],
           "reviewerId": null
         }
       ]
@@ -2273,7 +2687,9 @@
           "headword": "brush teeth",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Brush your teeth in the morning."
+          ],
           "reviewerId": null
         },
         {
@@ -2281,7 +2697,9 @@
           "headword": "দাঁত মাজা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সকালে দাঁত মাজো।"
+          ],
           "reviewerId": null
         },
         {
@@ -2289,7 +2707,9 @@
           "headword": "cepillarse los dientes",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Cepíllate los dientes por la mañana."
+          ],
           "reviewerId": null
         }
       ]
@@ -2304,7 +2724,9 @@
           "headword": "cook",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "She cooks dinner in the kitchen."
+          ],
           "reviewerId": null
         },
         {
@@ -2312,7 +2734,9 @@
           "headword": "রান্না করা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে রান্নাঘরে রাতের খাবার রান্না করে।"
+          ],
           "reviewerId": null
         },
         {
@@ -2320,7 +2744,9 @@
           "headword": "cocinar",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Ella cocina la cena en la cocina."
+          ],
           "reviewerId": null
         }
       ]
@@ -2335,7 +2761,9 @@
           "headword": "cut",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Cut the paper into two pieces."
+          ],
           "reviewerId": null
         },
         {
@@ -2343,7 +2771,9 @@
           "headword": "কাটা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "কাগজটি দুই টুকরো করে কাটো।"
+          ],
           "reviewerId": null
         },
         {
@@ -2351,7 +2781,9 @@
           "headword": "cortar",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Corta el papel en dos trozos."
+          ],
           "reviewerId": null
         }
       ]
@@ -2366,7 +2798,9 @@
           "headword": "pour",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Pour water into the cup."
+          ],
           "reviewerId": null
         },
         {
@@ -2374,7 +2808,9 @@
           "headword": "ঢালা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "কাপে পানি ঢালো।"
+          ],
           "reviewerId": null
         },
         {
@@ -2382,7 +2818,9 @@
           "headword": "verter",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Vierte agua en la taza."
+          ],
           "reviewerId": null
         }
       ]
@@ -2397,7 +2835,9 @@
           "headword": "open",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Open the box carefully."
+          ],
           "reviewerId": null
         },
         {
@@ -2405,7 +2845,9 @@
           "headword": "খোলা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সাবধানে বাক্সটি খোলো।"
+          ],
           "reviewerId": null
         },
         {
@@ -2413,7 +2855,9 @@
           "headword": "abrir",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Abre la caja con cuidado."
+          ],
           "reviewerId": null
         }
       ]
@@ -2428,7 +2872,9 @@
           "headword": "close",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Close the box after using it."
+          ],
           "reviewerId": null
         },
         {
@@ -2436,7 +2882,9 @@
           "headword": "বন্ধ করা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "ব্যবহারের পরে বাক্সটি বন্ধ করো।"
+          ],
           "reviewerId": null
         },
         {
@@ -2444,7 +2892,9 @@
           "headword": "cerrar",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Cierra la caja después de usarla."
+          ],
           "reviewerId": null
         }
       ]
@@ -2459,7 +2909,9 @@
           "headword": "carry",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "He carries the bag to the car."
+          ],
           "reviewerId": null
         },
         {
@@ -2467,7 +2919,9 @@
           "headword": "বহন করা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সে ব্যাগটি বহন করে গাড়ির কাছে নিয়ে যায়।"
+          ],
           "reviewerId": null
         },
         {
@@ -2475,7 +2929,9 @@
           "headword": "llevar",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Él lleva la bolsa al coche."
+          ],
           "reviewerId": null
         }
       ]
@@ -2490,7 +2946,9 @@
           "headword": "give",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I give my friend a book."
+          ],
           "reviewerId": null
         },
         {
@@ -2498,7 +2956,9 @@
           "headword": "দেওয়া",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি আমার বন্ধুকে একটি বই দিই।"
+          ],
           "reviewerId": null
         },
         {
@@ -2506,7 +2966,9 @@
           "headword": "dar",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Le doy un libro a mi amigo."
+          ],
           "reviewerId": null
         }
       ]
@@ -2521,7 +2983,9 @@
           "headword": "plant",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "We plant a small tree in the garden."
+          ],
           "reviewerId": null
         },
         {
@@ -2529,7 +2993,9 @@
           "headword": "রোপণ করা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমরা বাগানে একটি ছোট গাছ রোপণ করি।"
+          ],
           "reviewerId": null
         },
         {
@@ -2537,7 +3003,9 @@
           "headword": "plantar",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Plantamos un árbol pequeño en el jardín."
+          ],
           "reviewerId": null
         }
       ]
@@ -2552,7 +3020,9 @@
           "headword": "swim",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "They swim in the pool."
+          ],
           "reviewerId": null
         },
         {
@@ -2560,7 +3030,9 @@
           "headword": "সাঁতার কাটা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "তারা সুইমিং পুলে সাঁতার কাটে।"
+          ],
           "reviewerId": null
         },
         {
@@ -2568,7 +3040,9 @@
           "headword": "nadar",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Nadan en la piscina."
+          ],
           "reviewerId": null
         }
       ]
@@ -2583,7 +3057,9 @@
           "headword": "ride a bicycle",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "I ride a bicycle in the park."
+          ],
           "reviewerId": null
         },
         {
@@ -2591,7 +3067,9 @@
           "headword": "সাইকেল চালানো",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "আমি পার্কে সাইকেল চালাই।"
+          ],
           "reviewerId": null
         },
         {
@@ -2599,7 +3077,9 @@
           "headword": "montar en bicicleta",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Monto en bicicleta en el parque."
+          ],
           "reviewerId": null
         }
       ]
@@ -2614,7 +3094,9 @@
           "headword": "big",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "This box is big."
+          ],
           "reviewerId": null
         },
         {
@@ -2622,7 +3104,9 @@
           "headword": "বড়",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "এই বাক্সটি বড়।"
+          ],
           "reviewerId": null
         },
         {
@@ -2630,7 +3114,9 @@
           "headword": "grande",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Esta caja es grande."
+          ],
           "reviewerId": null
         }
       ]
@@ -2645,7 +3131,9 @@
           "headword": "small",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "That box is small."
+          ],
           "reviewerId": null
         },
         {
@@ -2653,7 +3141,9 @@
           "headword": "ছোট",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "ওই বাক্সটি ছোট।"
+          ],
           "reviewerId": null
         },
         {
@@ -2661,7 +3151,9 @@
           "headword": "pequeño",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Esa caja es pequeña."
+          ],
           "reviewerId": null
         }
       ]
@@ -2676,7 +3168,9 @@
           "headword": "tall",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "There is a tall tree by the road."
+          ],
           "reviewerId": null
         },
         {
@@ -2684,7 +3178,9 @@
           "headword": "লম্বা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "রাস্তার পাশে একটি লম্বা গাছ আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -2692,7 +3188,9 @@
           "headword": "alto",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Hay un árbol alto junto a la carretera."
+          ],
           "reviewerId": null
         }
       ]
@@ -2707,7 +3205,9 @@
           "headword": "short",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The boy is short."
+          ],
           "reviewerId": null
         },
         {
@@ -2715,7 +3215,9 @@
           "headword": "খাটো",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "ছেলেটি খাটো।"
+          ],
           "reviewerId": null
         },
         {
@@ -2723,7 +3225,9 @@
           "headword": "bajo",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El niño es bajo."
+          ],
           "reviewerId": null
         }
       ]
@@ -2738,7 +3242,9 @@
           "headword": "full",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The glass is full of water."
+          ],
           "reviewerId": null
         },
         {
@@ -2746,7 +3252,9 @@
           "headword": "ভরা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "গ্লাসটি পানিতে ভরা।"
+          ],
           "reviewerId": null
         },
         {
@@ -2754,7 +3262,9 @@
           "headword": "lleno",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El vaso está lleno de agua."
+          ],
           "reviewerId": null
         }
       ]
@@ -2769,7 +3279,9 @@
           "headword": "empty",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The bottle is empty."
+          ],
           "reviewerId": null
         },
         {
@@ -2777,7 +3289,9 @@
           "headword": "খালি",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বোতলটি খালি।"
+          ],
           "reviewerId": null
         },
         {
@@ -2785,7 +3299,9 @@
           "headword": "vacío",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La botella está vacía."
+          ],
           "reviewerId": null
         }
       ]
@@ -2800,7 +3316,9 @@
           "headword": "hot",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The tea is hot."
+          ],
           "reviewerId": null
         },
         {
@@ -2808,7 +3326,9 @@
           "headword": "গরম",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "চা গরম।"
+          ],
           "reviewerId": null
         },
         {
@@ -2816,7 +3336,9 @@
           "headword": "caliente",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El té está caliente."
+          ],
           "reviewerId": null
         }
       ]
@@ -2831,7 +3353,9 @@
           "headword": "cold",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The water is cold."
+          ],
           "reviewerId": null
         },
         {
@@ -2839,7 +3363,9 @@
           "headword": "ঠান্ডা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "পানি ঠান্ডা।"
+          ],
           "reviewerId": null
         },
         {
@@ -2847,7 +3373,9 @@
           "headword": "frío",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El agua está fría."
+          ],
           "reviewerId": null
         }
       ]
@@ -2862,7 +3390,9 @@
           "headword": "wet",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The towel is wet."
+          ],
           "reviewerId": null
         },
         {
@@ -2870,7 +3400,9 @@
           "headword": "ভেজা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "তোয়ালেটি ভেজা।"
+          ],
           "reviewerId": null
         },
         {
@@ -2878,7 +3410,9 @@
           "headword": "mojado",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La toalla está mojada."
+          ],
           "reviewerId": null
         }
       ]
@@ -2893,7 +3427,9 @@
           "headword": "dry",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The towel is dry now."
+          ],
           "reviewerId": null
         },
         {
@@ -2901,7 +3437,9 @@
           "headword": "শুকনো",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "তোয়ালেটি এখন শুকনো।"
+          ],
           "reviewerId": null
         },
         {
@@ -2909,7 +3447,9 @@
           "headword": "seco",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La toalla está seca ahora."
+          ],
           "reviewerId": null
         }
       ]
@@ -2924,7 +3464,9 @@
           "headword": "inside",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The ball is inside the box."
+          ],
           "reviewerId": null
         },
         {
@@ -2932,7 +3474,9 @@
           "headword": "ভেতরে",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বলটি বাক্সের ভেতরে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -2940,7 +3484,9 @@
           "headword": "dentro",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La pelota está dentro de la caja."
+          ],
           "reviewerId": null
         }
       ]
@@ -2955,7 +3501,9 @@
           "headword": "outside",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The ball is outside the box."
+          ],
           "reviewerId": null
         },
         {
@@ -2963,7 +3511,9 @@
           "headword": "বাইরে",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বলটি বাক্সের বাইরে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -2971,7 +3521,9 @@
           "headword": "fuera",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La pelota está fuera de la caja."
+          ],
           "reviewerId": null
         }
       ]
@@ -2986,7 +3538,9 @@
           "headword": "above",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The ball is above the table."
+          ],
           "reviewerId": null
         },
         {
@@ -2994,7 +3548,9 @@
           "headword": "উপরে",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বলটি টেবিলের উপরে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -3002,7 +3558,9 @@
           "headword": "encima",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La pelota está encima de la mesa."
+          ],
           "reviewerId": null
         }
       ]
@@ -3017,7 +3575,9 @@
           "headword": "below",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The ball is below the table."
+          ],
           "reviewerId": null
         },
         {
@@ -3025,7 +3585,9 @@
           "headword": "নিচে",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বলটি টেবিলের নিচে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -3033,7 +3595,9 @@
           "headword": "debajo",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La pelota está debajo de la mesa."
+          ],
           "reviewerId": null
         }
       ]
@@ -3048,7 +3612,9 @@
           "headword": "near",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The bicycle is near the house."
+          ],
           "reviewerId": null
         },
         {
@@ -3056,7 +3622,9 @@
           "headword": "কাছে",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "সাইকেলটি বাড়ির কাছে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -3064,7 +3632,9 @@
           "headword": "cerca",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "La bicicleta está cerca de la casa."
+          ],
           "reviewerId": null
         }
       ]
@@ -3079,7 +3649,9 @@
           "headword": "far",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The bus is far from the house."
+          ],
           "reviewerId": null
         },
         {
@@ -3087,7 +3659,9 @@
           "headword": "দূরে",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "বাসটি বাড়ি থেকে দূরে আছে।"
+          ],
           "reviewerId": null
         },
         {
@@ -3095,7 +3669,9 @@
           "headword": "lejos",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El autobús está lejos de la casa."
+          ],
           "reviewerId": null
         }
       ]
@@ -3110,7 +3686,9 @@
           "headword": "same",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The cups are the same."
+          ],
           "reviewerId": null
         },
         {
@@ -3118,7 +3696,9 @@
           "headword": "একই",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "কাপগুলো একই রকম।"
+          ],
           "reviewerId": null
         },
         {
@@ -3126,7 +3706,9 @@
           "headword": "igual",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Las tazas son iguales."
+          ],
           "reviewerId": null
         }
       ]
@@ -3141,7 +3723,9 @@
           "headword": "different",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The cups are different."
+          ],
           "reviewerId": null
         },
         {
@@ -3149,7 +3733,9 @@
           "headword": "ভিন্ন",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "কাপগুলো ভিন্ন রকমের।"
+          ],
           "reviewerId": null
         },
         {
@@ -3157,7 +3743,9 @@
           "headword": "diferente",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Las tazas son diferentes."
+          ],
           "reviewerId": null
         }
       ]
@@ -3172,7 +3760,9 @@
           "headword": "clean",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The plate is clean after washing."
+          ],
           "reviewerId": null
         },
         {
@@ -3180,7 +3770,9 @@
           "headword": "পরিষ্কার",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "ধোয়ার পরে থালাটি পরিষ্কার।"
+          ],
           "reviewerId": null
         },
         {
@@ -3188,7 +3780,9 @@
           "headword": "limpio",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "El plato está limpio después de lavarlo."
+          ],
           "reviewerId": null
         }
       ]
@@ -3203,7 +3797,9 @@
           "headword": "dirty",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "The shoes are dirty after the walk."
+          ],
           "reviewerId": null
         },
         {
@@ -3211,7 +3807,9 @@
           "headword": "নোংরা",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "হাঁটার পরে জুতাগুলো নোংরা।"
+          ],
           "reviewerId": null
         },
         {
@@ -3219,10 +3817,13 @@
           "headword": "sucio",
           "reviewStatus": "pending",
           "acceptedVariants": [],
-          "examples": [],
+          "examples": [
+            "Los zapatos están sucios después del paseo."
+          ],
           "reviewerId": null
         }
       ]
     }
-  ]
+  ],
+  "exampleStatus": "machine-draft-pending-native-review"
 }

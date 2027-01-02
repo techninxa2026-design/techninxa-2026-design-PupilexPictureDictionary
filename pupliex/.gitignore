@@ -74,3 +74,16 @@ app.*.map.json
 # Owner-local generated image previews; never commit private corpus mappings.
 /assets/generated_words/*.webp
 /assets/generated_words/manifest.json
+
+
+# Local owner release approval (never commit)
+/android/release_approval.json
+
+# Private owner-only development scenes. Never include in a public commit.
+/assets/generated_words/private-*
+
+# Private offline test packages
+*.pxstudy
+
+# Private release-staged reviewed course transports and index.
+/assets/reviewed_courses/

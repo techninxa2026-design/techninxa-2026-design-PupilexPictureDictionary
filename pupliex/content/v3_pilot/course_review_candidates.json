@@ -1,0 +1,798 @@
+{
+  "schemaVersion": 1,
+  "kind": "editorial-course-proposals-only",
+  "reviewStatus": "pending",
+  "pilotSenseCount": 100,
+  "approvedReleaseSenseCount": null,
+  "lexemeRevision": "2e7d3aa61740dff14638baf309f22a38e42d281512fb114c9e7697c99309e088",
+  "mediaRevision": "0ff7b02730c3b03d69f4ac69c5a9dec88f443254a17a84bd9903ed99d3186252",
+  "courses": [
+    {
+      "courseId": "en-bn",
+      "sourceLocale": "en",
+      "targetLocale": "bn",
+      "status": "pilot-curriculum-proposal-not-installable",
+      "reviewStatus": "pending",
+      "signedPack": null,
+      "approvedScope": null,
+      "releaseEligible": false,
+      "lessons": [
+        {
+          "lessonId": "pilot-en-bn-01",
+          "position": 1,
+          "titleDraft": "Food and fruit",
+          "objectiveDraft": "Identify and describe familiar foods",
+          "senseIds": [
+            "v3-apple",
+            "v3-banana",
+            "v3-orange",
+            "v3-pear",
+            "v3-carrot",
+            "v3-tomato",
+            "v3-bread",
+            "v3-egg",
+            "v3-cheese",
+            "v3-watermelon"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-bn-02",
+          "position": 2,
+          "titleDraft": "Kitchen objects",
+          "objectiveDraft": "Name utensils, dishes and containers in everyday use",
+          "senseIds": [
+            "v3-cup",
+            "v3-bowl",
+            "v3-plate",
+            "v3-spoon",
+            "v3-fork",
+            "v3-knife",
+            "v3-kettle",
+            "v3-pan",
+            "v3-pot",
+            "v3-bottle"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-bn-03",
+          "position": 3,
+          "titleDraft": "At home",
+          "objectiveDraft": "Describe familiar objects and furniture at home",
+          "senseIds": [
+            "v3-chair",
+            "v3-table",
+            "v3-bed",
+            "v3-lamp",
+            "v3-clock",
+            "v3-mirror",
+            "v3-sofa",
+            "v3-door",
+            "v3-window",
+            "v3-key"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-bn-04",
+          "position": 4,
+          "titleDraft": "School supplies",
+          "objectiveDraft": "Identify materials used in study and art",
+          "senseIds": [
+            "v3-book",
+            "v3-pencil",
+            "v3-eraser",
+            "v3-ruler",
+            "v3-scissors",
+            "v3-backpack",
+            "v3-notebook",
+            "v3-paintbrush",
+            "v3-glue",
+            "v3-calculator"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-bn-05",
+          "position": 5,
+          "titleDraft": "Clothes and accessories",
+          "objectiveDraft": "Describe common clothing and accessories",
+          "senseIds": [
+            "v3-shirt",
+            "v3-trousers",
+            "v3-shoe",
+            "v3-sock",
+            "v3-hat",
+            "v3-umbrella",
+            "v3-glasses",
+            "v3-watch",
+            "v3-scarf",
+            "v3-belt"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-bn-06",
+          "position": 6,
+          "titleDraft": "Outdoors and travel",
+          "objectiveDraft": "Name familiar animals, plants and transport",
+          "senseIds": [
+            "v3-tree",
+            "v3-flower",
+            "v3-bird",
+            "v3-fish",
+            "v3-cat",
+            "v3-dog",
+            "v3-bicycle",
+            "v3-bus",
+            "v3-car",
+            "v3-boat"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-bn-07",
+          "position": 7,
+          "titleDraft": "Daily routines",
+          "objectiveDraft": "Understand ordinary actions and personal routines",
+          "senseIds": [
+            "v3-drink",
+            "v3-eat",
+            "v3-read",
+            "v3-write",
+            "v3-run",
+            "v3-jump",
+            "v3-sit",
+            "v3-sleep",
+            "v3-wash",
+            "v3-brush"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-bn-08",
+          "position": 8,
+          "titleDraft": "Activities and actions",
+          "objectiveDraft": "Describe actions in the home and outdoors",
+          "senseIds": [
+            "v3-cook",
+            "v3-cut",
+            "v3-pour",
+            "v3-open",
+            "v3-close",
+            "v3-carry",
+            "v3-give",
+            "v3-plant",
+            "v3-swim",
+            "v3-ride"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-bn-09",
+          "position": 9,
+          "titleDraft": "Describing objects",
+          "objectiveDraft": "Distinguish size, height, quantity, temperature and moisture",
+          "senseIds": [
+            "v3-big",
+            "v3-small",
+            "v3-tall",
+            "v3-short",
+            "v3-full",
+            "v3-empty",
+            "v3-hot",
+            "v3-cold",
+            "v3-wet",
+            "v3-dry"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-bn-10",
+          "position": 10,
+          "titleDraft": "Location and comparison",
+          "objectiveDraft": "Describe spatial relations, similarity and cleanliness",
+          "senseIds": [
+            "v3-inside",
+            "v3-outside",
+            "v3-above",
+            "v3-below",
+            "v3-near",
+            "v3-far",
+            "v3-same",
+            "v3-different",
+            "v3-clean",
+            "v3-dirty"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        }
+      ]
+    },
+    {
+      "courseId": "en-es",
+      "sourceLocale": "en",
+      "targetLocale": "es",
+      "status": "pilot-curriculum-proposal-not-installable",
+      "reviewStatus": "pending",
+      "signedPack": null,
+      "approvedScope": null,
+      "releaseEligible": false,
+      "lessons": [
+        {
+          "lessonId": "pilot-en-es-01",
+          "position": 1,
+          "titleDraft": "Food and fruit",
+          "objectiveDraft": "Identify and describe familiar foods",
+          "senseIds": [
+            "v3-apple",
+            "v3-banana",
+            "v3-orange",
+            "v3-pear",
+            "v3-carrot",
+            "v3-tomato",
+            "v3-bread",
+            "v3-egg",
+            "v3-cheese",
+            "v3-watermelon"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-es-02",
+          "position": 2,
+          "titleDraft": "Kitchen objects",
+          "objectiveDraft": "Name utensils, dishes and containers in everyday use",
+          "senseIds": [
+            "v3-cup",
+            "v3-bowl",
+            "v3-plate",
+            "v3-spoon",
+            "v3-fork",
+            "v3-knife",
+            "v3-kettle",
+            "v3-pan",
+            "v3-pot",
+            "v3-bottle"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-es-03",
+          "position": 3,
+          "titleDraft": "At home",
+          "objectiveDraft": "Describe familiar objects and furniture at home",
+          "senseIds": [
+            "v3-chair",
+            "v3-table",
+            "v3-bed",
+            "v3-lamp",
+            "v3-clock",
+            "v3-mirror",
+            "v3-sofa",
+            "v3-door",
+            "v3-window",
+            "v3-key"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-es-04",
+          "position": 4,
+          "titleDraft": "School supplies",
+          "objectiveDraft": "Identify materials used in study and art",
+          "senseIds": [
+            "v3-book",
+            "v3-pencil",
+            "v3-eraser",
+            "v3-ruler",
+            "v3-scissors",
+            "v3-backpack",
+            "v3-notebook",
+            "v3-paintbrush",
+            "v3-glue",
+            "v3-calculator"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-es-05",
+          "position": 5,
+          "titleDraft": "Clothes and accessories",
+          "objectiveDraft": "Describe common clothing and accessories",
+          "senseIds": [
+            "v3-shirt",
+            "v3-trousers",
+            "v3-shoe",
+            "v3-sock",
+            "v3-hat",
+            "v3-umbrella",
+            "v3-glasses",
+            "v3-watch",
+            "v3-scarf",
+            "v3-belt"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-es-06",
+          "position": 6,
+          "titleDraft": "Outdoors and travel",
+          "objectiveDraft": "Name familiar animals, plants and transport",
+          "senseIds": [
+            "v3-tree",
+            "v3-flower",
+            "v3-bird",
+            "v3-fish",
+            "v3-cat",
+            "v3-dog",
+            "v3-bicycle",
+            "v3-bus",
+            "v3-car",
+            "v3-boat"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-es-07",
+          "position": 7,
+          "titleDraft": "Daily routines",
+          "objectiveDraft": "Understand ordinary actions and personal routines",
+          "senseIds": [
+            "v3-drink",
+            "v3-eat",
+            "v3-read",
+            "v3-write",
+            "v3-run",
+            "v3-jump",
+            "v3-sit",
+            "v3-sleep",
+            "v3-wash",
+            "v3-brush"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-es-08",
+          "position": 8,
+          "titleDraft": "Activities and actions",
+          "objectiveDraft": "Describe actions in the home and outdoors",
+          "senseIds": [
+            "v3-cook",
+            "v3-cut",
+            "v3-pour",
+            "v3-open",
+            "v3-close",
+            "v3-carry",
+            "v3-give",
+            "v3-plant",
+            "v3-swim",
+            "v3-ride"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-es-09",
+          "position": 9,
+          "titleDraft": "Describing objects",
+          "objectiveDraft": "Distinguish size, height, quantity, temperature and moisture",
+          "senseIds": [
+            "v3-big",
+            "v3-small",
+            "v3-tall",
+            "v3-short",
+            "v3-full",
+            "v3-empty",
+            "v3-hot",
+            "v3-cold",
+            "v3-wet",
+            "v3-dry"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-en-es-10",
+          "position": 10,
+          "titleDraft": "Location and comparison",
+          "objectiveDraft": "Describe spatial relations, similarity and cleanliness",
+          "senseIds": [
+            "v3-inside",
+            "v3-outside",
+            "v3-above",
+            "v3-below",
+            "v3-near",
+            "v3-far",
+            "v3-same",
+            "v3-different",
+            "v3-clean",
+            "v3-dirty"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        }
+      ]
+    },
+    {
+      "courseId": "bn-en",
+      "sourceLocale": "bn",
+      "targetLocale": "en",
+      "status": "pilot-curriculum-proposal-not-installable",
+      "reviewStatus": "pending",
+      "signedPack": null,
+      "approvedScope": null,
+      "releaseEligible": false,
+      "lessons": [
+        {
+          "lessonId": "pilot-bn-en-01",
+          "position": 1,
+          "titleDraft": "Food and fruit",
+          "objectiveDraft": "Identify and describe familiar foods",
+          "senseIds": [
+            "v3-apple",
+            "v3-banana",
+            "v3-orange",
+            "v3-pear",
+            "v3-carrot",
+            "v3-tomato",
+            "v3-bread",
+            "v3-egg",
+            "v3-cheese",
+            "v3-watermelon"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-bn-en-02",
+          "position": 2,
+          "titleDraft": "Kitchen objects",
+          "objectiveDraft": "Name utensils, dishes and containers in everyday use",
+          "senseIds": [
+            "v3-cup",
+            "v3-bowl",
+            "v3-plate",
+            "v3-spoon",
+            "v3-fork",
+            "v3-knife",
+            "v3-kettle",
+            "v3-pan",
+            "v3-pot",
+            "v3-bottle"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-bn-en-03",
+          "position": 3,
+          "titleDraft": "At home",
+          "objectiveDraft": "Describe familiar objects and furniture at home",
+          "senseIds": [
+            "v3-chair",
+            "v3-table",
+            "v3-bed",
+            "v3-lamp",
+            "v3-clock",
+            "v3-mirror",
+            "v3-sofa",
+            "v3-door",
+            "v3-window",
+            "v3-key"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-bn-en-04",
+          "position": 4,
+          "titleDraft": "School supplies",
+          "objectiveDraft": "Identify materials used in study and art",
+          "senseIds": [
+            "v3-book",
+            "v3-pencil",
+            "v3-eraser",
+            "v3-ruler",
+            "v3-scissors",
+            "v3-backpack",
+            "v3-notebook",
+            "v3-paintbrush",
+            "v3-glue",
+            "v3-calculator"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-bn-en-05",
+          "position": 5,
+          "titleDraft": "Clothes and accessories",
+          "objectiveDraft": "Describe common clothing and accessories",
+          "senseIds": [
+            "v3-shirt",
+            "v3-trousers",
+            "v3-shoe",
+            "v3-sock",
+            "v3-hat",
+            "v3-umbrella",
+            "v3-glasses",
+            "v3-watch",
+            "v3-scarf",
+            "v3-belt"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-bn-en-06",
+          "position": 6,
+          "titleDraft": "Outdoors and travel",
+          "objectiveDraft": "Name familiar animals, plants and transport",
+          "senseIds": [
+            "v3-tree",
+            "v3-flower",
+            "v3-bird",
+            "v3-fish",
+            "v3-cat",
+            "v3-dog",
+            "v3-bicycle",
+            "v3-bus",
+            "v3-car",
+            "v3-boat"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-bn-en-07",
+          "position": 7,
+          "titleDraft": "Daily routines",
+          "objectiveDraft": "Understand ordinary actions and personal routines",
+          "senseIds": [
+            "v3-drink",
+            "v3-eat",
+            "v3-read",
+            "v3-write",
+            "v3-run",
+            "v3-jump",
+            "v3-sit",
+            "v3-sleep",
+            "v3-wash",
+            "v3-brush"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-bn-en-08",
+          "position": 8,
+          "titleDraft": "Activities and actions",
+          "objectiveDraft": "Describe actions in the home and outdoors",
+          "senseIds": [
+            "v3-cook",
+            "v3-cut",
+            "v3-pour",
+            "v3-open",
+            "v3-close",
+            "v3-carry",
+            "v3-give",
+            "v3-plant",
+            "v3-swim",
+            "v3-ride"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-bn-en-09",
+          "position": 9,
+          "titleDraft": "Describing objects",
+          "objectiveDraft": "Distinguish size, height, quantity, temperature and moisture",
+          "senseIds": [
+            "v3-big",
+            "v3-small",
+            "v3-tall",
+            "v3-short",
+            "v3-full",
+            "v3-empty",
+            "v3-hot",
+            "v3-cold",
+            "v3-wet",
+            "v3-dry"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        },
+        {
+          "lessonId": "pilot-bn-en-10",
+          "position": 10,
+          "titleDraft": "Location and comparison",
+          "objectiveDraft": "Describe spatial relations, similarity and cleanliness",
+          "senseIds": [
+            "v3-inside",
+            "v3-outside",
+            "v3-above",
+            "v3-below",
+            "v3-near",
+            "v3-far",
+            "v3-same",
+            "v3-different",
+            "v3-clean",
+            "v3-dirty"
+          ],
+          "activityProposal": [
+            "listen-and-study",
+            "guided-example-study",
+            "teacher-reviewed-recall-if-later-eligible"
+          ],
+          "gradedCapabilities": [],
+          "reviewStatus": "pending"
+        }
+      ]
+    }
+  ],
+  "releaseReady": false
+}

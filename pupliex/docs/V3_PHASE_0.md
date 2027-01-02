@@ -118,3 +118,15 @@ Run 48960115821: 190 Dart files formatted, zero further format changes, 367 test
 ## Owner confirmation and second cleanup
 2026-12-12: owner stated “all confirm do exactly what is said to done in v3” in response to the exact proposed initial scope. Recorded in [PR #88 comment](https://github.com/techninxa2026-design/techninxa-2026-design-PupilexPictureDictionary/pull/88#issuecomment-7649609034) and content_scope.json. Scope gate is now independently checked. This does not clear any particular legacy or new media license. rights_inventory.json records actual repository evidence and exclusions. Legacy pack missing is a reported inventory limitation, not a prerequisite to publishing an independent new pack; no historical counts are certified. Rights gate remains fail-closed. Phase B still requires actual per-asset and semantic approvals.
 Mechanical cleanup run 48960838774 succeeded and pushed cbd5223aa08fe1fb5ceb7c8f0980cceb7d2ef701: formatter 190 files/0 changed, 367 fixture tests passed, 1 skipped, lockfile preserved. Strict analyzer 477 infos (314 braces, 163 Material import deprecations); no errors or warnings, strict gate still failed. Dry-run proposed 163 deprecation fixes; no unsupported SDK/dependency migration applied. No golden baseline replacement or main merge.
+
+## Re-audit activity-state migration
+
+The original v1 fixture stays unmodified. The additive optional activityDays
+field is derived only from known historical XP/goal and last-seen dates, and
+all legacy stats, words, rewards, settings and ID bytes are compared after
+excluding this *single asserted new field*. The 51017511012 suite reported
+210 tests passed, one skipped and one failed because the previous round-trip
+test demanded that no additive field exist. Actual values otherwise matched
+exactly. The strengthened migration test requires the exact derived days,
+all original fields and persistence after reopening; the new commit requires
+fresh CI. No phase acceptance, sign-off or release rights are implied.

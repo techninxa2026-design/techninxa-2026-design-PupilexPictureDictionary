@@ -1,12 +1,15 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#6755D8" android:pathData="M24,0 L84,0 Q108,0 108,24 L108,84 Q108,108 84,108 L24,108 Q0,108 0,84 L0,24 Q0,0 24,0 Z"/>
-    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.25" android:scaleY="1.25">
-    <path android:fillColor="#F7F6FC" android:pathData="M24,35 Q39,28 54,42 Q69,28 84,35 L84,72 Q69,66 54,79 Q39,66 24,72 Z"/>
-    <path android:fillColor="#B5A7F7" android:pathData="M52,42 L56,42 L56,77 L54,79 L52,77 Z"/>
-    <path android:fillColor="#6755D8" android:pathData="M46,49 A7,7 0,1 1,32 49 A7,7 0,1 1,46 49 M76,49 A7,7 0,1 1,62 49 A7,7 0,1 1,76 49"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M39,47 A2,2 0,1 1,35 47 A2,2 0,1 1,39 47 M69,47 A2,2 0,1 1,65 47 A2,2 0,1 1,69 47"/>
-    <path android:fillColor="#6755D8" android:pathData="M43,60 Q54,73 65,60 L62,59 Q54,67 46,59 Z"/>
-    <path android:fillColor="#FFD56A" android:pathData="M73,23 L76,30 L83,33 L76,36 L73,43 L70,36 L63,33 L70,30 Z"/>
+    <path android:fillColor="@color/pupilex_icon_background" android:pathData="M24,0 L84,0 Q108,0 108,24 L108,84 Q108,108 84,108 L24,108 Q0,108 0,84 L0,24 Q0,0 24,0 Z"/>
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.26" android:scaleY="1.26">
+        <path android:fillColor="#006B80" android:pathData="M30,47 Q27,32 33,24 Q39,24 48,36 L60,36 Q70,22 75,24 Q81,33 78,47 Z"/>
+        <path android:fillColor="#0099AC" android:pathData="M25,56 C25,25 83,25 83,56 C83,83 25,83 25,56 Z"/>
+        <path android:fillColor="#FFFCF2" android:pathData="M31,57 C31,36 77,36 77,57 C77,76 31,76 31,57 Z"/>
+        <path android:fillColor="#10304B" android:pathData="M40,54 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0 M62,54 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0"/>
+        <path android:fillColor="#FF8876" android:pathData="M35,60 a3.5,2.5 0,1 0,7 0 a3.5,2.5 0,1 0,-7 0 M66,60 a3.5,2.5 0,1 0,7 0 a3.5,2.5 0,1 0,-7 0"/>
+        <path android:pathData="M49,58 Q54,65 59,58" android:strokeColor="#10304B" android:strokeWidth="2.7" android:strokeLineCap="round"/>
+        <path android:fillColor="#F6A000" android:pathData="M27,68 Q40,62 54,71 Q68,62 81,68 L86,83 Q69,80 54,87 Q39,80 22,83 Z"/>
+        <path android:fillColor="#FFFAE0" android:pathData="M30,69 Q42,66 53,74 L53,82 Q41,76 27,79 Z M78,69 Q66,66 55,74 L55,82 Q67,76 81,79 Z"/>
+        <path android:fillColor="#EF5340" android:pathData="M63,78 L69,77 L69,88 L66,85 L63,89 Z"/>
     </group>
 </vector>

@@ -4,7 +4,7 @@ import '../../core/progress_store.dart';
 import 'course_speech.dart';
 
 final class TtsLocaleVoice implements LocaleVoice {
-  final ProgressStore store;
+  final ProgressStore? store;
   final FlutterTts tts;
   TtsLocaleVoice(this.store, {FlutterTts? tts}) : tts = tts ?? FlutterTts();
   static const timeout = Duration(seconds: 4);
@@ -19,8 +19,8 @@ final class TtsLocaleVoice implements LocaleVoice {
       await tts.setLanguage(locale.replaceAll('_','-')).timeout(timeout) == 1;
   @override
   Future<bool> speak(String text, {required bool slow}) async {
-    await tts.setSpeechRate(Speaker.learningRate(store.ttsRate, slow: slow)).timeout(timeout);
-    await tts.setPitch(store.ttsPitch).timeout(timeout);
+    await tts.setSpeechRate(Speaker.learningRate(store?.ttsRate ?? ProgressStore.defaultSpeechRate, slow: slow)).timeout(timeout);
+    await tts.setPitch(store?.ttsPitch ?? 1.0).timeout(timeout);
     await tts.setVolume(1.0).timeout(timeout);
     return await tts.speak(text).timeout(timeout) == 1;
   }

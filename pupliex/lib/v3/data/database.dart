@@ -8,6 +8,17 @@ import 'catalog.dart';
 import 'models.dart';
 
 typedef TransactionHook = Future<void> Function();
+typedef ReviewedBadgeEvidence=({List<Json> events,List<Json> rounds,List<Json> progress,
+  Set<String> exposed,Set<String> saved,Set<String> goals,Set<String> unlocked});
+
+/// Reward metadata is committed in the same CAS as the reviewed event and
+/// is independently checked against the old checkpoint and actual events.
+final class GuidedRewardClaim {
+  final int comboBonus,perfectBonus;
+  final int? completedAt;
+  final String mode;
+  const GuidedRewardClaim({required this.mode,this.comboBonus=0,this.perfectBonus=0,this.completedAt});
+}
 
 abstract interface class V3Repository {
   Future<void> importCatalog(Catalog catalog);
@@ -34,8 +45,15 @@ abstract interface class V3Repository {
   Future<List<String>> savedSenses(String profileId, String courseId);
 }
 
-final class V3Database implements V3Repository {
-  static const version = 2;
+abstract interface class FlashcardRepository {
+  Future<List<Json>> flashcardReviews(String profileId,String courseId);
+  Future<bool> rateFlashcard(String profileId,String courseId,String senseId,
+    {required bool know,required int timestamp});
+}
+
+final class V3Database implements V3Repository,FlashcardRepository {
+  static const version = 8;
+  static const defaultReviewedGoal = 50;
   static const legacyCourse = 'legacy-en';
   final Database db;
   V3Database._(this.db);
@@ -62,6 +80,29 @@ final class V3Database implements V3Repository {
               await db.execute(sql);
             }
           }
+          if(oldVersion<3) {
+            for(final sql in _flashcardSchema) {
+              await db.execute(sql);
+            }
+          }
+          if(oldVersion<4) {
+            await db.execute(_focusedGuidedSchema);
+          }
+          if(oldVersion<5) {
+            for(final sql in _reviewedRewardSchema) {
+              await db.execute(sql);
+            }
+          }
+          if(oldVersion<6) {
+            for(final sql in _reviewedRoundSchema) {
+              await db.execute(sql);
+            }
+          }
+          if(oldVersion<7) {
+            await db.execute(_lightningStepSchema);
+            await db.execute(_memoryMatchSchema);
+          }
+          if(oldVersion<8) await db.execute(_badgeSchema);
         },
         onDowngrade: (db, oldVersion, newVersion) async {
           throw const DataViolation('Unsupported database downgrade');
@@ -99,6 +140,13 @@ final class V3Database implements V3Repository {
     'CREATE TABLE installed_packs(id TEXT NOT NULL,version TEXT NOT NULL,path TEXT NOT NULL,manifest TEXT NOT NULL,PRIMARY KEY(id,version))',
     'CREATE TABLE active_packs(id TEXT PRIMARY KEY,version TEXT NOT NULL,FOREIGN KEY(id,version) REFERENCES installed_packs(id,version))',
     ..._guidedSchema,
+    ..._flashcardSchema,
+    _focusedGuidedSchema,
+    ..._reviewedRewardSchema,
+    ..._reviewedRoundSchema,
+    _lightningStepSchema,
+    _memoryMatchSchema,
+    _badgeSchema,
   ];
 
   static const _guidedSchema = [
@@ -106,9 +154,153 @@ final class V3Database implements V3Repository {
     'CREATE TABLE guided_exposure(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL,sense_id TEXT NOT NULL,PRIMARY KEY(profile_id,course_id,sense_id),FOREIGN KEY(course_id,sense_id) REFERENCES course_senses(course_id,sense_id))',
   ];
 
-  Future<Json?> guidedCheckpoint(String profile, String course) async {
-    final rows = await db.query('guided_sessions',
-      where: 'profile_id=? AND course_id=?', whereArgs: [profile, course]);
+  static const _focusedGuidedSchema =
+    'CREATE TABLE focused_guided_sessions(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),scope_key TEXT NOT NULL,revision INTEGER NOT NULL,session_id TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(profile_id,course_id,scope_key))';
+
+  static const _reviewedRewardSchema=[
+    'CREATE TABLE reviewed_goal_preferences(profile_id TEXT PRIMARY KEY REFERENCES profiles(id),daily_goal INTEGER NOT NULL CHECK(daily_goal BETWEEN 1 AND 1000))',
+    'CREATE TABLE course_goal_days(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),day TEXT NOT NULL,goal_xp INTEGER NOT NULL CHECK(goal_xp BETWEEN 1 AND 1000),reached_at INTEGER NOT NULL CHECK(reached_at>=0),PRIMARY KEY(profile_id,course_id,day))',
+    'CREATE INDEX reviewed_events_course_time ON events(profile_id,course_id,timestamp)',
+  ];
+
+  static const _reviewedRoundSchema=[
+    "CREATE TABLE reviewed_bonus_events(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),session_id TEXT NOT NULL,award_key TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('combo','perfect')),earned_xp INTEGER NOT NULL CHECK(earned_xp IN (5,20)),timestamp INTEGER NOT NULL CHECK(timestamp>=0),PRIMARY KEY(profile_id,course_id,session_id,award_key))",
+    'CREATE INDEX reviewed_bonus_course_time ON reviewed_bonus_events(profile_id,course_id,timestamp)',
+    'CREATE TABLE reviewed_round_results(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),session_id TEXT NOT NULL,mode TEXT NOT NULL,planned INTEGER NOT NULL CHECK(planned>0),attempted INTEGER NOT NULL CHECK(attempted>0),correct INTEGER NOT NULL CHECK(correct>=0),skipped INTEGER NOT NULL CHECK(skipped>=0),perfect INTEGER NOT NULL CHECK(perfect IN (0,1)),completed_at INTEGER NOT NULL CHECK(completed_at>=0),PRIMARY KEY(profile_id,course_id,session_id))',
+  ];
+
+  static const _lightningStepSchema=
+    "CREATE TABLE reviewed_lightning_steps(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),session_id TEXT NOT NULL,ordinal INTEGER NOT NULL CHECK(ordinal>=0 AND ordinal<60),sense_id TEXT NOT NULL REFERENCES senses(id),event_id TEXT,submitted_outcome TEXT,outcome TEXT NOT NULL CHECK(outcome IN ('correct','incorrect','ungraded','skip')),recorded INTEGER NOT NULL CHECK(recorded IN (0,1)),combo_after INTEGER NOT NULL CHECK(combo_after>=0),bonus_xp INTEGER NOT NULL CHECK(bonus_xp IN (0,5)),timestamp INTEGER NOT NULL CHECK(timestamp>=0),PRIMARY KEY(profile_id,course_id,session_id,ordinal),UNIQUE(profile_id,course_id,session_id,sense_id))";
+
+  static const _memoryMatchSchema=
+    'CREATE TABLE reviewed_memory_matches(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),session_id TEXT NOT NULL,sense_id TEXT NOT NULL REFERENCES senses(id),event_payload TEXT NOT NULL,recorded INTEGER NOT NULL CHECK(recorded IN (0,1)),PRIMARY KEY(profile_id,course_id,session_id,sense_id))';
+
+  static const _badgeSchema=
+    'CREATE TABLE reviewed_badges(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL REFERENCES courses(id),badge_id TEXT NOT NULL,unlocked_at INTEGER NOT NULL CHECK(unlocked_at>=0),PRIMARY KEY(profile_id,course_id,badge_id))';
+  static const _badgeIds={'first_steps','bookworm','explorer','eagle_eye','good_listener','spelling_bee',
+    'confident_voice','memory_master','lightning_fast','on_fire','unstoppable','perfectionist','vocabulary_legend'};
+
+  static String _dayKey(DateTime date)=>date.toIso8601String().substring(0,10);
+  static DateTime _dayStart(DateTime date)=>DateTime(date.year,date.month,date.day);
+
+  Future<int> _reviewedGoal(DatabaseExecutor tx,String profile) async {
+    final rows=await tx.query('reviewed_goal_preferences',columns:['daily_goal'],
+      where:'profile_id=?',whereArgs:[profile]);
+    return (rows.firstOrNull?['daily_goal'] as int?)??defaultReviewedGoal;
+  }
+
+  Future<int> _dayXp(DatabaseExecutor tx,String profile,String course,int timestamp) async {
+    final date=DateTime.fromMillisecondsSinceEpoch(timestamp);
+    final start=_dayStart(date).millisecondsSinceEpoch;
+    final rows=await tx.rawQuery('SELECT COALESCE(SUM(earned_xp),0) AS xp FROM events '
+      'WHERE profile_id=? AND course_id=? AND timestamp>=? AND timestamp<=?',
+      [profile,course,start,timestamp]);
+    final bonus=await tx.rawQuery('SELECT COALESCE(SUM(earned_xp),0) AS xp FROM reviewed_bonus_events '
+      'WHERE profile_id=? AND course_id=? AND timestamp>=? AND timestamp<=?',
+      [profile,course,start,timestamp]);
+    return (rows.single['xp'] as int)+(bonus.single['xp'] as int);
+  }
+
+  Future<void> _markReviewedGoal(DatabaseExecutor tx,String profile,String course,int timestamp,int goal) async {
+    final day=_dayKey(DateTime.fromMillisecondsSinceEpoch(timestamp));
+    final previous=await tx.query('course_goal_days',columns:['day'],
+      where:'profile_id=? AND course_id=? AND day=?',whereArgs:[profile,course,day]);
+    if(previous.isNotEmpty)return;
+    if(await _dayXp(tx,profile,course,timestamp)<goal)return;
+    await tx.insert('course_goal_days',{'profile_id':profile,'course_id':course,
+      'day':day,'goal_xp':goal,'reached_at':timestamp},conflictAlgorithm:ConflictAlgorithm.ignore);
+  }
+
+  /// Store a profile's current learning target. Only today can be newly
+  /// achieved by changing the target; earlier thresholds remain immutable.
+  Future<void> setReviewedDailyGoal(String profile,int goal,{required int timestamp}) =>
+    db.transaction((tx) async {
+      requireData(goal>=1&&goal<=1000&&timestamp>=0,'Invalid reviewed daily goal');
+      final known=await tx.query('profiles',columns:['id'],where:'id=?',whereArgs:[profile]);
+      requireData(known.isNotEmpty,'Unknown profile');
+      await tx.insert('reviewed_goal_preferences',{'profile_id':profile,'daily_goal':goal},
+        conflictAlgorithm:ConflictAlgorithm.replace);
+      final start=_dayStart(DateTime.fromMillisecondsSinceEpoch(timestamp)).millisecondsSinceEpoch;
+      final courses=await tx.query('events',distinct:true,columns:['course_id'],
+        where:'profile_id=? AND course_id<>? AND timestamp>=? AND timestamp<=?',
+        whereArgs:[profile,legacyCourse,start,timestamp]);
+      for(final row in courses) {
+        await _markReviewedGoal(tx,profile,row['course_id'] as String,timestamp,goal);
+      }
+    });
+
+  /// Read a consistent earned-reward snapshot. Activity is profile-local;
+  /// XP and achieved-goal days are independently scoped to each course.
+  Future<({int goal,int totalXp,Map<String,int> xpByDay,Set<String> activeDays,Set<String> goalDays})>
+    reviewedRewards(String profile,String course,{required DateTime now}) => db.transaction((tx) async {
+      requireData(course!=legacyCourse,'Select a reviewed course');
+      final date=now.toLocal(),start=DateTime(date.year,date.month,date.day-13);
+      final total=await tx.rawQuery('SELECT COALESCE(SUM(earned_xp),0) AS xp FROM events '
+        'WHERE profile_id=? AND course_id=?',[profile,course]);
+      final bonusTotal=await tx.rawQuery('SELECT COALESCE(SUM(earned_xp),0) AS xp FROM reviewed_bonus_events '
+        'WHERE profile_id=? AND course_id=?',[profile,course]);
+      final recent=[
+        for(final table in ['events','reviewed_bonus_events'])
+          ...await tx.query(table,columns:['timestamp','earned_xp'],
+            where:'profile_id=? AND course_id=? AND timestamp>=? AND timestamp<=?',
+            whereArgs:[profile,course,start.millisecondsSinceEpoch,date.millisecondsSinceEpoch]),
+      ];
+      final xp=<String,int>{};
+      for(final row in recent) {
+        final day=_dayKey(DateTime.fromMillisecondsSinceEpoch(row['timestamp'] as int));
+        xp[day]=(xp[day]??0)+(row['earned_xp'] as int);
+      }
+      final activities=await tx.query('activity',columns:['day'],where:'profile_id=?',whereArgs:[profile]);
+      final goals=await tx.query('course_goal_days',columns:['day'],
+        where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
+      return (goal:await _reviewedGoal(tx,profile),totalXp:(total.single['xp'] as int)+(bonusTotal.single['xp'] as int),
+        xpByDay:Map<String,int>.unmodifiable(xp),
+        activeDays:Set<String>.unmodifiable(activities.map((r)=>r['day'] as String)),
+        goalDays:Set<String>.unmodifiable(goals.map((r)=>r['day'] as String)));
+    });
+
+  static const _flashcardSchema=[
+    'CREATE TABLE flashcard_reviews(profile_id TEXT NOT NULL REFERENCES profiles(id),course_id TEXT NOT NULL,sense_id TEXT NOT NULL,box INTEGER NOT NULL CHECK(box BETWEEN 0 AND 5),due_at INTEGER NOT NULL CHECK(due_at>=0),last_at INTEGER NOT NULL CHECK(last_at>=0),PRIMARY KEY(profile_id,course_id,sense_id),FOREIGN KEY(course_id,sense_id) REFERENCES course_senses(course_id,sense_id))',
+    'CREATE INDEX due_flashcards ON flashcard_reviews(profile_id,course_id,due_at,box)',
+  ];
+
+  @override
+  Future<List<Json>> flashcardReviews(String profileId,String courseId) =>
+    db.query('flashcard_reviews',where:'profile_id=? AND course_id=?',
+      whereArgs:[profileId,courseId],columns:['sense_id','box','due_at','last_at'],orderBy:'due_at,sense_id');
+
+  /// Self-ratings schedule reminders but never create graded events or XP.
+  /// An early "know" cannot climb the Leitner boxes, while "again" can
+  /// deliberately request a sooner reminder. The learned skill history is
+  /// still determined only by verified exercises.
+  @override
+  Future<bool> rateFlashcard(String profileId,String courseId,String senseId,
+      {required bool know,required int timestamp}) => db.transaction((tx) async {
+    requireData(timestamp>=0,'Invalid flashcard rating timestamp');
+    await _assertCourseSense(tx,courseId,senseId);
+    await _assertReviewedStudyWord(tx,courseId,senseId);
+    final key=[profileId,courseId,senseId];
+    final rows=await tx.query('flashcard_reviews',where:'profile_id=? AND course_id=? AND sense_id=?',whereArgs:key);
+    final previous=rows.firstOrNull;
+    requireData(previous==null||timestamp>=(previous['last_at'] as int),'Out-of-order flashcard rating');
+    if(know&&previous!=null&&(previous['due_at'] as int)>timestamp) return false;
+    final box=know?math.min(5,((previous?['box'] as int?)??0)+1):0;
+    final due=timestamp+[10,1440,4320,10080,20160,43200][box]*60000;
+    await tx.insert('flashcard_reviews',{'profile_id':profileId,'course_id':courseId,
+      'sense_id':senseId,'box':box,'due_at':due,'last_at':timestamp},
+      conflictAlgorithm:ConflictAlgorithm.replace);
+    await tx.insert('guided_exposure',{'profile_id':profileId,'course_id':courseId,'sense_id':senseId},
+      conflictAlgorithm:ConflictAlgorithm.ignore);
+    await tx.insert('activity',{'profile_id':profileId,
+      'day':_dayKey(DateTime.fromMillisecondsSinceEpoch(timestamp))},
+      conflictAlgorithm:ConflictAlgorithm.ignore);
+    return true;
+  });
+
+  Future<Json?> guidedCheckpoint(String profile, String course, {String? scope}) async {
+    final rows = await db.query(scope==null?'guided_sessions':'focused_guided_sessions',
+      where: scope==null?'profile_id=? AND course_id=?':'profile_id=? AND course_id=? AND scope_key=?',
+      whereArgs: [profile, course, if(scope!=null) scope]);
     return rows.isEmpty ? null : rows.single;
   }
 
@@ -121,17 +313,296 @@ final class V3Database implements V3Repository {
     db.query('progress', where: 'profile_id=? AND course_id=?',
       whereArgs: [profile, course]);
 
+  /// Count actual successful retries only when a matching first attempt was wrong.
+  Future<int> reviewedRoundRecovered(String profile,String course,String session) async {
+    final rows=await db.query('events',columns:['sense_id','skill','payload','first_attempt'],
+      where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:[profile,course,session]);
+    final wrong=<({String sense,String skill})>{},recovered=<({String sense,String skill})>{};
+    for(final row in rows) {
+      final id=(sense:row['sense_id'] as String,skill:row['skill'] as String);
+      final outcome=jsonMap(jsonDecode(row['payload'] as String))['correctness'];
+      if(row['first_attempt']==1&&outcome=='incorrect')wrong.add(id);
+      if(row['first_attempt']==0&&outcome=='correct')recovered.add(id);
+    }
+    return recovered.intersection(wrong).length;
+  }
+
+  /// Evaluate and persist earned achievements against a single scoped snapshot.
+  /// A concurrent reset cannot reinsert stale badge claims after the reset.
+  Future<T> evaluateReviewedBadges<T>(String profile,String course,{required DateTime now,
+    required ({T result,Set<String> earned}) Function(ReviewedBadgeEvidence evidence) evaluate})=>db.transaction((tx) async {
+    final courseRows=await tx.query('courses',columns:['payload'],where:'id=?',whereArgs:[course]);
+    requireData(course!=legacyCourse&&courseRows.isNotEmpty&&
+      Course.fromJson(jsonMap(jsonDecode(courseRows.single['payload'] as String))).reviewStatus=='approved','Reviewed course required');
+    requireData((await tx.query('profiles',columns:['id'],where:'id=?',whereArgs:[profile])).isNotEmpty,'Unknown profile');
+    final key=[profile,course], stamp=now.millisecondsSinceEpoch;
+    requireData(stamp>=0,'Invalid achievement time');
+    Future<List<Json>> rows(String table,{List<String>? columns,String suffix='',List<Object?> extra=const []})=>
+      tx.query(table,columns:columns,where:'profile_id=? AND course_id=?$suffix',whereArgs:[...key,...extra]);
+    Future<Set<String>> values(String table,String column,{String suffix='',List<Object?> extra=const []}) async =>
+      (await rows(table,columns:[column],suffix:suffix,extra:extra)).map((r)=>r[column] as String).toSet();
+    final evidence=(events:await rows('events',columns:['sense_id','session_id','skill','first_attempt','earned_xp','payload'],
+      suffix:' AND first_attempt=1 AND timestamp<=?',extra:[stamp]),
+      rounds:await rows('reviewed_round_results',suffix:' AND completed_at<=?',extra:[stamp]),
+      progress:await rows('progress'),
+      exposed:await values('guided_exposure','sense_id'),
+      saved:await values('saved','sense_id'),
+      goals:await values('course_goal_days','day',suffix:' AND day<=?',extra:[_dayKey(now.toLocal())]),
+      unlocked:await values('reviewed_badges','badge_id'));
+    final result=evaluate(evidence);
+    requireData(result.earned.every(_badgeIds.contains),'Unknown achievement');
+    for(final badge in result.earned.difference(evidence.unlocked)) {
+      await tx.insert('reviewed_badges',{'profile_id':profile,'course_id':course,
+        'badge_id':badge,'unlocked_at':stamp},conflictAlgorithm:ConflictAlgorithm.ignore);
+    }
+    return result.result;
+  });
+
+  /// Read-only, single-transaction local report. Raw answers, content
+  /// lexemes, rights records, signing keys and profile metadata are excluded.
+  /// This is an activity report, not a restorative database backup.
+  Future<Json> exportCourseProgress(String profile, String course) =>
+    db.transaction((tx) async {
+      requireData(course != legacyCourse,'Select a multilingual course');
+      final known = await tx.query('courses',where:'id=?',whereArgs:[course]);
+      requireData(known.isNotEmpty,'Unknown course');
+      final profileRows=await tx.query('profiles',columns:['id'],where:'id=?',whereArgs:[profile]);
+      requireData(profileRows.isNotEmpty,'Unknown profile');
+      Future<List<Json>> scoped(String table,{List<String>? columns,String? orderBy}) =>
+        tx.query(table,columns:columns,where:'profile_id=? AND course_id=?',
+          whereArgs:[profile,course],orderBy:orderBy);
+      final events=await scoped('events',
+        columns:['sense_id','skill','first_attempt','timestamp','earned_xp','due_at','payload'],
+        orderBy:'timestamp,id');
+      return {
+        'format':'pupilex-course-progress-report',
+        'schemaVersion':1,
+        'courseId':course,
+        'sourceLocale':known.single['source_locale'],
+        'targetLocale':known.single['target_locale'],
+        'exportedAt':DateTime.now().toUtc().toIso8601String(),
+        'progress':await scoped('progress',columns:['sense_id','skill','seen','correct','wrong','box','due_at','last_at'],orderBy:'sense_id,skill'),
+        'events': [
+          for(final event in events) {
+            for(final entry in event.entries)
+              if(entry.key!='payload') entry.key:entry.value,
+            'outcome':jsonMap(jsonDecode(event['payload'] as String))['correctness'],
+          },
+        ],
+        'saved':await scoped('saved',columns:['sense_id','saved_at'],orderBy:'sense_id'),
+        'exposure':await scoped('guided_exposure',columns:['sense_id'],orderBy:'sense_id'),
+        'flashcardReviews':await scoped('flashcard_reviews',columns:['sense_id','box','due_at','last_at'],orderBy:'sense_id'),
+        'dailyGoal':await _reviewedGoal(tx,profile),
+        'goalDays':await scoped('course_goal_days',columns:['day','goal_xp','reached_at'],orderBy:'day'),
+        'bonusRewards':await scoped('reviewed_bonus_events',columns:['kind','earned_xp','timestamp'],orderBy:'timestamp'),
+        'rounds':await scoped('reviewed_round_results',columns:['mode','planned','attempted','correct','skipped','perfect','completed_at'],orderBy:'completed_at'),
+        'badges':await scoped('reviewed_badges',columns:['badge_id','unlocked_at'],orderBy:'unlocked_at,badge_id'),
+      };
+    });
+
+  /// Reset only this profile's selected multilingual course. Shared activity,
+  /// profile preferences, English dictionary history and installed packs remain.
+  Future<void> resetCourseProgress(String profile, String course) =>
+    db.transaction((tx) async {
+      requireData(course != legacyCourse,'Select a multilingual course');
+      requireData((await tx.query('courses',columns:['id'],where:'id=?',
+        whereArgs:[course])).isNotEmpty,'Unknown course');
+      requireData((await tx.query('profiles',columns:['id'],where:'id=?',
+        whereArgs:[profile])).isNotEmpty,'Unknown profile');
+      for (final table in ['guided_sessions','focused_guided_sessions','guided_exposure','flashcard_reviews','course_goal_days','reviewed_badges','reviewed_lightning_steps','reviewed_memory_matches','reviewed_bonus_events','reviewed_round_results','saved','events','progress']) {
+        await tx.delete(table,where:'profile_id=? AND course_id=?',whereArgs:[profile,course]);
+      }
+    });
+
+  Future<void> _insertRoundBonus(DatabaseExecutor tx,String profile,String course,String session,
+    String key,String kind,int xp,int timestamp) async {
+    requireData((kind=='combo'&&xp==5)||(kind=='perfect'&&xp==20),'Invalid round bonus');
+    final existing=await tx.query('reviewed_bonus_events',columns:['award_key'],
+      where:'profile_id=? AND course_id=? AND session_id=? AND award_key=?',
+      whereArgs:[profile,course,session,key]);
+    requireData(existing.isEmpty,'Round bonus already awarded');
+    await tx.insert('reviewed_bonus_events',{'profile_id':profile,'course_id':course,
+      'session_id':session,'award_key':key,'kind':kind,'earned_xp':xp,'timestamp':timestamp});
+    await _markReviewedGoal(tx,profile,course,timestamp,await _reviewedGoal(tx,profile));
+  }
+
+  /// One timed step at a time. A skipped/uncredited cue breaks the combo
+  /// without changing mastery; earned base XP and bonus commit atomically.
+  Future<({bool recorded,int combo,int bonus})> recordReviewedLightningStep({
+    required String profile,required String course,required String session,
+    required int ordinal,required String senseId,required int timestamp,LearningEvent? event,
+  })=>db.transaction((tx) async {
+    requireData(session.startsWith('lightning-')&&ordinal>=0&&ordinal<60&&timestamp>=0,'Invalid Lightning step');
+    if(event!=null) {
+      requireData(event.profileId==profile&&event.courseId==course&&event.sessionId==session&&event.senseId==senseId&&
+        event.timestamp==timestamp&&event.skill==Skill.recognition&&event.firstAttempt&&event.cueKind==null&&
+        event.outcome!=Outcome.ungraded&&event.earnedXp==(event.outcome==Outcome.correct?10:0),'Invalid Lightning event');
+    }
+    final key=[profile,course,session];
+    final existing=await tx.query('reviewed_lightning_steps',where:'profile_id=? AND course_id=? AND session_id=? AND ordinal=?',
+      whereArgs:[...key,ordinal]);
+    if(existing.isNotEmpty) {
+      final row=existing.single;
+      requireData(row['sense_id']==senseId&&row['event_id']==event?.id&&row['submitted_outcome']==event?.outcome.name&&
+        (event==null||row['timestamp']==timestamp),'Lightning step already recorded differently');
+      return (recorded:row['recorded']==1,combo:row['combo_after'] as int,bonus:row['bonus_xp'] as int);
+    }
+    final finished=await tx.query('reviewed_round_results',columns:['session_id'],
+      where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:key);
+    requireData(finished.isEmpty,'Lightning round already finished');
+    final previous=await tx.query('reviewed_lightning_steps',where:'profile_id=? AND course_id=? AND session_id=?',
+      whereArgs:key,orderBy:'ordinal DESC',limit:1);
+    requireData(ordinal==((previous.firstOrNull?['ordinal'] as int?)??-1)+1,'Out-of-order Lightning step');
+    await _assertCourseSense(tx,course,senseId);
+    final recorded=event!=null&&await _recordEvent(tx,event);
+    final correct=recorded&&event.outcome==Outcome.correct;
+    final combo=correct?((previous.firstOrNull?['combo_after'] as int?)??0)+1:0;
+    final bonus=correct&&combo%3==0?5:0;
+    if(bonus>0) {
+      await _insertRoundBonus(tx,profile,course,session,'step-$ordinal','combo',bonus,timestamp);
+    }
+    await tx.insert('reviewed_lightning_steps',{'profile_id':profile,'course_id':course,'session_id':session,
+      'ordinal':ordinal,'sense_id':senseId,'event_id':event?.id,'submitted_outcome':event?.outcome.name,
+      'outcome':event==null?'skip':recorded?event.outcome.name:'ungraded',
+      'recorded':recorded?1:0,'combo_after':combo,'bonus_xp':bonus,'timestamp':timestamp});
+    return (recorded:recorded,combo:combo,bonus:bonus);
+  });
+
+  /// Only an entire, actually credited perfect timed round earns the
+  /// perfect bonus; self-checks, skips and incomplete timeout do not.
+  Future<int> finishReviewedLightning({required String profile,required String course,required String session,
+    required int planned,required bool timedOut,required int timestamp})=>db.transaction((tx) async {
+      requireData(session.startsWith('lightning-')&&planned>0&&planned<=60&&timestamp>=0,'Invalid Lightning result');
+      final key=[profile,course,session];
+      final prior=await tx.query('reviewed_round_results',where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:key);
+      if(prior.isNotEmpty) {
+        requireData(prior.single['mode']=='lightning'&&prior.single['planned']==planned,'Changed Lightning result');
+        return prior.single['perfect']==1&&planned>=5?20:0;
+      }
+      final steps=await tx.query('reviewed_lightning_steps',where:'profile_id=? AND course_id=? AND session_id=?',
+        whereArgs:key,orderBy:'ordinal');
+      requireData(steps.length<=planned&&(timedOut||steps.length==planned),'Incomplete Lightning result');
+      final attempted=steps.where((s)=>s['recorded']==1).length;
+      final correct=steps.where((s)=>s['outcome']=='correct').length;
+      final perfect=!timedOut&&attempted==planned&&correct==planned;
+      final bonus=perfect&&planned>=5?20:0;
+      if(attempted>0) {
+        await tx.insert('reviewed_round_results',{'profile_id':profile,'course_id':course,
+          'session_id':session,'mode':'lightning','planned':planned,'attempted':attempted,
+          'correct':correct,'skipped':planned-attempted,'perfect':perfect?1:0,'completed_at':timestamp});
+      }
+      if(bonus>0) {
+        await _insertRoundBonus(tx,profile,course,session,'perfect','perfect',bonus,timestamp);
+      }
+      return bonus;
+    });
+
+  /// Persist the verified match even if recall is not yet due for XP.
+  Future<bool> recordReviewedMemoryMatch(LearningEvent event)=>db.transaction((tx) async {
+    requireData(event.sessionId.startsWith('memory-')&&event.skill==Skill.recognition&&
+      event.firstAttempt&&event.outcome==Outcome.correct&&event.earnedXp==10&&event.cueKind==null,'Invalid memory match');
+    final key=[event.profileId,event.courseId,event.sessionId];
+    final payload=canonicalJson(event.toJson());
+    final prior=await tx.query('reviewed_memory_matches',where:'profile_id=? AND course_id=? AND session_id=? AND sense_id=?',
+      whereArgs:[...key,event.senseId]);
+    if(prior.isNotEmpty) {
+      requireData(prior.single['event_payload']==payload,'Memory match changed');
+      return prior.single['recorded']==1;
+    }
+    final matches=await tx.query('reviewed_memory_matches',columns:['sense_id'],where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:key);
+    requireData(matches.length<6,'Memory deck already completed');
+    final recorded=await _recordEvent(tx,event);
+    await tx.insert('reviewed_memory_matches',{'profile_id':event.profileId,'course_id':event.courseId,
+      'session_id':event.sessionId,'sense_id':event.senseId,'event_payload':payload,'recorded':recorded?1:0});
+    return recorded;
+  });
+
+  /// Verified six-pair game completion is an achievement event, never
+  /// an invented extra grade or XP award.
+  Future<bool> recordReviewedMemoryCompletion({required String profile,required String course,required String session,
+    required int moves,required int timestamp})=>db.transaction((tx) async {
+      requireData(session.startsWith('memory-')&&moves>=6&&moves<=100000&&timestamp>=0,'Invalid memory result');
+      final rows=await tx.query('courses',columns:['payload'],where:'id=?',whereArgs:[course]);
+      requireData(rows.isNotEmpty&&course!=legacyCourse&&
+        Course.fromJson(jsonMap(jsonDecode(rows.single['payload'] as String))).reviewStatus=='approved','Memory course not reviewed');
+      final prior=await tx.query('reviewed_round_results',where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:[profile,course,session]);
+      if(prior.isNotEmpty) {
+        requireData(prior.single['mode']=='memory'&&prior.single['attempted']==moves,'Changed memory result');
+        return false;
+      }
+      final matches=await tx.query('reviewed_memory_matches',columns:['sense_id'],
+        where:'profile_id=? AND course_id=? AND session_id=?',whereArgs:[profile,course,session]);
+      requireData(matches.length==6,'Memory game requires six verified distinct matches');
+      await tx.insert('reviewed_round_results',{'profile_id':profile,'course_id':course,'session_id':session,
+        'mode':'memory','planned':6,'attempted':moves,'correct':6,'skipped':0,'perfect':0,'completed_at':timestamp});
+      await tx.insert('activity',{'profile_id':profile,'day':_dayKey(DateTime.fromMillisecondsSinceEpoch(timestamp))},
+        conflictAlgorithm:ConflictAlgorithm.ignore);
+      return true;
+    });
+
+  Future<void> _recordGuidedRewards(DatabaseExecutor tx,String profile,String course,String session,
+    Json previous,Json next,LearningEvent? event,GuidedRewardClaim reward) async {
+    requireData({'guided','daily','mixed','listening','typing','tiles'}.contains(reward.mode),'Invalid guided reward mode');
+    final before=nonnegative(previous['combo']??0,'previous combo');
+    final oldCursor=nonnegative(previous['cursor'],'previous cursor');
+    final cursor=nonnegative(next['cursor'],'cursor');
+    final priorTasks=records(previous,'tasks');
+    final skippedPrompt=event==null&&previous['stage']=='prompt'&&cursor>oldCursor&&
+      oldCursor<priorTasks.length&&priorTasks[oldCursor]['kind']!='teach';
+    final combo=event?.firstAttempt==true?(event!.outcome==Outcome.correct?before+1:0)
+      :(skippedPrompt?0:before);
+    final expectedCombo=event?.firstAttempt==true&&event!.outcome==Outcome.correct&&combo%3==0?5:0;
+    requireData(nonnegative(next['combo']??0,'combo')==combo&&reward.comboBonus==expectedCombo,
+      'Invalid reviewed combo reward');
+    if(expectedCombo>0) {
+      requireData(event!.earnedXp==10,'Combo requires an earned first-attempt recall');
+      await _insertRoundBonus(tx,profile,course,session,'combo-$oldCursor','combo',expectedCombo,event.timestamp);
+    }
+    var perfectBonus=0;
+    if(next['stage']=='complete') {
+      final completed=reward.completedAt;
+      requireData(completed!=null&&completed>=0&&cursor==priorTasks.length,'Invalid completion time or cursor');
+      final tasks=priorTasks.where((task)=>task['kind']!='teach').toList();
+      final rows=await tx.query('events',columns:['sense_id','skill','payload','earned_xp'],
+        where:'profile_id=? AND course_id=? AND session_id=? AND first_attempt=1',whereArgs:[profile,course,session]);
+      requireData(rows.length<=tasks.length&&rows.every((row)=>tasks.any((task)=>
+        task['sense']==row['sense_id']&&task['kind']==row['skill'])),'Round contains unexpected attempts');
+      final correct=rows.where((row)=>jsonMap(jsonDecode(row['payload'] as String))['correctness']=='correct').length;
+      final skipped=tasks.length-rows.length;
+      requireData(correct==next['correct']&&skipped==next['skipped'],'Invalid reviewed round result');
+      final perfect=tasks.isNotEmpty&&correct==tasks.length&&skipped==0;
+      perfectBonus=perfect&&tasks.length>=5?20:0;
+      requireData(reward.perfectBonus==perfectBonus,'Invalid perfect round bonus');
+      if(rows.isNotEmpty) {
+        await tx.insert('reviewed_round_results',{'profile_id':profile,'course_id':course,
+          'session_id':session,'mode':reward.mode,'planned':tasks.length,'attempted':rows.length,
+          'correct':correct,'skipped':skipped,'perfect':perfect?1:0,'completed_at':completed});
+      }
+      if(perfectBonus>0) {
+        requireData(rows.every((row)=>row['earned_xp']==10),'Perfect bonus requires earned first attempts');
+        await _insertRoundBonus(tx,profile,course,session,'perfect','perfect',perfectBonus,completed!);
+      }
+    } else {
+      requireData(reward.completedAt==null&&reward.perfectBonus==0,'Round is not complete');
+    }
+    requireData(nonnegative(next['xp'],'xp')==nonnegative(previous['xp'],'previous xp')+
+      (event?.earnedXp??0)+expectedCombo+perfectBonus,'Invalid reviewed round XP');
+  }
+
   /// A checkpoint and its optional event/exposure commit as one transaction.
   /// A stale UI or another open route cannot replay an answer or replace a
   /// newer checkpoint. The caller reloads the saved state on conflict.
   Future<bool> writeGuidedCheckpoint({
     required String profile, required String course, required String session,
     required int? expectedRevision, required Json payload,
-    LearningEvent? event, String? exposure,
-    TransactionHook? beforeCommit,
+    LearningEvent? event, String? exposure, int? exposureAt,
+    String? scope, GuidedRewardClaim? reward, TransactionHook? beforeCommit,
   }) => db.transaction((tx) async {
-    final rows = await tx.query('guided_sessions',
-      where: 'profile_id=? AND course_id=?', whereArgs: [profile, course]);
+    requireData(scope==null||(scope.isNotEmpty&&scope.length<=1024),'Invalid focused practice scope');
+    final table=scope==null?'guided_sessions':'focused_guided_sessions';
+    final rows = await tx.query(table,
+      where: scope==null?'profile_id=? AND course_id=?':'profile_id=? AND course_id=? AND scope_key=?',
+      whereArgs: [profile, course, if(scope!=null) scope]);
     final prior = rows.firstOrNull;
     if (prior?['revision'] != expectedRevision) return false;
     if (prior != null && prior['session_id'] != session) {
@@ -142,17 +613,34 @@ final class V3Database implements V3Repository {
       requireData(event.profileId == profile && event.courseId == course &&
         event.sessionId == session && event.outcome != Outcome.ungraded,
         'Event does not belong to guided checkpoint');
+      if(event.cueKind!=null) {
+        requireData(prior!=null&&prior['session_id']==session,'Missing reviewed picture checkpoint');
+        final old=jsonMap(jsonDecode(prior!['payload'] as String)),tasks=records(old,'tasks');
+        final index=nonnegative(old['cursor'],'cursor');
+        requireData(index<tasks.length&&tasks[index]['picture']==true&&
+          tasks[index]['kind']=='recognition'&&tasks[index]['sense']==event.senseId,
+          'Picture cue does not belong to reviewed checkpoint');
+      }
       requireData(await _recordEvent(tx, event),
         'Guided task is no longer due; skip without penalty');
     }
     if (exposure != null) {
       await _assertCourseSense(tx, course, exposure);
+      final timestamp=exposureAt??event?.timestamp;
+      requireData(timestamp!=null&&timestamp>=0,'Missing exposure activity timestamp');
       await tx.insert('guided_exposure', {'profile_id': profile,
         'course_id': course, 'sense_id': exposure},
         conflictAlgorithm: ConflictAlgorithm.ignore);
+      final day=DateTime.fromMillisecondsSinceEpoch(timestamp!).toIso8601String().substring(0,10);
+      await tx.insert('activity',{'profile_id':profile,'day':day},
+        conflictAlgorithm:ConflictAlgorithm.ignore);
     }
-    await tx.insert('guided_sessions', {'profile_id': profile,
-      'course_id': course, 'session_id': session,
+    if(reward!=null) {
+      requireData(prior!=null&&prior['session_id']==session,'Missing round checkpoint');
+      await _recordGuidedRewards(tx,profile,course,session,jsonMap(jsonDecode(prior!['payload'] as String)),payload,event,reward);
+    }
+    await tx.insert(table, {'profile_id': profile,
+      'course_id': course, if(scope!=null) 'scope_key': scope, 'session_id': session,
       'revision': (expectedRevision ?? -1) + 1, 'payload': canonicalJson(payload)},
       conflictAlgorithm: ConflictAlgorithm.replace);
     if (beforeCommit != null) await beforeCommit();
@@ -184,9 +672,13 @@ final class V3Database implements V3Repository {
 
   @override
   Future<void> importCatalog(Catalog input) async {
+    await db.transaction((tx) => importCatalogInto(tx, input));
+  }
+
+  /// Caller owns the transaction, including any pack activation pointer.
+  Future<void> importCatalogInto(DatabaseExecutor tx, Catalog input) async {
     // Revalidate a detached snapshot at the persistence boundary.
     final c = Catalog.parse(jsonMap(jsonDecode(jsonEncode(input.source))));
-    await db.transaction((tx) async {
       for (final row in records(c.source, 'rights')) {
         await _immutable(tx, 'rights', {
           'id': row['rightsId'],
@@ -289,7 +781,6 @@ final class V3Database implements V3Repository {
           }, conflictAlgorithm: ConflictAlgorithm.ignore);
         }
       }
-    });
   }
 
   Future<void> createProfile(
@@ -371,8 +862,54 @@ final class V3Database implements V3Repository {
     requireData(rows.isNotEmpty, 'Sense not in course');
   }
 
+  // Catalog storage is permitted for pending review, but new multilingual
+  // learning events require an approved course and explicitly supported
+  // per-lesson sense/skill. Legacy migration inserts historical rows directly.
+  Future<Course> _assertReviewedStudyWord(DatabaseExecutor tx,String courseId,String senseId) async {
+    requireData(courseId!=legacyCourse,'Legacy progress is migration-only');
+    final courses=await tx.query('courses',where:'id=?',whereArgs:[courseId]);
+    requireData(courses.length==1,'Unknown learning course');
+    final course=Course.fromJson(jsonMap(jsonDecode(courses.single['payload'] as String)));
+    requireData(course.reviewStatus=='approved','Course is not approved');
+    Future<bool> rightsApproved(Object? id) async {
+      final row=await tx.query('rights',where:'id=?',whereArgs:[id]);
+      return row.length==1&&jsonMap(jsonDecode(row.single['payload'] as String))['reviewStatus']=='approved';
+    }
+    final senses=await tx.query('senses',where:'id=?',whereArgs:[senseId]);
+    requireData(senses.length==1&&jsonMap(jsonDecode(senses.single['payload'] as String))['reviewStatus']=='approved'&&
+      await rightsApproved(senses.single['rights_id']),'Sense is not approved');
+    for(final locale in [course.sourceLocale,course.targetLocale]) {
+      final lexemes=await tx.query('lexemes',where:'sense_id=? AND locale=?',whereArgs:[senseId,locale]);
+      var approved=0;
+      for(final lexeme in lexemes) {
+        if(jsonMap(jsonDecode(lexeme['payload'] as String))['reviewStatus']=='approved'&&
+          await rightsApproved(lexeme['rights_id'])) {
+          approved++;
+        }
+      }
+      requireData(approved==1,'Missing or ambiguous approved lexeme');
+    }
+    return course;
+  }
+
+  Future<void> _assertEventEligibility(DatabaseExecutor tx, LearningEvent e) async {
+    requireData(e.skill!=Skill.legacyComposite,'Legacy progress is migration-only');
+    final course=await _assertReviewedStudyWord(tx,e.courseId,e.senseId);
+    requireData(course.capabilities.contains(e.skill.name),'Course skill is not approved');
+    final lessons = await tx.query('lessons', where: 'course_id=?', whereArgs: [e.courseId]);
+    requireData(lessons.any((row) {
+      final lesson = jsonMap(jsonDecode(row['payload'] as String));
+      return course.lessonIds.contains(lesson['lessonId']) &&
+        stringList(lesson['orderedSenseIds'], 'lesson senses').contains(e.senseId) &&
+        stringList(lesson['capabilities'], 'lesson skills').contains(e.skill.name);
+    }), 'Sense skill is not approved');
+  }
+
   @override
-  Future<bool> recordEvent(LearningEvent e) => db.transaction((tx) => _recordEvent(tx, e));
+  Future<bool> recordEvent(LearningEvent e) {
+    requireData(e.cueKind==null,'Picture cue classification requires reviewed checkpoint');
+    return db.transaction((tx) => _recordEvent(tx, e));
+  }
 
   Future<bool> _recordEvent(DatabaseExecutor tx, LearningEvent e) async {
     final payload = canonicalJson(e.toJson());
@@ -385,6 +922,8 @@ final class V3Database implements V3Repository {
       return false;
     }
     await _assertCourseSense(tx, e.courseId, e.senseId);
+    await _assertEventEligibility(tx, e);
+    requireData(e.earnedXp <= 10,'Course event reward exceeds first-attempt limit');
     final ids = [e.profileId, e.courseId, e.senseId, e.skill.name];
     final old = await tx.query('progress', where: _key, whereArgs: ids);
     final p = old.isEmpty ? <String, Object?>{} : old.single;
@@ -456,6 +995,9 @@ final class V3Database implements V3Repository {
       'profile_id': e.profileId,
       'day': day,
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    if(e.earnedXp>0) {
+      await _markReviewedGoal(tx,e.profileId,e.courseId,e.timestamp,await _reviewedGoal(tx,e.profileId));
+    }
     return true;
   }
 
@@ -663,3 +1205,5 @@ final class V3Database implements V3Repository {
     orderBy: 'word_id',
   );
 }
+
+

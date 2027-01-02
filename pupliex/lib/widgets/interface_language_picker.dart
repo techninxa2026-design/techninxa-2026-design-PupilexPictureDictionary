@@ -9,7 +9,8 @@ import '../l10n/ui_text.dart';
 /// It changes the interface only, not the language being studied.
 class InterfaceLanguagePicker extends StatelessWidget {
   final Color? color;
-  const InterfaceLanguagePicker({super.key, this.color});
+  final bool showName;
+  const InterfaceLanguagePicker({super.key, this.color, this.showName = false});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +23,7 @@ class InterfaceLanguagePicker extends StatelessWidget {
       key: const ValueKey('interface-language-picker'),
       enabled: !controller.saving,
       tooltip: label,
-      icon: Icon(Icons.language, color: color),
+      icon: showName ? null : Icon(Icons.language, color: color),
       onSelected: (code) async {
         final saved = await controller.choose(code);
         if (!saved && context.mounted) {
@@ -44,6 +45,27 @@ class InterfaceLanguagePicker extends StatelessWidget {
             ),
           ),
       ],
+      child: showName ? Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.language_rounded, size: 19),
+          const SizedBox(width: 7),
+          Flexible(child: Text(
+            uiLanguageName(controller.locale.languageCode),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelLarge,
+          )),
+          const SizedBox(width: 3),
+          const Icon(Icons.expand_more_rounded, size: 18),
+        ]),
+      ) : null,
     );
   }
 }

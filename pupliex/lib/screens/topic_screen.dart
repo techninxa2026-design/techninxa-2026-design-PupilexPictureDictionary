@@ -1,3 +1,14 @@
+import '../v3/preview/study_coverage.dart';
+import '../v3/preview/preview_explorer.dart';
+import '../v3/preview/study_games.dart';
+import '../v3/preview/study_listening.dart';
+import '../v3/preview/study_production.dart';
+import '../v3/preview/study_speaking.dart';
+import '../v3/preview/study_round.dart';
+import '../v3/preview/study_round_screen.dart';
+import '../v3/preview/study_review.dart';
+import '../v3/preview/study_review_stats.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
@@ -29,6 +40,8 @@ import 'session_screen.dart';
 import 'flashcards_screen.dart';
 import 'memory_match_screen.dart';
 import 'speak_screen.dart';
+import 'text_study_screen.dart';
+import '../v3/preview/picture_study.dart' show StudyDirection;
 
 /// Local editorial approval, not automatic hotspot detection. Each approved ID
 /// must have an accurate crop AND answer-free full scene at the displayed scale.
@@ -110,6 +123,15 @@ extension PracticeKindInfo on PracticeKind {
     PracticeKind.memory => Icons.extension_outlined,
     PracticeKind.speak => Icons.mic_none_rounded,
   };
+  StudyGame? get previewGame => switch (this) {
+    PracticeKind.picture => StudyGame.picture,
+    PracticeKind.find => StudyGame.find,
+    PracticeKind.scene => StudyGame.scene,
+    PracticeKind.lightning => StudyGame.lightning,
+    PracticeKind.memory => StudyGame.memory,
+    _ => null,
+  };
+  bool get hasPrivatePreview => previewGame != null || this == PracticeKind.listen || this == PracticeKind.tiles || this == PracticeKind.typing || this == PracticeKind.speak;
   bool get needsPictures => [
     PracticeKind.picture,
     PracticeKind.find,
@@ -145,6 +167,7 @@ Future<void> launchPractice(
   PracticeKind kind, {
   Topic? topic,
   List<Word>? words,
+  bool legacyReview = false,
 }) async {
   final nav = Navigator.of(context);
   if (!_launching.add(nav)) return;
@@ -154,6 +177,144 @@ Future<void> launchPractice(
         speaker = context.read<Speaker>();
     final approvals = context.read<PictureApprovals>();
     final reviewed = context.read<Reviewed2DTransition?>();
+    final preview = context.read<GeneratedWordImages?>();
+    void practiced(StudyDirection direction, String id) {
+      // Deliberately store only participation, never an answer or a grade.
+      final history = store.studyHistory(direction.name);
+      unawaited(history.save(day: dayKey(DateTime.now()), word: id).then((ok) {
+        if (!ok && context.mounted) {
+          showSnack(context, AppLocalizations.of(context).saveFailed);
+        }
+      }));
+    }
+    final game = kind.previewGame;
+    if (reviewed == null && preview?.glossary != null &&
+        (kind == PracticeKind.flashcards || kind == PracticeKind.daily || kind == PracticeKind.mixed)) {
+      final direction = draftCourseDirection(store.studyCourse);
+      final pool = words ?? topic?.words ?? repo.allWords;
+      final mode = switch (kind) {
+        PracticeKind.daily => StudyRoundKind.daily,
+        PracticeKind.flashcards => StudyRoundKind.cards,
+        _ => StudyRoundKind.mixed,
+      };
+      await speaker.stop();
+      final textOnly = kind == PracticeKind.mixed && !speaker.available &&
+          !await speaker.hasStudyVoice(direction.target!);
+      if (!context.mounted) return;
+      // Keep the explicit weak/saved order, including its ten distinct
+      // entries. An unfiltered pool can still rotate across the dictionary.
+      final labels = <String>{};
+      final fallbackPool = textOnly && words != null
+          ? pool.where((w) => labels.add(normalizedText(w.text))).take(10).toList()
+          : pool;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => textOnly
+          ? StudyProduction(images: preview!, pool: fallbackPool, tiles: false,
+              initialDirection: direction.name, onPracticed: practiced, fallback: true)
+          : StudyRoundScreen(kind: mode, images: preview!, pool: pool, topic: topic),
+      ));
+      return;
+    }
+    if (reviewed == null && preview?.glossary != null &&
+        kind == PracticeKind.review && !legacyReview) {
+      final pool = words ?? topic?.words ?? repo.allWords;
+      await speaker.stop();
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => StudyReview(
+          images: preview!,
+          pool: pool,
+          voice: speaker,
+          initialDirection: store.studyCourse,
+          onPracticed: practiced,
+        ),
+      ));
+      return;
+    }
+    if (reviewed == null && preview?.glossary != null && kind == PracticeKind.listen) {
+      final pool = words ?? topic?.words ?? repo.allWords;
+      if (pool.isEmpty) {
+        showSnack(context, 'No words available in this topic.');
+        return;
+      }
+      await speaker.stop();
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => StudyListening(
+          images: preview!,
+          repo: repo,
+          pool: pool,
+          voice: speaker,
+          autoSpeak: store.autoSpeak,
+          initialDirection: store.studyCourse,
+          onPracticed: practiced,
+        ),
+      ));
+      return;
+    }
+    if (reviewed == null && preview?.glossary != null &&
+        (kind == PracticeKind.tiles || kind == PracticeKind.typing)) {
+      final pool = words ?? topic?.words ?? repo.allWords;
+      if (pool.isEmpty) {
+        showSnack(context, 'No words available in this topic.');
+        return;
+      }
+      await speaker.stop();
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => StudyProduction(
+          images: preview!,
+          pool: pool,
+          tiles: kind == PracticeKind.tiles,
+          initialDirection: store.studyCourse,
+          onPracticed: practiced,
+        ),
+      ));
+      return;
+    }
+    if (reviewed == null && preview?.glossary != null && kind == PracticeKind.speak) {
+      final pool = words ?? topic?.words ?? repo.allWords;
+      if (pool.isEmpty) {
+        showSnack(context, 'No words available in this topic.');
+        return;
+      }
+      final recognition = context.read<SpeechRecognition?>();
+      await speaker.stop();
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => StudySpeaking(
+          images: preview!,
+          pool: pool,
+          voice: speaker,
+          recognition: recognition,
+          initialDirection: store.studyCourse,
+          onPracticed: practiced,
+        ),
+      ));
+      return;
+    }
+    if (reviewed == null && preview?.glossary != null && game != null) {
+      final pool = words ?? topic?.words ?? repo.allWords;
+      if (pool.isEmpty) {
+        showSnack(context, 'No words available in this topic.');
+        return;
+      }
+      await speaker.stop();
+      if (!context.mounted) return;
+      await nav.push(MaterialPageRoute<void>(
+        builder: (_) => StudyGames(
+          game: game,
+          title: kind.title,
+          images: preview!,
+          pool: pool,
+          repo: repo,
+          voice: speaker,
+          initialDirection: store.studyCourse,
+          onPracticed: practiced,
+        ),
+      ));
+      return;
+    }
     if (!speaker.available) await speaker.init();
     await speaker.stop();
     if (!context.mounted) return;
@@ -200,9 +361,58 @@ Future<void> launchPractice(
     }
     final initial = kind.questions(engine, pool);
     if (initial.isEmpty) {
+      // No usable cue may ever become a guessed or scored question.
+      // Give the learner an explicit self-study route instead, preserving
+      // the original scope and any existing due-review schedule.
+      const textKinds = {
+        PracticeKind.mixed, PracticeKind.daily, PracticeKind.review,
+        PracticeKind.listen, PracticeKind.tiles, PracticeKind.typing,
+      };
+      if (!engine.audioAvailable && textKinds.contains(kind)) {
+        final due = store.dueWords(repo, limit: repo.wordCount);
+        final weak = store.weakWords(repo, limit: repo.wordCount);
+        final fresh = repo.allWords.where((w) => (store.progressOf(w.id)?.seen ?? 0) == 0);
+        final fallback = <Word>[], ids = <String>{}, labels = <String>{};
+        final cap = kind == PracticeKind.tiles || kind == PracticeKind.typing ? 8 : 10;
+        void add(Iterable<Word> words, int quota) {
+          var added = 0;
+          for (final w in words) {
+            if (fallback.length >= cap || added >= quota) break;
+            final label = normalizedText(w.text);
+            if (ids.contains(w.id) || labels.contains(label)) continue;
+            ids.add(w.id);
+            labels.add(label);
+            fallback.add(w);
+            added++;
+          }
+        }
+        if (kind == PracticeKind.review) {
+          add(due, cap);
+        } else if (kind == PracticeKind.daily) {
+          add(due, 5);
+          add(weak, 2);
+          add(fresh, 3);
+          add([...due, ...weak, ...fresh], cap);
+        } else {
+          add(pool, cap);
+        }
+        if (fallback.isNotEmpty && !fallback.any(engine.visual)) {
+          final direction = StudyDirection.values.firstWhere(
+            (d) => d.target != null && d.name == store.studyCourse,
+            orElse: () => StudyDirection.englishBengali,
+          );
+          final privateProduction = reviewed == null && preview?.glossary != null &&
+              StudyProductionCatalog.build(fallback, preview!.glossary!, direction, tiles: false).isNotEmpty;
+          await nav.push(MaterialPageRoute<void>(builder: (_) => privateProduction
+            ? StudyProduction(images: preview, pool: fallback, tiles: false,
+                initialDirection: direction.name, onPracticed: practiced, fallback: true)
+            : TextStudyScreen(words: fallback)));
+          return;
+        }
+      }
       showSnack(
         context,
-        kind == PracticeKind.review
+        kind == PracticeKind.review && store.dueWords(repo, limit: 1).isEmpty
             ? 'No words are due for review right now.'
             : kind.needsPictures
             ? 'No eligible reviewed 2D pictures for this activity yet.'
@@ -226,6 +436,7 @@ Future<void> launchPractice(
           questions: factory,
           title: kind.title,
           timed: kind == PracticeKind.lightning,
+          requestedQuestions: kind == PracticeKind.mixed ? 10 : null,
         ),
       ),
     );
@@ -305,11 +516,20 @@ class _TopicScreenState extends State<TopicScreen> {
   final _pageSelections = <int, Word>{};
   Word? selected;
   int _speechTicket = 0;
+  int _previewFocusRequest = 0;
+  String? _previewFocusWordId;
+  Future<StudyReviewOverview>? _draftReminders;
+  StudyDirection? _reminderDirection;
+
   Topic get topic => widget.topic;
   @override
   void initState() {
     super.initState();
     speaker = context.read<Speaker>();
+    if (context.read<Reviewed2DTransition?>() == null &&
+        context.read<GeneratedWordImages?>()?.hasPagePreviews == true) {
+      tab = 4;
+    }
     final initial = widget.initialWord;
     selected = initial != null && initial.topicId == topic.id ? initial : null;
     if (selected != null) {
@@ -335,6 +555,8 @@ class _TopicScreenState extends State<TopicScreen> {
   }
 
   void _choose(Word word, {bool cards = false}) {
+    ++_previewFocusRequest;
+    _previewFocusWordId = null;
     final store = context.read<ProgressStore>();
     store.markSeen(word);
     // Start pronunciation before replaying art; Speaker cancels stale taps.
@@ -353,6 +575,33 @@ class _TopicScreenState extends State<TopicScreen> {
     });
   }
 
+  /// If a private page has the exact mapped word, keep the learner in the
+  /// picture explorer. Otherwise preserve the ordinary word-detail route.
+  Future<void> _openVocabularyRow(Word word) async {
+    final request = ++_previewFocusRequest;
+    final images = context.read<GeneratedWordImages?>();
+    if (context.read<Reviewed2DTransition?>() == null &&
+        images?.hasPagePreviews == true) {
+      final scenes = await images!.scenes;
+      if (!mounted || request != _previewFocusRequest || tab != 1) return;
+      final draft = scenes?.page(topic.id, word.page);
+      if (draft?.geometry.regions.any((r) => r.senseId == word.id) == true) {
+        ++_speechTicket;
+        unawaited(speaker.stop());
+        setState(() {
+          selected = word;
+          page = word.page;
+          tab = 4;
+          _previewFocusWordId = word.id;
+        });
+        return;
+      }
+    }
+    if (mounted && request == _previewFocusRequest) {
+      _choose(word, cards: true);
+    }
+  }
+
   Future<void> _speak(Word w, {bool slow = false}) async {
     final ticket = ++_speechTicket;
     context.read<ProgressStore>().markSeen(w);
@@ -368,6 +617,8 @@ class _TopicScreenState extends State<TopicScreen> {
 
   void _switchPage(int value) {
     if (value == page) return;
+    ++_previewFocusRequest;
+    _previewFocusWordId = null;
     _pageTransforms[page] = Matrix4.copy(transform.value);
     transform.value = Matrix4.copy(
       _pageTransforms[value] ?? Matrix4.identity(),
@@ -383,9 +634,12 @@ class _TopicScreenState extends State<TopicScreen> {
   }
 
   void _setTab(int value) {
+    ++_previewFocusRequest;
+    _previewFocusWordId = null;
     transform.value = Matrix4.identity();
     setState(() {
       tab = value;
+      if (tab == 1) _draftReminders = null;
       if (tab == 2 && selected == null && topic.words.isNotEmpty) {
         selected = topic.words.first;
       }
@@ -401,6 +655,9 @@ class _TopicScreenState extends State<TopicScreen> {
   Widget build(BuildContext context) {
     final reviewed = context.watch<Reviewed2DTransition?>();
     final generated = context.watch<GeneratedWordImages?>();
+    final coverage = reviewed == null && generated?.glossary != null
+        ? StudyCoverage(context.watch<ProgressStore>().studyHistory(), topic.words)
+        : null;
     final p = context.watch<ProgressStore>(),
         stats = p.topicStats(topic),
         count = topic.words.where((w) => reviewed?.wordImage(w.id) != null || generated?.contains(w.id)==true).length;
@@ -460,12 +717,12 @@ class _TopicScreenState extends State<TopicScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          uiArgs(context,'{a}/{b} explored · {c} illustrated',[stats.seen,stats.total,count]),
+                          coverage?.label(context) ?? uiArgs(context,'{a}/{b} explored · {c} illustrated',[stats.seen,stats.total,count]),
                           style: PxText.bodyM.copyWith(color: Colors.white),
                         ),
                         const SizedBox(height: 10),
                         PxProgressBar(
-                          value: p.topicFraction(topic),
+                          value: coverage?.fraction ?? p.topicFraction(topic),
                           color: PxTokens.mint,
                         ),
                       ],
@@ -489,6 +746,8 @@ class _TopicScreenState extends State<TopicScreen> {
               child: Row(
                 children: [
                   for (final entry in [
+                    if (reviewed == null && generated?.hasPagePreviews == true)
+                      (4, 'Page preview', Icons.panorama_outlined),
                     (0, reviewed == null && generated != null ? 'Pictures' : 'Scene', Icons.image_outlined),
                     (1, 'Words', Icons.list_rounded),
                     (2, 'Cards', Icons.style_outlined),
@@ -522,7 +781,17 @@ class _TopicScreenState extends State<TopicScreen> {
             const Divider(height: 12),
             Expanded(
               child: switch (tab) {
-                0 => _sceneContent(),
+                4 when reviewed == null && generated?.hasPagePreviews == true =>
+                  ListView(
+                    key: ValueKey('preview-page:$page'),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    children: [
+                      PreviewExplorer(images: generated!, topic: topic, page: page,
+                        focusWordId: _previewFocusWordId,
+                        onOpenWord: (word) => _choose(word, cards: true)),
+                    ],
+                  ),
+                4 || 0 => _sceneContent(),
                 1 => _wordList(),
                 2 => _cards(),
                 _ => ListView(
@@ -796,6 +1065,26 @@ class _TopicScreenState extends State<TopicScreen> {
         ),
       );
     }
+    final images = context.watch<GeneratedWordImages?>();
+    final privateStudy = context.watch<Reviewed2DTransition?>() == null && images?.glossary != null;
+    if (!privateStudy) return _vocabularyList();
+    final direction = draftCourseDirection(context.watch<ProgressStore>().studyCourse);
+    if (_draftReminders == null || _reminderDirection != direction) {
+      _reminderDirection = direction;
+      _draftReminders = StudyReviewOverview.load(words:topic.words,
+        glossary:images!.glossary!,direction:direction);
+    }
+    final l = AppLocalizations.of(context);
+    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),
+        child:Text('${direction.title(l)} · ${l.draftCourseStats}')),
+      Expanded(child:FutureBuilder<StudyReviewOverview>(
+        future:_draftReminders,builder:(context,snapshot)=>_vocabularyList(
+          draft:true,reminders:snapshot.connectionState==ConnectionState.done?snapshot.data:null))),
+    ]);
+  }
+
+  Widget _vocabularyList({bool draft=false,StudyReviewOverview? reminders}) {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
         PxTokens.s16,
@@ -817,7 +1106,9 @@ class _TopicScreenState extends State<TopicScreen> {
           child: VocabularyRow(
             word: w,
             topic: topic,
-            onOpen: () => _choose(w, cards: true),
+            draftReminders:draft,
+            reminderCount:reminders?.countFor(w.id),
+            onOpen: () => unawaited(_openVocabularyRow(w)),
           ),
         );
       },
@@ -834,7 +1125,6 @@ class TopicPracticePanel extends StatelessWidget {
   const TopicPracticePanel({super.key, required this.topic});
   @override
   Widget build(BuildContext context) {
-    final store = context.watch<ProgressStore>();
     final approved = context.read<PictureApprovals?>()?.ids ?? const <String>{};
     final reviewed = context.watch<Reviewed2DTransition?>();
     final visual = topic.words.any((w) => reviewed?.wordImage(w.id, gradedCapability: 'recognition') != null);
@@ -845,16 +1135,17 @@ class TopicPracticePanel extends StatelessWidget {
 
       reviewed2D:reviewed,
     ).isNotEmpty;
+    final preview = reviewed == null && context.watch<GeneratedWordImages?>()?.glossary != null;
     bool enabled(PracticeKind k) =>
         topic.words.isNotEmpty &&
         switch (k) {
-          PracticeKind.scene => sceneReady,
-          PracticeKind.memory => memoryReady,
+          PracticeKind.scene => sceneReady || preview,
+          PracticeKind.memory => memoryReady || preview,
           PracticeKind.picture ||
           PracticeKind.find ||
-          PracticeKind.lightning => visual,
+          PracticeKind.lightning => visual || preview,
           PracticeKind.tiles ||
-          PracticeKind.typing => topic.words.any((w) => w.spellable),
+          PracticeKind.typing => preview || topic.words.any((w) => w.spellable),
           _ => true,
         };
     final b = Theme.of(context).brightness;
@@ -897,15 +1188,7 @@ class TopicPracticePanel extends StatelessWidget {
             hint: 'Say it aloud',
           ),
         ];
-    void learn() {
-      final words = planGuidedWords(topic, store);
-      if (words.isEmpty) return;
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => GuidedLessonScreen(topic: topic, words: words),
-        ),
-      );
-    }
+    void learn() => openGuidedLesson(context, topic);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -988,7 +1271,9 @@ class TopicPracticePanel extends StatelessWidget {
               ),
           ],
         ),
-        if (!visual || !sceneReady || !memoryReady)
+        if (preview)
+          const UiText('Unreviewed artwork. No scores.', style: PxText.label)
+        else if (!visual || !sceneReady || !memoryReady)
           const UiText(
             'Some visual games need reviewed 2D artwork or six distinct approved pictures.',
             style: PxText.label,
@@ -1002,13 +1287,16 @@ class VocabularyRow extends StatelessWidget {
   final Word word;
   final Topic topic;
   final VoidCallback onOpen;
-  final bool showTopic;
+  final bool showTopic, draftReminders;
+  final int? reminderCount;
   const VocabularyRow({
     super.key,
     required this.word,
     required this.topic,
     required this.onOpen,
     this.showTopic = false,
+    this.draftReminders = false,
+    this.reminderCount,
   });
   @override
   Widget build(BuildContext context) {
@@ -1046,7 +1334,11 @@ class VocabularyRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    MasteryPips(box: p.boxOf(word.id)),
+                    if (draftReminders) ...[
+                      if (reminderCount != null)
+                        Text(AppLocalizations.of(context).draftReminderWordCount(
+                          reminderCount!,4),style:PxText.label.copyWith(color:PxTokens.secondary(b))),
+                    ] else MasteryPips(box: p.boxOf(word.id)),
                   ],
                 ),
               ),

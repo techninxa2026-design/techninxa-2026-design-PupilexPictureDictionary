@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
+import 'study_history.dart';
 import 'repository.dart';
 
 String dayKey(DateTime d) =>
@@ -96,16 +97,39 @@ const badgeDefs = [
   ),
 ];
 
+/// A discovery bookmark is a stable ordered deck, plus the displayed word.
+/// It is not a score, a lesson completion, or a reviewed-course checkpoint.
+typedef GuidedDiscovery = ({List<String> wordIds, int index});
+
+GuidedDiscovery? _decodeDiscovery(Object? raw) {
+  if (raw is! Map) return null;
+  final ids = raw['wordIds'];
+  final index = raw['index'];
+  if (ids is! List ||
+      ids.isEmpty ||
+      ids.length > 10 ||
+      ids.any((id) => id is! String || id.isEmpty) ||
+      ids.toSet().length != ids.length ||
+      index is! int ||
+      index < 0 ||
+      index >= ids.length) {
+    return null;
+  }
+  return (wordIds: List<String>.unmodifiable(ids), index: index);
+}
+
 /// Local learning state, scheduling and rewards. SessionRun owns first-attempt deduplication.
 class ProgressStore extends ChangeNotifier {
   static const _key = 'pupilex.v1.state';
   static const _intervalsMin = [10, 1440, 4320, 10080, 20160, 43200];
   final DateTime Function() _clock;
   final Set<String> goalDays = {};
+  final Set<String> activityDays = {};
   final Map<String, int> modeCorrect = {};
   int memoryWins = 0, lightningWins = 0;
   final SharedPreferences _prefs;
   final Map<String, WordProgress> _wp = {};
+  final Map<String, GuidedDiscovery> _discoveries = {};
   Future<void> _pending = Future.value();
   bool onboarded = false, haptics = true, autoSpeak = true, soundEffects = true;
   String name = '', avatar = '🦊';
@@ -173,9 +197,21 @@ class ProgressStore extends ChangeNotifier {
     perfectSessions = (s['perfect'] ?? 0) as int;
     speakPass = (s['speak'] ?? 0) as int;
     lastTopicId = s['lastTopic'] as String?;
+    // An invalid optional bookmark must not discard the learner's history.
+    final discoveries = s['guidedDiscovery'];
+    if (discoveries is Map) {
+      for (final entry in discoveries.entries) {
+        final topic = entry.key;
+        final value = _decodeDiscovery(entry.value);
+        if (topic is String && topic.isNotEmpty && value != null) {
+          _discoveries[topic] = value;
+        }
+      }
+    }
     xpByDay.addAll(Map<String, int>.from((s['byDay'] ?? {}) as Map));
     badges.addAll(List<String>.from((s['badges'] ?? []) as List));
     goalDays.addAll(List<String>.from((s['goalDays'] ?? []) as List));
+    activityDays.addAll(List<String>.from((s['activityDays'] ?? []) as List));
     modeCorrect.addAll(Map<String, int>.from((s['modeCorrect'] ?? {}) as Map));
     memoryWins = (s['memoryWins'] ?? 0) as int;
     lightningWins = (s['lightningWins'] ?? 0) as int;
@@ -188,6 +224,16 @@ class ProgressStore extends ChangeNotifier {
     ((j['words'] ?? <String, dynamic>{}) as Map<String, dynamic>).forEach(
       (k, v) => _wp[k] = WordProgress.fromJson(v as Map<String, dynamic>),
     );
+    // Preserve known historical activity without inventing missed dates.
+    activityDays.addAll(goalDays);
+    activityDays.addAll(xpByDay.entries.where((e)=>e.value>0).map((e)=>e.key));
+    if(!s.containsKey('activityDays')) {
+      for(final word in _wp.values) {
+        if (word.seen > 0 && word.lastAt > 0 && word.lastAt <= 8640000000000000) {
+          activityDays.add(dayKey(DateTime.fromMillisecondsSinceEpoch(word.lastAt)));
+        }
+      }
+    }
   }
 
   Map<String, dynamic> _toJson() => {
@@ -214,16 +260,32 @@ class ProgressStore extends ChangeNotifier {
       'perfect': perfectSessions,
       'speak': speakPass,
       'goalDays': goalDays.toList(),
+      'activityDays': activityDays.toList(),
       'modeCorrect': modeCorrect,
       'memoryWins': memoryWins,
       'lightningWins': lightningWins,
       'lastTopic': lastTopicId,
+      if (_discoveries.isNotEmpty)
+        'guidedDiscovery': _discoveries.map(
+          (topic, bookmark) => MapEntry(topic, {
+            'wordIds': bookmark.wordIds,
+            'index': bookmark.index,
+          }),
+        ),
       'byDay': xpByDay,
       'badges': badges.toList(),
       'opened': topicsOpened.toList(),
     },
     'words': _wp.map((k, v) => MapEntry(k, v.toJson())),
   };
+  /// A detached local snapshot of English dictionary data, including settings.
+  /// Exporting never changes learning progress. No cloud transfer or import.
+  String exportLocalData() => const JsonEncoder.withIndent('  ').convert({
+    'format': 'pupilex-english-local-data',
+    'exportedAt': _clock().toUtc().toIso8601String(),
+    'data': _toJson(),
+  });
+
   void _changed() {
     final snapshot = jsonEncode(_toJson());
     _pending = _pending.then((_) async {
@@ -283,8 +345,103 @@ class ProgressStore extends ChangeNotifier {
     _changed();
   }
 
+  GuidedDiscovery? guidedDiscovery(String topic) => _discoveries[topic];
+
+  void saveGuidedDiscovery(String topic, List<String> wordIds, int index) {
+    final bookmark = _decodeDiscovery({'wordIds': wordIds, 'index': index});
+    if (topic.isEmpty || bookmark == null) {
+      throw ArgumentError('Invalid guided discovery bookmark');
+    }
+    final previous = _discoveries[topic];
+    if (previous != null &&
+        previous.index == index &&
+        previous.wordIds.length == wordIds.length &&
+        previous.wordIds.asMap().entries.every((e) => e.value == wordIds[e.key])) {
+      return;
+    }
+    _discoveries[topic] = bookmark;
+    _changed();
+  }
+
+  void finishGuidedDiscovery(String topic) {
+    if (_discoveries.remove(topic) != null) _changed();
+  }
+
+  // Preview reading positions never enter the learner's scored history.
+  static const _readingKey = 'pupilex.study.v1.resume.';
+  static const _lastReadingDirectionKey = '${_readingKey}lastDirection';
+
+  // A reading bookmark may also be picture-only. Keep the learner's
+  // language pair independent of that bookmark and of the interface locale.
+  static const _courseKey = 'pupilex.study.course';
+  static const _courseNames = {'englishBengali', 'bengaliEnglish', 'englishSpanish'};
+
+  final _histories = <String, StudyHistory>{};
+  bool _disposed = false;
+
+  StudyHistory studyHistory([String? name]) {
+    final direction = name ?? studyCourse;
+    if (!_courseNames.contains(direction)) throw ArgumentError.value(direction);
+    return _histories.putIfAbsent(direction, () => StudyHistory(_prefs, direction, () {
+      if (!_disposed) notifyListeners();
+    }));
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  int get studyWordGoal => (dailyGoal / 10).ceil().clamp(1, 100);
+  String get studyCourse {
+    final saved = _prefs.get(_courseKey);
+    if (saved is String && _courseNames.contains(saved)) return saved;
+    final legacy = readingDirection;
+    return legacy != null && _courseNames.contains(legacy)
+        ? legacy : 'englishBengali';
+  }
+
+  Future<bool> selectStudyCourse(String name) async {
+    if (!_courseNames.contains(name)) return false;
+    if (_prefs.get(_courseKey) == name) return true;
+    try {
+      if (await _prefs.setString(_courseKey, name)) {
+        if (!_disposed) notifyListeners();
+        return true;
+      }
+    } catch (_) {
+      // Restore the platform copy if the preference cache was optimistic.
+    }
+    try { await _prefs.reload(); } catch (_) {}
+    return false;
+  }
+
+  String? get readingDirection {
+    final value = _prefs.get(_lastReadingDirectionKey);
+    return value is String ? value : null;
+  }
+
+  String? readingPosition(String direction) {
+    final value = _prefs.get('$_readingKey$direction');
+    return value is String ? value : null;
+  }
+
+  Future<bool> bookmarkReading(String direction, String? nextWord) async {
+    final key = '$_readingKey$direction';
+    try {
+      if (nextWord == null) return await _prefs.remove(key);
+      if (!await _prefs.setString(key, nextWord)) return false;
+      if (readingDirection == direction) return true;
+      return await _prefs.setString(_lastReadingDirectionKey, direction);
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> resetAll() async {
     _wp.clear();
+    _discoveries.clear();
     xp = 0;
     bestStreak = 0;
     lastActive = null;
@@ -292,6 +449,7 @@ class ProgressStore extends ChangeNotifier {
     badges.clear();
     topicsOpened.clear();
     goalDays.clear();
+    activityDays.clear();
     modeCorrect.clear();
     memoryWins = 0;
     lightningWins = 0;
@@ -301,6 +459,11 @@ class ProgressStore extends ChangeNotifier {
     lastTopicId = null;
     _changed();
     await flush();
+    for (final key in _prefs.getKeys().where((k) => k.startsWith(_readingKey)).toList()) {
+      if (!await _prefs.remove(key)) {
+        throw StateError('Unable to remove reading bookmark');
+      }
+    }
   }
 
   WordProgress? progressOf(String wordId) => _wp[wordId];
@@ -312,19 +475,29 @@ class ProgressStore extends ChangeNotifier {
     _changed();
   }
 
+  bool isActivityDay(String key) => activityDays.contains(key) ||
+      goalDays.contains(key) || (xpByDay[key] ?? 0)>0;
+
   void markSeen(Word w) {
+    final now=_clock();
+    final newDay=activityDays.add(dayKey(now));
     final p = _wp.putIfAbsent(w.id, WordProgress.new);
     if (p.seen == 0) {
       p.seen = 1;
-      p.lastAt = _clock().millisecondsSinceEpoch;
+      p.lastAt = now.millisecondsSinceEpoch;
       p.dueAt = p.lastAt + _intervalsMin[0] * 60000;
+      _changed();
+    } else if(newDay) {
+      // Revisiting a known word is activity, not another SRS success.
       _changed();
     }
   }
 
   void recordAnswer(Word w, bool correct, {String? mode, int earnedXp = 0}) {
     final p = _wp.putIfAbsent(w.id, WordProgress.new);
-    final now = _clock().millisecondsSinceEpoch;
+    final timestamp = _clock();
+    final now = timestamp.millisecondsSinceEpoch;
+    activityDays.add(dayKey(timestamp));
     p.seen++;
     p.lastAt = now;
     if (correct) {
@@ -428,6 +601,7 @@ class ProgressStore extends ChangeNotifier {
   void _applyXp(int amount) {
     if (amount <= 0) return;
     final today = dayKey(_clock());
+    activityDays.add(today);
     xp += amount;
     xpByDay[today] = (xpByDay[today] ?? 0) + amount;
     if (xpByDay[today]! >= dailyGoal) {
@@ -518,3 +692,4 @@ class ProgressStore extends ChangeNotifier {
     return unlocked;
   }
 }
+

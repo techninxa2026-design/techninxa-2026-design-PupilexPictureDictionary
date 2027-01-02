@@ -7,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/models.dart';
 import '../../core/repository.dart';
+import '../preview/edition.dart';
+import '../preview/private_scenes.dart';
+import '../preview/private_glossary.dart';
 
 /// Owner-local AI-generated raster previews. Never treated as signed or
 /// editorially approved media; never used to qualify a graded exercise.
@@ -14,11 +17,21 @@ final class GeneratedWordImages {
   static const directory='assets/generated_words/';
   final AssetBundle bundle;
   final Map<String, ({String path,String hash,int bytes})> _entries;
-  const GeneratedWordImages._(this.bundle,this._entries);
-  static Future<GeneratedWordImages?> load(Repository repo,{AssetBundle? bundle}) async {
-    if(!kDebugMode) return null;
+  final Future<PrivateScenes?> Function()? _loadScenes;
+  bool get hasPagePreviews => _loadScenes != null;
+  late final Future<PrivateScenes?> scenes = _loadScenes?.call() ?? Future.value(null);
+  final PrivateGlossary? glossary;
+  GeneratedWordImages._(this.bundle,this._entries,this._loadScenes,this.glossary);
+  static Future<GeneratedWordImages?> load(Repository repo,{AssetBundle? bundle, Iterable<String> studyAssets=const []}) async {
+    if (!studyPreviewAllowed) return null;
     final source=bundle??rootBundle;
     final assets=(await AssetManifest.loadFromAssetBundle(source)).listAssets().toSet();
+    if (studyAssets.isNotEmpty) {
+      // Ignore stale, locally staged overlay assets in portable mode.
+      assets.removeWhere((path) => path.startsWith(directory) &&
+          !path.startsWith('${directory}bundled/'));
+      assets.addAll(studyAssets);
+    }
     final entries=<String,({String path,String hash,int bytes})>{};
     for(final folder in ['${directory}bundled/',directory]) {
       try {
@@ -36,7 +49,9 @@ final class GeneratedWordImages {
           if(id is! String||!RegExp(r'^[A-Za-z0-9_-]{1,100}$').hasMatch(id)||group.containsKey(id)) throw const FormatException('Invalid or duplicate vocabulary ID');
           final word=repo.word(id);
           if(word==null) throw const FormatException('Unknown vocabulary ID');
-          final identity=sha256.convert(utf8.encode(jsonEncode([word.id,word.text,word.kind,word.topicId,word.page]))).toString();
+          // The preview manifest is made from exact input rows. Editorial
+          // spelling repairs must not reject every raster in the whole book.
+          final identity=sha256.convert(utf8.encode(jsonEncode([word.id,word.sourceText,word.kind,word.topicId,word.page]))).toString();
           if(row.containsKey('identitySha256')) {
             if(row['identitySha256']!=identity) throw const FormatException('Vocabulary identity mismatch');
           } else if(word.text!=row['text']||word.kind!=row['kind']||word.topicId!=row['topicId']||word.page!=row['page']) {
@@ -51,7 +66,35 @@ final class GeneratedWordImages {
         debugPrint('Generated image preview rejected: ${error.runtimeType}');
       }
     }
-    return entries.isEmpty?null:GeneratedWordImages._(source,Map.unmodifiable(entries));
+    Future<PrivateScenes?> loadScenes() async {
+      try {
+        return await PrivateScenes.open(repo, source, assets);
+      } catch (error) {
+        debugPrint('Private scene preview rejected: ${error.runtimeType}');
+        return null;
+      }
+    }
+    final canPreview = entries.length == repo.wordCount &&
+        assets.contains(PrivateScenes.index) &&
+        !assets.contains('${directory}manifest.json');
+    PrivateGlossary? glossary;
+    if (canPreview && assets.contains(PrivateGlossary.path)) {
+      try {
+        glossary = await PrivateGlossary.open(repo,source);
+      } catch (error) {
+        debugPrint('Translation preview rejected: ${error.runtimeType}');
+      }
+    }
+    final result = entries.isEmpty ? null : GeneratedWordImages._(
+      source, Map.unmodifiable(entries), canPreview ? loadScenes : null, glossary,
+    );
+    // The standalone edition must start with its complete, verified catalog.
+    if (bundledStudy &&
+        (!canPreview || glossary?.count != repo.wordCount ||
+            await result?.scenes == null)) {
+      throw const FormatException('Incomplete offline dictionary');
+    }
+    return result;
   }
   int get count => _entries.length;
   bool contains(String id)=>_entries.containsKey(id);

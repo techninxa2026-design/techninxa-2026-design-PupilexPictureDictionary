@@ -1,11 +1,13 @@
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../core/audio.dart';
 import '../core/models.dart';
@@ -61,41 +63,127 @@ abstract interface class SpeechRecognition {
   Future<void> cancel();
 }
 
+/// Android's generic recognizer may ignore EXTRA_PREFER_OFFLINE. The native
+/// bridge uses only the dedicated on-device recognizer (Android 12+); an
+/// unavailable model, permission, service or platform fails closed.
 class DeviceSpeechRecognition implements SpeechRecognition {
-  static final speech = stt.SpeechToText();
-  static void Function(String)? error;
-  @override
-  Future<bool> initialize(void Function(String) onError) {
-    error = onError;
-    return speech.initialize(onError: (e) => error?.call(e.errorMsg));
+  static const _channel = MethodChannel('pupilex/local_speech');
+  static DeviceSpeechRecognition? _active;
+  static int _sequence = 0;
+  int? _attempt;
+  int _generation = 0;
+  bool _ready = false;
+  void Function(String)? _error;
+  void Function(double)? _level;
+  void Function(String, bool)? _result;
+
+  bool get _supported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  static Future<void> _event(MethodCall call) async {
+    if (call.method != 'event' || call.arguments is! Map) return;
+    final args = call.arguments as Map;
+    final active = _active;
+    if (active == null || active._attempt != args['attempt']) return;
+    final value = args['value'];
+    switch (args['kind']) {
+      case 'level':
+        if (value is num) active._level?.call(value.toDouble());
+      case 'partial':
+        if (value is String) active._result?.call(value, false);
+      case 'final':
+        final callback = active._result;
+        active._attempt = null;
+        _active = null;
+        if (value is String) callback?.call(value, true);
+      case 'error':
+        final error = active._error;
+        active._attempt = null;
+        _active = null;
+        error?.call('recognition_unavailable');
+    }
   }
 
   @override
-  Future<List<String>> locales() async =>
-      (await speech.locales()).map((l) => l.localeId).toList();
+  Future<bool> initialize(void Function(String) onError) async {
+    _error = onError;
+    if (!_supported) return false;
+    _channel.setMethodCallHandler(_event);
+    try {
+      _ready = await _channel.invokeMethod<bool>('initialize') == true;
+    } catch (_) {
+      _ready = false;
+    }
+    return _ready;
+  }
+
+  @override
+  Future<List<String>> locales() async {
+    if (!_supported) return const [];
+    try {
+      return await _channel.invokeListMethod<String>('locales') ?? const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   @override
   Future<void> listen(
     String locale, {
     required void Function(double) onLevel,
     required void Function(String, bool) onResult,
   }) async {
-    await speech.listen(
-      listenOptions: stt.SpeechListenOptions(
-        localeId: locale,
-        listenFor: const Duration(seconds: 8),
-        pauseFor: const Duration(seconds: 3),
-        onDevice: true,
-        partialResults: true,
-        cancelOnError: true,
-      ),
-      onSoundLevelChange: onLevel,
-      onResult: (res) => onResult(res.recognizedWords, res.finalResult),
-    );
+    if (!_supported || !_ready) {
+      _error?.call('recognition_unavailable');
+      return;
+    }
+    final generation = ++_generation;
+    final previous = _active;
+    if (identical(previous, this)) {
+      await _cancelActive();
+    } else {
+      await previous?.cancel();
+    }
+    if (generation != _generation) return;
+    final attempt = ++_sequence;
+    _active = this;
+    _attempt = attempt;
+    _level = onLevel;
+    _result = onResult;
+    try {
+      final started = await _channel.invokeMethod<bool>('listen', {
+        'attempt': attempt,
+        'locale': locale,
+      });
+      if (started != true && _attempt == attempt) {
+        await cancel();
+        _error?.call('recognition_unavailable');
+      }
+    } catch (_) {
+      if (_attempt == attempt) {
+        await cancel();
+        _error?.call('recognition_unavailable');
+      }
+    }
   }
 
   @override
   Future<void> cancel() async {
-    await speech.cancel();
+    ++_generation;
+    await _cancelActive();
+  }
+
+  Future<void> _cancelActive() async {
+    final attempt = _attempt;
+    _attempt = null;
+    if (identical(_active, this)) _active = null;
+    _level = null;
+    _result = null;
+    if (attempt != null) {
+      try {
+        await _channel.invokeMethod<void>('cancel', attempt);
+      } catch (_) {}
+    }
   }
 }
 
@@ -203,6 +291,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
     final t = ++ticket;
     try {
       await speaker.stop();
+      if (!mounted || ticket != t) return;
       final ok = await recognition
           .initialize((message) {
             if (mounted && ticket == t) _error(message);
@@ -371,9 +460,6 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
     timeout?.cancel();
     ticket++;
     watch.stop();
-    if (recognition is DeviceSpeechRecognition) {
-      DeviceSpeechRecognition.error = null;
-    }
     unawaited(recognition.cancel().catchError((Object _) {}));
     soundLevel.dispose();
     unawaited(speaker.stop());
@@ -432,8 +518,14 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
             const SizedBox(height: PxTokens.s16),
             Column(
               children: [
-                if (context.watch<Reviewed2DTransition?>() != null || context.watch<GeneratedWordImages?>()?.contains(word.id)==true)
-                  PictureCrop(topic:repo.topicOfWord(word),word:word,aspect:1.6),
+                if (context.watch<Reviewed2DTransition?>() != null ||
+                    context.watch<GeneratedWordImages?>()?.contains(word.id) ==
+                        true)
+                  PictureCrop(
+                    topic: repo.topicOfWord(word),
+                    word: word,
+                    aspect: 1.6,
+                  ),
                 Text(
                   word.display,
                   textAlign: TextAlign.center,
@@ -522,7 +614,7 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
                   Padding(
                     padding: const EdgeInsets.only(top: PxTokens.s12),
                     child: Text(
-                      uiArgs(context,'Recognized: {a}',[transcript]),
+                      uiArgs(context, 'Recognized: {a}', [transcript]),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -540,7 +632,9 @@ class _SpeakScreenState extends State<SpeakScreen> with WidgetsBindingObserver {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               Text(
-                uiArgs(context,'Similarity: {a}%',[ (similarity!*100).round()]),
+                uiArgs(context, 'Similarity: {a}%', [
+                  (similarity! * 100).round(),
+                ]),
                 style: PxText.titleM,
               ),
               Row(
@@ -680,7 +774,7 @@ class _TranscriptComparison extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(uiArgs(context,'Target: {a}',[expected]), style: PxText.bodyM),
+        Text(uiArgs(context, 'Target: {a}', [expected]), style: PxText.bodyM),
         const SizedBox(height: PxTokens.s8),
         const UiText('Heard:', style: PxText.label),
         Wrap(

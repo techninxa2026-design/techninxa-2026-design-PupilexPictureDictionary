@@ -1,4 +1,5 @@
 import '../l10n/ui_text.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
@@ -8,9 +9,12 @@ import '../widgets/px_tile.dart';
 import '../widgets/motion.dart';
 import '../widgets/pip_mascot.dart';
 import '../core/models.dart';
+import '../core/audio.dart';
+import '../core/quiz.dart';
 
 import 'package:provider/provider.dart';
 import '../v3/transition/reviewed_bindings.dart';
+import '../v3/transition/generated_word_images.dart';
 
 
 import '../core/repository.dart';
@@ -21,6 +25,8 @@ import '../core/theme.dart';
 import '../widgets/common.dart';
 import 'topic_screen.dart';
 import 'settings_screen.dart';
+import '../v3/preview/study_course_picker.dart';
+import '../v3/preview/study_review_stats.dart';
 import 'search_screen.dart';
 
 class PracticeHubScreen extends StatefulWidget {
@@ -31,26 +37,36 @@ class PracticeHubScreen extends StatefulWidget {
 
 class _PracticeHubScreenState extends State<PracticeHubScreen> {
   bool opening = false;
-  Future<void> _open(PracticeKind kind) async {
+  Future<void> _open(PracticeKind kind, {bool legacyReview = false}) async {
     if (opening) return;
     setState(() => opening = true);
     try {
       final repo = context.read<Repository>();
       if (kind == PracticeKind.daily || kind == PracticeKind.review) {
-        await launchPractice(context, kind);
+        await launchPractice(context, kind, legacyReview: legacyReview);
         return;
       }
       final topics = repo.learnableTopics,
           store = context.read<ProgressStore>();
+      final glossary = context.read<Reviewed2DTransition?>() == null
+          ? context.read<GeneratedWordImages?>()?.glossary : null;
+      final course = store.studyCourse;
+      final history = glossary == null ? null : store.studyHistory(course);
+      final overview = glossary == null ? null : await StudyReviewOverview.load(
+        words: repo.allWords, glossary: glossary, direction: draftCourseDirection(course),
+      );
+      if (!mounted) return;
       final mine = repo.allWords
           .where(
             (w) =>
-                (store.progressOf(w.id)?.seen ?? 0) > 0 ||
+                (history?.practiced(w.id) ?? ((store.progressOf(w.id)?.seen ?? 0) > 0)) ||
                 store.isStarred(w.id),
           )
           .toList();
       final starred = store.starredWords(repo),
-          weak = store.weakWords(repo, limit: repo.wordCount);
+          weak = overview == null ? store.weakWords(repo, limit: repo.wordCount)
+              : repo.allWords.where((w) => overview.weakIds.contains(w.id)).toList(),
+          due = repo.allWords.where((w) => overview?.dueIds.contains(w.id) == true).toList();
       final selection = await PxSheet.show<String>(
         context,
         initialSize: .9,
@@ -95,6 +111,14 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                         ? null
                         : () => Navigator.pop(sheet, '@weak'),
                   ),
+                  if (overview != null)
+                    ListTile(
+                      leading: const Icon(Icons.schedule),
+                      title: Text(AppLocalizations.of(context).draftReviewDue),
+                      subtitle: Text(uiArgs(context,'{a} words',[due.length])),
+                      enabled: due.isNotEmpty,
+                      onTap: due.isEmpty ? null : () => Navigator.pop(sheet, '@due'),
+                    ),
                   ListTile(
                     leading: const Icon(Icons.public),
                     title: const UiText('All topics'),
@@ -140,6 +164,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
         '@mine' => mine,
         '@starred' => starred,
         '@weak' => weak,
+        '@due' => due,
         _ => null,
       };
       final t = selection.startsWith('@') || selection == '*'
@@ -197,7 +222,9 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
     final repo = context.read<Repository>();
     final transition = context.watch<Reviewed2DTransition?>();
     final reviewed = repo.allWords.where((w)=>transition?.wordImage(w.id, gradedCapability: 'recognition') != null);
-    final locked = switch (k) {
+    final preview = transition == null && k.hasPrivatePreview &&
+        context.watch<GeneratedWordImages?>()?.glossary != null;
+    final locked = !preview && switch (k) {
           PracticeKind.memory => memoryDeck(
             reviewed,
             approvals.ids,
@@ -245,7 +272,9 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
             UiText(k.title, style: PxText.titleM.copyWith(color: ink)),
             const SizedBox(height: PxTokens.s4),
             UiText(
-              locked ? 'Requires original illustrations' : _description(k),
+              locked ? 'Requires original illustrations' : preview ? (k == PracticeKind.listen
+                  ? AppLocalizations.of(context).previewLanguageNote
+                  : 'Unreviewed artwork. No scores.') : _description(k),
               style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
             ),
             const SizedBox(height: PxTokens.s8),
@@ -275,7 +304,10 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
     final approvals = context.read<PictureApprovals>(),
         repo = context.read<Repository>(),
         p = context.watch<ProgressStore>();
-    final due = p.dueWords(repo, limit: repo.wordCount).length;
+    final speaker = context.read<Speaker>();
+    final reviewed = context.watch<Reviewed2DTransition?>();
+    final privateStudy = reviewed == null &&
+        context.watch<GeneratedWordImages?>()?.glossary != null;
     final groups = <String, List<PracticeKind>>{
       'Recognition': [PracticeKind.flashcards, PracticeKind.picture, PracticeKind.find],
       'Listening and speaking': [PracticeKind.listen, PracticeKind.speak],
@@ -369,40 +401,97 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: PxTokens.s16),
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: PxTokens.deepOcean,
-                  borderRadius: BorderRadius.circular(PxTokens.lg),
+              if (privateStudy) ...[
+                const StudyCoursePicker(),
+                const SizedBox(height: PxTokens.s12),
+                FilledButton.tonalIcon(
+                  key: const ValueKey('practice-course-review'),
+                  onPressed: opening ? null : () => _open(PracticeKind.review),
+                  icon: const Icon(Icons.replay_rounded),
+                  label: Text(AppLocalizations.of(context).draftReviewTitle),
                 ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  UiText('Smart review', style: PxText.titleL.copyWith(color: Colors.white)),
-                  const SizedBox(height: 8),
-                  Text(due == 0 ? 'You’re caught up!' : uiArgs(context, '{a} words due today', [due]),
-                    style: PxText.bodyM.copyWith(color: Colors.white)),
-                  if (due > 0) ...[
-                    const SizedBox(height: 16),
-                    PxButton(
-                      label: 'Review vocabulary',
-                      icon: Icons.refresh_rounded,
-                      color: PxTokens.mint,
-                      onTap: opening ? null : () => _open(PracticeKind.review),
-                    ),
-                  ],
-                ]),
-              ),
-              const SizedBox(height: 12),
-              PxTile(
-                onTap: opening ? null : () => _open(PracticeKind.daily),
-                child: const Row(children: [
-                  Icon(Icons.bolt_rounded, size: 32),
-                  SizedBox(width: 12),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    UiText('Daily challenge', style: PxText.titleM),
-                    UiText('A short personalized session.'),
-                  ])),
-                  Icon(Icons.chevron_right),
-                ]),
+                const SizedBox(height: PxTokens.s12),
+              ],
+              ValueListenableBuilder<bool>(
+                valueListenable: speaker.availability,
+                builder: (context, audioAvailable, _) {
+                  final engine = SessionBuilder(
+                    repo,
+                    p,
+                    audioAvailable: audioAvailable,
+                    reviewed2D: reviewed,
+                  );
+                  final scheduled = p.dueWords(repo, limit: repo.wordCount).length;
+                  final due = engine.reviewableCount;
+                  final done = privateStudy && p.studyHistory().completedDaily(dayKey(DateTime.now()));
+                  final daily = privateStudy
+                      ? context.read<GeneratedWordImages?>()!.glossary!.count.clamp(0,10)
+                      : engine.dailyChallenge().length;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!privateStudy || scheduled > 0) ...[
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: PxTokens.deepOcean,
+                          borderRadius: BorderRadius.circular(PxTokens.lg),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(privateStudy ? AppLocalizations.of(context).draftReviewLegacy : uiText(context,'Smart review'), style: PxText.titleL.copyWith(color: Colors.white)),
+                            const SizedBox(height: 8),
+                            Text(
+                              due > 0
+                                  ? uiArgs(context, '{a} words due today', [due])
+                                  : uiText(context, scheduled == 0 ? 'You’re caught up!' : 'No questions available'),
+                              style: PxText.bodyM.copyWith(color: Colors.white),
+                            ),
+                            if (scheduled > due) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                uiArgs(context, '{a} entries excluded (duplicate or unavailable cues)', [scheduled - due]),
+                                style: PxText.label.copyWith(color: Colors.white),
+                              ),
+                            ],
+                            if (due > 0 || (scheduled > 0 && !audioAvailable)) ...[
+                              const SizedBox(height: 16),
+                              PxButton(
+                                label: 'Review vocabulary',
+                                icon: Icons.refresh_rounded,
+                                color: PxTokens.mint,
+                                onTap: opening ? null : () => _open(PracticeKind.review, legacyReview: privateStudy),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ],
+                      PxTile(
+                        onTap: opening || (daily == 0 && audioAvailable)
+                            ? null : () => _open(PracticeKind.daily),
+                        child: Row(children: [
+                          const Icon(Icons.bolt_rounded, size: 32),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const UiText('Daily challenge', style: PxText.titleM),
+                                Text(done ? AppLocalizations.of(context).offlineTodayDone : daily == 0
+                                    ? uiText(context, 'No questions available')
+                                    : '$daily ${uiText(context, 'Questions')}'),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right),
+                        ]),
+                      ),
+                    ],
+                  );
+                },
               ),
               if (approvals.ids.isEmpty)
                 Padding(
@@ -410,7 +499,9 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   child: Text(
                     approvals.invalid
                         ? 'Native illustration configuration is invalid. Visual grading is disabled.'
-                        : 'Visual games require reviewed artwork. Listening and spelling are available with an English voice.',
+                        : privateStudy
+                            ? AppLocalizations.of(context).previewLanguageNote
+                            : 'Visual games require reviewed artwork. Listening and spelling are available with an English voice.',
                     style: TextStyle(color: context.subtle, fontSize: 12),
                   ),
                 ),
@@ -443,7 +534,9 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                 const SizedBox(height: PxTokens.s12),
               ],
               const SizedBox(height: PxTokens.s16),
-              const UiText(
+              if (privateStudy)
+                Text(AppLocalizations.of(context).offlineRecognizer, style: const TextStyle(fontSize: 12))
+              else const UiText(
                 'Microphone practice requires an installed offline English speech recognizer.',
                 style: TextStyle(fontSize: 12),
               ),

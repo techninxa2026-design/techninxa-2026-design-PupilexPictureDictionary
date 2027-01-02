@@ -32,16 +32,19 @@ jobs:
           test ! -e assets/data/pupilex.json
           test ! -e assets/data/approved_pictures.json
           test ! -e android/key.properties
+          test ! -e assets/reviewed_courses
           test -z "$(find assets/art -name '*.webp' -print -quit)"
           python3 -m py_compile scripts/install_resources.py scripts/generate_icons.py
           bash -n scripts/bootstrap.sh
           python3 -c 'from pathlib import Path; import xml.etree.ElementTree as ET; [ET.parse(p) for p in Path("android/app/src/main").rglob("*.xml")]'
       - run: flutter --version
       - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos
+      - run: flutter analyze
       - name: Run flutter test
         run: flutter test --reporter expanded --timeout 60s
         timeout-minutes: 6
+      - name: Fail closed with an invalid bundled course configuration
+        run: flutter test --reporter expanded --dart-define=PUPILEX_BUNDLED_COURSE_INDEX_SHA256=invalid test/v3_phase_i_course_only_test.dart
       - name: Run flutter build apk --debug
         # Development-only period: retain analysis and tests on every push/PR.
         # An explicit manual dispatch is required to compile an APK.
@@ -52,3 +55,4 @@ jobs:
         with:
           name: pupilex-debug-apk-no-dictionary-assets
           path: pupliex/build/app/outputs/flutter-apk/app-debug.apk
+

@@ -119,7 +119,7 @@ void main() {
                 matching: find.byType(Scrollable),
               )
               .first;
-          final reset = find.text('Reset learning progress');
+          final reset = find.text('Reset English dictionary progress');
           await t.scrollUntilVisible(
             reset,
             180,
@@ -130,7 +130,7 @@ void main() {
           await t.pumpAndSettle();
           await t.tap(reset);
           await t.pumpAndSettle();
-          expect(find.text('Reset all learning progress?'), findsOneWidget);
+          expect(find.text('Reset English dictionary progress?'), findsOneWidget);
           expect(t.takeException(), isNull);
           await t.tap(find.text('Cancel'));
           await t.pumpAndSettle();

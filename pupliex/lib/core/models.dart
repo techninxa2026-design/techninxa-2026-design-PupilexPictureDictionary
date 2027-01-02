@@ -5,6 +5,8 @@ import 'vocabulary_editorial.dart';
 /// Stable, immutable vocabulary identity from the extracted dataset.
 class Word {
   final String id, label, text, kind, topicId;
+  /// Identity for the source raster manifest only. UI and grading use [text].
+  final String sourceText;
   final int page;
   final double? hx, hy;
   const Word({
@@ -16,12 +18,14 @@ class Word {
     required this.topicId,
     this.hx,
     this.hy,
-  });
+    String? sourceText,
+  }) : sourceText = sourceText ?? text;
 
   factory Word.fromJson(Map<String, dynamic> j, {required String topicId}) {
     final w = Word(
       id: j['id'] as String,
       label: j['label'].toString(),
+      sourceText: j['text'] as String,
       text: correctedSourceText(j['id'] as String, j['text'] as String),
       kind: j['kind'] as String,
       page: j['page'] as int,

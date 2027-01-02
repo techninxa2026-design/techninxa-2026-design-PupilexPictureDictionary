@@ -74,8 +74,17 @@ void main() {
           await t.pumpAndSettle();
           expect(t.takeException(), isNull);
           for (final tab in ['Library', 'Practice', 'Progress', 'Home']) {
-            await t.tap(find.byKey(ValueKey('nav:$tab')));
+            final destination = find.byKey(ValueKey('nav:$tab'));
+            await t.ensureVisible(destination);
             await t.pumpAndSettle();
+            expect(destination.hitTestable(), findsOneWidget);
+            await t.tap(destination);
+            await t.pumpAndSettle();
+            expect(
+              t.widget<IndexedStack>(find.byType(IndexedStack).first).index,
+              ['Home', 'Library', 'Practice', 'Progress'].indexOf(tab),
+              reason: 'Actual selected tab: $tab',
+            );
             expect(t.takeException(), isNull);
           }
           await t.pumpWidget(const SizedBox());

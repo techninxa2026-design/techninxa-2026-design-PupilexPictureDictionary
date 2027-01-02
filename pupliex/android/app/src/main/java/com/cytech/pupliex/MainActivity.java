@@ -12,6 +12,7 @@ import io.flutter.embedding.engine.FlutterEngine;
 import io.flutter.plugin.common.MethodChannel;
 
 public class MainActivity extends FlutterActivity {
+    private LocalSpeechBridge localSpeech;
     private SoundPool feedbackPool;
     private MethodChannel feedbackChannel;
     private final Map<String, Integer> cues = new HashMap<>();
@@ -21,6 +22,7 @@ public class MainActivity extends FlutterActivity {
     @Override
     public void configureFlutterEngine(FlutterEngine engine) {
         super.configureFlutterEngine(engine);
+        localSpeech = new LocalSpeechBridge(this, engine.getDartExecutor().getBinaryMessenger());
         feedbackPool = new SoundPool.Builder()
             .setMaxStreams(2)
             .setAudioAttributes(new AudioAttributes.Builder()
@@ -49,7 +51,21 @@ public class MainActivity extends FlutterActivity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (localSpeech != null && localSpeech.onRequestPermissionsResult(requestCode)) return;
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
+    @Override
+    protected void onPause() {
+        if (localSpeech != null) localSpeech.cancelActive();
+        super.onPause();
+    }
+
+    @Override
     public void cleanUpFlutterEngine(FlutterEngine engine) {
+        if (localSpeech != null) localSpeech.close();
+        localSpeech = null;
         if (feedbackChannel != null) feedbackChannel.setMethodCallHandler(null);
         feedbackChannel = null;
         if (feedbackPool != null) feedbackPool.release();

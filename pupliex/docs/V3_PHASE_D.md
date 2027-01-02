@@ -30,3 +30,13 @@ F-01–F-62 remain tracked in V3_PHASE_C.md. Phase D additions affect dictionary
 - Cancellation races platform initialization, locale discovery and microphone start; stale results are scoped to the active attempt. The learner must confirm recognized text; editing it switches to typing skill. No claim of pronunciation-score evaluation or stored recordings. Added lifecycle/cancellation, actual picker, typed-answer and ungraded transcript regression tests.
 - The expanded messages are AI-assisted localization drafts. Native Bengal/Spanish editorial review, exhaustive accessibility/device glyph checks and RTL language expansion remain open. Real device TTS/STT and production signed language course content remain acceptance gates. Existing course drafts are still pending and must not be advertised as approved or graded courses.
 - No APK published and no main merge. Tests must pass on the exact development head; screenshot changes require independent owner review.
+
+## Re-audit follow-up: direct recall
+
+Text-only direct word practice now requires explicit course/lesson capability
+and a unique source sense (including variants). Speech controls are unavailable
+without approved speech capability; unsupported/ambiguous words remain
+studyable. The study detail displays only byte-verified installed imagery.
+Initial corrective CI 51016148019: 207 passed / 1 skipped. New course save
+controls and saved filtering are scoped to the active course. Actual signed
+course content and native-device testing remain blocked.

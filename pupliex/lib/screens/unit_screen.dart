@@ -1,3 +1,4 @@
+import '../v3/preview/study_coverage.dart';
 import '../l10n/ui_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -29,7 +30,11 @@ class _UnitScreenState extends State<UnitScreen> {
     final unit = widget.unit,
         repo = context.read<Repository>(),
         p = context.watch<ProgressStore>();
-    final topics = repo.topicsOf(unit), fraction = p.unitFraction(repo, unit);
+    final topics = repo.topicsOf(unit);
+    final history = watchStudyHistory(context);
+    final coverage = history == null
+        ? null : StudyCoverage(history, topics.expand((t) => t.words));
+    final fraction = coverage?.fraction ?? p.unitFraction(repo, unit);
     final b = Theme.of(context).brightness,
         ink = PxTokens.ink(b),
         surface = PxTokens.surface(b);
@@ -42,7 +47,9 @@ class _UnitScreenState extends State<UnitScreen> {
         )
         .length;
     final next = topics.indexWhere(
-      (t) => t.words.isNotEmpty && p.topicStats(t).mastered < t.words.length,
+      (t) => t.words.isNotEmpty && (history == null
+          ? p.topicStats(t).mastered < t.words.length
+          : t.words.any((w) => !history.practiced(w.id))),
     );
     return Scaffold(
       backgroundColor: surface,
@@ -111,7 +118,7 @@ class _UnitScreenState extends State<UnitScreen> {
                                     ),
                                     const SizedBox(height: PxTokens.s8),
                                     Text(
-                                      uiArgs(context,'{a} of {b} topics mastered',[done,topics.length]),
+                                      coverage?.label(context) ?? uiArgs(context,'{a} of {b} topics mastered',[done,topics.length]),
                                       style: PxText.bodyM.copyWith(color: fg),
                                     ),
                                   ],
@@ -203,12 +210,14 @@ class _PathTopic extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
+    final history = watchStudyHistory(context);
+    final coverage = history == null ? null : StudyCoverage(history, topic.words);
     final p = context.watch<ProgressStore>(),
         stats = p.topicStats(topic),
-        fraction = p.topicFraction(topic);
+        fraction = coverage?.fraction ?? p.topicFraction(topic);
     final b = Theme.of(context).brightness,
         ink = PxTokens.ink(b),
-        complete = stats.total > 0 && stats.mastered == stats.total;
+        complete = coverage?.complete ?? (stats.total > 0 && stats.mastered == stats.total);
     final left = index.isEven,
         average = stats.total == 0
             ? 0
@@ -297,13 +306,13 @@ class _PathTopic extends StatelessWidget {
                 style: PxText.titleM.copyWith(color: ink),
               ),
               Text(
-                stats.total == 0
-                    ? 'Reference topic'
-                    : '${stats.mastered}/${stats.total} words mastered · ${topic.pages.length} page${topic.pages.length == 1 ? '' : 's'}',
+                coverage?.label(context) ?? (stats.total == 0
+                    ? uiText(context, 'Reference topic')
+                    : '${stats.mastered}/${stats.total} words mastered · ${topic.pages.length} page${topic.pages.length == 1 ? '' : 's'}'),
                 textAlign: left ? TextAlign.start : TextAlign.end,
                 style: PxText.bodyM.copyWith(color: PxTokens.secondary(b)),
               ),
-              if (stats.total > 0) ...[
+              if (coverage == null && stats.total > 0) ...[
                 const SizedBox(height: 6),
                 Semantics(
                   label: 'Average word mastery',
@@ -396,6 +405,8 @@ class TopicTile extends StatelessWidget {
   const TopicTile({super.key, required this.topic});
   @override
   Widget build(BuildContext context) {
+    final history = watchStudyHistory(context);
+    final coverage = history == null ? null : StudyCoverage(history, topic.words);
     final p = context.watch<ProgressStore>(),
         stats = p.topicStats(topic),
         b = Theme.of(context).brightness;
@@ -426,16 +437,16 @@ class TopicTile extends StatelessWidget {
                       style: PxText.titleM.copyWith(color: PxTokens.ink(b)),
                     ),
                     Text(
-                      stats.total == 0
-                          ? 'Reference topic'
-                          : '${stats.total} words · ${topic.pages.length} page${topic.pages.length == 1 ? '' : 's'} · ${topic.words.where((w) => context.watch<Reviewed2DTransition?>()?.wordImage(w.id) != null).length} 2D pictures',
+                      coverage?.label(context) ?? (stats.total == 0
+                          ? uiText(context, 'Reference topic')
+                          : '${stats.total} words · ${topic.pages.length} page${topic.pages.length == 1 ? '' : 's'} · ${topic.words.where((w) => context.watch<Reviewed2DTransition?>()?.wordImage(w.id) != null).length} 2D pictures'),
                       style: PxText.bodyM.copyWith(
                         color: PxTokens.secondary(b),
                       ),
                     ),
                     if (stats.total > 0) ...[
                       const SizedBox(height: PxTokens.s8),
-                      PxProgressBar(value: p.topicFraction(topic)),
+                      PxProgressBar(value: coverage?.fraction ?? p.topicFraction(topic)),
                     ],
                   ],
                 ),

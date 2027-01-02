@@ -1,3 +1,5 @@
+import '../v3/preview/study_round.dart';
+import '../v3/preview/study_round_screen.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
@@ -54,17 +56,60 @@ Topic? recommendedWorld(Repository repo, ProgressStore store) {
   return last != null && last.words.isNotEmpty ? last : topics.first;
 }
 
+/// Both entry points follow the same course-specific checkpoint even
+/// after a learner browses another topic or changes the language pair.
+Topic? recommendedStudyWorld(Repository repo, ProgressStore store) {
+  final history = store.studyHistory();
+  final pending = repo.topicOrNull(history.currentLesson);
+  if (pending != null && pending.words.isNotEmpty) return pending;
+  final last = repo.topicOrNull(store.lastTopicId);
+  final starter = repo.topicOrNull('t028');
+  bool hasNew(Topic t) => t.words.any((w) => !history.practiced(w.id));
+  if (last != null && hasNew(last)) return last;
+  if (starter != null && hasNew(starter)) return starter;
+  return repo.learnableTopics.where(hasNew).firstOrNull ??
+      (last != null && last.words.isNotEmpty ? last : repo.learnableTopics.firstOrNull);
+}
+
 void openGuidedLesson(BuildContext context, Topic topic) {
-  final store = context.read<ProgressStore>(),
-      words = planGuidedWords(topic, context.read<ProgressStore>());
+  final store = context.read<ProgressStore>();
+  final images = context.read<GeneratedWordImages?>();
+  if (images?.glossary != null && context.read<Reviewed2DTransition?>() == null &&
+      topic.words.isNotEmpty) {
+    unawaited(context.read<Speaker>().stop());
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => StudyRoundScreen(
+        kind: StudyRoundKind.lesson, images: images!, pool: topic.words, topic: topic,
+      ),
+    ));
+    return;
+  }
+  final saved = store.guidedDiscovery(topic.id);
+  final byId = {for (final word in topic.words) word.id: word};
+  // Never resume an outdated deck against different or missing entries.
+  final canResume = saved != null && saved.wordIds.every(byId.containsKey);
+  final words = canResume
+      ? saved.wordIds.map((id) => byId[id]!).toList(growable: false)
+      : planGuidedWords(topic, store);
+  final initialIndex = canResume ? saved.index : 0;
   if (words.isEmpty) {
     showSnack(context, 'There are no vocabulary entries in this world.');
     return;
   }
   store.openTopic(topic.id);
+  store.saveGuidedDiscovery(
+    topic.id,
+    words.map((word) => word.id).toList(),
+    initialIndex,
+  );
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => GuidedLessonScreen(topic: topic, words: words),
+      builder: (_) => GuidedLessonScreen(
+        topic: topic,
+        words: words,
+        initialIndex: initialIndex,
+        persistResume: true,
+      ),
     ),
   );
 }
@@ -74,18 +119,25 @@ void openGuidedLesson(BuildContext context, Topic topic) {
 class GuidedLessonScreen extends StatefulWidget {
   final Topic topic;
   final List<Word> words;
+  final int initialIndex;
+  final bool persistResume;
   const GuidedLessonScreen({
     super.key,
     required this.topic,
     required this.words,
-  });
+    this.initialIndex = 0,
+    this.persistResume = false,
+  }) : assert(initialIndex >= 0);
   @override
   State<GuidedLessonScreen> createState() => _GuidedLessonScreenState();
 }
 
 class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
   late final Speaker speaker;
-  int index = 0, _ticket = 0;
+  late int index = widget.initialIndex < widget.words.length
+      ? widget.initialIndex
+      : 0;
+  int _ticket = 0;
   bool opening = false, voiceUnavailable = false;
   Word get word => widget.words[index];
   @override
@@ -99,6 +151,13 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
 
   void _discover() {
     final store = context.read<ProgressStore>();
+    if (widget.persistResume) {
+      store.saveGuidedDiscovery(
+        widget.topic.id,
+        widget.words.map((word) => word.id).toList(),
+        index,
+      );
+    }
     store.markSeen(word);
     if (store.autoSpeak) unawaited(_say());
   }
@@ -126,6 +185,11 @@ class _GuidedLessonScreenState extends State<GuidedLessonScreen> {
     if (opening) return;
     setState(() => opening = true);
     ++_ticket;
+    // The learner explicitly finished discovery. Practice remains a
+    // separately managed activity; this never records a correct answer.
+    if (widget.persistResume) {
+      context.read<ProgressStore>().finishGuidedDiscovery(widget.topic.id);
+    }
     try {
       await launchPractice(
         context,

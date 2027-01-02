@@ -1,3 +1,6 @@
+import '../widgets/ui_emoji.dart';
+import '../widgets/study_activity.dart';
+import 'unit_screen.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -15,6 +18,12 @@ import '../widgets/px_button.dart';
 import 'topic_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
+import '../v3/preview/study_review_stats.dart';
+import '../v3/preview/study_review.dart';
+import '../core/audio.dart';
+import '../v3/transition/generated_word_images.dart';
+import '../v3/transition/reviewed_bindings.dart';
+import '../l10n/generated/app_localizations.dart';
 
 List<DateTime> recentDays(DateTime now, {int count = 14}) => [
   for (var i = count - 1; i >= 0; i--)
@@ -27,6 +36,10 @@ class ProgressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<ProgressStore>(), repo = context.read<Repository>();
+    final glossary = context.watch<Reviewed2DTransition?>()==null
+      ?context.watch<GeneratedWordImages?>()?.glossary:null;
+    final l=glossary==null?null:AppLocalizations.of(context);
+    final history = glossary == null ? null : p.studyHistory();
     final allWeak = p.weakWords(repo, limit: repo.wordCount),
         weak = allWeak.take(10).toList(),
         saved = p.starredWords(repo),
@@ -83,7 +96,7 @@ class ProgressScreen extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Search',
+                                tooltip: uiText(context, 'Search'),
                                 onPressed: () => Navigator.push(
                                   context,
                                   MaterialPageRoute<void>(
@@ -96,7 +109,7 @@ class ProgressScreen extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Settings',
+                                tooltip: uiText(context, 'Settings'),
                                 onPressed: () => Navigator.push(
                                   context,
                                   MaterialPageRoute<void>(
@@ -111,7 +124,32 @@ class ProgressScreen extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: PxTokens.s20),
-                          Row(
+                          if (history != null && l != null)
+                            Row(
+                              children:[
+                                PxRing(
+                                  value: (history.countOn(dayKey(now)) / p.studyWordGoal).clamp(0.0,1.0),
+                                  color: PxTokens.mint,
+                                  size: 90,
+                                  trackColor: Colors.white.withValues(alpha:.4),
+                                  child: const Icon(Icons.local_library_rounded, color: Colors.white,size:38),
+                                ),
+                                const SizedBox(width:16),
+                                Expanded(child:Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children:[
+                                    Text(draftCourseDirection(p.studyCourse).title(l),
+                                      style:PxText.titleM.copyWith(color:Colors.white)),
+                                    const SizedBox(height:8),
+                                    Text(l.offlinePracticeGoal,
+                                      style:PxText.label.copyWith(color:Colors.white)),
+                                    Text('${history.countOn(dayKey(now))} / ${uiArgs(context, '{a} words', [p.studyWordGoal])}',
+                                      style:PxText.titleL.copyWith(color:Colors.white)),
+                                  ],
+                                )),
+                              ],
+                            )
+                          else Row(
                             children: [
                               PxRing(
                                 value: p.levelFraction,
@@ -191,6 +229,42 @@ class ProgressScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if(glossary!=null&&l!=null) ...[
+                      OutlinedButton.icon(key:const ValueKey('draft-course-stats'),
+                        icon:const Icon(Icons.insights),
+                        onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder:(_)=>StudyReviewStatsScreen(words:repo.allWords,
+                            glossary:glossary,initialDirection:p.studyCourse,
+                            onReview:(direction,skill) async {
+                              final images=context.read<GeneratedWordImages?>()!;
+                              final speaker=context.read<Speaker>();
+                              await Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder:(_)=>StudyReview(images:images,pool:repo.allWords,
+                                  voice:speaker,initialDirection:direction.name,initialSkill:skill,
+                                  onPracticed:(mode,id)=>p.studyHistory(mode.name).save(
+                                    word:id,day:dayKey(DateTime.now())),
+                                )));
+                            }))),
+                        label:Text(l.draftCourseStats)),
+                      Text(l.draftReviewNote,style:PxText.label.copyWith(color:PxTokens.secondary(b))),
+                      const SizedBox(height:16),
+                      Material(
+                        type: MaterialType.transparency,
+                        child: StudyActivity(
+                          history: history!,
+                          days: days,
+                          onUnit: (unit) => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => UnitScreen(unit: unit)),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (history == null || p.xp > 0 || p.sessions > 0 ||
+                        allWeak.isNotEmpty || learned > 0 || p.badges.isNotEmpty) ...[
+                    if (l != null) ...[
+                      Text(l.legacyEnglishProgress,style:PxText.titleM.copyWith(color:ink)),
+                      const SizedBox(height:8),
+                    ],
                     LayoutBuilder(
                       builder: (context, c) {
                         final wide =
@@ -459,6 +533,7 @@ class ProgressScreen extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: PxTokens.s24),
+                    ],
                     UiText(
                       'Starred words',
                       style: PxText.titleL.copyWith(color: ink),
@@ -635,11 +710,7 @@ class _AchievementMedallion extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 if (unlocked)
-                  Text(
-                    emoji,
-                    style: const TextStyle(fontSize: 30),
-                    textScaler: TextScaler.noScaling,
-                  )
+                  UiEmoji(emoji, size: 30)
                 else
                   Icon(
                     Icons.lock_outline_rounded,
@@ -681,3 +752,4 @@ class _AchievementMedallion extends StatelessWidget {
     );
   }
 }
+

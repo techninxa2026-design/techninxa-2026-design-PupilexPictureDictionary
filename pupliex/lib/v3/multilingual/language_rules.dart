@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:characters/characters.dart';
 import 'package:unorm_dart/unorm_dart.dart' as unicode;
 
@@ -10,6 +11,32 @@ String answerKey(String text) =>
 
 List<String> graphemeTiles(String text) =>
     List.unmodifiable(unicode.nfc(text).characters);
+
+/// Similarity of recognized **text**, not acoustic pronunciation. Normalize
+/// canonical equivalence and count edits on whole extended graphemes, never
+/// on UTF-16 code units. Missing accent/vowel marks alone are not a typo pass.
+double speechTranscriptSimilarity(String expected,String recognized) {
+  final a=answerKey(expected), b=answerKey(recognized);
+  if(a.isEmpty||b.isEmpty) return 0;
+  if(a==b) return 1;
+  final marks=RegExp(r'\p{M}',unicode:true);
+  String withoutMarks(String value)=>unicode.nfd(value).replaceAll(marks,'');
+  if(withoutMarks(a)==withoutMarks(b)) return 0;
+  final x=graphemeTiles(a), y=graphemeTiles(b);
+  // Bound worst-case work on arbitrarily long recognition output.
+  if(x.length>256||y.length>256) return 0;
+  var previous=List<int>.generate(y.length+1,(i)=>i);
+  for(var i=1;i<=x.length;i++) {
+    final next=List<int>.filled(y.length+1,0);
+    next[0]=i;
+    for(var j=1;j<=y.length;j++) {
+      next[j]=math.min(math.min(next[j-1]+1,previous[j]+1),
+        previous[j-1]+(x[i-1]==y[j-1]?0:1));
+    }
+    previous=next;
+  }
+  return 1-previous.last/math.max(x.length,y.length);
+}
 
 bool acceptsLexeme(Lexeme lexeme, String answer) {
   if (lexeme.reviewStatus != 'approved') return false;

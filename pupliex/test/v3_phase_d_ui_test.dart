@@ -13,12 +13,13 @@ import 'package:pupliex/v3/data/models.dart';
 import 'package:pupliex/v3/multilingual/course_screen.dart';
 import 'package:pupliex/v3/multilingual/course_engine.dart';
 import 'package:pupliex/v3/multilingual/course_speech.dart';
-import 'v3_phase_d_test.dart' show approvedFixture;
+import 'v3_phase_d_test.dart' show approvedFixture, approvedDirectFixture;
 import 'v3_phase_d_recognition_test.dart' show FakeRecognition;
 import 'v3_phase_d_speech_test.dart' show FakeVoice;
 
 class RecordingCourseRepository implements V3Repository {
   final events = <LearningEvent>[];
+  final saves = <String,Set<String>>{};
   @override
   Future<bool> recordEvent(LearningEvent event) async {
     events.add(event);
@@ -31,9 +32,20 @@ class RecordingCourseRepository implements V3Repository {
   @override
   Future<Json?> progress(String profileId,String courseId,String senseId,Skill skill) async => null;
   @override
-  Future<void> saveSense(String profileId,String courseId,String senseId,bool saved,{required int timestamp}) async {}
+  Future<void> saveSense(String profileId,String courseId,String senseId,bool saved,{required int timestamp}) async {
+    final set=saves.putIfAbsent(courseId,()=>{});
+    if(saved) {set.add(senseId);} else {set.remove(senseId);}
+  }
   @override
-  Future<List<String>> savedSenses(String profileId,String courseId) async => [];
+  Future<List<String>> savedSenses(String profileId,String courseId) async => saves[courseId]?.toList()??[];
+}
+
+class NearRecognition extends FakeRecognition {
+  @override
+  Future<void> listen(String locale,{required void Function(double) onLevel,required void Function(String,bool) onResult}) async {
+    selected.add(locale);
+    onResult('bancx',true);
+  }
 }
 
 void main() {
@@ -122,8 +134,81 @@ void main() {
     expect(t.takeException(),isNull);
   });
 
+  testWidgets('A study-only word cannot enter unapproved or ambiguous practice',(t) async {
+    final catalog = Catalog.parse(approvedFixture());
+    final engine = MultilingualEngine.fromCatalog(catalog,
+      verifiedActivePacks:{'fixture-pack@1.0.0'});
+    final course = engine.courses['en-es']!;
+    final recorder = RecordingCourseRepository();
+    await t.pumpWidget(MaterialApp(
+      supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:AppLocalizations.localizationsDelegates,
+      home:CourseWordScreen(engine:engine,database:recorder,course:course,
+        word:engine.word(course.id,'bank-finance'),
+        recognition:FakeRecognition(),speechService:CourseSpeech(FakeVoice())),
+    ));
+    await t.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton,'Practice'),findsNothing);
+    expect(find.text('Direct recall is unavailable for this word. Study the word or use an eligible guided exercise.'),findsOneWidget);
+    expect(find.byType(TextField),findsNothing);
+    expect(recorder.events,isEmpty);
+  });
+
+  testWidgets('Course word save and remove are scoped to the displayed course',(t) async {
+    final engine=MultilingualEngine.fromCatalog(Catalog.parse(approvedDirectFixture()),
+      verifiedActivePacks:{'fixture-pack@1.0.0'});
+    final course=engine.courses['en-es']!;
+    final recorder=RecordingCourseRepository();
+    await t.pumpWidget(MaterialApp(
+      supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:AppLocalizations.localizationsDelegates,
+      home:CourseWordScreen(engine:engine,database:recorder,course:course,
+        word:engine.word(course.id,'bank-finance'),speechService:CourseSpeech(FakeVoice())),
+    ));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('save-course-word')));
+    await t.pumpAndSettle();
+    expect(find.text('Remove saved word'),findsOneWidget);
+    expect(recorder.saves['en-es'],{'bank-finance'});
+    expect(recorder.saves['en-bn'],isNull);
+    await t.tap(find.byKey(const ValueKey('save-course-word')));
+    await t.pumpAndSettle();
+    expect(find.text('Save word'),findsOneWidget);
+    expect(recorder.saves['en-es'],isEmpty);
+    expect(recorder.events,isEmpty);
+  });
+
+  testWidgets('Reviewed speech grades confirmed near transcript, not edited typing',(t) async {
+    final engine=MultilingualEngine.fromCatalog(Catalog.parse(approvedDirectFixture()),verifiedActivePacks:{'fixture-pack@1.0.0'});
+    final course=engine.courses['en-es']!;
+    final recorder=RecordingCourseRepository();
+    final microphone=NearRecognition();
+    await t.pumpWidget(MaterialApp(
+      supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:pupilexLocalizationDelegates,
+      home:CourseWordScreen(engine:engine,database:recorder,course:course,word:engine.word(course.id,'bank-finance'),
+        recognition:microphone,speechService:CourseSpeech(FakeVoice())),
+    ));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton,'Practice'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Start microphone'));
+    await t.pumpAndSettle();
+    expect(recorder.events,isEmpty);
+    expect(microphone.selected,['es_ES']);
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text,'bancx');
+    await t.tap(find.text('Check answer'));
+    await t.pumpAndSettle();
+    expect(recorder.events,hasLength(1));
+    expect(recorder.events.single.skill,Skill.speech);
+    expect(recorder.events.single.outcome,Outcome.correct);
+    expect(recorder.events.single.earnedXp,10);
+    expect(find.text('Correct!'),findsOneWidget);
+    expect(t.takeException(),isNull);
+  });
+
   testWidgets('Recognized text requires confirmation; an edited transcript counts as typing',(t) async {
-    final catalog=Catalog.parse(approvedFixture());
+    final catalog=Catalog.parse(approvedDirectFixture());
     final engine=MultilingualEngine.fromCatalog(catalog,
       verifiedActivePacks:{'fixture-pack@1.0.0'});
     final course=engine.courses['en-es']!;
@@ -154,3 +239,4 @@ void main() {
     expect(t.takeException(),isNull);
   });
 }
+

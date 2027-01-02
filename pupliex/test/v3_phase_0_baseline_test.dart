@@ -49,7 +49,11 @@ void main() {
       store.updateSettings(name: store.name);
       await store.flush();
       final prefs = await SharedPreferences.getInstance();
-      final saved = jsonDecode(prefs.getString(_key)!);
+      final saved = jsonDecode(prefs.getString(_key)!) as Map<String, dynamic>;
+      final savedStats = saved['stats'] as Map<String, dynamic>;
+      // The additive activity migration is the only allowed shape change.
+      // Assert exact known historical dates, then compare every old value.
+      expect(savedStats.remove('activityDays'), ['2026-12-10', '2026-12-11']);
       expect(saved, original);
       expect(store.saveError, isNull);
       store.dispose();
@@ -61,6 +65,7 @@ void main() {
       expect(known, words['fixture-known']);
       expect(unmapped, words['fixture-unmapped']);
       expect(restored.xp, 410);
+      expect(restored.activityDays, {'2026-12-10', '2026-12-11'});
       restored.dispose();
     },
   );
@@ -76,3 +81,4 @@ void main() {
     store.dispose();
   });
 }
+

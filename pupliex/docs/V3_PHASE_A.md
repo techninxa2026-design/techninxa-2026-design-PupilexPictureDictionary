@@ -100,3 +100,13 @@ Original acceptance paths and full 62-row baseline matrix: docs/V3_PHASE_0.md. A
 
 ## Commands
 From pupliex: flutter pub get; dart format --output=none --set-exit-if-changed lib/v3 test/v3_phase_a_test.dart; flutter analyze --fatal-infos lib/v3 test/v3_phase_a_test.dart; flutter test test/v3_phase_a_test.dart test/v3_phase_0_baseline_test.dart --reporter expanded; flutter test --reporter expanded --timeout 60s; flutter build apk --debug --no-pub; flutter analyze --fatal-infos; flutter test visual_tests/redesign_golden_test.dart. Linux FFI runner installs libsqlite3-dev. No physical device, signed production release or full authorized content verification.
+
+## Re-audit follow-up: eligibility and reward integrity
+
+The 2026-12-22 V3 re-audit found that persistence accepted unsupported or
+pending-course events. Repository guards now require approved course, sense,
+rights, exact approved locale pair and course/lesson skill. New multilingual
+events cannot exceed the 10 XP first-attempt reward. Prior legacy migration and
+historical rows remain intact. The initial repair passed all 207 Flutter tests
+(one skipped) in 51016148019, while the follow-up reward bound and course
+report require new exact-head CI. No production content approvals.
