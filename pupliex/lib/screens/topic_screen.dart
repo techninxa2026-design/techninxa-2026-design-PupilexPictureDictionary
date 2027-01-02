@@ -1,3 +1,4 @@
+import '../v3/preview/study_coverage.dart';
 import '../v3/preview/preview_explorer.dart';
 import '../v3/preview/study_games.dart';
 import '../v3/preview/study_listening.dart';
@@ -654,6 +655,9 @@ class _TopicScreenState extends State<TopicScreen> {
   Widget build(BuildContext context) {
     final reviewed = context.watch<Reviewed2DTransition?>();
     final generated = context.watch<GeneratedWordImages?>();
+    final coverage = reviewed == null && generated?.glossary != null
+        ? StudyCoverage(context.watch<ProgressStore>().studyHistory(), topic.words)
+        : null;
     final p = context.watch<ProgressStore>(),
         stats = p.topicStats(topic),
         count = topic.words.where((w) => reviewed?.wordImage(w.id) != null || generated?.contains(w.id)==true).length;
@@ -713,12 +717,12 @@ class _TopicScreenState extends State<TopicScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          uiArgs(context,'{a}/{b} explored · {c} illustrated',[stats.seen,stats.total,count]),
+                          coverage?.label(context) ?? uiArgs(context,'{a}/{b} explored · {c} illustrated',[stats.seen,stats.total,count]),
                           style: PxText.bodyM.copyWith(color: Colors.white),
                         ),
                         const SizedBox(height: 10),
                         PxProgressBar(
-                          value: p.topicFraction(topic),
+                          value: coverage?.fraction ?? p.topicFraction(topic),
                           color: PxTokens.mint,
                         ),
                       ],

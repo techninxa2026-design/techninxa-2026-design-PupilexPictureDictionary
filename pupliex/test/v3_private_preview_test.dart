@@ -1227,6 +1227,54 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Activity view follows the selected course, date and reset', (t) async {
+    glossaryFixture();
+    final images = (await t.runAsync(() => GeneratedWordImages.load(repo,bundle:bundle)))!;
+    final store = await freshStudyProgress();
+    addTearDown(store.dispose);
+    await store.selectStudyCourse('englishSpanish');
+    await store.studyHistory().save(word:'box',day:'2027-01-01');
+    await store.studyHistory().save(word:'box',day:'2027-01-02');
+    await t.binding.setSurfaceSize(const Size(320,640));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(MultiProvider(providers:[
+      Provider<Repository>.value(value:repo),
+      Provider<Speaker>.value(value:_StudyVoice(store)),
+      Provider<GeneratedWordImages?>.value(value:images),
+      ChangeNotifierProvider<ProgressStore>.value(value:store),
+    ],child:MaterialApp(
+      supportedLocales:AppLocalizations.supportedLocales,
+      localizationsDelegates:AppLocalizations.localizationsDelegates,
+      home:Scaffold(body:ProgressScreen(asOf:DateTime(2027,1,2))),
+    )));
+    await t.pumpAndSettle();
+    String text(String key) => t.widget<Text>(find.byKey(ValueKey(key))).data!;
+    expect(text('course-coverage'), '1 / 2 words practised');
+    expect(text('course-activity-streak'), '2 day activity streak');
+    expect(find.byKey(const ValueKey('course-day:2026-12-20')),findsOneWidget);
+    expect(find.byKey(const ValueKey('course-day:2026-12-19')),findsNothing);
+    await t.ensureVisible(find.text('Unit progress'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Unit progress'));
+    await t.pumpAndSettle();
+    expect(find.descendant(of:find.byKey(const ValueKey('course-unit:u')),
+        matching:find.text('1 / 2 words practised')),findsOneWidget);
+    await store.selectStudyCourse('bengaliEnglish');
+    await t.pumpAndSettle();
+    expect(text('course-coverage'), '0 / 2 words practised');
+    expect(text('course-activity-streak'), '0 day activity streak');
+    await store.selectStudyCourse('englishSpanish');
+    await t.pumpAndSettle();
+    expect(text('course-coverage'), '1 / 2 words practised');
+    await store.studyHistory().clear();
+    await t.pumpAndSettle();
+    expect(text('course-coverage'), '0 / 2 words practised');
+    expect(t.takeException(),isNull);
+    expect(store.wordsMastered,0);
+    expect(store.xp,0);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('Private word rows and progress show course reminders without claiming mastery', (t) async {
     glossaryFixture();
     final images=(await t.runAsync(()=>GeneratedWordImages.load(repo,bundle:bundle)))!;

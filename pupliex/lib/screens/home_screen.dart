@@ -1,3 +1,4 @@
+import '../v3/preview/study_coverage.dart';
 import '../widgets/ui_emoji.dart';
 import '../v3/transition/generated_word_images.dart';
 import '../v3/preview/study_round_screen.dart';
@@ -321,7 +322,19 @@ class HomeScreen extends StatelessWidget {
                             final sideBySide =
                                 constraints.maxWidth >= 320 &&
                                 MediaQuery.textScalerOf(context).scale(15) <= 20;
-                            final review = _Enter(
+                            final review = study && scheduled == 0
+                                ? _Enter(
+                                    index: 2,
+                                    child: _ActivityTile(
+                                      title: 'Mixed practice',
+                                      value: '${math.min(10, images!.glossary!.count)}',
+                                      subtitle: 'Questions',
+                                      icon: Icons.shuffle_rounded,
+                                      color: PxTokens.mint,
+                                      onTap: () => unawaited(launchPractice(context, PracticeKind.mixed)),
+                                    ),
+                                  )
+                                : _Enter(
                               index: 2,
                               child: _ActivityTile(
                                 title: study ? AppLocalizations.of(context).draftReviewLegacy : 'Review vocabulary',
@@ -1003,6 +1016,8 @@ class _WeekStrip extends StatelessWidget {
         b = Theme.of(context).brightness,
         ink = PxTokens.ink(b);
     final monday = DateTime(now.year, now.month, now.day - now.weekday + 1);
+    final history = watchStudyHistory(context);
+    final local = MaterialLocalizations.of(context);
     const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     return Row(
       children: [
@@ -1012,17 +1027,19 @@ class _WeekStrip extends StatelessWidget {
               builder: (context) {
                 final d = DateTime(monday.year, monday.month, monday.day + i),
                     key = dayKey(d);
-                final active =
-                        p.isActivityDay(key),
+                final practiced = history?.countOn(key);
+                final active = practiced == null ? p.isActivityDay(key) : practiced > 0,
                     today = key == dayKey(now);
                 return Semantics(
-                  label:
-                      '$key: ${active ? 'active' : 'not active'}${today ? ', today' : ''}',
+                  key: ValueKey('week-day:$key'),
+                  label: practiced == null
+                      ? '$key: ${active ? 'active' : 'not active'}${today ? ', today' : ''}'
+                      : '${local.formatFullDate(d)} · ${uiArgs(context, '{a} words practised', [local.formatDecimal(practiced)])}',
                   child: ExcludeSemantics(
                     child: Column(
                       children: [
                         Text(
-                          names[i],
+                          history == null ? names[i] : local.narrowWeekdays[d.weekday % 7],
                           style: PxText.label.copyWith(color: ink),
                         ),
                         const SizedBox(height: 6),
@@ -1064,6 +1081,10 @@ class _UnitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<Repository>(), p = context.watch<ProgressStore>();
+    final history = watchStudyHistory(context);
+    final fraction = history == null
+        ? p.unitFraction(repo, unit)
+        : StudyCoverage(history, repo.topicsOf(unit).expand((t) => t.words)).fraction;
     final color = Color.lerp(unit.color, Colors.white, .74)!;
     return SizedBox(
       width: 140,
@@ -1105,7 +1126,7 @@ class _UnitCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: PxTokens.s8),
-            PxProgressBar(value: p.unitFraction(repo, unit)),
+            PxProgressBar(value: fraction),
           ],
         ),
       ),

@@ -29,6 +29,8 @@ val offlineStudy = providers.gradleProperty("dart-defines").orNull.orEmpty().spl
         .matches(Regex("PUPILEX_OFFLINE_INDEX=[a-f0-9]{64}"))
 }
 val languagePreview = providers.gradleProperty("pupilexLanguagePreview").orNull == "true"
+// A separate install for testing with a new development signing key.
+val plusPreview = offlineStudy && providers.gradleProperty("pupilexOfflinePlus").orNull == "true"
 val atlasPreview = providers.gradleProperty("pupilexAtlasPreview").orNull == "true"
 val studyPreview = providers.gradleProperty("pupilexStudyPreview").orNull == "true"
 val privatePreview = offlineStudy || deviceTest || studyPreview || languagePreview || atlasPreview || providers.gradleProperty("pupilexPrivatePreview").orNull == "true"
@@ -100,9 +102,9 @@ android {
         packaging.jniLibs.useLegacyPackaging = true
         buildTypes.configureEach {
             if (name == "debug" || name == "profile") {
-                applicationIdSuffix = ".preview.offline"
+                applicationIdSuffix = if (plusPreview) ".preview.plus" else ".preview.offline"
                 versionNameSuffix = "-offline"
-                manifestPlaceholders["appLabel"] = "Pupilex"
+                manifestPlaceholders["appLabel"] = if (plusPreview) "Pupilex Plus" else "Pupilex"
                 signingConfig = signingConfigs.getByName("debug")
             }
         }

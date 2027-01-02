@@ -7,6 +7,7 @@ import 'package:pupliex/v3/multilingual/language_rules.dart';
 import 'package:pupliex/v3/preview/study_production.dart';
 import 'package:pupliex/v3/preview/study_review_schedule.dart';
 import 'package:pupliex/v3/preview/study_round.dart';
+import 'package:pupliex/v3/preview/study_coverage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/study_progress.dart';
@@ -38,6 +39,31 @@ void main() {
     topic: topic,
     prompts: words.take(count).toList(),
   );
+
+  test('Course coverage uses unique words and local calendar days', () async {
+    final history = store.studyHistory();
+    final pool = words.map((p) => p.word);
+    expect(StudyCoverage(history, []).complete, isFalse);
+    for (final day in ['2026-12-31', '2027-01-01', '2027-01-01']) {
+      expect(await history.save(word: pool.first.id, day: day), isTrue);
+    }
+    expect(history.countOn('2027-01-01'), 1);
+    expect(courseActivityStreak(history, DateTime(2027, 1, 2)), 2);
+    expect(courseActivityStreak(history, DateTime(2027, 1, 3)), 0);
+    expect(StudyCoverage(history, pool).fraction, 1 / 25);
+    expect(StudyCoverage(history, pool.take(1)).complete, isTrue);
+    expect(await store.selectStudyCourse(bn.name), isTrue);
+    expect(StudyCoverage(store.studyHistory(), pool).practiced, 0);
+    expect(store.xp, 0);
+    expect(store.wordsMastered, 0);
+    final restored = await ProgressStore.load();
+    addTearDown(restored.dispose);
+    expect(StudyCoverage(restored.studyHistory(es.name), pool).practiced, 1);
+    expect(
+      courseActivityStreak(restored.studyHistory(), DateTime(2027, 1, 2)),
+      0,
+    );
+  });
 
   test('Long phrases preserve spaces, accents and whole Bengali graphemes', () {
     for (final text in ['বাংলা শব্দ', 'árbol con flores', 'a long example']) {

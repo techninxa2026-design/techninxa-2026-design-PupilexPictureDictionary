@@ -430,6 +430,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (!privateStudy || scheduled > 0) ...[
                       Container(
                         padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
@@ -467,6 +468,7 @@ class _PracticeHubScreenState extends State<PracticeHubScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
+                      ],
                       PxTile(
                         onTap: opening || (daily == 0 && audioAvailable)
                             ? null : () => _open(PracticeKind.daily),

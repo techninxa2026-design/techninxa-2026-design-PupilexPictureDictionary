@@ -1,4 +1,6 @@
 import '../widgets/ui_emoji.dart';
+import '../widgets/study_activity.dart';
+import 'unit_screen.dart';
 import '../l10n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -94,7 +96,7 @@ class ProgressScreen extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Search',
+                                tooltip: uiText(context, 'Search'),
                                 onPressed: () => Navigator.push(
                                   context,
                                   MaterialPageRoute<void>(
@@ -107,7 +109,7 @@ class ProgressScreen extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Settings',
+                                tooltip: uiText(context, 'Settings'),
                                 onPressed: () => Navigator.push(
                                   context,
                                   MaterialPageRoute<void>(
@@ -246,6 +248,20 @@ class ProgressScreen extends StatelessWidget {
                         label:Text(l.draftCourseStats)),
                       Text(l.draftReviewNote,style:PxText.label.copyWith(color:PxTokens.secondary(b))),
                       const SizedBox(height:16),
+                      Material(
+                        type: MaterialType.transparency,
+                        child: StudyActivity(
+                          history: history!,
+                          days: days,
+                          onUnit: (unit) => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => UnitScreen(unit: unit)),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (history == null || p.xp > 0 || p.sessions > 0 ||
+                        allWeak.isNotEmpty || learned > 0 || p.badges.isNotEmpty) ...[
+                    if (l != null) ...[
                       Text(l.legacyEnglishProgress,style:PxText.titleM.copyWith(color:ink)),
                       const SizedBox(height:8),
                     ],
@@ -517,6 +533,7 @@ class ProgressScreen extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: PxTokens.s24),
+                    ],
                     UiText(
                       'Starred words',
                       style: PxText.titleL.copyWith(color: ink),

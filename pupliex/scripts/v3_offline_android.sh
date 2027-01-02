@@ -45,10 +45,11 @@ python3 scripts/v3_compact_offline.py "$scratch/webp" --preserve-context-scenes
 python3 scripts/check_generated_rasters.py
 index=$(sha256sum "$words/private-scenes.json" | cut -d' ' -f1)
 pin="--dart-define=PUPILEX_OFFLINE_INDEX=$index"
-flutter test --no-pub "$pin" --dart-define=PUPILEX_RUNTIME_SCENE_VARIANTS=true quality_tests/v3_bundled_study_test.dart \
-  quality_tests/v3_corrected_corpus_test.dart quality_tests/v3_private_glossary_test.dart \
-  quality_tests/v3_private_pages_test.dart
-flutter build apk --no-pub --profile --target-platform android-arm64 "$pin"
+flutter test --no-pub -j 1 --timeout 270s "$pin" --dart-define=PUPILEX_RUNTIME_SCENE_VARIANTS=true \
+  quality_tests/v3_bundled_study_test.dart quality_tests/v3_corrected_corpus_test.dart \
+  quality_tests/v3_private_*test.dart quality_tests/v3_full_private_navigation_test.dart
+flutter build apk --no-pub --profile --target-platform android-arm64 \
+  --build-name 0.1.2 --build-number 3 "$pin"
 apk=build/app/outputs/flutter-apk/app-profile.apk
 python3 - "$apk" "$index" <<'PY'
 from hashlib import sha256
